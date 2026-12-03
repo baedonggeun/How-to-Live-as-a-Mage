@@ -19,6 +19,9 @@ namespace Mage
         /// <summary>룬 설명 (Rune 테이블 rune.{id}.desc)</summary>
         [SerializeField] LocalizedString _description;
 
+        /// <summary>연구 글 (Rune 테이블 rune.{id}.research. '{룬 이름} 연구'를 공부할 때 문장 끝에서 나눠 읽음. 비면 보상 연구로 안 나옴)</summary>
+        [SerializeField] LocalizedString _research;
+
         /// <summary>카드에 보일 그림 (룬 그림 모양). 비면 안 보임</summary>
         [SerializeField] Sprite _icon;
 
@@ -54,6 +57,9 @@ namespace Mage
 
         /// <summary>룬 설명</summary>
         public LocalizedString Description => _description;
+
+        /// <summary>연구 글 (비었으면 IsEmpty)</summary>
+        public LocalizedString Research => _research;
 
         /// <summary>카드에 보일 그림. 비면 null</summary>
         public Sprite Icon => _icon;

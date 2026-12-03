@@ -471,19 +471,17 @@ namespace Mage
         }
         #endregion
 
-        #region ShowQuestBoard - 게시판 창을 띄우고 게임 멈춤 (의뢰·할 일은 상태가 넘김)
-        /// <param name="quest">보일 의뢰</param>
-        /// <param name="taken">이미 받았는지</param>
-        /// <param name="completed">이미 끝냈는지</param>
-        /// <param name="onTake">받기를 누르면 할 일</param>
-        public void ShowQuestBoard(QuestSO quest, bool taken, bool completed, Action onTake)
+        #region ShowQuestBoard - 게시판 창을 띄우고 게임 멈춤 (떠 있으면 내용만 바꿈. 게시판 내용·할 일은 상태가 넘김)
+        /// <param name="spec">게시판에 보일 것 (받은 의뢰·이번 주 의뢰·받을 수 있는지)</param>
+        /// <param name="onTake">받기·바꾸기를 누르면 할 일</param>
+        public void ShowQuestBoard(QuestBoardSpec spec, Action<QuestSO> onTake)
         {
             if (_questBoard == null)
             {
                 Debug.LogError("[UI] QuestBoardController 연결 안 됨");
                 return;
             }
-            _questBoard.Show(quest, taken, completed, onTake);
+            _questBoard.Show(spec, onTake);
             RefreshMenuPause();
         }
         #endregion

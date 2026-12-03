@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>책상 캡슐 (MonoBehaviour 아님. HubState가 만들고 이음): 책상 시점 연출·코덱스·머리·책상 시점 자리를 받아, 앉으면 커서를 풀고 머리를 책상 시점으로 옮긴 뒤 코덱스를 엶(덮인 채로). 일어나면 코덱스를 덮고(펼쳐져 있으면 덮는 연출) 커서를 잠근 뒤 머리를 되돌리고 Left로 알림. 조작·화면 글자는 상태가 맡음</summary>
+    /// <summary>책상 캡슐 (MonoBehaviour 아님. HubState가 만들고 이음): 책상 시점 연출·코덱스·머리·책상 시점 자리를 받아, 앉으면 커서를 풀고 머리를 책상 시점으로 옮긴 뒤 코덱스를 엶(덮인 채로, 코덱스·연구 캡슐을 넘김). 일어나면 코덱스를 덮고(펼쳐져 있으면 덮는 연출) 커서를 잠근 뒤 머리를 되돌리고 Left로 알림. 조작·화면 글자는 상태가 맡음</summary>
     public sealed class DeskService
     {
         /// <summary>책상 시점 연출</summary>
@@ -38,15 +38,17 @@ namespace Mage
         }
         #endregion
 
-        #region Sit - 책상에 앉음: 커서를 풀고 머리를 책상 시점으로 옮긴 뒤 코덱스를 엶 (코덱스 캡슐을 넘김, 일어나기 버튼은 TryLeave). 이미 앉았으면 무시
+        #region Sit - 책상에 앉음: 커서를 풀고 머리를 책상 시점으로 옮긴 뒤 코덱스를 엶 (코덱스·연구 캡슐을 넘김, 일어나기 버튼은 TryLeave). 이미 앉았으면 무시
         /// <param name="codex">코덱스 캡슐 (판정·이름·등록. 상태가 만듦)</param>
-        public void Sit(CodexService codex)
+        /// <param name="research">연구 캡슐 (가진 연구·공부. 상태가 만듦)</param>
+        public void Sit(CodexService codex, ResearchService research)
         {
             if (codex == null) throw new ArgumentNullException(nameof(codex));
+            if (research == null) throw new ArgumentNullException(nameof(research));
             if (IsActive) return;
             IsActive = true;
             Cursor.lockState = CursorLockMode.None;
-            _sequence.Enter(_head, _seat, () => _codex.Open(codex, TryLeave));
+            _sequence.Enter(_head, _seat, () => _codex.Open(codex, research, TryLeave));
         }
         #endregion
 

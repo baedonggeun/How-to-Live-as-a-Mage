@@ -26,6 +26,47 @@ MonoBehaviour:
     m_Localized: Drive off the goblins that appeared in Region 1.
     m_Metadata:
       m_Items: []
+  - m_Id: 4533100370100224
+    m_Localized: Boar Hunt (temp)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4533100378488832
+    m_Localized: Boars in Region 1 are wrecking the road. Take them all down.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4533100378488833
+    m_Localized: Wolf Hunt (temp)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4533100378488834
+    m_Localized: Take down every wolf pack in the forest. They're in Regions 1 and
+      3.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4533100378488835
+    m_Localized: Spider Hunt (temp)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4533100378488836
+    m_Localized: Take down every spider in Region 2.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4533100378488837
+    m_Localized: Bear Hunt (temp)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4533100382683136
+    m_Localized: Bears in Region 2 have attacked people. Take them all down.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4533100382683137
+    m_Localized: Mutant Hunt (temp)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4533100382683138
+    m_Localized: Take down every mutant near the portals in Region 3.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

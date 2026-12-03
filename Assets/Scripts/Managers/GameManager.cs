@@ -110,20 +110,23 @@ namespace Mage
         }
         #endregion
 
-        #region FillDebugExpedition - 숲에서 바로 Play할 때 디버그 판에 원정을 채움 (캡슐 API로): 첫 후보 추첨에서 앞의 용병 2명을 영입(나머지는 후보), 첫 의뢰, 방, 출발함 (숲 소탕·죽은 뒤 여관 부활 확인용)
+        #region FillDebugExpedition - 숲에서 바로 Play할 때 디버그 판에 원정을 채움 (캡슐 API로): 그 주 후보에서 앞의 용병 2명을 영입(나머지는 후보), 그 주 게시판(첫 주 = 첫 의뢰)을 붙여 첫 의뢰를 받음, 방(7일치), 출발함 (숲 소탕·죽은 뒤 여관 부활 확인용)
         /// <param name="run">디버그 판 데이터</param>
         static void FillDebugExpedition(RunEntry run)
         {
             // 파티 캡슐 (영입 쪽)
             var recruit = new RecruitService(run.Party);
-            recruit.EnsureCandidates(DataManager.Instance.Jobs);
+            recruit.RefreshWeek(run.Clock.Week, DataManager.Instance.Jobs);
             foreach (MercenaryEntry entry in recruit.Candidates)
                 if (recruit.MemberCount < RecruitService.MaxMembers) recruit.Hire(entry);
             // 의뢰 목록
             IReadOnlyList<QuestSO> quests = DataManager.Instance.Quests;
-            if (quests.Count > 0 && quests[0] != null) new QuestService(run.Quest).Take(quests[0]);
-            new InnService(run.Inn).Rent();
-            new ExpeditionService(run.Expedition).Depart(0);
+            // 의뢰 캡슐 (전초기지 쪽)
+            var quest = new QuestService(run.Quest);
+            quest.RefreshBoard(run.Clock.Week, run.Clock.Day, quests, true);
+            if (quests.Count > 0 && quests[0] != null) quest.Take(quests[0], run.Clock.Day);
+            new InnService(run.Inn).Rent(run.Clock.Day);
+            new ExpeditionService(run.Expedition).Depart();
         }
         #endregion
 

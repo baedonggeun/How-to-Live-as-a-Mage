@@ -24,7 +24,7 @@ namespace Mage
             foreach (SpawnPointView point in _points)
             {
                 if (point == null) continue;
-                for (int i = 0; i < point.Count; i++) keys.Add(string.Format(CultureInfo.InvariantCulture, SpawnKeyFormat, point.Id, i));
+                for (int i = 0; i < point.Count; i++) keys.Add(KeyOf(point, i));
             }
             foreach (EnemyController enemy in _field.DebugEnemies)
                 if (enemy != null && enemy.Unit.IsAlive && keys.Contains(enemy.SpawnKey)) result.Add(enemy);

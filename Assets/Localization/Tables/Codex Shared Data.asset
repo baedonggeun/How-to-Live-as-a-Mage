@@ -115,6 +115,76 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2778220093525459084
+  - m_Id: 3899408379445248
+    m_Key: codex.tab.research
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100877
+  - m_Id: 3899408421388288
+    m_Key: codex.tab.research.tip
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100878
+  - m_Id: 3899408421388289
+    m_Key: codex.research.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100879
+  - m_Id: 3899408421388290
+    m_Key: codex.research.item
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100880
+  - m_Id: 3899408421388291
+    m_Key: codex.research.part
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100881
+  - m_Id: 3899408421388292
+    m_Key: codex.research.body
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100882
+  - m_Id: 3899408421388293
+    m_Key: codex.research.ready
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100883
+  - m_Id: 3899408421388294
+    m_Key: codex.research.no_study
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100884
+  - m_Id: 3899408421388295
+    m_Key: codex.research.need_runes
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100885
+  - m_Id: 3899408421388296
+    m_Key: codex.research.passed
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100886
+  - m_Id: 3899408421388297
+    m_Key: codex.research.trace
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100887
+  - m_Id: 3899408421388298
+    m_Key: codex.research.trace_title
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100888
+  - m_Id: 3899408421388299
+    m_Key: codex.research.empty
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100889
+  - m_Id: 3899408421388300
+    m_Key: codex.toast.learned
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100890
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -122,6 +192,74 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
+    - rid: 2247095073361100877
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uCF54\uB371\uC2A4 \uD0ED (\uD234\uD301 \uC81C\uBAA9\uB3C4)"
+    - rid: 2247095073361100878
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uCF54\uB371\uC2A4 \uD0ED \uD234\uD301"
+    - rid: 2247095073361100879
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC5F0\uAD6C \uC774\uB984. {0} \uB9C8\uBC95 \uC774\uB984
+          \uB610\uB294 \uB8EC \uC774\uB984"
+    - rid: 2247095073361100880
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC5F0\uAD6C \uBAA9\uB85D \uD56D\uBAA9. {0} \uC5F0\uAD6C
+          \uC774\uB984, {1} \uC778\uC815, {2} \uD69F\uC218"
+    - rid: 2247095073361100881
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC5F0\uAD6C \uC77D\uAE30 \uC7A5: \uBA87 \uBC88\uC9F8 \uBD80\uBD84.
+          {0} \uBC88\uC9F8, {1} \uD69F\uC218"
+    - rid: 2247095073361100882
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC5F0\uAD6C \uC77D\uAE30 \uC7A5: \uBD80\uBD84 \uAE00. {0}
+          \uAE00. \uBC88\uC5ED \uC548 \uD568: \uBAA8\uB4E0 \uC5B8\uC5B4 \uCE78\uC5D0
+          \uAC19\uC740 \uAC12"
+    - rid: 2247095073361100883
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC5F0\uAD6C \uC0C1\uD0DC \uC904: \uB530\uB77C \uADF8\uB9AC\uAE30
+          \uC548\uB0B4"
+    - rid: 2247095073361100884
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC5F0\uAD6C \uC0C1\uD0DC \uC904: \uC624\uB298\uC740 \uC774\uBBF8
+          \uACF5\uBD80\uD568"
+    - rid: 2247095073361100885
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC5F0\uAD6C \uC0C1\uD0DC \uC904: \uB8EC\uC774 \uBAA8\uC790\uB77C
+          \uC77D\uAE30\uB9CC. {0} \uBAA8\uC790\uB780 \uB8EC \uBAA9\uB85D"
+    - rid: 2247095073361100886
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC5F0\uAD6C \uC0C1\uD0DC \uC904: \uD55C \uBD80\uBD84\uC744
+          \uC775\uD798. {0} \uC778\uC815, {1} \uD69F\uC218"
+    - rid: 2247095073361100887
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC5F0\uAD6C \uBC84\uD2BC: \uB530\uB77C \uADF8\uB9AC\uAE30"
+    - rid: 2247095073361100888
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uB530\uB77C \uADF8\uB9AC\uAE30 \uCE78 \uC81C\uBAA9. {0}
+          \uC5F0\uAD6C \uC774\uB984"
+    - rid: 2247095073361100889
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC5F0\uAD6C \uD0ED\uC5D0 \uAC00\uC9C4 \uC5F0\uAD6C\uAC00
+          \uC5C6\uC744 \uB54C"
+    - rid: 2247095073361100890
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uD1A0\uC2A4\uD2B8: \uC5F0\uAD6C\uB97C \uB2E4 \uBC30\uC6C0.
+          {0} \uC5F0\uAD6C \uC774\uB984"
     - rid: 2778220093525459027
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:

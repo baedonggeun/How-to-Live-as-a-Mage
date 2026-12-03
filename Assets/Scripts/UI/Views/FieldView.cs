@@ -62,10 +62,7 @@ namespace Mage
         /// <summary>떨어진 금화 프리팹 (GoldPile.prefab, 지점 id gold. 인스펙터에서만 연결)</summary>
         [SerializeField] InteractPointView _goldPilePrefab;
 
-        /// <summary>소탕 중 목표 (숲 외곽의 고블린 소탕. 인스펙터에서만 연결)</summary>
-        [SerializeField] ObjectiveSO _clearObjective;
-
-        /// <summary>소탕을 끝낸 뒤 목표 (숲 입구로 돌아가기. 인스펙터에서만 연결)</summary>
+        /// <summary>소탕을 끝낸 뒤 목표 (정문으로 돌아가기. 인스펙터에서만 연결)</summary>
         [SerializeField] ObjectiveSO _returnObjective;
 
         /// <summary>숲 시계 (Field 오브젝트. 인스펙터에서만 연결)</summary>
@@ -136,9 +133,6 @@ namespace Mage
 
         /// <summary>떨어진 금화 프리팹</summary>
         public InteractPointView GoldPilePrefab => _goldPilePrefab;
-
-        /// <summary>소탕 중 목표</summary>
-        public ObjectiveSO ClearObjective => _clearObjective;
 
         /// <summary>소탕을 끝낸 뒤 목표</summary>
         public ObjectiveSO ReturnObjective => _returnObjective;

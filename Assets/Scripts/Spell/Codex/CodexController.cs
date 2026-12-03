@@ -9,8 +9,8 @@ using UnityEngine.Localization.Tables;
 
 namespace Mage
 {
-    /// <summary>코덱스 (마법사가 늘 들고 다니는 책이자 주문 도감. 방에선 책상 위에 덮어 두고 앉으면 씀): 덮인 표지를 누르면 왼쪽으로 펼침. 탭은 룬 주문·다중 룬 마법(장마다 하나, 장 바깥 끝 띠로 넘김, 다중 룬 마법은 묶음 드롭다운)·주문 연습(목록 + 그리기 판정, 다중 룬 마법은 생략 없이 처음 완성하면 등록). 익힌 룬·등록한 마법만 나옴. 판정·등록은 상태가 넘긴 코덱스 캡슐이 하고, 연습 판정은 PracticeJudged로 알림 (소리·튜토리얼·등록 토스트는 상태가 함). 표지 마법진은 CodexEmblemCalculator</summary>
-    public sealed class CodexController : MonoBehaviour
+    /// <summary>코덱스 (마법사가 늘 들고 다니는 책이자 주문 도감. 방에선 책상 위에 덮어 두고 앉으면 씀): 덮인 표지를 누르면 왼쪽으로 펼침. 탭은 룬 주문·다중 룬 마법(장마다 하나, 장 바깥 끝 띠로 넘김, 다중 룬 마법은 묶음 드롭다운)·주문 연습(목록 + 그리기 판정)·연구(가진 연구를 읽고 따라 그려 한 부분씩 익힘, CodexController.Research.cs). 익힌 룬·등록한 마법만 나옴. 판정은 상태가 넘긴 코덱스 캡슐이, 연구 인정은 연구 캡슐이 하고, 연습·따라 그리기 판정은 PracticeJudged로 알림 (소리·튜토리얼·토스트는 상태가 함). 표지 마법진은 CodexEmblemCalculator</summary>
+    public sealed partial class CodexController : MonoBehaviour
     {
         /// <summary>펼친 책 탭</summary>
         enum Tab
@@ -23,6 +23,9 @@ namespace Mage
 
             /// <summary>주문 연습 (왼쪽 목록, 오른쪽 그리기 칸)</summary>
             Practice,
+
+            /// <summary>연구 (왼쪽 가진 연구, 오른쪽 읽기 장·따라 그리기)</summary>
+            Research,
         }
 
         /// <summary>장 하나 (룬 주문 또는 다중 룬 마법). 빈 장은 null</summary>
@@ -92,6 +95,15 @@ namespace Mage
         /// <summary>판정·등록을 맡는 코덱스 캡슐 (앉아 있는 동안. 일어나면 null)</summary>
         CodexService _codex;
 
+        /// <summary>가진 연구·공부를 맡는 연구 캡슐 (앉아 있는 동안. 일어나면 null)</summary>
+        ResearchService _research;
+
+        /// <summary>연구 탭에서 고른 연구 (없으면 null)</summary>
+        ResearchItemEntry _researchItem;
+
+        /// <summary>연구 따라 그리기 중인지 (주문 연습 칸을 빌려 씀)</summary>
+        bool _tracing;
+
         /// <summary>일어나기를 누르면 할 일 (상태가 넘김)</summary>
         Action _onLeave;
 
@@ -109,6 +121,9 @@ namespace Mage
 
         /// <summary>도는 연출 (상태를 나갈 때 멈춤). 없으면 null</summary>
         Coroutine _routine;
+
+        /// <summary>장을 보이는 탭인지 (룬 주문·다중 룬 마법)</summary>
+        bool IsPageTab => _tab == Tab.Runes || _tab == Tab.Magic;
 
         /// <summary>앉아서 쓰는 중인지 (Open ~ Close)</summary>
         public bool IsOpen => _codex != null;
@@ -133,6 +148,8 @@ namespace Mage
             _view.RunesTab.onClick.AddListener(() => ShowTab(Tab.Runes));
             _view.MagicTab.onClick.AddListener(() => ShowTab(Tab.Magic));
             _view.PracticeTab.onClick.AddListener(() => ShowTab(Tab.Practice));
+            _view.ResearchTab.onClick.AddListener(() => ShowTab(Tab.Research));
+            _view.ResearchTrace.onClick.AddListener(StartTrace);
             _view.LeaveButton.onClick.AddListener(() => _onLeave?.Invoke());
             _view.CoverButton.onClick.AddListener(OpenBook);
             _view.PrevStrip.onClick.AddListener(() => TurnPage(-1));
@@ -156,13 +173,15 @@ namespace Mage
         }
         #endregion
 
-        #region Open - 앉아서 쓰기 시작: 코덱스 캡슐을 받아 장을 만들고 입력을 켬. 책은 덮인 채 (표지를 누르면 펼침)
+        #region Open - 앉아서 쓰기 시작: 코덱스·연구 캡슐을 받아 장을 만들고 입력을 켬. 책은 덮인 채 (표지를 누르면 펼침)
         /// <param name="codex">판정·등록을 맡는 코덱스 캡슐</param>
+        /// <param name="research">가진 연구·공부를 맡는 연구 캡슐</param>
         /// <param name="onLeave">일어나기를 누르면 할 일</param>
-        public void Open(CodexService codex, Action onLeave)
+        public void Open(CodexService codex, ResearchService research, Action onLeave)
         {
             if (_view == null) return;
             _codex = codex ?? throw new ArgumentNullException(nameof(codex));
+            _research = research ?? throw new ArgumentNullException(nameof(research));
             _onLeave = onLeave;
             BuildPages();
             SetSeated(true);
@@ -207,14 +226,17 @@ namespace Mage
         }
         #endregion
 
-        #region Release - 그리기·목록·드롭다운을 지우고 입력을 막고 판 데이터를 놓음
+        #region Release - 따라 그리기를 끝내고 그리기·목록·드롭다운을 지우고 입력을 막고 판 데이터를 놓음
         void Release()
         {
             HideCategories();
+            EndTrace();
             _view.Draw.End();
             ClearItems(_listItems);
             SetSeated(false);
             _codex = null;
+            _research = null;
+            _researchItem = null;
             _onLeave = null;
         }
         #endregion
@@ -313,20 +335,23 @@ namespace Mage
             _view.RunesTab.interactable = _tab != Tab.Runes;
             _view.MagicTab.interactable = _tab != Tab.Magic;
             _view.PracticeTab.interactable = _tab != Tab.Practice;
+            _view.ResearchTab.interactable = _tab != Tab.Research;
         }
         #endregion
 
-        #region ApplyTabLayout - 탭에 맞춰 장을 바꿈: 룬 주문·다중 룬 마법은 양쪽 장과 넘김 띠, 주문 연습은 왼쪽 목록과 오른쪽 그리기 칸 (처음엔 자유 그리기)
+        #region ApplyTabLayout - 탭에 맞춰 장을 바꿈 (따라 그리던 연구는 끝냄): 룬 주문·다중 룬 마법은 양쪽 장과 넘김 띠, 주문 연습은 왼쪽 목록과 오른쪽 그리기 칸 (처음엔 자유 그리기), 연구는 왼쪽 가진 연구 목록과 오른쪽 읽기 장
         void ApplyTabLayout()
         {
+            EndTrace();
             // 장을 보이는 탭인지
-            bool pages = _tab != Tab.Practice;
+            bool pages = IsPageTab;
             _view.LeftPage.gameObject.SetActive(pages);
             _view.RightPage.gameObject.SetActive(pages);
             _view.PrevStrip.gameObject.SetActive(pages);
             _view.NextStrip.gameObject.SetActive(pages);
             _view.PracticeList.SetActive(!pages);
-            _view.PracticePage.SetActive(!pages);
+            _view.PracticePage.SetActive(_tab == Tab.Practice);
+            _view.ResearchPage.SetActive(false);
             if (pages)
             {
                 ClearItems(_listItems);
@@ -334,6 +359,11 @@ namespace Mage
                 return;
             }
             _view.CategoryButton.gameObject.SetActive(false);
+            if (_tab == Tab.Research)
+            {
+                ShowResearch(null);
+                return;
+            }
             RebuildList();
             SelectPractice(null);
         }
@@ -353,7 +383,7 @@ namespace Mage
         #region RefreshSpreadControls - 넘길 장이 있을 때만 넘김 띠를 켬 (연출 중엔 끔). 다중 룬 마법 탭이면 왼쪽 장 묶음 이름 대신 드롭다운 버튼
         void RefreshSpreadControls()
         {
-            if (_tab == Tab.Practice) return;
+            if (!IsPageTab) return;
             // 지금 탭 장, 펼침 수
             List<PageEntry> pages = CurrentPages();
             int spreads = pages.Count / 2;
@@ -431,7 +461,7 @@ namespace Mage
         /// <param name="delta">넘길 펼침 수 (-1 이전, 1 다음)</param>
         void TurnPage(int delta)
         {
-            if (!_bookOpen || _busy || _tab == Tab.Practice) return;
+            if (!_bookOpen || _busy || !IsPageTab) return;
             // 넘긴 펼침 번호
             int target = _spread + delta;
             if (target < 0 || target >= CurrentPages().Count / 2) return;
@@ -584,16 +614,9 @@ namespace Mage
         }
         #endregion
 
-        #region OnJudged - 판정 뒤: 판정을 알림 (상태가 소리·튜토리얼). 코덱스 캡슐이 생략 없이 시전한 미등록 다중 룬 마법을 등록하면 (룬 주문은 등록 없음) 장·목록을 다시 만듦
+        #region OnJudged - 주문 연습 판정 뒤: 판정을 알림 (상태가 소리·튜토리얼. 그려서는 등록 안 됨)
         /// <param name="spec">판정 결과</param>
-        void OnJudged(SpellJudgeSpec spec)
-        {
-            if (_codex == null) return;
-            PracticeJudged?.Invoke(spec);
-            if (!_codex.TryRegister(spec)) return;
-            BuildPages();
-            if (_tab == Tab.Practice) RebuildList();
-        }
+        void OnJudged(SpellJudgeSpec spec) => PracticeJudged?.Invoke(spec);
         #endregion
 
         #region BuildPages - 장 목록을 다시 만듦 (코덱스 캡슐의 목록): 룬 주문(익힌 룬, 룬 순서), 다중 룬 마법(등록한 마법, 룬 수 순서·묶음마다 왼쪽 장에서 시작). 둘 다 짝수 개로

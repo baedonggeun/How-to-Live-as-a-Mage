@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Mage
 {
-    /// <summary>코덱스 참조 (여관 방 RoomInterior/Codex 루트, World Space 캔버스). 덮인 표지(오른쪽 절반), 펼친 책(왼쪽·오른쪽 장, 넘김 띠, 묶음 드롭다운, 연습 목록·그리기 칸), 앉아 있을 때 위 줄(탭·일어나기)</summary>
+    /// <summary>코덱스 참조 (여관 방 RoomInterior/Codex 루트, World Space 캔버스). 덮인 표지(오른쪽 절반), 펼친 책(왼쪽·오른쪽 장, 넘김 띠, 묶음 드롭다운, 연습 목록·그리기 칸, 연구 읽기 장), 앉아 있을 때 위 줄(탭·일어나기)</summary>
     public sealed class CodexView : MonoBehaviour
     {
         /// <summary>코덱스 입력 (책상에 앉아 있을 때만 켬. 인스펙터에서만 연결)</summary>
@@ -103,6 +103,27 @@ namespace Mage
         /// <summary>그리기 칸 (인스펙터에서만 연결)</summary>
         [SerializeField] SpellDrawController _draw;
 
+        /// <summary>연구 탭 버튼 (주문 연습 탭 뒤. 인스펙터에서만 연결)</summary>
+        [SerializeField] Button _researchTab;
+
+        /// <summary>연구 읽기 장 (오른쪽 장, 주문 연습 장 자리. 인스펙터에서만 연결)</summary>
+        [SerializeField] GameObject _researchPage;
+
+        /// <summary>연구 이름 (Codex/codex.research.name, {0} 주문 이름. 인스펙터에서만 연결)</summary>
+        [SerializeField] LocalizeStringEvent _researchTitle;
+
+        /// <summary>몇 번째 부분 (Codex/codex.research.part, {0} 번째·{1} 횟수. 인스펙터에서만 연결)</summary>
+        [SerializeField] LocalizeStringEvent _researchPart;
+
+        /// <summary>지금 읽을 부분 글 (Codex/codex.research.body, {0} 글. 인스펙터에서만 연결)</summary>
+        [SerializeField] LocalizeStringEvent _researchBody;
+
+        /// <summary>상태 줄 (따라 그리기 안내·정문 뒤·읽기만·익힘. 인스펙터에서만 연결)</summary>
+        [SerializeField] LocalizeStringEvent _researchStatus;
+
+        /// <summary>따라 그리기 버튼 (오늘 아직 공부 안 했고 룬이 다 있을 때만 켬. 인스펙터에서만 연결)</summary>
+        [SerializeField] Button _researchTrace;
+
         /// <summary>코덱스 입력</summary>
         public CanvasGroup Group => _group;
 
@@ -198,5 +219,26 @@ namespace Mage
 
         /// <summary>그리기 칸</summary>
         public SpellDrawController Draw => _draw;
+
+        /// <summary>연구 탭 버튼</summary>
+        public Button ResearchTab => _researchTab;
+
+        /// <summary>연구 읽기 장</summary>
+        public GameObject ResearchPage => _researchPage;
+
+        /// <summary>연구 이름</summary>
+        public LocalizeStringEvent ResearchTitle => _researchTitle;
+
+        /// <summary>몇 번째 부분</summary>
+        public LocalizeStringEvent ResearchPart => _researchPart;
+
+        /// <summary>지금 읽을 부분 글</summary>
+        public LocalizeStringEvent ResearchBody => _researchBody;
+
+        /// <summary>상태 줄</summary>
+        public LocalizeStringEvent ResearchStatus => _researchStatus;
+
+        /// <summary>따라 그리기 버튼</summary>
+        public Button ResearchTrace => _researchTrace;
     }
 }

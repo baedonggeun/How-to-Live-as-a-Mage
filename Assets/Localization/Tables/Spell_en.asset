@@ -90,6 +90,39 @@ MonoBehaviour:
     m_Localized: (Test) A shield held on a scroll.
     m_Metadata:
       m_Items: []
+  - m_Id: 3899437680852992
+    m_Localized: Flame Shot is made of two runes, fire and line. Draw a triangle,
+      then run a straight line down from its point to make an arrow. The fire rune
+      makes the flame and the line rune sends it forward. The two parts must connect,
+      so start the line at the triangle's point. The flame flies off and bursts on
+      the first thing it hits. It is the first attack spell most mages learn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3899437697630208
+    m_Localized: Fireball layers three runes into one drawing. First, the fire rune
+      turns mana into flame. Fresh flame scatters quickly. Wrap it in the condense
+      rune's circle to press it into a single point. Draw the line rune through the
+      condensed flame to give it a direction. The line must break out of the circle.
+      When the three parts join into one drawing, the fireball flies and bursts where
+      it lands. The blast burns the enemies around it too.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3899437697630209
+    m_Localized: (Test) Water Shot is made of two runes, water and line. The water
+      rune forms a mass of water and the line rune sends it forward. The two parts
+      must join into one drawing or the water scatters. Water is slower than fire
+      but heavier. Whatever it hits is pushed back. Use it to keep approaching enemies
+      away.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3899437697630210
+    m_Localized: (Test) Shield is made of two runes, condense and wall. Draw a bar
+      across a circle. The condense rune presses mana together and the wall rune
+      raises it in front of you. The circle and the bar must join into one drawing
+      for the barrier to stand. While it stands, you take less damage. Once raised,
+      it needs a moment before you can raise it again.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

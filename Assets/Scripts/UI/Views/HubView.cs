@@ -64,11 +64,29 @@ namespace Mage
         /// <summary>숲에서 죽어 깨어나는 곳 (여관 방 침대 옆, 방 문을 봄. 인스펙터에서만 연결)</summary>
         [SerializeField] Transform _bedPoint;
 
-        /// <summary>의뢰를 받고 한 번 나간 뒤 목표 (숲 외곽의 고블린 소탕. 인스펙터에서만 연결)</summary>
-        [SerializeField] ObjectiveSO _forestObjective;
-
         /// <summary>스태미나 막대 (Canvas/Hud/Stamina. 인스펙터에서만 연결)</summary>
         [SerializeField] StaminaUIBinder _stamina;
+
+        /// <summary>날짜 글자 (Hub/hub.date, {0} 날짜·{1} 주. Canvas/Hud/DateText. 인스펙터에서만 연결)</summary>
+        [SerializeField] LocalizeStringEvent _dateText;
+
+        /// <summary>보고 목표 (길드 접수원에게 보고. 인스펙터에서만 연결)</summary>
+        [SerializeField] ObjectiveSO _reportObjective;
+
+        /// <summary>침대에서 자는 연출 (Canvas/Sleep. 인스펙터에서만 연결)</summary>
+        [SerializeField] SleepSequence _sleep;
+
+        /// <summary>잠 깬 날짜 글 (Hub/hub.sleep.day, {0} 날짜. 인스펙터에서만 연결)</summary>
+        [SerializeField] LocalizeStringEvent _sleepDay;
+
+        /// <summary>잠 깬 주 글 (Hub/hub.sleep.week, {0} 주. 인스펙터에서만 연결)</summary>
+        [SerializeField] LocalizeStringEvent _sleepWeek;
+
+        /// <summary>새 주 알림 줄 (Hub/hub.sleep.new_week, 새 주일 때만 켬. 인스펙터에서만 연결)</summary>
+        [SerializeField] GameObject _sleepNewWeek;
+
+        /// <summary>방값 끝 알림 줄 (Hub/hub.sleep.rent_ended, 그날 방값이 끝났을 때만 켬. 인스펙터에서만 연결)</summary>
+        [SerializeField] GameObject _sleepRentEnded;
 
         /// <summary>파티 수 글자</summary>
         public LocalizeStringEvent PartyText => _partyText;
@@ -127,10 +145,28 @@ namespace Mage
         /// <summary>숲에서 죽어 깨어나는 곳</summary>
         public Transform BedPoint => _bedPoint;
 
-        /// <summary>의뢰를 받고 한 번 나간 뒤 목표</summary>
-        public ObjectiveSO ForestObjective => _forestObjective;
-
         /// <summary>스태미나 막대</summary>
         public StaminaUIBinder Stamina => _stamina;
+
+        /// <summary>날짜 글자</summary>
+        public LocalizeStringEvent DateText => _dateText;
+
+        /// <summary>보고 목표</summary>
+        public ObjectiveSO ReportObjective => _reportObjective;
+
+        /// <summary>침대에서 자는 연출</summary>
+        public SleepSequence Sleep => _sleep;
+
+        /// <summary>잠 깬 날짜 글</summary>
+        public LocalizeStringEvent SleepDay => _sleepDay;
+
+        /// <summary>잠 깬 주 글</summary>
+        public LocalizeStringEvent SleepWeek => _sleepWeek;
+
+        /// <summary>새 주 알림 줄</summary>
+        public GameObject SleepNewWeek => _sleepNewWeek;
+
+        /// <summary>방값 끝 알림 줄</summary>
+        public GameObject SleepRentEnded => _sleepRentEnded;
     }
 }

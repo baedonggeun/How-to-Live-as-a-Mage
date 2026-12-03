@@ -51,6 +51,9 @@ namespace Mage
         /// <summary>이번 진입에 리셋하는지 (만들 때 판 데이터로 정하고, 다 살리면 꺼짐)</summary>
         public bool IsResetting { get; private set; }
 
+        /// <summary>다음에 숲에 들어갈 때 리셋할지 (숲을 나갈 때 정해짐)</summary>
+        public bool IsPending => _data.Pending;
+
         /// <summary>연출이 끝나 시체가 다 일어남 (살린 적. 받는 쪽이 숲 적·소탕 대상으로 다시 받음)</summary>
         public event Action<IReadOnlyList<EnemyController>> Finished;
 

@@ -15,7 +15,7 @@ namespace Mage
         /// <summary>뺀 부분 번호 (오름차순. 생략이 없으면 빈 목록)</summary>
         public IReadOnlyList<int> Omit { get; }
 
-        /// <summary>주문의 룬을 다 익혔는지 (안 익혀도 비교는 함: 이유를 보여 주려고)</summary>
+        /// <summary>쓸 수 있는 주문인지 (룬을 다 익혔고 공부로 배웠는지. 아니어도 비교는 함: 이유를 보여 주려고)</summary>
         public bool Learned { get; }
 
         /// <summary>전체 비교용 정규화 점 구름 (CloudPoints개)</summary>

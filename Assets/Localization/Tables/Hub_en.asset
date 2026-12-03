@@ -111,7 +111,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 176296697692172
     m_Localized: Welcome to the guild. Tell me if you need mercenaries. Quests are
-      posted on that board.
+      on that board, and report to me when you're done.
     m_Metadata:
       m_Items: []
   - m_Id: 176296697692173
@@ -127,7 +127,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 176296697692176
-    m_Localized: Get a room ({0} gold)
+    m_Localized: "Get a room ({0} gold \xB7 {1} days)"
     m_Metadata:
       m_Items: []
   - m_Id: 176296697692177
@@ -208,6 +208,125 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1257463006003202
     m_Localized: You came to by the gate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376452100096
+    m_Localized: "Day {0} \xB7 Week {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376464683008
+    m_Localized: Bed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376464683009
+    m_Localized: Go to sleep? You'll wake up the next morning. (Room paid for {0}
+      more days)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376464683010
+    m_Localized: Your room's paid time is up. Pay the innkeeper again to sleep here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376464683011
+    m_Localized: Sleep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376464683012
+    m_Localized: Report on the quest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376464683013
+    m_Localized: '{0}: nice work. Here''s your reward: {1} gold and {2}. Study the
+      research at the desk in your room.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376464683014
+    m_Localized: '{0}: nice work. Here''s your reward: {1} gold.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376464683015
+    m_Localized: The job isn't done yet. You have {0} days left.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376464683016
+    m_Localized: '{0}: the deadline has passed. This quest is a failure.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376464683017
+    m_Localized: 'Quest changed: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376464683018
+    m_Localized: Glad you made it back. The stagecoach brought new people while you
+      were out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376464683019
+    m_Localized: Morning, Day {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376464683020
+    m_Localized: Week {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376464683021
+    m_Localized: The stagecoach brought new mercenaries and quests
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376464683022
+    m_Localized: Your room's paid time is up. Pay the innkeeper again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376464683023
+    m_Localized: Your quest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376464683024
+    m_Localized: No quest taken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376464683025
+    m_Localized: This week's quests
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376464683026
+    m_Localized: No more quests posted this week
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376464683027
+    m_Localized: "{0}-day trip \xB7 Due Day {1} \xB7 Reward: {2} gold \xB7 {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376464683028
+    m_Localized: 1 rune spell research
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376464683029
+    m_Localized: 1 multi-rune magic research
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376464683030
+    m_Localized: Switch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376464683031
+    m_Localized: Report first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376464683032
+    m_Localized: '{0} days left'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376464683033
+    m_Localized: "Job done \xB7 Report to the clerk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4709376464683034
+    m_Localized: "Past the deadline \xB7 Report to the clerk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4942787003449344
+    m_Localized: no research
     m_Metadata:
       m_Items: []
   references:

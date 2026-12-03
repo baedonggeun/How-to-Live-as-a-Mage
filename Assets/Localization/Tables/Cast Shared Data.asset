@@ -105,6 +105,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2778220139109941334
+  - m_Id: 4132811431378944
+    m_Key: cast.why.unstudied
+    m_Metadata:
+      m_Items:
+      - rid: 2247095088193470541
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -112,6 +117,11 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
+    - rid: 2247095088193470541
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uCDE8\uC18C \uC774\uC720: \uACF5\uBD80\uB85C \uBC30\uC6B0\uC9C0
+          \uC54A\uC740 \uB2E4\uC911 \uB8EC \uB9C8\uBC95. {0} \uB9C8\uBC95 \uC774\uB984"
     - rid: 2778220093525459026
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:

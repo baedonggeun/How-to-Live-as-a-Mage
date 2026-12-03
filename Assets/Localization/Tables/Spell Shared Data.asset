@@ -105,6 +105,26 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2778220093525459052
+  - m_Id: 3899437680852992
+    m_Key: spell.flame_shot.research
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100943
+  - m_Id: 3899437697630208
+    m_Key: spell.fireball.research
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100944
+  - m_Id: 3899437697630209
+    m_Key: spell.water_shot.research
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100945
+  - m_Id: 3899437697630210
+    m_Key: spell.shield.research
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100946
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -112,6 +132,22 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
+    - rid: 2247095073361100943
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC5F0\uAD6C \uAE00: \uD654\uC5FC \uD22C\uC0AC (\uC784\uC2DC)"
+    - rid: 2247095073361100944
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC5F0\uAD6C \uAE00: \uD654\uC5FC\uAD6C (\uC784\uC2DC)"
+    - rid: 2247095073361100945
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC5F0\uAD6C \uAE00: \uBB3C \uD22C\uC0AC (\uC2DC\uD5D8\uC6A9)"
+    - rid: 2247095073361100946
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC5F0\uAD6C \uAE00: \uBC29\uD638\uB9C9 (\uC2DC\uD5D8\uC6A9)"
     - rid: 2778220093525459025
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:

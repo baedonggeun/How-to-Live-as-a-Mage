@@ -14,3 +14,4 @@
 "menu.spells.kind.combat","주문 도감 종류","전투 주문","Combat spell","","","","","","","","","","",""
 "menu.spells.kind.scroll","주문 도감 종류","두루마리","Scroll","","","","","","","","","","",""
 "menu.journal.quest_left","임무 일지 의뢰 줄, 기간을 세는 중. {0} 의뢰 이름, {1} 남은 날","의뢰: {0} (남은 기간 {1}일)","Quest: {0} ({1} days left)","","","","","","","","","","",""
+"menu.journal.quest_late","임무 일지 의뢰 줄, 기간이 지남. {0} 의뢰 이름","의뢰: {0} (기간 지남 · 접수원에게 보고)","Quest: {0} (past the deadline · report to the clerk)","","","","","","","","","","",""

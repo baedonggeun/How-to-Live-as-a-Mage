@@ -159,8 +159,9 @@ namespace Mage
         /// <param name="learnedRuneIds">익힌 룬 id</param>
         /// <param name="collectedSpellIds">도감에 등록한 주문 id</param>
         /// <param name="omitLimit">생략 가능 수 (0이면 생략본 없음)</param>
+        /// <param name="studied">그 번호의 주문을 공부로 배웠는지 (안 배웠으면 룬을 다 익혔어도 못 씀. 없으면 null: 룬만 봄)</param>
         public static List<SpellCandidateEntry> BuildCandidates(IReadOnlyList<SpellShapeEntry> shapes, ICollection<string> learnedRuneIds,
-            ICollection<string> collectedSpellIds, int omitLimit)
+            ICollection<string> collectedSpellIds, int omitLimit, Func<int, bool> studied = null)
         {
             if (shapes == null) throw new ArgumentNullException(nameof(shapes));
             if (learnedRuneIds == null) throw new ArgumentNullException(nameof(learnedRuneIds));
@@ -172,8 +173,8 @@ namespace Mage
                 // 이 주문 그림
                 SpellShapeEntry shape = shapes[s];
                 if (shape == null || shape.PartRuneIds.Count == 0) continue;
-                // 룬을 다 익혔는지
-                bool learned = true;
+                // 쓸 수 있는지 (공부로 배웠고 룬을 다 익혔는지)
+                bool learned = studied == null || studied(s);
                 foreach (string id in shape.PartRuneIds)
                     if (!learnedRuneIds.Contains(id))
                     {

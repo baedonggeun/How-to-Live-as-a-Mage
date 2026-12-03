@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Mage
 {
-    /// <summary>용병 파티 캡슐의 전초기지 쪽 (MonoBehaviour 아님. HubState가 만들고 이음): 파티 판 데이터를 받아 영입 후보를 처음 한 번 뽑고, 후보 영입(자리가 있을 때)·파티원 내보내기를 맡음. 목록은 복사본으로만 내줌</summary>
+    /// <summary>용병 파티 캡슐의 전초기지 쪽 (MonoBehaviour 아님. HubState가 만들고 이음): 파티 판 데이터를 받아 영입 후보를 주마다 새로 뽑고(앞 후보는 떠남, 여러 주가 지나도 한 번), 후보 영입(자리가 있을 때)·파티원 내보내기를 맡음. 목록은 복사본으로만 내줌</summary>
     public sealed class RecruitService
     {
         /// <summary>파티에 넣을 수 있는 용병 수 (플레이어 + 2명). 첫 출발에도 이만큼 필요</summary>
@@ -29,14 +29,17 @@ namespace Mage
         }
         #endregion
 
-        #region EnsureCandidates - 아직 안 뽑았으면 직업 목록으로 영입 후보를 뽑음 (처음 한 번)
+        #region RefreshWeek - 그 주 후보를 아직 안 뽑았으면 앞 후보를 비우고 직업 목록으로 새로 뽑음. 새로 뽑았으면 true
+        /// <param name="week">지금 주</param>
         /// <param name="jobs">직업 목록</param>
-        public void EnsureCandidates(IReadOnlyList<JobSO> jobs)
+        public bool RefreshWeek(int week, IReadOnlyList<JobSO> jobs)
         {
             if (jobs == null) throw new ArgumentNullException(nameof(jobs));
-            if (_data.CandidatesDrawn) return;
+            if (_data.CandidatesWeek >= week) return false;
+            _data.Candidates.Clear();
             _data.Candidates.AddRange(RecruitPool.Draw(jobs));
-            _data.CandidatesDrawn = true;
+            _data.CandidatesWeek = week;
+            return true;
         }
         #endregion
 

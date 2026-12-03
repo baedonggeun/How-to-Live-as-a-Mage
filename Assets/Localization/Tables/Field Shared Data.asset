@@ -155,6 +155,16 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2778220209598365773
+  - m_Id: 3451947168989184
+    m_Key: field.meal
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100891
+  - m_Id: 3451947181572096
+    m_Key: field.starve
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100892
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -162,6 +172,17 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
+    - rid: 2247095073361100891
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uD1A0\uC2A4\uD2B8: \uC232\uC5D0\uC11C \uD558\uB8E8\uAC00
+          \uC9C0\uB098 \uC2DD\uB7C9\uC744 \uBA39\uC74C. {0} \uB0A0\uC9DC, {1} \uBA39\uC740
+          \uC778\uBD84, {2} \uB0A8\uC740 \uC778\uBD84"
+    - rid: 2247095073361100892
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uD1A0\uC2A4\uD2B8: \uC2DD\uB7C9\uC774 \uBAA8\uC790\uB77C
+          \uAD76\uC74C. {0} \uB0A0\uC9DC, {1} \uBA39\uC740 \uC778\uBD84, {2} \uC778\uC6D0"
     - rid: 2778220126650499149
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:

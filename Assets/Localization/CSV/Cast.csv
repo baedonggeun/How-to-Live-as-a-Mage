@@ -17,3 +17,4 @@
 "cast.hint","그리기 칸 안내","F를 꾹 눌러 그리기. 누른 채 좌클릭으로 선을 긋고, F를 떼면 판정한다. Space는 바로 판정, 우클릭·Esc는 취소 (우클릭은 갈무리 시간이 걸린다)","Hold F to draw. While holding, left-click to draw lines; release F to judge. Space judges now; right-click or Esc cancels (right-click costs recovery time).","","","","","","","","","","",""
 "cast.recover","갈무리 중 (우클릭 취소 뒤). {0} 남은 초","갈무리 중 · {0}초","Recovering · {0}s","","","","","","","","","","",""
 "cast.result.fail","판정: 실패 (그림이 마법이 아님). {0} 이유","실패: {0}","Failed: {0}","","","","","","","","","","",""
+"cast.why.unstudied","취소 이유: 공부로 배우지 않은 다중 룬 마법. {0} 마법 이름","아직 공부로 배우지 않은 마법이다: {0}","You haven't learned this magic by studying yet: {0}","","","","","","","","","","",""

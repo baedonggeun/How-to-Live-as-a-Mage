@@ -31,6 +31,15 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
+  _research:
+    m_TableReference:
+      m_TableCollectionName: GUID:7ed42dcb59ba7984181f67d802ebf44a
+    m_TableEntryReference:
+      m_KeyId: 3899437697630209
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   _kind: 0
   _parts:
   - _rune: {fileID: 11400000, guid: 97d90fc78f274984f9bcdd5a5072ff58, type: 2}
@@ -72,6 +81,8 @@ MonoBehaviour:
   _area: 4
   _duration: 0
   _cooldown: 0
+  _successSound: {fileID: 0}
+  _effectPrefab: {fileID: 0}
   references:
     version: 2
     RefIds: []

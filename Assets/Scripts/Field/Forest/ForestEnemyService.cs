@@ -7,7 +7,7 @@ using Random = UnityEngine.Random;
 
 namespace Mage
 {
-    /// <summary>숲 적 캡슐 (MonoBehaviour 아님. FieldState가 만들고 이음): 숲 판 데이터·적 자리·적 프리팹·현장 규칙을 받아, 적 자리마다 수만큼 놓음(쓰러진 키는 쓰러진 곳에 시체, 아니면 자리 둘레에 살아 있는 적. 무리 번호는 자리 순서). 살아 있는 적·시체를 놓을 때와 적이 쓰러질 때 알리고, 쓰러진 곳을 판 데이터에 남김. 리셋으로 살아난 적을 다시 받으면 쓰러진 기록을 비움</summary>
+    /// <summary>숲 적 캡슐 (MonoBehaviour 아님. FieldState가 만들고 이음): 숲 판 데이터·적 자리·적 프리팹·현장 규칙을 받아, 적 자리마다 수만큼 놓음(쓰러진 키는 쓰러진 곳에 시체, 아니면 자리 둘레에 살아 있는 적. 무리 번호는 자리 순서). 살아 있는 적·시체를 놓을 때와 적이 쓰러질 때 알리고, 쓰러진 곳을 판 데이터에 남김. 리셋으로 살아난 적을 다시 받으면 쓰러진 기록을 비움. 하나도 안 남은 몬스터를 알려 줌</summary>
     public sealed partial class ForestEnemyService
     {
         /// <summary>적 키 형식 ({0} 자리 id, {1} 번호)</summary>
@@ -72,7 +72,7 @@ namespace Mage
                 for (int i = 0; i < point.Count; i++)
                 {
                     // 이 적 키
-                    string key = string.Format(CultureInfo.InvariantCulture, SpawnKeyFormat, point.Id, i);
+                    string key = KeyOf(point, i);
                     // 쓰러졌는지, 쓰러진 곳
                     bool dead = _data.Dead.TryGetValue(key, out Vector3 corpseAt);
                     // 놓은 적
@@ -114,6 +114,31 @@ namespace Mage
             _data.Dead[enemy.SpawnKey] = enemy.transform.position;
             EnemyDied?.Invoke(enemy);
         }
+        #endregion
+
+        #region WipedOut - 숲에 하나도 안 남은 몬스터 (그 몬스터가 나오는 적 자리가 다 쓰러짐)
+        public HashSet<MonsterSO> WipedOut()
+        {
+            // 숲에 나오는 몬스터 (살아 있는 건 아래에서 뺌)
+            var wiped = new HashSet<MonsterSO>();
+            // 하나라도 살아 있는 몬스터
+            var alive = new HashSet<MonsterSO>();
+            foreach (SpawnPointView point in _points)
+            {
+                if (point == null || point.Monster == null) continue;
+                wiped.Add(point.Monster);
+                for (int i = 0; i < point.Count; i++)
+                    if (!_data.Dead.ContainsKey(KeyOf(point, i))) alive.Add(point.Monster);
+            }
+            wiped.ExceptWith(alive);
+            return wiped;
+        }
+        #endregion
+
+        #region KeyOf - 적 자리의 그 번호 적 키
+        /// <param name="point">적 자리</param>
+        /// <param name="index">번호</param>
+        static string KeyOf(SpawnPointView point, int index) => string.Format(CultureInfo.InvariantCulture, SpawnKeyFormat, point.Id, index);
         #endregion
 
         #region SpawnPosition - 적 자리 둘레 흩어 놓는 반지름 안 아무 곳

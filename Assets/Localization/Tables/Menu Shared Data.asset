@@ -90,6 +90,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2778220139109941357
+  - m_Id: 4555197431578624
+    m_Key: menu.journal.quest_late
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100921
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -97,6 +102,11 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
+    - rid: 2247095073361100921
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC784\uBB34 \uC77C\uC9C0 \uC758\uB8B0 \uC904, \uAE30\uAC04\uC774
+          \uC9C0\uB0A8. {0} \uC758\uB8B0 \uC774\uB984"
     - rid: 2778220057739657294
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:

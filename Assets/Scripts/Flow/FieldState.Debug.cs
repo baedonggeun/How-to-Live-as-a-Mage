@@ -6,14 +6,11 @@ using UnityEngine.SceneManagement;
 
 namespace Mage
 {
-    /// <summary>숲 상태 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 디버그 패널(DebugWindow)에 붙일 곳(이 상태·현장 규칙·시계·캡슐)을 넘기고, 캡슐 여럿에 걸치는 조작(금화·무적·소탕 끝냄·숲 적 쓰러뜨린 수·죽기·나갔다 다시 들어오기·파티 옮기기(차원문 근처 포함)·의뢰 기한·숲 적 쓰러뜨리기)을 캡슐 진입점과 실제 경로(OnPlayerDied·MarkLeaving·MoveParty·피해)로 만듦</summary>
+    /// <summary>숲 상태 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 디버그 패널(DebugWindow)에 붙일 곳(이 상태·현장 규칙·시계·캡슐)을 넘기고, 캡슐 여럿에 걸치는 조작(금화·무적·식량·소탕 끝냄·숲 적 쓰러뜨린 수·죽기·나갔다 다시 들어오기·파티 옮기기(차원문 근처 포함)·의뢰 마감날·숲 적 쓰러뜨리기)을 캡슐 진입점과 실제 경로(OnPlayerDied·MarkLeaving·MoveParty·피해)로 만듦</summary>
     public sealed partial class FieldState
     {
         /// <summary>보스방 앞에서 보스까지 거리 (m)</summary>
         const float DebugBossFrontGap = 12f;
-
-        /// <summary>의뢰 기한까지 남길 판 시간 (초)</summary>
-        const float DebugDeadlineLead = 5f;
 
         /// <summary>'고블린 1마리만 남기고'에서 남길 소탕 대상 수</summary>
         const int DebugKeepTargets = 1;
@@ -66,6 +63,15 @@ namespace Mage
         {
             get => _view.PlayerUnit.DebugInvincible;
             set => _view.PlayerUnit.DebugInvincible = value;
+        }
+        #endregion
+
+        #region DebugRations - 원정 식량 (인분, 원정 캡슐. 0 이상. 하루가 지날 때 먹는 식량)
+        [DebugControl("숲", "식량 (인분)")]
+        int DebugRations
+        {
+            get => _expedition.Rations;
+            set => _expedition.DebugSetRations(value);
         }
         #endregion
 
@@ -174,14 +180,18 @@ namespace Mage
         }
         #endregion
 
-        #region DebugDeadlineStatus - 의뢰 기한까지 남은 판 시간 (의뢰 캡슐 기한 - 판 시각. 진행 중인 의뢰·기한이 없으면 -)
-        [DebugControl("의뢰", "의뢰 마감까지")]
+        #region DebugDeadlineStatus - 받은 의뢰의 마감날과 남은 날 (의뢰가 없으면 -, 지났으면 마감 지남)
+        [DebugControl("의뢰", "의뢰 마감")]
         string DebugDeadlineStatus
         {
             get
             {
-                if (!_quest.HasQuest || _quest.IsCleared || _quest.Deadline <= 0f) return "-";
-                return string.Format(CultureInfo.InvariantCulture, "{0:F0}초", Mathf.Max(0f, _quest.Deadline - Game.Run.Clock.PlaySeconds));
+                if (!_quest.HasQuest) return "-";
+                // 남은 날 (오늘도 셈)
+                int left = _quest.LastDay - Game.Run.Clock.Day + 1;
+                return left > 0
+                    ? string.Format(CultureInfo.InvariantCulture, "{0}일째까지 ({1}일 남음)", _quest.LastDay, left)
+                    : string.Format(CultureInfo.InvariantCulture, "{0}일째에 지남 (보고하면 실패)", _quest.LastDay);
             }
         }
         #endregion
@@ -199,12 +209,12 @@ namespace Mage
         }
         #endregion
 
-        #region DebugExpireSoon - 의뢰 캡슐에 기한 = 지금 판 시각 + 5초
-        [DebugControl("의뢰", "기간 5초 남기기")]
-        string DebugExpireSoon()
+        #region DebugQuestLate - 받은 의뢰의 마감날을 어제로 (숲에선 아무 일 없음, 보고하면 실패)
+        [DebugControl("의뢰", "마감 지나게")]
+        string DebugQuestLate()
         {
             if (DebugBusy) return "지금은 안 됨";
-            return _quest.DebugSetDeadline(Game.Run.Clock.PlaySeconds + DebugDeadlineLead) ? "의뢰 기한을 5초 뒤로" : "진행 중인 의뢰 없음 (없거나 이미 끝냄)";
+            return _quest.DebugSetLastDay(Game.Run.Clock.Day - 1) ? "마감날 = 어제 (임무 일지 '기간 지남', 보고하면 실패)" : "받은 의뢰 없음";
         }
         #endregion
 

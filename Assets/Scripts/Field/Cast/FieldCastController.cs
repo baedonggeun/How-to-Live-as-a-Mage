@@ -6,7 +6,7 @@ using UnityEngine.Localization.Tables;
 
 namespace Mage
 {
-    /// <summary>현장 시전 (숲): 그리기(F 꾹 → 양피지 → 선 → F 떼면 판정, 우클릭은 취소·갈무리)는 주문 그리기 패드(SpellDrawController)가 하고, 여기서는 패드 결과를 받아 처리함. 성공(성공 사운드) → 방호막은 바로, 나머지는 3초 조준(시점만, 좌클릭이나 3초 끝 발사, 우클릭은 취소·갈무리) → 효과(투사체·불벽·방호막, 효과 프리팹이 있으면 입힘). 실패(맞는 마법이 아님)는 실패 사운드·피격·체력·마나·스태미나 감소. 마나(초당 9 회복)·방호막 재사용, 만드는 룬 혼자 던지기, 생략 없이 처음 그린 다중 룬 마법 등록. 그리는 동안 이동·시점, 조준·갈무리 중 이동(갈무리는 시점·상호작용까지)을 막음. 처음엔 꺼져 있고 켜고 끄는 건 상태가 함. 판정·이름·등록은 받은 코덱스 캡슐이, 탄·벽은 SpellEffectService가 하고, 성공·실패는 CastAccepted·CastFailed로 알림 (소리·실패 벌칙은 상태가 함). 조작 잠금·상호작용 잠금·방호막 배율도 알림만 내고, 플레이어·몸·감지기는 상태가 바꿈</summary>
+    /// <summary>현장 시전 (숲): 그리기(F 꾹 → 양피지 → 선 → F 떼면 판정, 우클릭은 취소·갈무리)는 주문 그리기 패드(SpellDrawController)가 하고, 여기서는 패드 결과를 받아 처리함. 성공(성공 사운드) → 방호막은 바로, 나머지는 3초 조준(시점만, 좌클릭이나 3초 끝 발사, 우클릭은 취소·갈무리) → 효과(투사체·불벽·방호막, 효과 프리팹이 있으면 입힘). 실패(맞는 마법이 아님)는 실패 사운드·피격·체력·마나·스태미나 감소. 마나(초당 9 회복)·방호막 재사용, 만드는 룬 혼자 던지기. 그리는 동안 이동·시점, 조준·갈무리 중 이동(갈무리는 시점·상호작용까지)을 막음. 처음엔 꺼져 있고 켜고 끄는 건 상태가 함. 판정·이름·등록은 받은 코덱스 캡슐이, 탄·벽은 SpellEffectService가 하고, 성공·실패는 CastAccepted·CastFailed로 알림 (소리·실패 벌칙은 상태가 함). 조작 잠금·상호작용 잠금·방호막 배율도 알림만 내고, 플레이어·몸·감지기는 상태가 바꿈</summary>
     public sealed class FieldCastController : MonoBehaviour
     {
         /// <summary>발사 입력 액션 경로 (전역 액션, 왼쪽 버튼. 조준 중에만)</summary>
@@ -332,7 +332,7 @@ namespace Mage
         void PlaySuccess(FieldCastSpec cast) => CastAccepted?.Invoke(cast);
         #endregion
 
-        #region TryMakeCast - 판정한 그림으로 현장 값을 만듦. 두루마리·현장 효과 없는 주문·혼자 효과 없는 룬이면 알림 후 false. 다중 룬 마법을 생략 없이 그렸으면 등록
+        #region TryMakeCast - 판정한 그림으로 현장 값을 만듦. 두루마리·현장 효과 없는 주문·혼자 효과 없는 룬이면 알림 후 false
         /// <param name="spec">시전 판정</param>
         /// <param name="cast">만든 현장 값</param>
         bool TryMakeCast(SpellJudgeSpec spec, out FieldCastSpec cast)
@@ -353,7 +353,6 @@ namespace Mage
                     Note(ScrollKey);
                     return false;
                 }
-                _codex.TryRegister(spec);
                 if (spell.FieldEffect == SpellFieldEffect.None)
                 {
                     Note(NoEffectKey, name);

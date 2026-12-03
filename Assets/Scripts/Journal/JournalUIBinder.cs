@@ -4,14 +4,14 @@ using UnityEngine.Localization.Tables;
 
 namespace Mage
 {
-    /// <summary>임무 일지 탭 ← 상태가 넘긴 출처(지금 목표·받은 의뢰·의뢰 줄 날 수). 탭이 켜질 때마다 출처에서 받아 채움 (출처나 목표가 없으면 빈 글, 의뢰가 없으면 의뢰 줄 숨김)</summary>
+    /// <summary>임무 일지 탭 ← 상태가 넘긴 출처(지금 목표·받은 의뢰·의뢰 줄 날 수·기간 지남). 탭이 켜질 때마다 출처에서 받아 채움 (출처나 목표가 없으면 빈 글, 의뢰가 없으면 의뢰 줄 숨김)</summary>
     public sealed class JournalUIBinder : MonoBehaviour
     {
-        /// <summary>의뢰 줄 키 ({0} 의뢰 이름, {1} 의뢰 기간 일)</summary>
-        const string QuestKey = "menu.journal.quest";
-
-        /// <summary>의뢰 줄 키, 기간을 세는 중 ({0} 의뢰 이름, {1} 남은 날)</summary>
+        /// <summary>의뢰 줄 키 ({0} 의뢰 이름, {1} 남은 날)</summary>
         const string QuestLeftKey = "menu.journal.quest_left";
+
+        /// <summary>의뢰 줄 키, 기간이 지남 ({0} 의뢰 이름)</summary>
+        const string QuestLateKey = "menu.journal.quest_late";
 
         /// <summary>메뉴 창 문구 테이블</summary>
         static readonly TableReference MenuTable = "Menu";
@@ -46,7 +46,7 @@ namespace Mage
             _view.QuestText.gameObject.SetActive(quest != null);
             if (quest != null)
             {
-                _view.QuestText.StringReference.SetReference(MenuTable, spec.Counting ? QuestLeftKey : QuestKey);
+                _view.QuestText.StringReference.SetReference(MenuTable, spec.Late ? QuestLateKey : QuestLeftKey);
                 _view.QuestText.StringReference.Arguments = new object[] { quest.Title.GetLocalizedString(), spec.Days };
                 _view.QuestText.RefreshString();
             }

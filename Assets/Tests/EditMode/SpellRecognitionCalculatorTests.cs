@@ -205,6 +205,20 @@ namespace Mage.Tests
         }
         #endregion
 
+        #region UnstudiedSpellIsCanceled - 룬을 다 익혔어도 공부로 안 배운 화염구를 그리면 미습득 (빠진 룬 없음), 배웠으면 시전. 룬 주문은 그대로 시전
+        [Test]
+        public void UnstudiedSpellIsCanceled()
+        {
+            // 판정 결과 (주문 그림은 하나도 안 배움, 룬 그림만 됨)
+            SpellJudgeSpec spec = Judge(Draw("fireball"), runes: true, studied: index => index >= Shapes.Length);
+            Assert.That(spec.Reason, Is.EqualTo(SpellJudgeReason.Unlearned));
+            Assert.That(spec.Candidate.Shape.Id, Is.EqualTo("fireball"));
+            Assert.That(spec.MissingRuneIds, Is.Empty);
+            Assert.That(CastId(Judge(Draw("fireball"), runes: true, studied: index => true)), Is.EqualTo("fireball"));
+            Assert.That(CastId(Judge(Without("flame_shot", Line), runes: true, studied: index => index >= Shapes.Length)), Is.EqualTo(Fire));
+        }
+        #endregion
+
         #region OmissionNeedsCollectedSpell - 생략은 도감에 등록한 주문만: 미등록이면 부분 부족, 등록했으면 화염구 (직선 생략)
         [Test]
         public void OmissionNeedsCollectedSpell()
@@ -267,19 +281,21 @@ namespace Mage.Tests
         static IEnumerable<string> RuneIds() => RuneShapes.Select(shape => shape.Id);
         #endregion
 
-        #region Judge - 기본 기준으로 판정 (익힌 룬 기본 전부, 등록 기본 없음, 생략 기본 0, 룬 그림 기본 뺌)
+        #region Judge - 기본 기준으로 판정 (익힌 룬 기본 전부, 등록 기본 없음, 생략 기본 0, 룬 그림 기본 뺌, 공부 기본 안 봄)
         /// <param name="strokes">그린 획</param>
         /// <param name="learned">익힌 룬 id</param>
         /// <param name="collected">도감에 등록한 주문 id</param>
         /// <param name="omit">생략 가능 수</param>
         /// <param name="runes">룬 그림도 비교할지 (코덱스처럼 주문 그림 뒤에 룬 그림)</param>
-        static SpellJudgeSpec Judge(List<Vector2[]> strokes, IEnumerable<string> learned = null, IEnumerable<string> collected = null, int omit = 0, bool runes = false)
+        /// <param name="studied">그 번호의 주문을 공부로 배웠는지 (null이면 룬만 봄)</param>
+        static SpellJudgeSpec Judge(List<Vector2[]> strokes, IEnumerable<string> learned = null, IEnumerable<string> collected = null, int omit = 0, bool runes = false,
+            Func<int, bool> studied = null)
         {
             // 익힌 룬, 등록한 주문
             var learnedSet = new HashSet<string>(learned ?? AllRunes);
             var collectedSet = new HashSet<string>(collected ?? Enumerable.Empty<string>());
             // 비교 그림
-            List<SpellCandidateEntry> candidates = SpellRecognitionCalculator.BuildCandidates(runes ? Shapes.Concat(RuneShapes).ToArray() : Shapes, learnedSet, collectedSet, omit);
+            List<SpellCandidateEntry> candidates = SpellRecognitionCalculator.BuildCandidates(runes ? Shapes.Concat(RuneShapes).ToArray() : Shapes, learnedSet, collectedSet, omit, studied);
             return SpellRecognitionCalculator.Judge(strokes, candidates, learnedSet, SpellRecognitionCalculator.DefaultPartMin, SpellRecognitionCalculator.DefaultAllMin);
         }
         #endregion

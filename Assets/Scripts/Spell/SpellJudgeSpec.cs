@@ -24,7 +24,7 @@ namespace Mage
         /// <summary>부분 일치율·남는 선이 모자람 (덜 그림)</summary>
         Parts,
 
-        /// <summary>습득하지 않은 룬이 든 주문</summary>
+        /// <summary>습득하지 않은 룬이 든 주문, 또는 공부로 배우지 않은 다중 룬 마법 (MissingRuneIds가 빔)</summary>
         Unlearned,
 
         /// <summary>같은 그림인 주문이 둘 이상</summary>

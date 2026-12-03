@@ -35,8 +35,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 58137935875
-    m_Localized: Practice drawing what you know. Completing a multi-rune magic in
-      full for the first time adds it to your codex.
+    m_Localized: Practice drawing what you know. New spells are learned by studying
+      research.
     m_Metadata:
       m_Items: []
   - m_Id: 58137935876
@@ -99,6 +99,66 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 32850745917442
     m_Localized: No multi-rune magic registered yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3899408379445248
+    m_Localized: Research
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3899408421388288
+    m_Localized: Read and study the research you have. You can trace and learn one
+      part a day.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3899408421388289
+    m_Localized: '{0} Research'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3899408421388290
+    m_Localized: "{0} \xB7 {1}/{2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3899408421388291
+    m_Localized: Part {0} of {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3899408421388292
+    m_Localized: '{0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3899408421388293
+    m_Localized: When you've read it, pass the tracing to learn this part.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3899408421388294
+    m_Localized: You've finished studying for today. You can study again once a day
+      has passed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3899408421388295
+    m_Localized: You need to know the {0} rune to learn this. For now you can only
+      read it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3899408421388296
+    m_Localized: Learned part {0} ({0}/{1}). Study again once a day has passed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3899408421388297
+    m_Localized: Trace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3899408421388298
+    m_Localized: "{0} \xB7 Tracing"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3899408421388299
+    m_Localized: You have no research. Finish a quest and report to the guild clerk
+      to get some.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3899408421388300
+    m_Localized: 'Research complete: {0}. Added to your codex.'
     m_Metadata:
       m_Items: []
   references:

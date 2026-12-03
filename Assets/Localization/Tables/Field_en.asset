@@ -132,6 +132,14 @@ MonoBehaviour:
     m_Localized: Found a portal (Region {0})
     m_Metadata:
       m_Items: []
+  - m_Id: 3451947168989184
+    m_Localized: 'Day {0}: ate {1} rations ({2} left)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3451947181572096
+    m_Localized: 'Day {0}: not enough food, the party went hungry ({1}/{2} rations)'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

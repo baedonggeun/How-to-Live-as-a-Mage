@@ -54,6 +54,9 @@ namespace Mage
         /// <summary>주문 설명 (Spell 테이블 spell.{id}.desc)</summary>
         [SerializeField] LocalizedString _description;
 
+        /// <summary>연구 글 (Spell 테이블 spell.{id}.research. '{주문 이름} 연구'를 공부할 때 문장 끝에서 나눠 읽음. 비면 보상 연구로 안 나옴)</summary>
+        [SerializeField] LocalizedString _research;
+
         /// <summary>전투 주문인지 두루마리인지</summary>
         [SerializeField] SpellKind _kind;
 
@@ -95,6 +98,9 @@ namespace Mage
 
         /// <summary>주문 설명</summary>
         public LocalizedString Description => _description;
+
+        /// <summary>연구 글 (비었으면 IsEmpty)</summary>
+        public LocalizedString Research => _research;
 
         /// <summary>전투 주문인지 두루마리인지</summary>
         public SpellKind Kind => _kind;

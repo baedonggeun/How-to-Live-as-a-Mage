@@ -6,7 +6,7 @@ using UnityEngine.Localization.Tables;
 
 namespace Mage
 {
-    /// <summary>숲. 전초기지를 둘러싼 원형 3지역 회색 숲에 마법사·용병·적(쓰러뜨린 적은 쓰러진 자리에 시체), 지역마다 차원문(24m 안에 가면 발견), 1지역 고블린 던전(지하, 보스)을 두고 현장 시전·안개 지도·시계·12시 안내(전투 중엔 숨김)를 켬. 숲이 70% 넘게 빈 채 나갔으면 들어올 때 가장 가까운 차원문의 리셋 연출 뒤 시체가 일어남. 숲 가운데 전초기지 정문에서 F로 귀환, 소탕 대상을 다 쓰러뜨리면 의뢰 목표 달성, 기간이 지나면 의뢰 실패. 죽으면 금화를 떨구고 덮개 밑에서 용병 도망을 빠르게 돌린 뒤 여관 방 침대(방이 없으면 정문)에서 부활. 숲 적·의뢰·용병·던전·숲 리셋·차원문·떨어진 금화·임무 일지·코덱스는 캡슐이 맡고, 여기선 캡슐을 만들어 이음 (토스트·금화·목표·튜토리얼·화면 전환·시전 소리·벌칙·조작 잠금)</summary>
+    /// <summary>숲. 전초기지를 둘러싼 원형 3지역 회색 숲에 마법사·용병·적(쓰러뜨린 적은 쓰러진 자리에 시체), 지역마다 차원문(24m 안에 가면 발견), 1지역 고블린 던전(지하, 보스)을 두고 현장 시전·안개 지도·시계·12시 안내(전투 중엔 숨김)를 켬. 숲이 70% 넘게 빈 채 나갔으면 들어올 때 가장 가까운 차원문의 리셋 연출 뒤 시체가 일어남. 숲 가운데 전초기지 정문에서 F로 귀환, 소탕 대상을 다 쓰러뜨리면 의뢰 목표 달성 (기간은 접수원 보고 때 따짐). 하루가 지날 때마다 원정 식량을 인원만큼 먹고 모자라면 굶음. 죽으면 금화를 떨구고 덮개 밑에서 용병 도망을 빠르게 돌린 뒤 여관 방 침대(방값 기간이 아니면 정문)에서 부활. 숲 적·의뢰·원정·용병·던전·숲 리셋·차원문·떨어진 금화·임무 일지·코덱스는 캡슐이 맡고, 여기선 캡슐을 만들어 이음 (토스트·금화·목표·튜토리얼·화면 전환·시전 소리·벌칙·조작 잠금)</summary>
     public sealed partial class FieldState : FlowStateBase
     {
         /// <summary>이 상태의 씬 이름 (지역이 늘면 의뢰 데이터에서 받음)</summary>
@@ -60,9 +60,6 @@ namespace Mage
         /// <summary>동료를 잃었을 때 토스트 키 ({0} 이름)</summary>
         const string MercenaryLostKey = "field.mercenary_lost";
 
-        /// <summary>의뢰 기간이 지났을 때 토스트 키 ({0} 의뢰 이름)</summary>
-        const string QuestExpiredKey = "field.quest_expired";
-
         /// <summary>보관함에서 금화를 챙겼을 때 토스트 키 ({0} 금화)</summary>
         const string StashTakenKey = "field.stash_taken";
 
@@ -72,23 +69,23 @@ namespace Mage
         /// <summary>차원문을 발견했을 때 토스트 키 ({0} 지역 번호)</summary>
         const string PortalFoundKey = "field.portal_found";
 
+        /// <summary>하루가 지나 식량을 먹었을 때 토스트 키 ({0} 날짜, {1} 먹은 인분, {2} 남은 인분)</summary>
+        const string MealKey = "field.meal";
+
+        /// <summary>식량이 모자라 굶었을 때 토스트 키 ({0} 날짜, {1} 먹은 인분, {2} 인원)</summary>
+        const string StarveKey = "field.starve";
+
         /// <summary>던전 보스를 쓰러뜨렸을 때 토스트 키</summary>
         const string DungeonClearedKey = "field.dungeon_cleared";
 
         /// <summary>목표가 바뀌었을 때 토스트 키 ({0} 목표 이름, Menu 테이블)</summary>
         const string ObjectiveUpdatedKey = "menu.journal.updated";
 
-        /// <summary>마법 등록 토스트 키 ({0} 마법 이름, Codex 테이블)</summary>
-        const string SpellRegisteredKey = "codex.toast.registered";
-
         /// <summary>숲 문구 테이블</summary>
         static readonly TableReference Table = "Field";
 
         /// <summary>메뉴 창 문구 테이블</summary>
         static readonly TableReference MenuTable = "Menu";
-
-        /// <summary>코덱스 문구 테이블 (마법 등록 토스트)</summary>
-        static readonly TableReference CodexTable = "Codex";
 
         /// <summary>이 상태의 씬 이름 (빌드 목록과 같음)</summary>
         public override string SceneName => Scene;
@@ -135,6 +132,9 @@ namespace Mage
         /// <summary>임무 일지 캡슐 (지금 목표)</summary>
         JournalService _journal;
 
+        /// <summary>원정 캡슐 (식량, 하루마다 먹음)</summary>
+        ExpeditionService _expedition;
+
         /// <summary>지도 탭 입력 (Exit에서 구독 해제)</summary>
         InputAction _map;
 
@@ -150,7 +150,7 @@ namespace Mage
         /// <summary>들어올 때 목표가 바뀌었는지 (Reveal에서 알림)</summary>
         bool _objectiveChanged;
 
-        #region OnSceneReady - 현장 규칙(보관 장소 = 던전 입구 밖)·숲 지역·안개 지도(둥근 숲 안만 진행도)와 캡슐(의뢰·임무 일지·숲 리셋·차원문·숲 적·용병·던전·떨어진 금화·코덱스)을 만들어 잇고(숲 적 → 의뢰 소탕 대상·리셋 시체, 차원문 발견 → 토스트, 몬스터가 보관한 금화 → 던전, 코덱스 등록 → 토스트, 시전 성공·실패 → 소리·벌칙, 시전 조작 잠금·방호막 → 플레이어·몸·감지기, 메뉴 임무 일지·주문 도감·지도에 출처), 차원문을 놓고, 마법사를 입구에, 용병·숲 적·던전·떨어진 금화를 놓고, 시전·안개·시계·HUD·지도(발견한 차원문 포함)를 연결, 목표를 정함 (덮개 밑)
+        #region OnSceneReady - 현장 규칙(보관 장소 = 던전 입구 밖)·숲 지역·안개 지도(둥근 숲 안만 진행도)와 캡슐(의뢰·임무 일지·원정·숲 리셋·차원문·숲 적·용병·던전·떨어진 금화·코덱스)을 만들어 잇고(숲 적 → 의뢰 소탕 대상·리셋 시체, 차원문 발견 → 토스트, 몬스터가 보관한 금화 → 던전, 시전 성공·실패 → 소리·벌칙, 시전 조작 잠금·방호막 → 플레이어·몸·감지기, 메뉴 임무 일지·주문 도감·지도에 출처), 차원문을 놓고, 마법사를 입구에, 용병·숲 적·던전·떨어진 금화를 놓고, 시전·안개·시계·HUD·지도(발견한 차원문 포함)를 연결, 목표를 정함 (덮개 밑)
         protected override void OnSceneReady()
         {
             _view = FindView<FieldView>();
@@ -163,8 +163,8 @@ namespace Mage
             _fog = new FogMapService(_view.MapArea, run.Fog, regions.OuterRadius);
             _quest = new FieldQuestService(run.Quest);
             _quest.Cleared += OnQuestCleared;
-            _quest.Expired += OnQuestExpired;
             _journal = new JournalService(run.Journal);
+            _expedition = new ExpeditionService(run.Expedition);
             _reset = new ForestResetService(run.ForestReset, _view.ResetSequence, _service, regions, _view.Entry.position);
             _reset.Finished += OnResetFinished;
             _portals = new PortalService(run.Portal, _view.Portals, regions, _view.Entry.position);
@@ -187,7 +187,6 @@ namespace Mage
             _dungeon.Spawn();
             _loot.Spawn();
             _codex = new CodexService(run.Codex, DataManager.Instance.Spells, DataManager.Instance.Runes);
-            _codex.Registered += OnSpellRegistered;
             _view.Cast.Init(_codex, _service, _view.PlayerUnit);
             _view.Cast.CastAccepted += OnCastAccepted;
             _view.Cast.CastFailed += OnCastFailed;
@@ -207,7 +206,7 @@ namespace Mage
         }
         #endregion
 
-        #region Reveal - 커서 잠금, 지점·죽음·전투 상황 구독, 시계 → 의뢰 기한, M 구독, 차원문 발견 확인 시작. 리셋이면 조작·HUD를 끄고 마법사에서 가장 가까운 차원문으로 연출 → 끝나면 OnResetFinished, 아니면 바로 조작 시작 (로딩창을 넘길 때 누른 키는 구독 전이라 안 들어감)
+        #region Reveal - 커서 잠금, 지점·죽음·전투 상황 구독, 시계 하루 → 식량, M 구독, 차원문 발견 확인 시작. 리셋이면 조작·HUD를 끄고 마법사에서 가장 가까운 차원문으로 연출 → 끝나면 OnResetFinished, 아니면 바로 조작 시작 (로딩창을 넘길 때 누른 키는 구독 전이라 안 들어감)
         public override void Reveal()
         {
             if (_view == null) return;
@@ -216,7 +215,7 @@ namespace Mage
             _view.Detector.Interacted += OnInteracted;
             _view.PlayerUnit.Died += OnPlayerDied;
             _service.CombatChanged += OnCombatChanged;
-            _view.Clock.Ticked += _quest.Tick;
+            _view.Clock.DayPassed += OnDayPassed;
             _map = InputSystem.actions.FindAction(MapActionPath);
             if (_map != null) _map.performed += OnMapPressed;
             else Debug.LogError($"[Field] {MapActionPath} 액션 없음. 지도 튜토리얼을 못 배움");
@@ -260,7 +259,7 @@ namespace Mage
                 _view.Detector.TargetChanged -= OnTargetChanged;
                 _view.Detector.Interacted -= OnInteracted;
                 _view.PlayerUnit.Died -= OnPlayerDied;
-                if (_quest != null) _view.Clock.Ticked -= _quest.Tick;
+                _view.Clock.DayPassed -= OnDayPassed;
                 _view.HudCanvas.enabled = true;
                 SetControl(false);
                 _view.HudBinder.Unbind();
@@ -282,11 +281,7 @@ namespace Mage
         #region Unwire - OnSceneReady에서 이은 캡슐 연결을 끊음 (안 만든 캡슐은 건너뜀)
         void Unwire()
         {
-            if (_quest != null)
-            {
-                _quest.Cleared -= OnQuestCleared;
-                _quest.Expired -= OnQuestExpired;
-            }
+            if (_quest != null) _quest.Cleared -= OnQuestCleared;
             if (_reset != null) _reset.Finished -= OnResetFinished;
             if (_portals != null) _portals.Found -= OnPortalFound;
             if (_forest != null)
@@ -304,7 +299,6 @@ namespace Mage
                 _dungeon.Cleared -= OnDungeonCleared;
                 if (_service != null) _service.LootStored -= _dungeon.AddStash;
             }
-            if (_codex != null) _codex.Registered -= OnSpellRegistered;
             if (_view != null)
             {
                 _view.Cast.CastAccepted -= OnCastAccepted;
@@ -386,7 +380,7 @@ namespace Mage
         }
         #endregion
 
-        #region OnQuestCleared - 소탕 대상을 다 쓰러뜨림 (의뢰 캡슐이 끝냄 표시): 목표를 '숲 입구로 돌아가기'로, 토스트
+        #region OnQuestCleared - 소탕 대상을 다 쓰러뜨림 (의뢰 캡슐이 끝냄 표시): 목표를 '정문으로 돌아가기'로, 토스트
         /// <param name="quest">끝낸 의뢰</param>
         void OnQuestCleared(QuestSO quest)
         {
@@ -395,20 +389,20 @@ namespace Mage
         }
         #endregion
 
-        #region UpdateObjective - 받은 의뢰가 없으면 없음, 목표를 안 끝냈으면 소탕, 끝냈으면 돌아가기. 임무 일지 캡슐에 넣고, 바뀌었으면 (notify면) 알림. 바뀌었으면 true
+        #region UpdateObjective - 받은 의뢰가 없으면 없음, 목표를 안 끝냈으면 그 의뢰의 소탕 목표, 끝냈으면 돌아가기. 임무 일지 캡슐에 넣고, 바뀌었으면 (notify면) 알림. 바뀌었으면 true
         /// <param name="notify">바뀌면 "임무 일지 갱신" 토스트를 띄울지</param>
         bool UpdateObjective(bool notify)
         {
             // 정한 목표
-            ObjectiveSO next = !_quest.HasQuest ? null : _quest.IsCleared ? _view.ReturnObjective : _view.ClearObjective;
+            ObjectiveSO next = !_quest.HasQuest ? null : _quest.IsCleared ? _view.ReturnObjective : _quest.Current.Objective;
             if (!_journal.Set(next)) return false;
             if (notify) NotifyObjective();
             return true;
         }
         #endregion
 
-        #region JournalNow - 메뉴 임무 일지 탭에 보일 것: 임무 일지 캡슐의 목표, 의뢰 캡슐의 받은 의뢰·기한, 판 시각 (탭이 열릴 때마다 부름)
-        JournalSpec JournalNow() => new(_journal.Current, _quest.Current, _quest.Deadline, Game.Run.Clock.PlaySeconds);
+        #region JournalNow - 메뉴 임무 일지 탭에 보일 것: 임무 일지 캡슐의 목표, 의뢰 캡슐의 받은 의뢰·마감날, 오늘 (탭이 열릴 때마다 부름)
+        JournalSpec JournalNow() => new(_journal.Current, _quest.Current, _quest.LastDay, Game.Run.Clock.Day);
         #endregion
 
         #region NotifyObjective - 지금 목표가 있으면 "임무 일지 갱신: 이름" 토스트
@@ -606,11 +600,6 @@ namespace Mage
         }
         #endregion
 
-        #region OnSpellRegistered - 다중 룬 마법을 새로 등록함 (코덱스 캡슐 알림): 토스트
-        /// <param name="spell">등록한 마법</param>
-        void OnSpellRegistered(SpellSO spell) => UIManager.Instance.ShowToast(CodexTable, SpellRegisteredKey, spell.Name.GetLocalizedString());
-        #endregion
-
         #region MoveParty - 화면이 덮인 사이 마법사·살아 있는 용병을 그 자리로 옮기고, 다 걷히면 조작을 돌려줌 (던전 드나들기)
         /// <param name="point">옮길 자리</param>
         void MoveParty(Transform point)
@@ -646,20 +635,26 @@ namespace Mage
         }
         #endregion
 
-        #region MarkLeaving - 숲을 나갈 때(입구 귀환·죽음): 리셋 캡슐에 숲 적 자리 대비 쓰러뜨린 수를 넘기고(70% 이상이면 다음에 리셋), 던전 캡슐에 알림(클리어했으면 새 던전·보관 금화는 사라짐)
+        #region MarkLeaving - 숲을 나갈 때(입구 귀환·죽음): 리셋 캡슐에 숲 적 자리 대비 쓰러뜨린 수를 넘기고(70% 이상이면 다음에 리셋), 던전 캡슐에 알림(클리어했으면 새 던전·보관 금화는 사라짐), 의뢰 캡슐에 하나도 안 남은 몬스터를 넘김(다음에 리셋될 차례면 없음. 게시판이 그 의뢰를 안 붙임)
         void MarkLeaving()
         {
             _reset.MarkLeaving(_forest.DeadCount, _forest.Total);
             _dungeon.MarkLeaving();
+            _quest.SetWiped(_reset.IsPending ? null : _forest.WipedOut());
         }
         #endregion
 
-        #region OnQuestExpired - 받은 의뢰의 기간이 지남 (의뢰 캡슐이 의뢰를 비움, 게시판에 다시 붙음): 목표 정리, 토스트
-        /// <param name="quest">실패한 의뢰</param>
-        void OnQuestExpired(QuestSO quest)
+        #region OnDayPassed - 숲에서 하루가 지남 (시계 알림): 원정 캡슐이 마법사 + 살아 있는 용병만큼 먹음. 다 먹었으면 남은 식량, 모자라면 굶었다 토스트 (굶주림 벌칙은 아직 없음). 죽어서 가는 중엔 안 먹음
+        /// <param name="day">새 날짜</param>
+        void OnDayPassed(int day)
         {
-            UpdateObjective(false);
-            UIManager.Instance.ShowToast(Table, QuestExpiredKey, quest.Title.GetLocalizedString());
+            if (_dying || _view == null) return;
+            // 먹을 인원
+            int people = 1 + _party.MemberCount;
+            // 먹은 인분
+            int eaten = _expedition.Eat(people);
+            if (eaten < people) UIManager.Instance.ShowToast(Table, StarveKey, day, eaten, people);
+            else UIManager.Instance.ShowToast(Table, MealKey, day, eaten, _expedition.Rations);
         }
         #endregion
     }

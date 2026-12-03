@@ -38,6 +38,9 @@ namespace Mage
         /// <summary>놓은 용병 (HUD 줄에 넘김. 복사본)</summary>
         public MercenaryController[] Mercenaries => _mercs.ToArray();
 
+        /// <summary>파티에 남은 용병 수 (죽은 용병은 파티에서 빠져 안 셈. 하루치 식량 인원)</summary>
+        public int MemberCount => _data.Members.Count;
+
         #region FieldPartyService - 파티 판 데이터·용병 프리팹·현장 규칙·따라갈 마법사를 받음
         /// <param name="data">파티 판 데이터</param>
         /// <param name="prefab">용병 프리팹</param>

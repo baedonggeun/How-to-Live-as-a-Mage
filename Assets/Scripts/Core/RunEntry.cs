@@ -16,7 +16,7 @@ namespace Mage
         /// <summary>용병 파티·영입 후보 (파티 캡슐만 만짐)</summary>
         public PartyEntry Party { get; } = new();
 
-        /// <summary>받은 의뢰·기한·끝낸 의뢰 (의뢰 캡슐만 만짐)</summary>
+        /// <summary>받은 의뢰·게시판·마감날 (의뢰 캡슐만 만짐)</summary>
         public QuestEntry Quest { get; } = new();
 
         /// <summary>금화 (여러 기능이 쓰는 바깥 일이라 상태가 더하고 뺌)</summary>
@@ -46,7 +46,7 @@ namespace Mage
         /// <summary>떨어진 금화 (FieldLootHandler만 만짐)</summary>
         public LootEntry Loot { get; } = new();
 
-        /// <summary>판 시계 (FieldClockController만 흘림)</summary>
+        /// <summary>판 시계 (숲은 FieldClockController가 흘리고, 기지는 ClockService가 잠으로 넘김)</summary>
         public ClockEntry Clock { get; } = new();
 
         /// <summary>숲 리셋 (ForestResetService만 만짐)</summary>
@@ -57,6 +57,9 @@ namespace Mage
 
         /// <summary>고블린 던전 (DungeonService만 만짐)</summary>
         public DungeonEntry Dungeon { get; } = new();
+
+        /// <summary>가진 연구·마지막으로 공부한 날 (ResearchService만 만짐)</summary>
+        public ResearchEntry Research { get; } = new();
 
         #region CreateDebug - 에디터에서 중간 씬부터 Play할 때 쓰는 판 데이터 (도착한 판). 룬을 다 익히고 다중 룬 마법을 다 등록함 (코덱스 탭·묶음을 바로 확인)
         /// <param name="runes">룬 목록 (DataManager 순서, 빈 칸은 건너뜀)</param>

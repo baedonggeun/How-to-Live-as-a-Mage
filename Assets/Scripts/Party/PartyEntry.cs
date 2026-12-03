@@ -8,10 +8,10 @@ namespace Mage
         /// <summary>파티에 든 용병들</summary>
         public List<MercenaryEntry> Members { get; } = new();
 
-        /// <summary>길드 영입 후보 (처음 영입 창을 열 때 뽑음. 주마다 새로 뽑는 건 나중)</summary>
+        /// <summary>길드 영입 후보 (주마다 새로 뽑음, 앞 후보는 떠남)</summary>
         public List<MercenaryEntry> Candidates { get; } = new();
 
-        /// <summary>영입 후보를 뽑았는지</summary>
-        public bool CandidatesDrawn { get; set; }
+        /// <summary>영입 후보를 뽑은 주 (0이면 아직 안 뽑음)</summary>
+        public int CandidatesWeek { get; set; }
     }
 }

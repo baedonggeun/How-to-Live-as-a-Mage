@@ -79,6 +79,11 @@ MonoBehaviour:
     m_Localized: "\uC758\uB8B0: {0} (\uB0A8\uC740 \uAE30\uAC04 {1}\uC77C)"
     m_Metadata:
       m_Items: []
+  - m_Id: 4555197431578624
+    m_Localized: "\uC758\uB8B0: {0} (\uAE30\uAC04 \uC9C0\uB0A8 \xB7 \uC811\uC218\uC6D0\uC5D0\uAC8C
+      \uBCF4\uACE0)"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

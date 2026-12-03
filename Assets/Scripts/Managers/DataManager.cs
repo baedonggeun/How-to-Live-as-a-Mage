@@ -162,7 +162,7 @@ namespace Mage
         }
         #endregion
 
-        #region ValidateQuests - 의뢰 목록 검사: 비었으면 에러(게시판이 빔), 빈 칸, 빈 id, id 겹침, 이름·설명 키 빔
+        #region ValidateQuests - 의뢰 목록 검사: 비었으면 에러(게시판이 빔), 빈 칸, 빈 id, id 겹침, 이름·설명 키 빔, 소탕 목표 빔
         void ValidateQuests()
         {
             if (_quests == null || _quests.Length == 0)
@@ -186,6 +186,8 @@ namespace Mage
                     Debug.LogError($"[Data] 의뢰 id 겹침: {quest.Id} ({quest.name})");
                 else if (quest.Title.IsEmpty || quest.Description.IsEmpty)
                     Debug.LogError($"[Data] {quest.name}의 이름·설명 키 비어 있음");
+                else if (quest.Objective == null)
+                    Debug.LogError($"[Data] {quest.name}의 소탕 목표 비어 있음");
             }
         }
         #endregion

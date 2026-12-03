@@ -31,6 +31,15 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
+  _research:
+    m_TableReference:
+      m_TableCollectionName: GUID:8d387949a71ddbe4ca8bdd459a39843d
+    m_TableEntryReference:
+      m_KeyId: 5099109162319875
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   _icon: {fileID: 0}
   _strokes:
   - _points:
@@ -63,6 +72,8 @@ MonoBehaviour:
   _soloManaCost: 4
   _soloPower: 5
   _soloArea: 2
+  _successSound: {fileID: 0}
+  _effectPrefab: {fileID: 0}
   references:
     version: 2
     RefIds: []

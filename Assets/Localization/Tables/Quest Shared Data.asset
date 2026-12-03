@@ -25,6 +25,56 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2778220057739657384
+  - m_Id: 4533100370100224
+    m_Key: quest.forest_boar.title
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100926
+  - m_Id: 4533100378488832
+    m_Key: quest.forest_boar.desc
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100927
+  - m_Id: 4533100378488833
+    m_Key: quest.forest_wolf.title
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100928
+  - m_Id: 4533100378488834
+    m_Key: quest.forest_wolf.desc
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100929
+  - m_Id: 4533100378488835
+    m_Key: quest.forest_spider.title
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100930
+  - m_Id: 4533100378488836
+    m_Key: quest.forest_spider.desc
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100931
+  - m_Id: 4533100378488837
+    m_Key: quest.forest_bear.title
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100932
+  - m_Id: 4533100382683136
+    m_Key: quest.forest_bear.desc
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100933
+  - m_Id: 4533100382683137
+    m_Key: quest.forest_mutant.title
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100934
+  - m_Id: 4533100382683138
+    m_Key: quest.forest_mutant.desc
+    m_Metadata:
+      m_Items:
+      - rid: 2247095073361100935
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -32,6 +82,46 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
+    - rid: 2247095073361100926
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC758\uB8B0 \uC774\uB984 (\uC784\uC2DC)"
+    - rid: 2247095073361100927
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC758\uB8B0 \uC124\uBA85 (\uC784\uC2DC)"
+    - rid: 2247095073361100928
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC758\uB8B0 \uC774\uB984 (\uC784\uC2DC)"
+    - rid: 2247095073361100929
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC758\uB8B0 \uC124\uBA85 (\uC784\uC2DC)"
+    - rid: 2247095073361100930
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC758\uB8B0 \uC774\uB984 (\uC784\uC2DC)"
+    - rid: 2247095073361100931
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC758\uB8B0 \uC124\uBA85 (\uC784\uC2DC)"
+    - rid: 2247095073361100932
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC758\uB8B0 \uC774\uB984 (\uC784\uC2DC)"
+    - rid: 2247095073361100933
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC758\uB8B0 \uC124\uBA85 (\uC784\uC2DC)"
+    - rid: 2247095073361100934
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC758\uB8B0 \uC774\uB984 (\uC784\uC2DC)"
+    - rid: 2247095073361100935
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC758\uB8B0 \uC124\uBA85 (\uC784\uC2DC)"
     - rid: 2778220057739657335
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:

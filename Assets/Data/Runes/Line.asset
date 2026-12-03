@@ -31,11 +31,26 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
+  _research:
+    m_TableReference:
+      m_TableCollectionName: GUID:8d387949a71ddbe4ca8bdd459a39843d
+    m_TableEntryReference:
+      m_KeyId: 5099109162319873
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   _icon: {fileID: 0}
   _strokes:
   - _points:
     - {x: 0, y: 1}
     - {x: 0, y: -1}
+  _soloEffect: 0
+  _soloManaCost: 0
+  _soloPower: 0
+  _soloArea: 0
+  _successSound: {fileID: 0}
+  _effectPrefab: {fileID: 0}
   references:
     version: 2
     RefIds: []

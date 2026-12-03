@@ -78,6 +78,10 @@ MonoBehaviour:
     m_Localized: 'Quest: {0} ({1} days left)'
     m_Metadata:
       m_Items: []
+  - m_Id: 4555197431578624
+    m_Localized: "Quest: {0} (past the deadline \xB7 report to the clerk)"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

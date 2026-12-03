@@ -1,3 +1,13 @@
 ﻿Key,Comment,ko,en,ja,zh-Hans,zh-Hant,ru,de,fr,es,pt-BR,it,pl,tr
 "quest.forest_01.title","첫 의뢰 이름 (UI 탭에서 옮김)","1지역 정리 (임시)","Clear Region 1 (temp)","","","","","","","","","","",""
 "quest.forest_01.desc","첫 의뢰 설명 (임시)","1지역에 나타난 고블린을 몰아내 줘.","Drive off the goblins that appeared in Region 1.","","","","","","","","","","",""
+"quest.forest_boar.title","의뢰 이름 (임시)","멧돼지 소탕 (임시)","Boar Hunt (temp)","","","","","","","","","","",""
+"quest.forest_boar.desc","의뢰 설명 (임시)","1지역 멧돼지 무리가 길을 망가뜨리고 있어. 모두 쓰러뜨려 줘.","Boars in Region 1 are wrecking the road. Take them all down.","","","","","","","","","","",""
+"quest.forest_wolf.title","의뢰 이름 (임시)","늑대 소탕 (임시)","Wolf Hunt (temp)","","","","","","","","","","",""
+"quest.forest_wolf.desc","의뢰 설명 (임시)","숲의 늑대 무리를 모두 쓰러뜨려 줘. 1지역과 3지역에 있어.","Take down every wolf pack in the forest. They're in Regions 1 and 3.","","","","","","","","","","",""
+"quest.forest_spider.title","의뢰 이름 (임시)","거미 소탕 (임시)","Spider Hunt (temp)","","","","","","","","","","",""
+"quest.forest_spider.desc","의뢰 설명 (임시)","2지역의 거미를 모두 쓰러뜨려 줘.","Take down every spider in Region 2.","","","","","","","","","","",""
+"quest.forest_bear.title","의뢰 이름 (임시)","곰 소탕 (임시)","Bear Hunt (temp)","","","","","","","","","","",""
+"quest.forest_bear.desc","의뢰 설명 (임시)","2지역의 곰이 사람을 덮쳤어. 모두 쓰러뜨려 줘.","Bears in Region 2 have attacked people. Take them all down.","","","","","","","","","","",""
+"quest.forest_mutant.title","의뢰 이름 (임시)","변이체 소탕 (임시)","Mutant Hunt (temp)","","","","","","","","","","",""
+"quest.forest_mutant.desc","의뢰 설명 (임시)","3지역 차원문 근처의 변이체를 모두 쓰러뜨려 줘.","Take down every mutant near the portals in Region 3.","","","","","","","","","","",""

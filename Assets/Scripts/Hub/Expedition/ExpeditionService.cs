@@ -19,7 +19,7 @@ namespace Mage
         Food,
     }
 
-    /// <summary>원정 캡슐 (MonoBehaviour 아님. HubState가 만들고 이음): 원정 판 데이터를 받아 식량(여관에서 산 만큼 더함)·첫 출발 전 검사(용병·의뢰·식량)·출발(필요한 식량을 빼고 출발 표시)을 맡음. 대화·화면 전환은 상태가 함</summary>
+    /// <summary>원정 캡슐 (MonoBehaviour 아님. HubState·FieldState가 만들고 이음): 원정 판 데이터를 받아 식량(여관에서 산 만큼 더함, 숲에서 하루마다 인원만큼 먹음)·첫 출발 전 검사(용병·의뢰·식량)·출발 표시를 맡음. 대화·화면 전환·토스트는 상태가 함</summary>
     public sealed partial class ExpeditionService
     {
         /// <summary>원정 판 데이터</summary>
@@ -61,12 +61,18 @@ namespace Mage
         }
         #endregion
 
-        #region Depart - 출발: 필요한 식량을 뺌 (모자라면 있는 만큼), 출발 표시
-        /// <param name="neededRations">필요한 식량 (인분)</param>
-        public void Depart(int neededRations)
+        #region Depart - 출발 표시 (식량은 안 빼고 숲에서 하루마다 먹음)
+        public void Depart() => _data.HasDeparted = true;
+        #endregion
+
+        #region Eat - 하루치를 먹음: 인원만큼 빼고(모자라면 있는 만큼) 먹은 인분 (인원보다 적으면 굶음)
+        /// <param name="people">먹을 인원 (마법사 + 살아 있는 용병)</param>
+        public int Eat(int people)
         {
-            _data.Rations -= Mathf.Min(_data.Rations, Mathf.Max(0, neededRations));
-            _data.HasDeparted = true;
+            // 먹은 인분
+            int eaten = Mathf.Min(_data.Rations, Mathf.Max(0, people));
+            _data.Rations -= eaten;
+            return eaten;
         }
         #endregion
     }

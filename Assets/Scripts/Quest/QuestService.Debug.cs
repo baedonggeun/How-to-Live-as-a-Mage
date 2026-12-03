@@ -1,11 +1,17 @@
 #if UNITY_EDITOR
+using System.Collections.Generic;
+using System.Linq;
+
 namespace Mage
 {
-    /// <summary>의뢰 캡슐(전초기지 쪽) 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 소탕을 끝냈는지 읽고 바꾸기, 받은 의뢰 비우기 (목표 갱신은 전초기지 상태 디버그 진입점이 함. 자기 의뢰 데이터만 씀)</summary>
+    /// <summary>의뢰 캡슐(전초기지 쪽) 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 소탕을 끝냈는지 읽고 바꾸기, 숲에 안 남은 몬스터 읽기, 게시판과 상관없이 의뢰 받기·비우기, 그 주 게시판 다시 붙이기, 마감날 바꾸기 (목표 갱신은 전초기지 상태 디버그 진입점이 함. 자기 의뢰 데이터와 받은 목록만 씀)</summary>
     public sealed partial class QuestService
     {
         /// <summary>받은 의뢰의 소탕을 끝냈는지 (의뢰가 없으면 false)</summary>
         public bool DebugCleared => _data.Current != null && _data.Cleared;
+
+        /// <summary>숲에 하나도 안 남은 몬스터 (에셋 이름, 없으면 -)</summary>
+        public string DebugWiped => _data.Wiped.Count > 0 ? string.Join(", ", _data.Wiped.Select(monster => monster.name)) : "-";
 
         #region DebugSetCleared - 받은 의뢰의 소탕을 끝냄·되돌림 (의뢰가 없으면 안 함)
         /// <param name="cleared">끝냈는지</param>
@@ -15,12 +21,42 @@ namespace Mage
         }
         #endregion
 
-        #region DebugDrop - 받은 의뢰를 비움 (끝낸 의뢰로 안 남김. 끝냄·기한도 비움)
-        public void DebugDrop()
+        #region DebugTake - 게시판·바꾸기 검사 없이 그 의뢰를 받음 (게시판에 있으면 뺌, 받던 의뢰는 그냥 놓음. 마감날은 오늘부터, 끝냄을 비움)
+        /// <param name="quest">받을 의뢰</param>
+        /// <param name="day">오늘</param>
+        public void DebugTake(QuestSO quest, int day)
         {
-            _data.Current = null;
+            if (quest == null) return;
+            _data.Board.RemoveAll(post => post.Quest == quest);
+            _data.Held = new QuestPostEntry(quest, LastDayFrom(quest, day));
             _data.Cleared = false;
-            _data.Deadline = 0f;
+        }
+        #endregion
+
+        #region DebugDrop - 받은 의뢰를 비움 (끝낸 수로 안 셈, 게시판에 안 돌려놓음)
+        public void DebugDrop() => Clear();
+        #endregion
+
+        #region DebugRepost - 그 주 게시판을 다시 붙임 (받은 의뢰는 그대로)
+        /// <param name="week">지금 주</param>
+        /// <param name="day">오늘</param>
+        /// <param name="quests">의뢰 전부</param>
+        /// <param name="keepFirst">첫 의뢰를 계속 붙여 둘지 (첫 출발 전)</param>
+        public void DebugRepost(int week, int day, IReadOnlyList<QuestSO> quests, bool keepFirst)
+        {
+            _data.Board.Clear();
+            _data.BoardWeek = week - 1;
+            RefreshBoard(week, day, quests, keepFirst);
+        }
+        #endregion
+
+        #region DebugSetLastDay - 받은 의뢰의 마감날을 바꿈 (의뢰가 없으면 false)
+        /// <param name="day">새 마감날</param>
+        public bool DebugSetLastDay(int day)
+        {
+            if (_data.Held == null) return false;
+            _data.Held = new QuestPostEntry(_data.Held.Quest, day);
+            return true;
         }
         #endregion
     }

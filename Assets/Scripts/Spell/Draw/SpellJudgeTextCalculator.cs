@@ -27,6 +27,9 @@ namespace Mage
         /// <summary>이유: 안 익힌 룬 ({0} 주문, {1} 룬)</summary>
         const string WhyUnlearnedKey = "cast.why.unlearned";
 
+        /// <summary>이유: 공부로 배우지 않은 다중 룬 마법 ({0} 마법)</summary>
+        const string WhyUnstudiedKey = "cast.why.unstudied";
+
         /// <summary>이유: 하나로 안 정해짐 ({0} 주문 이름 목록)</summary>
         const string WhyAmbiguousKey = "cast.why.ambiguous";
 
@@ -42,12 +45,13 @@ namespace Mage
         /// <summary>주문 그리기 문구 테이블</summary>
         static readonly TableReference Table = "Cast";
 
-        #region Reason - 취소·실패 이유 글 (부분 부족: 모자란 부분, 미습득: 빠진 룬, 애매함: 겹친 주문 이름)
+        #region Reason - 취소·실패 이유 글 (부분 부족: 모자란 부분, 미습득: 빠진 룬 또는 아직 공부 안 한 마법, 애매함: 겹친 주문 이름)
         /// <param name="spec">판정 결과</param>
         /// <param name="codex">이름을 읽을 코덱스 캡슐</param>
         public static string Reason(SpellJudgeSpec spec, CodexService codex) => spec.Reason switch
         {
             SpellJudgeReason.Parts => Text(WhyPartsKey, SpellName(spec.Candidate, codex), Parts(spec, codex, true), Percent(spec.PartMin)),
+            SpellJudgeReason.Unlearned when spec.MissingRuneIds.Count == 0 => Text(WhyUnstudiedKey, SpellName(spec.Candidate, codex)),
             SpellJudgeReason.Unlearned => Text(WhyUnlearnedKey, SpellName(spec.Candidate, codex), TextListCalculator.Join(spec.MissingRuneIds.Select(id => RuneName(id, codex)))),
             SpellJudgeReason.Ambiguous => Text(WhyAmbiguousKey, TextListCalculator.Join(spec.AmbiguousShapes.Select(index => NameAt(index, codex)))),
             SpellJudgeReason.Empty => Text(WhyEmptyKey),

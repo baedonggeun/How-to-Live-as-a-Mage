@@ -7,7 +7,7 @@ using UnityEngine.Localization.Tables;
 
 namespace Mage
 {
-    /// <summary>코덱스 캡슐 (MonoBehaviour 아님. 상태가 만들어 책상 코덱스·숲 시전에 넘김): 코덱스 판 데이터와 다중 룬 마법·룬 목록을 받아, 익힌 룬·등록한 마법·생략 가능 수로 판정 비교 그림을 만들고 그린 획을 판정함. 판정 그림 번호의 이름·마법·룬·성공 사운드, 룬 id의 이름을 알려 주고, 생략 없이 처음 시전한 다중 룬 마법을 등록해(비교 그림을 다시 만듦) Registered로 알림. 캐릭터 생성에서 고른 룬을 익힘</summary>
+    /// <summary>코덱스 캡슐 (MonoBehaviour 아님. 상태가 만들어 책상 코덱스·숲 시전에 넘김): 코덱스 판 데이터와 다중 룬 마법·룬 목록을 받아, 익힌 룬·등록한 마법·생략 가능 수로 판정 비교 그림을 만들고 그린 획을 판정함. 판정 그림 번호의 이름·마법·룬·성공 사운드, 룬 id의 이름을 알려 줌. 다중 룬 마법은 공부로 배워 등록해야 시전됨 (그려서는 등록 안 됨). 캐릭터 생성에서 고른 룬을 익힘. 연구를 다 배우면 룬을 익히거나 마법을 등록 (토스트는 상태). 연구 따라 그리기 동안 그 그림과 그 룬은 배운 것으로 판정</summary>
     public sealed partial class CodexService
     {
         /// <summary>룬 주문 이름 키 ({0} 룬 이름)</summary>
@@ -34,8 +34,8 @@ namespace Mage
         /// <summary>판정 비교 그림 (익힌 룬·등록이 바뀌면 다시 만듦)</summary>
         List<SpellCandidateEntry> _candidates = new();
 
-        /// <summary>다중 룬 마법을 새로 등록함 (등록한 마법)</summary>
-        public event Action<SpellSO> Registered;
+        /// <summary>따라 그릴 그림 (연구 공부 중. 이 그림의 룬은 안 익혔어도 판정에서 익힌 것으로 침). 없으면 null</summary>
+        SpellShapeEntry _trace;
 
         #region CodexService - 코덱스 판 데이터·다중 룬 마법·룬 목록을 받아 판정 비교 그림을 만듦
         /// <param name="data">코덱스 판 데이터</param>
@@ -123,19 +123,43 @@ namespace Mage
         public SpellSO[] CollectedSpellsInRegisterOrder() => _data.CollectedSpells.Where(spell => spell != null).ToArray();
         #endregion
 
-        #region TryRegister - 생략 없이 시전한 다중 룬 마법이 아직 등록 안 됐으면 등록하고 비교 그림을 다시 만든 뒤 알림 (룬 주문은 등록 없음). 새로 등록했으면 true
-        /// <param name="spec">판정 결과</param>
-        public bool TryRegister(SpellJudgeSpec spec)
+        #region LearnRune - 연구로 다 배운 룬을 익힘 (이미 익혔으면 그대로). 판정 비교 그림을 다시 만듦. 새로 익혔으면 true
+        /// <param name="rune">익힐 룬</param>
+        public bool LearnRune(RuneSO rune)
         {
-            if (!spec.IsCast || spec.Candidate == null || spec.Candidate.Omit.Count > 0) return false;
-            // 시전한 다중 룬 마법 (룬 주문이면 null)
-            SpellSO spell = SpellAt(spec.Candidate.ShapeIndex);
+            if (rune == null || _data.LearnedRunes.Contains(rune)) return false;
+            _data.LearnedRunes.Add(rune);
+            RebuildCandidates();
+            return true;
+        }
+        #endregion
+
+        #region RegisterSpell - 연구로 다 배운 다중 룬 마법을 등록 (이미 등록했으면 그대로). 판정 비교 그림을 다시 만듦. 새로 등록했으면 true
+        /// <param name="spell">등록할 마법</param>
+        public bool RegisterSpell(SpellSO spell)
+        {
             if (spell == null || _data.CollectedSpells.Contains(spell)) return false;
             _data.CollectedSpells.Add(spell);
             RebuildCandidates();
-            Registered?.Invoke(spell);
             return true;
         }
+        #endregion
+
+        #region SetTrace - 연구 따라 그리기 그림을 정함 (끝나면 null). 바뀌면 판정 비교 그림을 다시 만듦 (안 익힌 룬의 연구도 그 그림으로 판정되게)
+        /// <param name="shape">따라 그릴 그림 (없으면 null)</param>
+        public void SetTrace(SpellShapeEntry shape)
+        {
+            if (_trace == shape) return;
+            _trace = shape;
+            RebuildCandidates();
+        }
+        #endregion
+
+        #region IsTrace - 판정이 따라 그릴 그림을 생략 없이 시전한 것인지 (연구 한 부분 인정. 그림 id로 비교)
+        /// <param name="spec">판정 결과</param>
+        public bool IsTrace(SpellJudgeSpec spec) =>
+            _trace != null && spec.IsCast && spec.Candidate != null && spec.Candidate.Omit.Count == 0
+            && string.Equals(spec.Candidate.Shape.Id, _trace.Id, StringComparison.Ordinal);
         #endregion
 
         #region SetLearned - 익힌 룬을 이 룬들로 바꾸고(빈 칸은 건너뜀) 비교 그림을 다시 만듦 (캐릭터 생성)
@@ -150,17 +174,30 @@ namespace Mage
         }
         #endregion
 
-        #region RebuildCandidates - 익힌 룬·등록한 마법·생략 가능 수로 판정 비교 그림을 다시 만듦
+        #region RebuildCandidates - 익힌 룬(연구 따라 그리기 중이면 그 그림의 룬도)·등록한 마법·생략 가능 수로 판정 비교 그림을 다시 만듦 (공부로 안 배운 다중 룬 마법은 못 씀)
         void RebuildCandidates()
         {
             _learnedIds.Clear();
             foreach (RuneSO rune in _data.LearnedRunes)
                 if (rune != null) _learnedIds.Add(rune.Id);
+            if (_trace != null)
+                foreach (string id in _trace.PartRuneIds)
+                    if (!string.IsNullOrEmpty(id)) _learnedIds.Add(id);
             // 등록한 마법 id
             var collected = new HashSet<string>(StringComparer.Ordinal);
             foreach (SpellSO spell in _data.CollectedSpells)
                 if (spell != null) collected.Add(spell.Id);
-            _candidates = SpellRecognitionCalculator.BuildCandidates(_shapes, _learnedIds, collected, _data.OmitLimit);
+            _candidates = SpellRecognitionCalculator.BuildCandidates(_shapes, _learnedIds, collected, _data.OmitLimit, IsStudied);
+        }
+        #endregion
+
+        #region IsStudied - 판정 그림 번호의 주문을 공부로 배웠는지: 다중 룬 마법은 등록했거나 지금 따라 그리는 그림일 때 (룬 주문은 늘 true: 룬을 익혔는지로 봄)
+        /// <param name="index">판정 ShapeIndex</param>
+        bool IsStudied(int index)
+        {
+            // 그 번호의 다중 룬 마법 (룬 주문이면 null)
+            SpellSO spell = SpellAt(index);
+            return spell == null || _data.CollectedSpells.Contains(spell) || (_trace != null && string.Equals(spell.Id, _trace.Id, StringComparison.Ordinal));
         }
         #endregion
     }

@@ -92,6 +92,10 @@ MonoBehaviour:
     m_Localized: 'Failed: {0}'
     m_Metadata:
       m_Items: []
+  - m_Id: 4132811431378944
+    m_Localized: 'You haven''t learned this magic by studying yet: {0}'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

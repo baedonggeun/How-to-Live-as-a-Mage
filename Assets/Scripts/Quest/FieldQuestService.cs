@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>의뢰 캡슐의 숲 쪽 (MonoBehaviour 아님. FieldState가 만들고 이음): 의뢰 판 데이터를 받아, 받은 의뢰의 소탕 대상인 적을 따라가다 다 쓰러지면 목표를 끝냄(Cleared 알림). 판 시각을 받아 못 끝낸 의뢰의 기한이 지나면 의뢰를 비움(Expired 알림). 지도 목표 자리(남은 대상 집의 가운데)를 알려 줌</summary>
+    /// <summary>의뢰 캡슐의 숲 쪽 (MonoBehaviour 아님. FieldState가 만들고 이음): 의뢰 판 데이터를 받아, 받은 의뢰의 소탕 대상인 적을 따라가다 다 쓰러지면 목표를 끝냄(Cleared 알림). 기간은 보고한 날 기준이라 숲에서는 안 따짐 (실패는 접수원 보고 때). 지도 목표 자리(남은 대상 집의 가운데)를 알려 줌. 숲을 나갈 때 하나도 안 남은 몬스터를 받아 적어 둠 (게시판이 그 의뢰를 안 붙임)</summary>
     public sealed partial class FieldQuestService
     {
         /// <summary>의뢰 판 데이터</summary>
@@ -12,9 +12,6 @@ namespace Mage
 
         /// <summary>살아 있는 소탕 대상</summary>
         readonly List<EnemyController> _targets = new();
-
-        /// <summary>이번 숲에서 기한 지남을 알렸는지</summary>
-        bool _expired;
 
         /// <summary>받은 의뢰가 있는지</summary>
         public bool HasQuest => _data.Current != null;
@@ -25,17 +22,14 @@ namespace Mage
         /// <summary>받은 의뢰 (없으면 null. 임무 일지 의뢰 줄)</summary>
         public QuestSO Current => _data.Current;
 
-        /// <summary>받은 의뢰 기한 (판 시각 초, 아직 안 셌으면 0. 임무 일지 남은 날)</summary>
-        public float Deadline => _data.Deadline;
+        /// <summary>받은 의뢰의 마감날 (없으면 0. 임무 일지 남은 날)</summary>
+        public int LastDay => _data.LastDay;
 
         /// <summary>받은 의뢰가 있고 아직 목표를 안 끝냈는지</summary>
         bool IsActive => _data.Current != null && !_data.Cleared;
 
         /// <summary>소탕 대상을 다 쓰러뜨려 목표를 끝냄 (끝낸 의뢰)</summary>
         public event Action<QuestSO> Cleared;
-
-        /// <summary>기한이 지나 의뢰가 실패함 (실패한 의뢰. 게시판에 다시 붙음)</summary>
-        public event Action<QuestSO> Expired;
 
         #region FieldQuestService - 의뢰 판 데이터를 받음
         /// <param name="data">의뢰 판 데이터</param>
@@ -71,18 +65,12 @@ namespace Mage
         }
         #endregion
 
-        #region Tick - 판 시각을 받아, 못 끝낸 의뢰의 기한이 지났으면 한 번만 의뢰·기한·소탕 대상을 비우고 알림
-        /// <param name="now">지금 판 시각 (초)</param>
-        public void Tick(float now)
+        #region SetWiped - 숲에 하나도 안 남은 몬스터를 적어 둠 (숲을 나갈 때. 앞에 적은 건 지움)
+        /// <param name="monsters">하나도 안 남은 몬스터 (다음에 숲이 리셋될 차례면 null: 다 되살아남)</param>
+        public void SetWiped(IEnumerable<MonsterSO> monsters)
         {
-            if (_expired || !IsActive || _data.Deadline <= 0f || now < _data.Deadline) return;
-            _expired = true;
-            // 실패한 의뢰
-            QuestSO quest = _data.Current;
-            _data.Current = null;
-            _data.Deadline = 0f;
-            _targets.Clear();
-            Expired?.Invoke(quest);
+            _data.Wiped.Clear();
+            if (monsters != null) _data.Wiped.UnionWith(monsters);
         }
         #endregion
 
