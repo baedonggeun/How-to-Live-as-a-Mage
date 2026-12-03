@@ -135,6 +135,21 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2778220139109941342
+  - m_Id: 4788633450741760
+    m_Key: tutorial.codex.prompt
+    m_Metadata:
+      m_Items:
+      - rid: 2247095088193470543
+  - m_Id: 4788633463324672
+    m_Key: tutorial.codex.title
+    m_Metadata:
+      m_Items:
+      - rid: 2247095088193470544
+  - m_Id: 4788633463324673
+    m_Key: tutorial.codex.body
+    m_Metadata:
+      m_Items:
+      - rid: 2247095088193470545
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -142,6 +157,19 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
+    - rid: 2247095088193470543
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "12\uC2DC \uC548\uB0B4: \uCF54\uB371\uC2A4\uB97C \uB4E4\uACE0
+          \uAC77\uAE30 \uC2DC\uC791\uD55C \uB4A4 (\uD0A4 \uAE00\uC790 \uC784\uC2DC)"
+    - rid: 2247095088193470544
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uD29C\uD1A0\uB9AC\uC5BC \uD0ED \uC81C\uBAA9"
+    - rid: 2247095088193470545
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uD29C\uD1A0\uB9AC\uC5BC \uD0ED \uC124\uBA85"
     - rid: 2778220057739657293
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:

@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Mage
 {
-    /// <summary>코덱스 참조 (여관 방 RoomInterior/Codex 루트, World Space 캔버스). 덮인 표지(오른쪽 절반), 펼친 책(왼쪽·오른쪽 장, 넘김 띠, 묶음 드롭다운, 연습 목록·그리기 칸, 연구 읽기 장), 앉아 있을 때 위 줄(탭·일어나기)</summary>
+    /// <summary>코덱스 참조 (Codex.prefab 루트, World Space 캔버스. 여관 방 책상과 플레이어 왼손이 같이 씀). 덮인 표지(오른쪽 절반), 펼친 책(왼쪽·오른쪽 장, 넘김 띠, 묶음 드롭다운, 연습 목록·그리기 칸, 연구 읽기 장), 앉아 있을 때 위 줄(탭·일어나기)</summary>
     public sealed class CodexView : MonoBehaviour
     {
         /// <summary>코덱스 입력 (책상에 앉아 있을 때만 켬. 인스펙터에서만 연결)</summary>

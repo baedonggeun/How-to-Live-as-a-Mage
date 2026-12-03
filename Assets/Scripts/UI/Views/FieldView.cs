@@ -77,6 +77,9 @@ namespace Mage
         /// <summary>고블린 던전 씬 참조 (Dungeon 오브젝트. 인스펙터에서만 연결)</summary>
         [SerializeField] DungeonView _dungeon;
 
+        /// <summary>두 손 (씬의 Player/Head/Hands. 인스펙터에서만 연결)</summary>
+        [SerializeField] HandsController _hands;
+
         /// <summary>1인칭 조작</summary>
         public PlayerController Player => _player;
 
@@ -148,5 +151,8 @@ namespace Mage
 
         /// <summary>고블린 던전 씬 참조</summary>
         public DungeonView Dungeon => _dungeon;
+
+        /// <summary>두 손 (왼손 코덱스, 오른손 지팡이)</summary>
+        public HandsController Hands => _hands;
     }
 }

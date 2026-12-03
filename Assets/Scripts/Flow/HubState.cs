@@ -20,7 +20,7 @@ namespace Mage
         FromDeath,
     }
 
-    /// <summary>전초기지. 첫 도착이면 역마차 연출부터. 1인칭으로 돌아다니며 상호작용 키(F)로 여관(방값 7일치·식량)·여관 방 책상(코덱스: 룬 주문·다중 룬 마법·주문 연습·연구)·여관 방 침대(자면 다음 날 아침)·길드(영입·게시판·의뢰 보고)·정문(경비병)을 씀 → 숲. 들어올 때와 잠 깰 때 주가 바뀌었으면 새 영입 후보·게시판 의뢰가 옴 (여러 주가 지나도 한 번). 시계·여관·원정·영입·의뢰·연구·임무 일지·코덱스·책상은 캡슐이 맡고, 여기선 캡슐을 만들어 이음 (대화 선택지·금화·보상·토스트·목표·화면 글자·화면 전환·잠 연출·주문 연습 소리)</summary>
+    /// <summary>전초기지. 첫 도착이면 역마차 연출부터. 1인칭으로 돌아다니며 상호작용 키(F)로 여관(방값 7일치·식량)·여관 방 책상(코덱스: 룬 주문·다중 룬 마법·주문 연습·연구. 방 밖에선 왼손에 든 코덱스를 C로 펼침)·여관 방 침대(자면 다음 날 아침)·길드(영입·게시판·의뢰 보고)·정문(경비병)을 씀 → 숲. 들어올 때와 잠 깰 때 주가 바뀌었으면 새 영입 후보·게시판 의뢰가 옴 (여러 주가 지나도 한 번). 시계·여관·원정·영입·의뢰·연구·임무 일지·코덱스·책상은 캡슐이 맡고, 여기선 캡슐을 만들어 이음 (대화 선택지·금화·보상·토스트·목표·화면 글자·화면 전환·잠 연출·주문 연습 소리)</summary>
     public sealed partial class HubState : FlowStateBase
     {
         /// <summary>이 상태의 씬 이름</summary>
@@ -170,6 +170,9 @@ namespace Mage
         /// <summary>주문 그리기 튜토리얼 id (책상 연습·따라 그리기에서 판정하면 배움, 직접 취소는 뺌)</summary>
         const string DrawTutorialId = "draw";
 
+        /// <summary>코덱스 튜토리얼 id (손에 든 코덱스를 펼치면 배움)</summary>
+        const string CodexTutorialId = "codex";
+
         /// <summary>연구를 다 배웠을 때 토스트 키 ({0} 연구 이름, Codex 테이블)</summary>
         const string ResearchLearnedKey = "codex.toast.learned";
 
@@ -244,7 +247,7 @@ namespace Mage
         public HubState(HubArrival arrival = HubArrival.Normal) => _arrival = arrival;
         #endregion
 
-        #region OnSceneReady - 캡슐(시계·여관·원정·영입·의뢰·임무 일지·코덱스·연구·책상)을 만들어 잇고 (연구 다 배움 → 코덱스·토스트, 책상 연습·따라 그리기 판정 → 소리·튜토리얼, 메뉴 임무 일지·주문 도감에 출처), 게시판을 오늘에 맞추고 주가 바뀌었으면 새 후보·의뢰를 받음. 첫 도착이면 플레이어를 하차 지점에 두고 숨김·화면 글자 숨김(연출 뒤 켬), 숲에서 죽었으면 여관 방 침대(방값 기간이 아니면 정문 안쪽), 숲에서 돌아왔으면 정문 밖, 아니면 시작 위치. 파티 수·금화·날짜 표시, 안내 글 숨김, 코덱스 표지(이름·마법진), 스태미나 막대
+        #region OnSceneReady - 캡슐(시계·여관·원정·영입·의뢰·임무 일지·코덱스·연구·책상)을 만들어 잇고 (연구 다 배움 → 코덱스·토스트, 책상·손에 든 코덱스의 연습·따라 그리기 판정 → 소리·튜토리얼, 메뉴 임무 일지·주문 도감에 출처), 게시판을 오늘에 맞추고 주가 바뀌었으면 새 후보·의뢰를 받음. 첫 도착이면 플레이어를 하차 지점에 두고 숨김·화면 글자 숨김(연출 뒤 켬), 숲에서 죽었으면 여관 방 침대(방값 기간이 아니면 정문 안쪽), 숲에서 돌아왔으면 정문 밖, 아니면 시작 위치. 파티 수·금화·날짜 표시, 안내 글 숨김, 코덱스 표지(이름·마법진), 스태미나 막대
         protected override void OnSceneReady()
         {
             _view = FindView<HubView>();
@@ -263,11 +266,14 @@ namespace Mage
             _view.Codex.PracticeJudged += OnPracticeJudged;
             _desk = new DeskService(_view.DeskSequence, _view.Codex, _view.Player.Head, _view.DeskSeat);
             _desk.Left += OnDeskLeft;
+            _view.Hands.Init(_codex, _research, run.PlayerName, DataManager.Instance.Runes);
+            _view.Hands.PracticeJudged += OnPracticeJudged;
+            _view.Hands.ReadingChanged += OnReadingChanged;
             _arriving = !run.HasArrived;
             _respawning = !_arriving && _arrival == HubArrival.FromDeath;
             _returning = !_arriving && _arrival == HubArrival.FromField;
             _newWeek = RefreshWeek();
-            _view.Player.PlaceAt(_arriving ? _view.ArrivalPoint : _respawning ? RespawnPoint() : _returning ? _view.ReturnPoint : _view.Spawn);
+            PlacePlayer(_arriving ? _view.ArrivalPoint : _respawning ? RespawnPoint() : _returning ? _view.ReturnPoint : _view.Spawn);
             _view.Player.gameObject.SetActive(!_arriving);
             _view.Hud.SetActive(!_arriving);
             _view.InteractPrompt.gameObject.SetActive(false);
@@ -308,6 +314,15 @@ namespace Mage
         Transform RespawnPoint() => _inn.HasRoom(_clock.Day) ? _view.BedPoint : _view.Spawn;
         #endregion
 
+        #region PlacePlayer - 플레이어를 지점으로 옮김. 여관 방 안 지점이면 손을 비우고 (코덱스는 책상 위), 아니면 왼손에 코덱스·오른손에 지팡이를 듦
+        /// <param name="point">옮길 지점</param>
+        void PlacePlayer(Transform point)
+        {
+            _view.Player.PlaceAt(point);
+            _view.Hands.SetHeld(!point.IsChildOf(_view.Room));
+        }
+        #endregion
+
         #region OnOpeningFinished - 연출이 끝남: 도착 표시, 플레이어·화면 글자 켜고 조작 시작 (연출 카메라는 이미 꺼져서 같은 프레임에 플레이어 카메라로 넘어감). 첫 목표를 정하고 동승 용병 대사 자막 → 끝나면 임무 일지 갱신 알림
         void OnOpeningFinished()
         {
@@ -345,11 +360,12 @@ namespace Mage
         }
         #endregion
 
-        #region SetControl - 조작·지점 찾기 켜고 끄기 (문을 드나드는 페이드·잠 연출 동안 끔. 씬이 내려갔으면 무시)
+        #region SetControl - 손(코덱스 키)·조작·지점 찾기 켜고 끄기 (문을 드나드는 페이드·잠 연출 동안 끔. 손을 먼저 꺼야 펼친 코덱스를 덮으며 켠 지점 찾기가 다시 꺼짐. 씬이 내려갔으면 무시)
         /// <param name="on">켤지</param>
         void SetControl(bool on)
         {
             if (_view == null) return;
+            _view.Hands.enabled = on;
             _view.Player.enabled = on;
             _view.Detector.enabled = on;
         }
@@ -372,6 +388,8 @@ namespace Mage
                     _desk.ForceStop();
                 }
                 SetControl(false);
+                _view.Hands.PracticeJudged -= OnPracticeJudged;
+                _view.Hands.ReadingChanged -= OnReadingChanged;
             }
             if (_research != null) _research.Learned -= OnResearchLearned;
             TutorialManager.Instance.Clear();
@@ -438,7 +456,7 @@ namespace Mage
                 UIManager.Instance.ShowToast(Table, RoomLockedKey);
                 return;
             }
-            if (!UIManager.Instance.FadeThrough(() => _view.Player.PlaceAt(door.Destination), () => SetControl(true))) return;
+            if (!UIManager.Instance.FadeThrough(() => PlacePlayer(door.Destination), () => SetControl(true))) return;
             SetControl(false);
         }
         #endregion
@@ -462,7 +480,17 @@ namespace Mage
         }
         #endregion
 
-        #region OnPracticeJudged - 책상 연습·따라 그리기 판정 (코덱스 알림): 성공이면 그 주문의 성공 사운드, 실패면 실패 사운드 (실전과 같게. 소리를 안 넣었으면 조용히 넘어감), 직접 취소가 아니면 주문 그리기 배움
+        #region OnReadingChanged - 손에 든 코덱스를 펼치거나 덮음 (손 알림): 펼친 동안 화면 글자를 숨김 (책상과 같게), 펼치면 코덱스 튜토리얼 배움 (Play를 끌 때처럼 화면 글자가 먼저 지워졌으면 무시)
+        /// <param name="reading">펼쳤는지</param>
+        void OnReadingChanged(bool reading)
+        {
+            if (_view == null || _view.Hud == null) return;
+            _view.Hud.SetActive(!reading);
+            if (reading) TutorialManager.Instance.MarkLearned(CodexTutorialId);
+        }
+        #endregion
+
+        #region OnPracticeJudged - 책상·손에 든 코덱스의 연습·따라 그리기 판정 (코덱스 알림): 성공이면 그 주문의 성공 사운드, 실패면 실패 사운드 (실전과 같게. 소리를 안 넣었으면 조용히 넘어감), 직접 취소가 아니면 주문 그리기 배움
         /// <param name="spec">판정 결과</param>
         void OnPracticeJudged(SpellJudgeSpec spec)
         {
@@ -487,8 +515,8 @@ namespace Mage
         }
         #endregion
 
-        #region HandleCancel - Esc: 책상이면 책상 캡슐이 처리 (그리는 중엔 그리기 취소, 아니면 일어남), 잠 연출 중이면 먹음 (일시정지 메뉴 안 엶). 아니면 처리 안 함
-        public override bool HandleCancel() => _view != null && ((_desk != null && _desk.HandleCancel()) || _view.Sleep.IsPlaying);
+        #region HandleCancel - Esc: 책상이면 책상 캡슐이, 손에 든 코덱스를 펼쳤으면 손이 처리 (그리는 중엔 그리기 취소, 아니면 일어나거나 덮음), 잠 연출 중이면 먹음 (일시정지 메뉴 안 엶). 아니면 처리 안 함
+        public override bool HandleCancel() => _view != null && ((_desk != null && _desk.HandleCancel()) || _view.Hands.HandleCancel() || _view.Sleep.IsPlaying);
         #endregion
 
         #region TalkInnkeeper - 여관 주인 대화: 방 잡기(오늘 방값 기간이 아닐 때, 7일치)·식량 하루치 사기·그만
@@ -724,7 +752,7 @@ namespace Mage
             int day = _clock.Sleep();
             // 새 주가 와서 후보·게시판을 받았는지
             bool newWeek = RefreshWeek();
-            _view.Player.PlaceAt(_view.BedPoint);
+            PlacePlayer(_view.BedPoint);
             SetArgs(_view.SleepDay, day);
             SetArgs(_view.SleepWeek, _clock.Week);
             _view.SleepNewWeek.SetActive(newWeek);

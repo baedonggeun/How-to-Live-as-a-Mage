@@ -27,6 +27,9 @@ namespace Mage
 
         /// <summary>지도 (M). 12시 안내를 띄우고, M을 누르면 게임 코드가 배움으로 알림</summary>
         Map,
+
+        /// <summary>코덱스 (C). 12시 안내를 띄우고, 손에 든 코덱스를 펼치면 게임 코드가 배움으로 알림</summary>
+        Codex,
     }
 
     /// <summary>튜토리얼 하나: 화면 12시 조작 안내 문구와 튜토리얼 탭에 남는 제목·설명. 배우면 이 PC에 기록</summary>

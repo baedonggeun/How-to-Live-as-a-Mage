@@ -135,6 +135,20 @@ MonoBehaviour:
       dies. If you fall, you drop your gold where you fell and wake up at the inn.
     m_Metadata:
       m_Items: []
+  - m_Id: 4788633450741760
+    m_Localized: Press C to open your codex
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4788633463324672
+    m_Localized: Codex
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4788633463324673
+    m_Localized: Outside your room you carry your codex in your left hand. Press
+      C to open it and C again to close it. Time keeps passing while it's open, and
+      you can keep walking.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

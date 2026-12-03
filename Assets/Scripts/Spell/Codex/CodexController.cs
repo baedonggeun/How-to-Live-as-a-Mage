@@ -9,7 +9,7 @@ using UnityEngine.Localization.Tables;
 
 namespace Mage
 {
-    /// <summary>코덱스 (마법사가 늘 들고 다니는 책이자 주문 도감. 방에선 책상 위에 덮어 두고 앉으면 씀): 덮인 표지를 누르면 왼쪽으로 펼침. 탭은 룬 주문·다중 룬 마법(장마다 하나, 장 바깥 끝 띠로 넘김, 다중 룬 마법은 묶음 드롭다운)·주문 연습(목록 + 그리기 판정)·연구(가진 연구를 읽고 따라 그려 한 부분씩 익힘, CodexController.Research.cs). 익힌 룬·등록한 마법만 나옴. 판정은 상태가 넘긴 코덱스 캡슐이, 연구 인정은 연구 캡슐이 하고, 연습·따라 그리기 판정은 PracticeJudged로 알림 (소리·튜토리얼·토스트는 상태가 함). 표지 마법진은 CodexEmblemCalculator</summary>
+    /// <summary>코덱스 (마법사가 늘 들고 다니는 책이자 주문 도감. 방에선 책상 위에 덮어 두고 앉으면 쓰고, 밖에선 왼손에 들고 펼쳐 봄): 책상에선 덮인 표지를 누르면 왼쪽으로 펼치고, 손에선 바로 펼침. 탭은 룬 주문·다중 룬 마법(장마다 하나, 장 바깥 끝 띠로 넘김, 다중 룬 마법은 묶음 드롭다운)·주문 연습(목록 + 그리기 판정)·연구(가진 연구를 읽고 따라 그려 한 부분씩 익힘, CodexController.Research.cs). 익힌 룬·등록한 마법만 나옴. 판정은 상태가 넘긴 코덱스 캡슐이, 연구 인정은 연구 캡슐이 하고, 연습·따라 그리기 판정은 PracticeJudged로 알림 (소리·튜토리얼·토스트는 상태가 함). 표지 마법진은 CodexEmblemCalculator</summary>
     public sealed partial class CodexController : MonoBehaviour
     {
         /// <summary>펼친 책 탭</summary>
@@ -151,7 +151,7 @@ namespace Mage
             _view.ResearchTab.onClick.AddListener(() => ShowTab(Tab.Research));
             _view.ResearchTrace.onClick.AddListener(StartTrace);
             _view.LeaveButton.onClick.AddListener(() => _onLeave?.Invoke());
-            _view.CoverButton.onClick.AddListener(OpenBook);
+            _view.CoverButton.onClick.AddListener(() => OpenBook(Tab.Runes));
             _view.PrevStrip.onClick.AddListener(() => TurnPage(-1));
             _view.NextStrip.onClick.AddListener(() => TurnPage(1));
             _view.CategoryButton.onClick.AddListener(ToggleCategories);
@@ -267,19 +267,25 @@ namespace Mage
         }
         #endregion
 
-        #region OpenBook - 표지를 누름: 앉아 있고 덮여 있으면 펼치는 연출
-        void OpenBook()
+        #region Unfold - 표지를 안 누르고 바로 펼침 (손에 든 코덱스): 가진 연구가 있으면 연구 탭, 없으면 룬 주문 탭
+        public void Unfold() => OpenBook(_research != null && _research.Items.Length > 0 ? Tab.Research : Tab.Runes);
+        #endregion
+
+        #region OpenBook - 쓰는 중이고 덮여 있으면 그 탭으로 펼치는 연출 (책상에서 표지를 누르면 룬 주문 탭)
+        /// <param name="tab">펼칠 탭</param>
+        void OpenBook(Tab tab)
         {
             if (!IsOpen || _busy || _bookOpen) return;
-            _routine = StartCoroutine(OpenBookRoutine());
+            _routine = StartCoroutine(OpenBookRoutine(tab));
         }
         #endregion
 
-        #region OpenBookRoutine - 펼치기: 룬 주문 첫 펼침을 깔고, 표지를 책등으로 접은 뒤 왼쪽 절반을 책등에서 펴고 탭을 보임
-        IEnumerator OpenBookRoutine()
+        #region OpenBookRoutine - 펼치기: 그 탭 첫 펼침을 깔고, 표지를 책등으로 접은 뒤 왼쪽 절반을 책등에서 펴고 탭을 보임
+        /// <param name="tab">펼칠 탭</param>
+        IEnumerator OpenBookRoutine(Tab tab)
         {
             _busy = true;
-            _tab = Tab.Runes;
+            _tab = tab;
             _spread = 0;
             _view.OpenBook.SetActive(true);
             PageFlipSequence.SetWidth(_view.LeftHalf, 0f);
@@ -652,7 +658,7 @@ namespace Mage
         }
         #endregion
 
-        #region CreateItem - 목록 항목 하나를 만들고 버튼을 연결
+        #region CreateItem - 목록 항목 하나를 만들고 버튼을 연결 (손에 들고 걸으며 볼 때 이동 키로 고른 항목이 안 바뀌게 키보드 선택 이동을 끔)
         /// <param name="prefab">항목 프리팹</param>
         /// <param name="parent">넣을 자리</param>
         /// <param name="items">만든 항목을 넣을 목록</param>
@@ -662,6 +668,7 @@ namespace Mage
             // 만든 항목
             TutorialListItemView item = Instantiate(prefab, parent);
             item.Button.onClick.AddListener(() => onClick());
+            item.Button.navigation = new UnityEngine.UI.Navigation { mode = UnityEngine.UI.Navigation.Mode.None };
             items.Add(item);
             return item;
         }

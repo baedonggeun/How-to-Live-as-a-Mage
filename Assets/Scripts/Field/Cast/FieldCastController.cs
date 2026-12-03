@@ -133,6 +133,9 @@ namespace Mage
         /// <summary>최대 마나</summary>
         public float ManaMax => ManaMaxValue;
 
+        /// <summary>새 시전을 막을지 (코덱스를 펼쳐 보는 동안 상태가 켬. 마나·방호막은 계속 돎)</summary>
+        public bool Blocked { get; set; }
+
         /// <summary>맞는 주문을 받아들임 (조준·방호막 전. 상태가 성공 사운드를 냄)</summary>
         public event Action<FieldCastSpec> CastAccepted;
 
@@ -241,8 +244,8 @@ namespace Mage
         }
         #endregion
 
-        #region CanStartCast - 패드가 시전을 시작해도 되는지: 그리지도 겨누지도 않을 때만
-        bool CanStartCast() => _state == CastState.Idle;
+        #region CanStartCast - 패드가 시전을 시작해도 되는지: 그리지도 겨누지도 않고 막히지 않았을 때만
+        bool CanStartCast() => _state == CastState.Idle && !Blocked;
         #endregion
 
         #region OnCastStarted - 패드가 시전 상태를 시작함: 이동·시점 잠금 알림, 조준점 숨김

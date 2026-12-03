@@ -52,7 +52,7 @@
 "hub.bed.locked","침대: 방값 기간이 끝나 못 잠","방값 기간이 끝났다. 여관 주인에게 다시 내야 여기서 잘 수 있다","Your room's paid time is up. Pay the innkeeper again to sleep here.","","","","","","","","","","",""
 "hub.choice.sleep","침대 선택지: 자기","자기","Sleep","","","","","","","","","","",""
 "hub.choice.report","길드 선택지: 의뢰 보고","의뢰 보고","Report on the quest","","","","","","","","","","",""
-"hub.clerk.report_success","접수원: 보고 성공. {0} 의뢰 이름, {1} 금화, {2} 연구 이름","{0}, 수고했어. 보상이야: 금화 {1}, {2}. 연구는 방 책상에서 공부하면 돼","{0}: nice work. Here's your reward: {1} gold and {2}. Study the research at the desk in your room.","","","","","","","","","","",""
+"hub.clerk.report_success","접수원: 보고 성공. {0} 의뢰 이름, {1} 금화, {2} 연구 이름","{0}, 수고했어. 보상이야: 금화 {1}, {2}. 연구는 코덱스를 펼쳐서 공부하면 돼","{0}: nice work. Here's your reward: {1} gold and {2}. Open your codex to study the research.","","","","","","","","","","",""
 "hub.clerk.report_gold","접수원: 보고 성공, 줄 연구 없음. {0} 의뢰 이름, {1} 금화","{0}, 수고했어. 보상이야: 금화 {1}","{0}: nice work. Here's your reward: {1} gold.","","","","","","","","","","",""
 "hub.clerk.report_wip","접수원: 아직 소탕 중. {0} 남은 기간 일","아직 소탕이 안 끝났네. 기간은 {0}일 남았어","The job isn't done yet. You have {0} days left.","","","","","","","","","","",""
 "hub.clerk.report_failed","접수원: 기간이 지나 실패. {0} 의뢰 이름","{0}, 기간이 지났네. 이번 의뢰는 실패야","{0}: the deadline has passed. This quest is a failure.","","","","","","","","","","",""

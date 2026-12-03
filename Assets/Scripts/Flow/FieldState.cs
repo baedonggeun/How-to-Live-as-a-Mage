@@ -6,7 +6,7 @@ using UnityEngine.Localization.Tables;
 
 namespace Mage
 {
-    /// <summary>숲. 전초기지를 둘러싼 원형 3지역 회색 숲에 마법사·용병·적(쓰러뜨린 적은 쓰러진 자리에 시체), 지역마다 차원문(24m 안에 가면 발견), 1지역 고블린 던전(지하, 보스)을 두고 현장 시전·안개 지도·시계·12시 안내(전투 중엔 숨김)를 켬. 숲이 70% 넘게 빈 채 나갔으면 들어올 때 가장 가까운 차원문의 리셋 연출 뒤 시체가 일어남. 숲 가운데 전초기지 정문에서 F로 귀환, 소탕 대상을 다 쓰러뜨리면 의뢰 목표 달성 (기간은 접수원 보고 때 따짐). 하루가 지날 때마다 원정 식량을 인원만큼 먹고 모자라면 굶음. 죽으면 금화를 떨구고 덮개 밑에서 용병 도망을 빠르게 돌린 뒤 여관 방 침대(방값 기간이 아니면 정문)에서 부활. 숲 적·의뢰·원정·용병·던전·숲 리셋·차원문·떨어진 금화·임무 일지·코덱스는 캡슐이 맡고, 여기선 캡슐을 만들어 이음 (토스트·금화·목표·튜토리얼·화면 전환·시전 소리·벌칙·조작 잠금)</summary>
+    /// <summary>숲. 전초기지를 둘러싼 원형 3지역 회색 숲에 마법사·용병·적(쓰러뜨린 적은 쓰러진 자리에 시체), 지역마다 차원문(24m 안에 가면 발견), 1지역 고블린 던전(지하, 보스)을 두고 현장 시전·안개 지도·시계·12시 안내(전투 중엔 숨김)를 켬. 숲이 70% 넘게 빈 채 나갔으면 들어올 때 가장 가까운 차원문의 리셋 연출 뒤 시체가 일어남. 숲 가운데 전초기지 정문에서 F로 귀환, 소탕 대상을 다 쓰러뜨리면 의뢰 목표 달성 (기간은 접수원 보고 때 따짐). 하루가 지날 때마다 원정 식량을 인원만큼 먹고 모자라면 굶음. 왼손에 든 코덱스를 C로 펼쳐 연구를 공부함 (시간은 계속 흐름). 죽으면 금화를 떨구고 덮개 밑에서 용병 도망을 빠르게 돌린 뒤 여관 방 침대(방값 기간이 아니면 정문)에서 부활. 숲 적·의뢰·원정·용병·던전·숲 리셋·차원문·떨어진 금화·임무 일지·코덱스·연구는 캡슐이 맡고, 여기선 캡슐을 만들어 이음 (토스트·금화·목표·튜토리얼·화면 전환·시전 소리·벌칙·조작 잠금)</summary>
     public sealed partial class FieldState : FlowStateBase
     {
         /// <summary>이 상태의 씬 이름 (지역이 늘면 의뢰 데이터에서 받음)</summary>
@@ -23,6 +23,12 @@ namespace Mage
 
         /// <summary>상호작용 튜토리얼 id (12시 안내 없음, 처음 F를 쓰면 배움)</summary>
         const string InteractTutorialId = "interact";
+
+        /// <summary>코덱스 튜토리얼 id (12시 안내, 손에 든 코덱스를 펼치면 배움)</summary>
+        const string CodexTutorialId = "codex";
+
+        /// <summary>주문 그리기 튜토리얼 id (코덱스 연습·따라 그리기에서 판정하면 배움, 직접 취소는 뺌)</summary>
+        const string DrawTutorialId = "draw";
 
         /// <summary>정문 지점 id (귀환. 숲 가운데 닫힌 정문)</summary>
         const string ExitId = "forest_exit";
@@ -81,11 +87,17 @@ namespace Mage
         /// <summary>목표가 바뀌었을 때 토스트 키 ({0} 목표 이름, Menu 테이블)</summary>
         const string ObjectiveUpdatedKey = "menu.journal.updated";
 
+        /// <summary>연구를 다 배웠을 때 토스트 키 ({0} 연구 이름, Codex 테이블)</summary>
+        const string ResearchLearnedKey = "codex.toast.learned";
+
         /// <summary>숲 문구 테이블</summary>
         static readonly TableReference Table = "Field";
 
         /// <summary>메뉴 창 문구 테이블</summary>
         static readonly TableReference MenuTable = "Menu";
+
+        /// <summary>코덱스 문구 테이블 (연구 토스트)</summary>
+        static readonly TableReference CodexTable = "Codex";
 
         /// <summary>이 상태의 씬 이름 (빌드 목록과 같음)</summary>
         public override string SceneName => Scene;
@@ -126,8 +138,11 @@ namespace Mage
         /// <summary>떨어진 금화 캡슐</summary>
         FieldLootHandler _loot;
 
-        /// <summary>코덱스 캡슐 (판정·이름·등록. 현장 시전·메뉴 주문 도감에 넘김)</summary>
+        /// <summary>코덱스 캡슐 (판정·이름·등록. 현장 시전·손에 든 코덱스·메뉴 주문 도감에 넘김)</summary>
         CodexService _codex;
+
+        /// <summary>연구 캡슐 (가진 연구·하루 한 번 공부. 손에 든 코덱스에 넘김)</summary>
+        ResearchService _research;
 
         /// <summary>임무 일지 캡슐 (지금 목표)</summary>
         JournalService _journal;
@@ -150,7 +165,7 @@ namespace Mage
         /// <summary>들어올 때 목표가 바뀌었는지 (Reveal에서 알림)</summary>
         bool _objectiveChanged;
 
-        #region OnSceneReady - 현장 규칙(보관 장소 = 던전 입구 밖)·숲 지역·안개 지도(둥근 숲 안만 진행도)와 캡슐(의뢰·임무 일지·원정·숲 리셋·차원문·숲 적·용병·던전·떨어진 금화·코덱스)을 만들어 잇고(숲 적 → 의뢰 소탕 대상·리셋 시체, 차원문 발견 → 토스트, 몬스터가 보관한 금화 → 던전, 시전 성공·실패 → 소리·벌칙, 시전 조작 잠금·방호막 → 플레이어·몸·감지기, 메뉴 임무 일지·주문 도감·지도에 출처), 차원문을 놓고, 마법사를 입구에, 용병·숲 적·던전·떨어진 금화를 놓고, 시전·안개·시계·HUD·지도(발견한 차원문 포함)를 연결, 목표를 정함 (덮개 밑)
+        #region OnSceneReady - 현장 규칙(보관 장소 = 던전 입구 밖)·숲 지역·안개 지도(둥근 숲 안만 진행도)와 캡슐(의뢰·임무 일지·원정·숲 리셋·차원문·숲 적·용병·던전·떨어진 금화·코덱스·연구)을 만들어 잇고(숲 적 → 의뢰 소탕 대상·리셋 시체, 차원문 발견 → 토스트, 몬스터가 보관한 금화 → 던전, 시전 성공·실패 → 소리·벌칙, 시전 조작 잠금·방호막 → 플레이어·몸·감지기, 손에 든 코덱스 판정 → 소리·튜토리얼, 연구 다 배움 → 코덱스·토스트, 메뉴 임무 일지·주문 도감·지도에 출처), 차원문을 놓고, 마법사를 입구에, 용병·숲 적·던전·떨어진 금화를 놓고, 시전·안개·시계·HUD·지도(발견한 차원문 포함)를 연결, 목표를 정함 (덮개 밑)
         protected override void OnSceneReady()
         {
             _view = FindView<FieldView>();
@@ -193,6 +208,11 @@ namespace Mage
             _view.Cast.ControlLockChanged += OnCastControlLock;
             _view.Cast.InteractLockChanged += OnCastInteractLock;
             _view.Cast.ShieldChanged += OnCastShieldChanged;
+            _research = new ResearchService(run.Research, DataManager.Instance.Runes, DataManager.Instance.Spells, () => _view.Clock.Day);
+            _research.Learned += OnResearchLearned;
+            _view.Hands.Init(_codex, _research, run.PlayerName, DataManager.Instance.Runes);
+            _view.Hands.PracticeJudged += OnPracticeJudged;
+            _view.Hands.ReadingChanged += OnReadingChanged;
             _view.FogReveal.Init(_fog);
             _view.Clock.Init(run.Clock);
             _view.HudBinder.Bind(_view.PlayerUnit, _view.Player, _view.Cast, _party.Mercenaries, _service, _fog, RegionAt, () => _view.Clock.Day);
@@ -231,11 +251,12 @@ namespace Mage
         }
         #endregion
 
-        #region StartControl - 조작 켬, 안 배운 12시 안내(지도) 알림, 들어올 때 목표가 바뀌었으면 알림
+        #region StartControl - 조작 켬, 안 배운 12시 안내(지도·코덱스) 알림, 들어올 때 목표가 바뀌었으면 알림
         void StartControl()
         {
             SetControl(true);
             TutorialManager.Instance.Notify(MapTutorialId);
+            TutorialManager.Instance.Notify(CodexTutorialId);
             if (_objectiveChanged) NotifyObjective();
         }
         #endregion
@@ -306,19 +327,23 @@ namespace Mage
                 _view.Cast.ControlLockChanged -= OnCastControlLock;
                 _view.Cast.InteractLockChanged -= OnCastInteractLock;
                 _view.Cast.ShieldChanged -= OnCastShieldChanged;
+                _view.Hands.PracticeJudged -= OnPracticeJudged;
+                _view.Hands.ReadingChanged -= OnReadingChanged;
             }
+            if (_research != null) _research.Learned -= OnResearchLearned;
         }
         #endregion
 
-        #region HandleCancel - 죽어서 마을로 가는 중엔 Esc를 먹음 (일시정지 메뉴 안 엶)
-        public override bool HandleCancel() => _dying;
+        #region HandleCancel - 죽어서 마을로 가는 중엔 Esc를 먹고, 코덱스를 펼쳤으면 손이 처리 (그리는 중엔 그리기 취소, 아니면 덮음. 일시정지 메뉴 안 엶)
+        public override bool HandleCancel() => _dying || (_view != null && _view.Hands.HandleCancel());
         #endregion
 
-        #region SetControl - 조작·지점 찾기·현장 시전 켜고 끄기 (씬이 내려갔으면 무시)
+        #region SetControl - 손(코덱스 키)·조작·지점 찾기·현장 시전 켜고 끄기 (손을 먼저 꺼야 펼친 코덱스를 덮으며 켠 지점 찾기가 다시 꺼짐. 씬이 내려갔으면 무시)
         /// <param name="on">켤지</param>
         void SetControl(bool on)
         {
             if (_view == null) return;
+            _view.Hands.enabled = on;
             _view.Player.enabled = on;
             _view.Detector.enabled = on;
             _view.Cast.enabled = on;
@@ -597,6 +622,42 @@ namespace Mage
         {
             if (_view == null) return;
             _view.PlayerUnit.DamageScale = damageScale;
+        }
+        #endregion
+
+        #region OnReadingChanged - 손에 든 코덱스를 펼치거나 덮음 (손 알림): 펼친 동안 새 시전을 막고 조준점을 숨김, 펼치면 코덱스 튜토리얼 배움 (Play를 끌 때처럼 HUD가 먼저 지워졌으면 무시)
+        /// <param name="reading">펼쳤는지</param>
+        void OnReadingChanged(bool reading)
+        {
+            if (_view == null || _view.Hud == null) return;
+            _view.Cast.Blocked = reading;
+            _view.Hud.Crosshair.SetActive(!reading);
+            if (reading) TutorialManager.Instance.MarkLearned(CodexTutorialId);
+        }
+        #endregion
+
+        #region OnPracticeJudged - 손에 든 코덱스의 연습·따라 그리기 판정 (코덱스 알림): 성공이면 그 주문의 성공 사운드, 실패면 실패 사운드 (책상과 같게, 벌칙 없음), 직접 취소가 아니면 주문 그리기 배움
+        /// <param name="spec">판정 결과</param>
+        void OnPracticeJudged(SpellJudgeSpec spec)
+        {
+            // 소리를 낼 곳 (없으면 무음)
+            AudioManager audio = AudioManager.Instance;
+            if (audio != null)
+            {
+                if (spec.IsFailure) audio.Play(DataManager.Instance.CastFailSound);
+                else if (spec.IsCast) audio.Play(_codex.SuccessSoundAt(spec.Candidate.ShapeIndex));
+            }
+            if (spec.Reason != SpellJudgeReason.Canceled) TutorialManager.Instance.MarkLearned(DrawTutorialId);
+        }
+        #endregion
+
+        #region OnResearchLearned - 연구를 다 배움 (연구 캡슐 알림): 코덱스 캡슐에 넣음 (다중 룬 마법 연구는 등록, 룬 주문 연구는 룬을 익힘. 바로 시전할 수 있음), 토스트
+        /// <param name="item">다 배운 연구</param>
+        void OnResearchLearned(ResearchItemEntry item)
+        {
+            if (item.Spell != null) _codex.RegisterSpell(item.Spell);
+            else _codex.LearnRune(item.Rune);
+            UIManager.Instance.ShowToast(CodexTable, ResearchLearnedKey, ResearchService.NameOf(item));
         }
         #endregion
 

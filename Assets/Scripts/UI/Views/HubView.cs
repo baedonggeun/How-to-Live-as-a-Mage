@@ -55,7 +55,7 @@ namespace Mage
         /// <summary>코덱스 (RoomInterior/Codex의 CodexController. 인스펙터에서만 연결)</summary>
         [SerializeField] CodexController _codex;
 
-        /// <summary>책상 시점 연출 (RoomInterior/Codex의 DeskSequence. 인스펙터에서만 연결)</summary>
+        /// <summary>책상 시점 연출 (RoomInterior/CodexPoint의 DeskSequence. 인스펙터에서만 연결)</summary>
         [SerializeField] DeskSequence _deskSequence;
 
         /// <summary>책상 시점 자리 (머리가 옮겨 갈 위치·방향. 인스펙터에서만 연결)</summary>
@@ -87,6 +87,12 @@ namespace Mage
 
         /// <summary>방값 끝 알림 줄 (Hub/hub.sleep.rent_ended, 그날 방값이 끝났을 때만 켬. 인스펙터에서만 연결)</summary>
         [SerializeField] GameObject _sleepRentEnded;
+
+        /// <summary>두 손 (씬의 Player/Head/Hands. 인스펙터에서만 연결)</summary>
+        [SerializeField] HandsController _hands;
+
+        /// <summary>여관 방 (Interiors/RoomInterior. 이 아래 지점에 서면 방 안이라 손을 비움. 인스펙터에서만 연결)</summary>
+        [SerializeField] Transform _room;
 
         /// <summary>파티 수 글자</summary>
         public LocalizeStringEvent PartyText => _partyText;
@@ -168,5 +174,11 @@ namespace Mage
 
         /// <summary>방값 끝 알림 줄</summary>
         public GameObject SleepRentEnded => _sleepRentEnded;
+
+        /// <summary>두 손 (왼손 코덱스, 오른손 지팡이)</summary>
+        public HandsController Hands => _hands;
+
+        /// <summary>여관 방</summary>
+        public Transform Room => _room;
     }
 }

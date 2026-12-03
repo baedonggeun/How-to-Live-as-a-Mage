@@ -236,8 +236,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4709376464683013
-    m_Localized: '{0}: nice work. Here''s your reward: {1} gold and {2}. Study the
-      research at the desk in your room.'
+    m_Localized: '{0}: nice work. Here''s your reward: {1} gold and {2}. Open your
+      codex to study the research.'
     m_Metadata:
       m_Items: []
   - m_Id: 4709376464683014

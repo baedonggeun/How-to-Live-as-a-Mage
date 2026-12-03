@@ -7700,6 +7700,7 @@ MonoBehaviour:
   _resetSequence: {fileID: 523114969}
   _hudCanvas: {fileID: 728956505}
   _dungeon: {fileID: 1419057606}
+  _hands: {fileID: 2009937034}
 --- !u!4 &151041478
 Transform:
   m_ObjectHideFlags: 0
@@ -87232,6 +87233,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1385586151377532621, guid: 3fc6f8b35c363b84bbe013004ed57c88, type: 3}
   m_PrefabInstance: {fileID: 2002805605}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2009937034 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6824451950946945458, guid: fb764957220b1514a88974d0f94f5d69, type: 3}
+  m_PrefabInstance: {fileID: 1887453612}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70a11ab4fede063499919d8c8acd4980, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.HandsController
 --- !u!1 &2010608225
 GameObject:
   m_ObjectHideFlags: 0
