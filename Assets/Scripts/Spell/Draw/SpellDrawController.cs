@@ -40,9 +40,6 @@ namespace Mage
         /// <summary>시전 결과 키 ({0} 주문 이름, {1} 일치율 %)</summary>
         const string CastKey = "cast.result.cast";
 
-        /// <summary>정확 시전 결과 키 ({0} 주문 이름, {1} 일치율 %)</summary>
-        const string CastExactKey = "cast.result.cast_exact";
-
         /// <summary>취소 결과 키 ({0} 이유)</summary>
         const string CancelKey = "cast.result.cancel";
 
@@ -692,14 +689,14 @@ namespace Mage
         }
         #endregion
 
-        #region ShowResult - 결과 줄 (시전: "이름 일치율%", 정확이면 표시 / 실패: "실패: 이유" / 취소: "취소: 이유")과 자세히 (맞는 주문이 없으면 가장 가까운 주문, 아니면 부분 일치율·남는 선)
+        #region ShowResult - 결과 줄 (시전: "이름 일치율%" / 실패: "실패: 이유" / 취소: "취소: 이유")과 자세히 (맞는 주문이 없으면 가장 가까운 주문, 아니면 부분 일치율·남는 선)
         /// <param name="spec">판정 결과</param>
         void ShowResult(SpellJudgeSpec spec)
         {
             if (_view == null) return;
             _view.Hint.gameObject.SetActive(false);
             if (spec.IsCast)
-                SetText(_view.Result, spec.Accuracy >= SpellRecognitionCalculator.ExactAccuracy ? CastExactKey : CastKey,
+                SetText(_view.Result, CastKey,
                     SpellJudgeTextCalculator.SpellName(spec.Candidate, _codex), SpellJudgeTextCalculator.Percent(spec.Accuracy));
             else
                 SetText(_view.Result, spec.IsFailure ? FailKey : CancelKey, SpellJudgeTextCalculator.Reason(spec, _codex));

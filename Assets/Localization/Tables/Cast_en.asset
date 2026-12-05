@@ -22,10 +22,6 @@ MonoBehaviour:
     m_Localized: '{0} {1}%'
     m_Metadata:
       m_Items: []
-  - m_Id: 56955142144
-    m_Localized: '{0} {1}% (precise)'
-    m_Metadata:
-      m_Items: []
   - m_Id: 56955142145
     m_Localized: 'Canceled: {0}'
     m_Metadata:

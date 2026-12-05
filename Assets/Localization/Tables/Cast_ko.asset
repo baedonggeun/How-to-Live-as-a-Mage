@@ -22,10 +22,6 @@ MonoBehaviour:
     m_Localized: '{0} {1}%'
     m_Metadata:
       m_Items: []
-  - m_Id: 56955142144
-    m_Localized: "{0} {1}% (\uC815\uD655)"
-    m_Metadata:
-      m_Items: []
   - m_Id: 56955142145
     m_Localized: "\uCDE8\uC18C: {0}"
     m_Metadata:

@@ -64,7 +64,7 @@ namespace Mage
 
         #region Apply - 효과를 냄: 탄·폭발 탄·물탄·부채꼴 세 발·화염 벽 (방호막·효과 없음은 무시)
         /// <param name="cast">쓸 주문</param>
-        /// <param name="power">정확 배율을 곱한 위력</param>
+        /// <param name="power">위력</param>
         public void Apply(FieldCastSpec cast, float power)
         {
             switch (cast.Effect)
@@ -122,7 +122,7 @@ namespace Mage
 
         #region PlaceWall - 시선이 40m 안에서 닿은 곳(적이면 그 발밑, 없으면 앞 40m 땅)에 시선과 수직인 불벽
         /// <param name="cast">화염 벽 주문</param>
-        /// <param name="damagePerSecond">초당 피해 (정확 배율 적용)</param>
+        /// <param name="damagePerSecond">초당 피해</param>
         void PlaceWall(FieldCastSpec cast, float damagePerSecond)
         {
             // 시선

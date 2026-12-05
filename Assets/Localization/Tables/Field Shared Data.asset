@@ -55,11 +55,6 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2778220126650499172
-  - m_Id: 60830679043
-    m_Key: field.aim_exact
-    m_Metadata:
-      m_Items:
-      - rid: 2778220126650499173
   - m_Id: 60830679044
     m_Key: field.note.no_mana
     m_Metadata:
@@ -222,11 +217,6 @@ MonoBehaviour:
       data:
         m_CommentText: "\uC870\uC900 \uAE00. {0} \uC8FC\uBB38 \uC774\uB984, {1} \uC77C\uCE58\uC728
           %, {2} \uB0A8\uC740 \uCD08"
-    - rid: 2778220126650499173
-      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
-      data:
-        m_CommentText: "\uC870\uC900 \uAE00 (\uC815\uD655, 90% \uC774\uC0C1). \uC790\uB9AC
-          \uAC12 \uAC19\uC74C"
     - rid: 2778220126650499174
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:

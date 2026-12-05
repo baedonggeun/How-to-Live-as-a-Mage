@@ -12,6 +12,9 @@ namespace Mage.Tests
         /// <summary>그림 배율 (주문 그림 좌표 1 = 그리기 칸 100)</summary>
         const float DrawScale = 100f;
 
+        /// <summary>주문 그림을 그대로 그렸을 때 넘어야 할 전체 일치율</summary>
+        const float ExactDrawingAccuracy = 0.9f;
+
         /// <summary>룬 id: 불</summary>
         const string Fire = "fire";
 
@@ -104,7 +107,7 @@ namespace Mage.Tests
             Shape(Wall, (Wall, new[] { new Vector2(-1f, 0f), new Vector2(1f, 0f) })),
         };
 
-        #region ExactDrawingCastsItsOwnSpell - 주문 그림을 그대로 그리면 그 주문 (생략 없음, 정확)
+        #region ExactDrawingCastsItsOwnSpell - 주문 그림을 그대로 그리면 그 주문 (생략 없음, 일치율 90% 이상)
         /// <param name="id">주문 id</param>
         [Test]
         public void ExactDrawingCastsItsOwnSpell([ValueSource(nameof(SpellIds))] string id)
@@ -113,7 +116,7 @@ namespace Mage.Tests
             SpellJudgeSpec spec = Judge(Draw(id));
             Assert.That(CastId(spec), Is.EqualTo(id));
             Assert.That(spec.Candidate.Omit, Is.Empty);
-            Assert.That(spec.Accuracy, Is.GreaterThanOrEqualTo(SpellRecognitionCalculator.ExactAccuracy));
+            Assert.That(spec.Accuracy, Is.GreaterThanOrEqualTo(ExactDrawingAccuracy));
         }
         #endregion
 

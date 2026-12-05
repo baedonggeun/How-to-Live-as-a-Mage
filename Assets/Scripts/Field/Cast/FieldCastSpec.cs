@@ -2,12 +2,9 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>현장에서 시전할 주문 하나 (판정 뒤 만듦): 효과·마나·위력·범위·시간·재사용, 이름(지금 언어)·일치율, 룬 수(갈무리 초), 성공 사운드·효과 프리팹. 정확(90% 이상)이면 위력·방호막 지속 ×1.4 (v1)</summary>
+    /// <summary>현장에서 시전할 주문 하나 (판정 뒤 만듦): 효과·마나·위력·범위·시간·재사용, 이름(지금 언어)·일치율, 룬 수(갈무리 초), 성공 사운드·효과 프리팹</summary>
     public readonly struct FieldCastSpec
     {
-        /// <summary>정확할 때 배율 (v1)</summary>
-        const float ExactScale = 1.4f;
-
         /// <summary>현장 효과</summary>
         public SpellFieldEffect Effect { get; }
 
@@ -40,12 +37,6 @@ namespace Mage
 
         /// <summary>효과 프리팹 (없으면 null. 투사체·불벽·방호막에 입힘)</summary>
         public GameObject EffectPrefab { get; }
-
-        /// <summary>정확하게 그렸는지 (일치율 90% 이상)</summary>
-        public bool IsExact => Accuracy >= SpellRecognitionCalculator.ExactAccuracy;
-
-        /// <summary>위력·지속에 곱할 배율 (정확 1.4, 아니면 1)</summary>
-        public float Scale => IsExact ? ExactScale : 1f;
 
         #region FieldCastSpec - 값을 받아 만듦
         /// <param name="effect">현장 효과</param>

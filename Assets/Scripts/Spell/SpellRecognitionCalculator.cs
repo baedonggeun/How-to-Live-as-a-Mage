@@ -13,9 +13,6 @@ namespace Mage
         /// <summary>그린 그림 테두리 상자 긴 변이 이보다 작으면 '너무 작다' (그리기 칸 단위)</summary>
         public const float MinDrawSize = 60f;
 
-        /// <summary>정확(위력 ×1.4)으로 칠 전체 일치율</summary>
-        public const float ExactAccuracy = 0.9f;
-
         /// <summary>부분 기준 기본값 (부분마다 이 비율 이상 따라 그려야 함, 임시)</summary>
         public const float DefaultPartMin = 0.8f;
 

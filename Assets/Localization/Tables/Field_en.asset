@@ -51,11 +51,6 @@ MonoBehaviour:
       cancel"
     m_Metadata:
       m_Items: []
-  - m_Id: 60830679043
-    m_Localized: "{0} {1}% (precise) \xB7 {2}s \xB7 Left-click to cast \xB7 Right-click
-      to cancel"
-    m_Metadata:
-      m_Items: []
   - m_Id: 60830679044
     m_Localized: Not enough mana
     m_Metadata:

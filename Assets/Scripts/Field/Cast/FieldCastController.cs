@@ -39,9 +39,6 @@ namespace Mage
         /// <summary>조준 글 키 ({0} 이름, {1} 일치율 %, {2} 남은 초)</summary>
         const string AimKey = "field.aim";
 
-        /// <summary>정확 조준 글 키 (같은 자리 값)</summary>
-        const string AimExactKey = "field.aim_exact";
-
         /// <summary>알림: 마나 모자람</summary>
         const string NoManaKey = "field.note.no_mana";
 
@@ -421,7 +418,7 @@ namespace Mage
         }
         #endregion
 
-        #region RefreshAimText - 조준 글 "이름 일치율% · 남은 초 · 좌클릭 시전 · 우클릭 취소" (0.1초가 바뀔 때만 다시 씀, 정확이면 정확 표시)
+        #region RefreshAimText - 조준 글 "이름 일치율% · 남은 초 · 좌클릭 시전 · 우클릭 취소" (0.1초가 바뀔 때만 다시 씀)
         void RefreshAimText()
         {
             // 보일 남은 시간 (0.1초 단위)
@@ -430,7 +427,7 @@ namespace Mage
             _aimShown = tenths;
             // 조준 글의 String Reference
             var text = _hud.AimText.StringReference;
-            text.SetReference(Table, _aim.IsExact ? AimExactKey : AimKey);
+            text.SetReference(Table, AimKey);
             text.Arguments = new object[] { _aim.Name, Percent(_aim.Accuracy), (tenths / 10f).ToString("F1", CultureInfo.InvariantCulture) };
             _hud.AimText.gameObject.SetActive(true);
             _hud.AimText.RefreshString();
@@ -460,19 +457,17 @@ namespace Mage
         }
         #endregion
 
-        #region Cast - 마나를 쓰고 효과를 냄 (정확이면 위력 ×1.4): 탄·폭발 탄·물탄·부채꼴 세 발·화염 벽은 효과 서비스가, 방호막은 여기서. 효과 프리팹이 있으면 입힘
+        #region Cast - 마나를 쓰고 효과를 냄: 탄·폭발 탄·물탄·부채꼴 세 발·화염 벽은 효과 서비스가, 방호막은 여기서. 효과 프리팹이 있으면 입힘
         /// <param name="cast">쓸 주문</param>
         void Cast(FieldCastSpec cast)
         {
             Mana -= cast.ManaCost;
-            // 정확 배율을 곱한 위력
-            float power = cast.Power * cast.Scale;
             if (cast.Effect != SpellFieldEffect.Shield)
             {
-                _effects.Apply(cast, power);
+                _effects.Apply(cast, cast.Power);
                 return;
             }
-            _shieldLeft = cast.Duration * cast.Scale;
+            _shieldLeft = cast.Duration;
             _shieldCooldown = cast.Cooldown;
             ShieldChanged?.Invoke(cast.Power);
             ShowShield(cast.EffectPrefab);

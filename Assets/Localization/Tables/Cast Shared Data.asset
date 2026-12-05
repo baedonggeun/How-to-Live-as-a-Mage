@@ -20,11 +20,6 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2778220093525459053
-  - m_Id: 56955142144
-    m_Key: cast.result.cast_exact
-    m_Metadata:
-      m_Items:
-      - rid: 2778220093525459054
   - m_Id: 56955142145
     m_Key: cast.result.cancel
     m_Metadata:
@@ -131,11 +126,6 @@ MonoBehaviour:
       data:
         m_CommentText: "\uD310\uC815: \uC2DC\uC804. {0} \uC8FC\uBB38 \uC774\uB984,
           {1} \uC77C\uCE58\uC728 %"
-    - rid: 2778220093525459054
-      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
-      data:
-        m_CommentText: "\uD310\uC815: \uC815\uD655 \uC2DC\uC804 (90% \uC774\uC0C1).
-          {0} \uC8FC\uBB38 \uC774\uB984, {1} \uC77C\uCE58\uC728 %"
     - rid: 2778220093525459055
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
