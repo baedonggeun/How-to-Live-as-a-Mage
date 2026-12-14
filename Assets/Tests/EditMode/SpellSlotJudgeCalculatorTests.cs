@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -7,7 +8,7 @@ using Object = UnityEngine.Object;
 
 namespace Mage.Tests
 {
-    /// <summary>마법진 칸 판정 확인 (불 룬 주문 칸, 그림 배율 37.2, 틀 반지름 66.65): 룬 그림을 그대로 그리면 켜짐, 덜 그리면 그대로, 틀을 넘으면 지움, 먼 선이면 지움, 획은 가장 가까운 칸으로</summary>
+    /// <summary>마법진 칸 판정 확인 (불 룬 주문 칸, 그림 배율 37.2, 틀 반지름 66.65): 룬 그림을 그대로 그리면 켜짐, 덜 그리면 그대로, 불은 판정 획 셋이라 X만 그으면 그대로, 틀을 넘으면 지움, 먼 선이면 지움, 획은 가장 가까운 칸으로</summary>
     public sealed class SpellSlotJudgeCalculatorTests
     {
         /// <summary>테스트가 만든 룬 (끝나면 지움)</summary>
@@ -47,7 +48,7 @@ namespace Mage.Tests
             Assert.That(SpellSlotJudgeCalculator.Judge(_slot, _slot.Template), Is.EqualTo(SpellSlotJudge.Lit));
         #endregion
 
-        #region OneStrokeOfThreeIsPending - 불 그림 획 셋 중 하나만 그리면 아직 (선은 남음)
+        #region OneStrokeOfThreeIsPending - 불 그림 경로 셋 중 '>' 하나만 그리면 아직 (대각선 둘이 반씩만 덮임, 선은 남음)
         [Test]
         public void OneStrokeOfThreeIsPending() =>
             Assert.That(SpellSlotJudgeCalculator.Judge(_slot, new[] { _slot.Template[0] }), Is.EqualTo(SpellSlotJudge.Pending));
@@ -57,6 +58,23 @@ namespace Mage.Tests
         [Test]
         public void NothingIsPending() =>
             Assert.That(SpellSlotJudgeCalculator.Judge(_slot, Array.Empty<Vector2[]>()), Is.EqualTo(SpellSlotJudge.Pending));
+        #endregion
+
+        #region FireIsThreeLines - 불 그림은 판정 획이 셋 (가운데에서 꺾인 '>'·'<' 경로를 일직선끼리 이어 대각선 둘 + 세로선)
+        [Test]
+        public void FireIsThreeLines() =>
+            Assert.That(SpellSlotJudgeCalculator.Lines(_slot).Count, Is.EqualTo(3));
+        #endregion
+
+        #region XWithoutVerticalIsPending - 불 그림에서 대각선 둘(X)만 그으면 세로선이 안 덮여서 아직
+        [Test]
+        public void XWithoutVerticalIsPending()
+        {
+            // 대각선 둘 (가로로도 움직이는 선)
+            Vector2[][] x = SpellSlotJudgeCalculator.Lines(_slot).Where(line => Mathf.Abs(line[1].x - line[0].x) > 1f).ToArray();
+            Assert.That(x.Length, Is.EqualTo(2));
+            Assert.That(SpellSlotJudgeCalculator.Judge(_slot, x), Is.EqualTo(SpellSlotJudge.Pending));
+        }
         #endregion
 
         #region StrokeOutsideTheFrameIsCrossed - 룬 그림을 다 그려도 틀(66.65 + 여유 3)을 넘은 선이 있으면 틀 넘음

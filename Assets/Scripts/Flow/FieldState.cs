@@ -571,13 +571,14 @@ namespace Mage
         void OnDungeonCleared() => UIManager.Instance.ShowToast(Table, DungeonClearedKey);
         #endregion
 
-        #region OnCastAccepted - 맞는 주문을 받아들임 (현장 시전 알림): 그 주문의 성공 사운드를 2D로 냄 (소리를 안 넣었으면 조용히 넘어감)
+        #region OnCastAccepted - 맞는 주문을 받아들임 (현장 시전 알림, 조준·방호막 전): 그 주문의 성공 사운드를 2D로 냄 (소리를 안 넣었으면 조용히 넘어감), 손에 든 코덱스를 덮음 (앞을 보고 조준하게. 조준을 취소한 갈무리도 덮인 채. 씬이 내려갔으면 덮기는 무시)
         /// <param name="cast">받아들여진 주문</param>
         void OnCastAccepted(FieldCastSpec cast)
         {
             // 소리를 낼 곳 (없으면 무음)
             AudioManager audio = AudioManager.Instance;
             if (audio != null) audio.Play(cast.Sound);
+            if (_view != null) _view.Hands.Close();
         }
         #endregion
 

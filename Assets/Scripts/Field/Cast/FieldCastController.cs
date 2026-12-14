@@ -112,7 +112,7 @@ namespace Mage
         /// <summary>최대 마나</summary>
         public float ManaMax => ManaMaxValue;
 
-        /// <summary>완성한 주문을 받아들임 (조준·방호막 전. 상태가 성공 사운드를 냄)</summary>
+        /// <summary>완성한 주문을 받아들임 (조준·방호막 전. 상태가 성공 사운드를 내고 손에 든 코덱스를 덮음)</summary>
         public event Action<FieldCastSpec> CastAccepted;
 
         /// <summary>조작 잠금이 바뀜 (이동 잠금, 시점 잠금). 상태가 손에 넣음</summary>
@@ -286,7 +286,7 @@ namespace Mage
         }
         #endregion
 
-        #region PlaySuccess - 받아들인 주문을 알림 (상태가 성공 사운드를 2D로 냄. 소리를 안 넣었으면 조용히 넘어감)
+        #region PlaySuccess - 받아들인 주문을 알림 (상태가 성공 사운드를 2D로 내고 손에 든 코덱스를 덮음. 소리를 안 넣었으면 조용히 넘어감)
         /// <param name="cast">받아들여진 주문</param>
         void PlaySuccess(FieldCastSpec cast) => CastAccepted?.Invoke(cast);
         #endregion

@@ -752,7 +752,7 @@ namespace Mage
         }
         #endregion
 
-        #region SetText - 글자에 이 테이블 키·자리 값을 넣고 켬
+        #region SetText - 글자에 이 테이블 키·자리 값을 넣고 켬 (자리 값 먼저: 키를 바꾸는 순간 바로 다시 쓰므로, 앞 글의 자리 값이 남아 있으면 자리 수가 모자라 에러)
         /// <param name="text">넣을 글자</param>
         /// <param name="key">문구 키</param>
         /// <param name="args">자리 값</param>
@@ -760,8 +760,8 @@ namespace Mage
         {
             // 글자의 String Reference
             var reference = text.StringReference;
-            reference.SetReference(Table, key);
             reference.Arguments = args != null && args.Length > 0 ? args : null;
+            reference.SetReference(Table, key);
             text.gameObject.SetActive(true);
             text.RefreshString();
         }

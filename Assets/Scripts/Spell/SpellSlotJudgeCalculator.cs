@@ -10,7 +10,7 @@ namespace Mage
         /// <summary>아직 덜 그림 (선은 그대로)</summary>
         Pending,
 
-        /// <summary>룬이 켜짐 (80% 넘게 따라 그림)</summary>
+        /// <summary>룬이 켜짐 (룬 그림 획마다 80% 넘게 같은 기울기로 따라 그림)</summary>
         Lit,
 
         /// <summary>틀(원)을 넘음 (그 칸 선을 지움)</summary>
@@ -20,14 +20,23 @@ namespace Mage
         Stray,
     }
 
-    /// <summary>마법진 칸 판정 (static pure function): 그은 획은 무게중심에 가장 가까운 칸으로 감. 칸에 쌓인 선이 틀을 넘으면 Crossed, 룬 그림에서 먼 점이 많으면 Stray, 룬 그림 점의 80%가 가까이 덮이면 Lit, 아니면 Pending. 거리는 칸 룬 그림 배율 대비 (임시 값). 좌표는 마법진 단위</summary>
+    /// <summary>마법진 칸 판정 (static pure function): 그은 획은 무게중심에 가장 가까운 칸으로 감. 칸에 쌓인 선이 틀을 넘으면 Crossed, 룬 그림에서 먼 점이 많으면 Stray, 룬 그림 획(곧은 선 하나. 꺾이면 다른 획, 한 점에서 일직선으로 이어지면 한 획)마다 점의 80%가 가까이·같은 기울기(45° 안, 긋는 쪽은 안 봄)로 덮이면 Lit, 아니면 Pending. 거리는 칸 룬 그림 배율 대비 (임시 값). 좌표는 마법진 단위</summary>
     public static class SpellSlotJudgeCalculator
     {
         /// <summary>틀 여유 (마법진 단위. 틀 선 굵기만큼은 봐줌)</summary>
         public const float FrameSlack = 3f;
 
-        /// <summary>룬이 켜지는 덮인 비율</summary>
+        /// <summary>룬이 켜지는 덮인 비율 (룬 그림 획마다)</summary>
         public const float LitCoverage = 0.8f;
+
+        /// <summary>덮였다고 보는 기울기 차 한도의 코사인 (45°보다 작아야 함: 딱 45°인 가로선·빗변끼리는 서로 못 덮음. 긋는 쪽은 안 봄)</summary>
+        const float SlopeCos = 0.7072f;
+
+        /// <summary>두 선 끝이 한 점이라고 보는 거리 (룬 그림 배율 대비)</summary>
+        const float JoinRatio = 0.01f;
+
+        /// <summary>두 선이 일직선이라고 보는 한도 (두 단위 방향의 외적)</summary>
+        const float StraightLimit = 0.001f;
 
         /// <summary>다시 뽑는 점 간격 (룬 그림 배율 대비)</summary>
         const float StepRatio = 0.05f;
@@ -66,7 +75,7 @@ namespace Mage
         }
         #endregion
 
-        #region Judge - 칸에 쌓인 선 판정: 틀을 넘은 점이 있으면 Crossed, 먼 점 비율이 한도를 넘으면 Stray, 덮인 비율이 80% 이상이면 Lit, 아니면 Pending (선이 없으면 Pending)
+        #region Judge - 칸에 쌓인 선 판정: 틀을 넘은 점이 있으면 Crossed, 먼 점 비율이 한도를 넘으면 Stray, 룬 그림 획마다 덮인 비율이 80% 이상이면 Lit, 아니면 Pending (선이 없으면 Pending)
         /// <param name="slot">칸</param>
         /// <param name="strokes">그 칸에 쌓인 선 (마법진 단위)</param>
         public static SpellSlotJudge Judge(MagicCircleSlotSpec slot, IReadOnlyList<Vector2[]> strokes)
@@ -77,8 +86,8 @@ namespace Mage
                     if (!slot.IsInside(p, FrameSlack)) return SpellSlotJudge.Crossed;
             // 다시 뽑는 간격
             float step = StepRatio * slot.Scale;
-            // 그은 점, 룬 그림 점
-            List<Vector2> drawn = Sample(strokes, step);
+            // 그은 점과 그 자리 기울기, 룬 그림 점
+            List<(Vector2 point, Vector2 slope)> drawn = SampleSlopes(strokes, step);
             List<Vector2> template = Sample(slot.Template, step);
             if (drawn.Count == 0 || template.Count == 0) return SpellSlotJudge.Pending;
             // 덮였다고 보는 거리 제곱, 멀다고 보는 거리 제곱
@@ -86,14 +95,114 @@ namespace Mage
             float hitSq = hit * hit, straySq = stray * stray;
             // 먼 그은 점 수
             int far = 0;
-            foreach (Vector2 d in drawn)
-                if (MinDistanceSq(d, template) > straySq) far++;
+            foreach (var (point, _) in drawn)
+                if (MinDistanceSq(point, template) > straySq) far++;
             if ((float)far / drawn.Count > StrayLimit) return SpellSlotJudge.Stray;
-            // 덮인 룬 그림 점 수
+            foreach (Vector2[] line in Lines(slot))
+                if (Coverage(line, drawn, step, hitSq) < LitCoverage) return SpellSlotJudge.Pending;
+            return SpellSlotJudge.Lit;
+        }
+        #endregion
+
+        #region Lines - 칸 룬 그림을 판정 획(곧은 선 하나)으로 나눔: 꺾이는 점마다 끊고, 한 점에서 만나 일직선으로 이어지는 두 선은 한 선으로 이음 (불 = 대각선 둘 + 세로선 = 3획). 아주 짧은 토막은 뺌
+        /// <param name="slot">칸</param>
+        public static List<Vector2[]> Lines(MagicCircleSlotSpec slot)
+        {
+            // 한 점으로 보는 거리
+            float join = JoinRatio * slot.Scale;
+            // 나눈 선 (두 끝)
+            var lines = new List<Vector2[]>();
+            foreach (Vector2[] stroke in slot.Template)
+                for (int i = 1; i < stroke.Length; i++)
+                    if ((stroke[i] - stroke[i - 1]).sqrMagnitude > join * join) lines.Add(new[] { stroke[i - 1], stroke[i] });
+            // 이번에 이었는지 (못 이을 때까지 처음부터 다시 봄)
+            bool joined = true;
+            while (joined)
+            {
+                joined = false;
+                for (int i = 0; i < lines.Count && !joined; i++)
+                    for (int j = i + 1; j < lines.Count && !joined; j++)
+                    {
+                        if (!TryJoin(lines[i], lines[j], join, out Vector2[] line)) continue;
+                        lines[i] = line;
+                        lines.RemoveAt(j);
+                        joined = true;
+                    }
+            }
+            return lines;
+        }
+        #endregion
+
+        #region TryJoin - 두 선이 한 끝에서 만나 일직선으로 이어지면 (겹치지 않고 서로 반대쪽으로 뻗으면) 먼 두 끝을 이은 선
+        /// <param name="a">선 하나 (두 끝)</param>
+        /// <param name="b">다른 선 (두 끝)</param>
+        /// <param name="join">한 점으로 보는 거리</param>
+        /// <param name="line">이은 선 (못 이으면 null)</param>
+        static bool TryJoin(Vector2[] a, Vector2[] b, float join, out Vector2[] line)
+        {
+            line = null;
+            // 두 선 방향 (단위 벡터)
+            Vector2 da = (a[1] - a[0]).normalized, db = (b[1] - b[0]).normalized;
+            if (Mathf.Abs(da.x * db.y - da.y * db.x) > StraightLimit) return false;
+            for (int u = 0; u < 2; u++)
+                for (int v = 0; v < 2; v++)
+                {
+                    if ((a[u] - b[v]).sqrMagnitude > join * join) continue;
+                    // 만나는 점에서 먼 두 끝
+                    Vector2 endA = a[1 - u], endB = b[1 - v];
+                    if (Vector2.Dot(endA - a[u], endB - b[v]) >= 0f) continue;
+                    line = new[] { endA, endB };
+                    return true;
+                }
+            return false;
+        }
+        #endregion
+
+        #region Coverage - 룬 그림 선 하나가 덮인 비율: 선을 간격대로 다시 뽑아, 덮였다고 보는 거리 안에 같은 기울기(45° 안, 긋는 쪽은 안 봄)로 그은 점이 있는 점의 비율
+        /// <param name="line">룬 그림 선 (두 끝)</param>
+        /// <param name="drawn">그은 점과 그 자리 기울기</param>
+        /// <param name="step">점 간격</param>
+        /// <param name="hitSq">덮였다고 보는 거리 제곱</param>
+        static float Coverage(Vector2[] line, List<(Vector2 point, Vector2 slope)> drawn, float step, float hitSq)
+        {
+            // 선 기울기 (단위 벡터)
+            Vector2 slope = (line[1] - line[0]).normalized;
+            // 선 위 점
+            Vector2[] points = Resample(line, Mathf.Max(2, Mathf.CeilToInt(PathLength(line) / step) + 1));
+            // 덮인 점 수
             int covered = 0;
-            foreach (Vector2 t in template)
-                if (MinDistanceSq(t, drawn) <= hitSq) covered++;
-            return (float)covered / template.Count >= LitCoverage ? SpellSlotJudge.Lit : SpellSlotJudge.Pending;
+            foreach (Vector2 t in points)
+                foreach (var (point, drawnSlope) in drawn)
+                {
+                    if ((point - t).sqrMagnitude > hitSq || Mathf.Abs(Vector2.Dot(drawnSlope, slope)) < SlopeCos) continue;
+                    covered++;
+                    break;
+                }
+            return (float)covered / points.Length;
+        }
+        #endregion
+
+        #region SampleSlopes - 획마다 길이 기준 간격으로 다시 뽑고 점마다 그 자리 기울기(앞뒤 점 방향, 단위 벡터)를 붙임 (점 1개짜리 획은 기울기 0이라 아무 선도 못 덮음)
+        /// <param name="strokes">획</param>
+        /// <param name="step">점 간격 (0보다 커야 함)</param>
+        static List<(Vector2 point, Vector2 slope)> SampleSlopes(IReadOnlyList<Vector2[]> strokes, float step)
+        {
+            // 뽑은 점과 기울기
+            var samples = new List<(Vector2 point, Vector2 slope)>();
+            if (strokes == null || !(step > 0f)) return samples;
+            foreach (Vector2[] stroke in strokes)
+            {
+                if (stroke == null || stroke.Length == 0) continue;
+                // 이 획을 다시 뽑은 점
+                Vector2[] points = Resample(stroke, Mathf.Max(2, Mathf.CeilToInt(PathLength(stroke) / step) + 1));
+                for (int i = 0; i < points.Length; i++)
+                {
+                    // 앞 점과 뒤 점 사이 (끝 점은 자기와 이웃)
+                    Vector2 span = points[Mathf.Min(points.Length - 1, i + 1)] - points[Mathf.Max(0, i - 1)];
+                    samples.Add((points[i], span.normalized));
+                }
+            }
+            return samples;
         }
         #endregion
 

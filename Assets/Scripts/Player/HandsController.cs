@@ -205,8 +205,8 @@ namespace Mage
         }
         #endregion
 
-        #region Close - 코덱스를 덮고 조작을 바로 돌려줌 (책은 덮이면서 내려감. 장을 넘기는 중·코덱스 갈무리 중이면 무시)
-        void Close()
+        #region Close - 코덱스를 덮고 조작을 바로 돌려줌 (책은 덮이면서 내려감. 펼쳐 보는 중이 아니거나 장을 넘기는 중·코덱스 갈무리 중이면 무시). 코덱스 키·Esc·책의 일어나기, 현장 '마법 발동' 시전이 받아들여질 때 상태가 부름
+        public void Close()
         {
             if (!IsReading || _book.IsBusy || _book.IsLocked) return;
             _book.Close(null);
