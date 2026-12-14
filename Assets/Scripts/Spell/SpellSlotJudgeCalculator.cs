@@ -20,7 +20,7 @@ namespace Mage
         Stray,
     }
 
-    /// <summary>마법진 칸 판정 (static pure function): 그은 획은 무게중심에 가장 가까운 칸으로 감. 칸에 쌓인 선이 틀을 넘으면 Crossed, 룬 그림에서 먼 점이 많으면 Stray, 룬 그림 획(곧은 선 하나. 꺾이면 다른 획, 한 점에서 일직선으로 이어지면 한 획)마다 점의 80%가 가까이·같은 기울기(45° 안, 긋는 쪽은 안 봄)로 덮이면 Lit, 아니면 Pending. 거리는 칸 룬 그림 배율 대비 (임시 값). 좌표는 마법진 단위</summary>
+    /// <summary>마법진 칸 판정 (static pure function): 그은 획은 무게중심에 가장 가까운 칸으로 감. 칸에 쌓인 선이 틀을 넘으면 Crossed, 룬 그림에서 먼 점이 많으면 Stray, 룬 그림 획(곧은 선 하나. 꺾이면 다른 획, 한 점에서 일직선으로 이어지면 한 획)마다 점의 80%가 가까이·같은 기울기(20° 안, 긋는 쪽은 안 봄)로 덮이면 Lit, 아니면 Pending. 거리는 칸 룬 그림 배율 대비 (임시 값). 좌표는 마법진 단위</summary>
     public static class SpellSlotJudgeCalculator
     {
         /// <summary>틀 여유 (마법진 단위. 틀 선 굵기만큼은 봐줌)</summary>
@@ -29,8 +29,8 @@ namespace Mage
         /// <summary>룬이 켜지는 덮인 비율 (룬 그림 획마다)</summary>
         public const float LitCoverage = 0.8f;
 
-        /// <summary>덮였다고 보는 기울기 차 한도의 코사인 (45°보다 작아야 함: 딱 45°인 가로선·빗변끼리는 서로 못 덮음. 긋는 쪽은 안 봄)</summary>
-        const float SlopeCos = 0.7072f;
+        /// <summary>덮였다고 보는 기울기 차 한도의 코사인 (20°. 이보다 기울기가 더 다르면 못 덮음, 긋는 쪽은 안 봄)</summary>
+        const float SlopeCos = 0.9397f;
 
         /// <summary>두 선 끝이 한 점이라고 보는 거리 (룬 그림 배율 대비)</summary>
         const float JoinRatio = 0.01f;
@@ -158,7 +158,7 @@ namespace Mage
         }
         #endregion
 
-        #region Coverage - 룬 그림 선 하나가 덮인 비율: 선을 간격대로 다시 뽑아, 덮였다고 보는 거리 안에 같은 기울기(45° 안, 긋는 쪽은 안 봄)로 그은 점이 있는 점의 비율
+        #region Coverage - 룬 그림 선 하나가 덮인 비율: 선을 간격대로 다시 뽑아, 덮였다고 보는 거리 안에 같은 기울기(20° 안, 긋는 쪽은 안 봄)로 그은 점이 있는 점의 비율
         /// <param name="line">룬 그림 선 (두 끝)</param>
         /// <param name="drawn">그은 점과 그 자리 기울기</param>
         /// <param name="step">점 간격</param>
