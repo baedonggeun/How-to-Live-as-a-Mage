@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 971c14af1aa635148a6c9a1757d16e98, type: 3}
+  m_Name: NoviceWater
+  m_EditorClassIdentifier: Mage::Mage.OtherCodexSO
+  _id: novice_water
+  _name:
+    m_TableReference:
+      m_TableCollectionName: GUID:82e4516f929c8464bbd224a3d38880a5
+    m_TableEntryReference:
+      m_KeyId: 51557072896
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  _spells:
+  - {fileID: 11400000, guid: ab0758af6b8e8c748915fde09a8274a1, type: 2}
+  - {fileID: 11400000, guid: 573d8d0752927134e984c9f357f5a66d, type: 2}
+  - {fileID: 11400000, guid: df0f1cf15fee63e40a86dc8886a7720f, type: 2}
+  - {fileID: 11400000, guid: f62819fbd227ad047b6371cd3a1b750d, type: 2}
+  - {fileID: 11400000, guid: 410041a55285eb74c971a332b90a1961, type: 2}
+  - {fileID: 11400000, guid: 0e1284333e4741d41b4df2cd09aa237d, type: 2}
+  _runes:
+  - {fileID: 11400000, guid: 97d90fc78f274984f9bcdd5a5072ff58, type: 2}
+  references:
+    version: 2
+    RefIds: []

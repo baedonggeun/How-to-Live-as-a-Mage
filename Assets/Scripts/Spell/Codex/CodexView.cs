@@ -121,7 +121,7 @@ namespace Mage
         /// <summary>연구 읽기 장 (오른쪽 장, 주문 연습 장 자리. 인스펙터에서만 연결)</summary>
         [SerializeField] GameObject _researchPage;
 
-        /// <summary>연구 이름 (Codex/codex.research.name, {0} 주문 이름. 인스펙터에서만 연결)</summary>
+        /// <summary>연구 이름: 룬은 Codex/codex.rune_spell({0} 룬 이름), 다중 룬 마법은 마법 이름, 다 익힌 코덱스는 코덱스 이름 (인스펙터에서만 연결)</summary>
         [SerializeField] LocalizeStringEvent _researchTitle;
 
         /// <summary>몇 번째 부분 (Codex/codex.research.part, {0} 번째·{1} 횟수. 인스펙터에서만 연결)</summary>

@@ -5232,9 +5232,40 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a5cada091ba6e0d4892f6ac88fa771be, type: 2}
   - {fileID: 11400000, guid: 09b9f59e275a4804e8af1ec18663eec4, type: 2}
   - {fileID: 11400000, guid: 1b595f695eb6e0344bab0a27d0f08761, type: 2}
+  - {fileID: 11400000, guid: 7b96b876a8b84214c99be35da6fcd7fd, type: 2}
+  - {fileID: 11400000, guid: 63bb9785433430f498ca8220156512e2, type: 2}
+  - {fileID: 11400000, guid: 46c79dd254ab7884a85212014e754d93, type: 2}
+  - {fileID: 11400000, guid: bbbb8e6dc8b054246a5d79796231bf70, type: 2}
+  - {fileID: 11400000, guid: f0a490a6ef9333e4c89430528e2dc053, type: 2}
+  - {fileID: 11400000, guid: dd2bfb7c0a681cb469b47a9f1a8545ca, type: 2}
+  - {fileID: 11400000, guid: 674d791656841ac49bc30d82af662735, type: 2}
+  - {fileID: 11400000, guid: b4940f8102ed10f45a18586a7e9d5a7f, type: 2}
+  - {fileID: 11400000, guid: bd3fde9908c1ab749b831762987b4d18, type: 2}
+  - {fileID: 11400000, guid: 9b14550d8e7dc0748a54710ca0b32ca0, type: 2}
+  - {fileID: 11400000, guid: 593efcd1bd076c441871b9c88be97100, type: 2}
+  - {fileID: 11400000, guid: ab0758af6b8e8c748915fde09a8274a1, type: 2}
+  - {fileID: 11400000, guid: 573d8d0752927134e984c9f357f5a66d, type: 2}
+  - {fileID: 11400000, guid: df0f1cf15fee63e40a86dc8886a7720f, type: 2}
+  - {fileID: 11400000, guid: f62819fbd227ad047b6371cd3a1b750d, type: 2}
+  - {fileID: 11400000, guid: 410041a55285eb74c971a332b90a1961, type: 2}
+  - {fileID: 11400000, guid: 0e1284333e4741d41b4df2cd09aa237d, type: 2}
+  - {fileID: 11400000, guid: 2c11c8927fa69104c98cd6b5e8f215eb, type: 2}
   _starterSpells:
   - {fileID: 11400000, guid: 09b9f59e275a4804e8af1ec18663eec4, type: 2}
   - {fileID: 11400000, guid: 1b595f695eb6e0344bab0a27d0f08761, type: 2}
+  _codices:
+  - {fileID: 11400000, guid: 5482d79120c9aa242982d66c4aef94f4, type: 2}
+  - {fileID: 11400000, guid: bd536f937c86f784a876ba1e9fb5f960, type: 2}
+  - {fileID: 11400000, guid: 0f46f5d97ea61e14cab04ebee717d007, type: 2}
+  - {fileID: 11400000, guid: 9611011602774c242b181c914a6e73ad, type: 2}
+  - {fileID: 11400000, guid: 74893fa4a030c6e4db621e820f526edc, type: 2}
+  - {fileID: 11400000, guid: aaff2484da7669e499b277381a419341, type: 2}
+  _firstCodices:
+  - {fileID: 11400000, guid: 5482d79120c9aa242982d66c4aef94f4, type: 2}
+  - {fileID: 11400000, guid: bd536f937c86f784a876ba1e9fb5f960, type: 2}
+  - {fileID: 11400000, guid: 0f46f5d97ea61e14cab04ebee717d007, type: 2}
+  - {fileID: 11400000, guid: 9611011602774c242b181c914a6e73ad, type: 2}
+  - {fileID: 11400000, guid: 74893fa4a030c6e4db621e820f526edc, type: 2}
   _castFailSound: {fileID: 0}
 --- !u!1 &619195331
 GameObject:

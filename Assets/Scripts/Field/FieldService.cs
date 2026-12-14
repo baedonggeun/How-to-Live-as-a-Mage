@@ -106,19 +106,20 @@ namespace Mage
         }
         #endregion
 
-        #region AimTarget - 시선 앞 maxDistance 안에서 시선과 가로 거리가 maxOffset 안인 적 중 가로 거리가 가장 작은 것 (v1 조준 보정). 없으면 null
+        #region AimTarget - 시선 앞 maxDistance 안에서 시선과 가로 거리가 maxOffset 안인 겨눌 수 있는 몸(기본 적) 중 가로 거리가 가장 작은 것 (v1 조준 보정). 없으면 null
         /// <param name="ray">시선 (눈 위치·방향)</param>
         /// <param name="maxDistance">앞쪽 최대 거리 (m)</param>
         /// <param name="maxOffset">시선에서 최대 가로 거리 (m)</param>
-        public FieldUnitController AimTarget(Ray ray, float maxDistance, float maxOffset)
+        /// <param name="kind">겨눌 수 있는 몸 (적·무기 든 몸·아군)</param>
+        public FieldUnitController AimTarget(Ray ray, float maxDistance, float maxOffset, SpellTargetKind kind = SpellTargetKind.Enemy)
         {
-            // 찾은 적과 가로 거리
+            // 찾은 몸과 가로 거리
             FieldUnitController best = null;
             float bestOffset = maxOffset;
             foreach (FieldUnitController unit in _units)
             {
-                if (unit == null || !unit.IsAlive || unit.Team != FieldTeam.Enemy) continue;
-                // 눈에서 적 겨눌 점까지
+                if (unit == null || !unit.IsAlive || !CanAim(unit, kind)) continue;
+                // 눈에서 몸 겨눌 점까지
                 Vector3 to = unit.AimPoint - ray.origin;
                 // 시선 방향 거리
                 float along = Vector3.Dot(to, ray.direction);
@@ -131,6 +132,17 @@ namespace Mage
             }
             return best;
         }
+        #endregion
+
+        #region CanAim - 그 몸을 겨눌 수 있는지: 적은 적 편, 무기 든 몸은 무기를 든 마법사 아닌 몸, 아군은 파티 편의 마법사 아닌 몸
+        /// <param name="unit">몸</param>
+        /// <param name="kind">겨눌 수 있는 몸</param>
+        bool CanAim(FieldUnitController unit, SpellTargetKind kind) => kind switch
+        {
+            SpellTargetKind.Armed => unit.Armed && unit != Player,
+            SpellTargetKind.Ally => unit.Team == FieldTeam.Party && unit != Player,
+            _ => unit.Team == FieldTeam.Enemy,
+        };
         #endregion
 
         #region FindInRadius - 그 편의 살아 있는 몸 중 중심과 같은 층에서 반지름(+몸 반지름) 안인 것을 result에 채움 (평면 거리)

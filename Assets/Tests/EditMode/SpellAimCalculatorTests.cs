@@ -59,7 +59,7 @@ namespace Mage.Tests
         }
         #endregion
 
-        #region NoTargetRuneAimsDirection - 화염 투사(불·속도): 방향 조준 하나
+        #region NoTargetRuneAimsDirection - 화염탄(불·속도): 방향 조준 하나
         [Test]
         public void NoTargetRuneAimsDirection()
         {

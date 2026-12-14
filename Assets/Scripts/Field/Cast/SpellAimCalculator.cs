@@ -19,6 +19,19 @@ namespace Mage
         Area,
     }
 
+    /// <summary>목표 조준(특정 물체)에서 겨눌 수 있는 몸</summary>
+    public enum SpellTargetKind
+    {
+        /// <summary>살아 있는 적</summary>
+        Enemy,
+
+        /// <summary>무기를 든 몸 (편 상관없음, 마법사 빼고. 무기 강화)</summary>
+        Armed,
+
+        /// <summary>아군 (마법사 빼고. 돌 피부)</summary>
+        Ally,
+    }
+
     /// <summary>주문 룬으로 조준 단계를 정함 (static): 특정 물체 → 목표, 좌표 → 자리, 범위 → 범위 자리 차례 (둘이면 물체를 먼저 고르고 자리), 대상 룬이 없으면 방향, 대상 룬이 자신뿐이면 조준 없음 (바로 나감). 주문 룬 목록만 봄 (결합 룬 재료 안의 대상 룬은 안 셈: 필드 = 좌표 + 확산이어도 자리 조준 아님)</summary>
     public static class SpellAimCalculator
     {
@@ -47,6 +60,16 @@ namespace Mage
             if (steps.Count == 0 && !Has(runes, SelfId)) steps.Add(SpellAimStep.Direction);
             return steps;
         }
+        #endregion
+
+        #region TargetKind - 목표 조준에서 겨눌 수 있는 몸: 무기 강화는 무기 든 몸, 돌 피부는 아군, 나머지는 적
+        /// <param name="effect">현장 효과</param>
+        public static SpellTargetKind TargetKind(SpellFieldEffect effect) => effect switch
+        {
+            SpellFieldEffect.Enhance => SpellTargetKind.Armed,
+            SpellFieldEffect.Guard => SpellTargetKind.Ally,
+            _ => SpellTargetKind.Enemy,
+        };
         #endregion
 
         #region Has - 주문 룬에 그 id 룬이 있는지 (Ordinal)

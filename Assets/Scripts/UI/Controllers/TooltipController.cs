@@ -17,7 +17,7 @@ namespace Mage
         /// <summary>마우스에서 띄울 거리 (캔버스 단위, x 오른쪽, y 위)</summary>
         [SerializeField] Vector2 _offset = new(16f, -16f);
 
-        #region Show - 제목·설명 키를 넣고 켬 (설명이 비면 제목만). 패널 크기를 바로 맞춰 마우스 옆에 놓음
+        #region Show - 제목·설명 키와 자리 값을 넣고 켬 (설명이 비면 제목만). 패널 크기를 바로 맞춰 마우스 옆에 놓음
         /// <param name="title">제목</param>
         /// <param name="body">설명 (없으면 null 또는 빈 값)</param>
         public void Show(LocalizedString title, LocalizedString body)
@@ -27,11 +27,19 @@ namespace Mage
                 Debug.LogError("[Tooltip] TooltipView·캔버스 연결 안 됨", this);
                 return;
             }
+            _view.Title.StringReference.Arguments = title.Arguments;
             _view.Title.StringReference.SetReference(title.TableReference, title.TableEntryReference);
+            _view.Title.RefreshString();
             // 설명이 있는지
             bool hasBody = body != null && !body.IsEmpty;
             _view.Body.gameObject.SetActive(hasBody);
-            if (hasBody) _view.Body.StringReference.SetReference(body.TableReference, body.TableEntryReference);
+            if (hasBody)
+            {
+                // 같은 키에 자리 값만 다를 때도 새로 쓰게 다시 읽음
+                _view.Body.StringReference.Arguments = body.Arguments;
+                _view.Body.StringReference.SetReference(body.TableReference, body.TableEntryReference);
+                _view.Body.RefreshString();
+            }
             gameObject.SetActive(true);
             // 새 글자 크기로 패널 크기를 바로 맞춤 (안 하면 첫 프레임 화면 끝 판단이 옛 크기로 됨)
             LayoutRebuilder.ForceRebuildLayoutImmediate(_view.Panel);

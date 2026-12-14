@@ -50,13 +50,25 @@ namespace Mage
         /// <summary>새 판에 등록해 주는 다중 룬 마법 (연결 순서, 읽기 전용)</summary>
         public IReadOnlyList<SpellSO> StarterSpells => _starterSpells;
 
+        /// <summary>남의 코덱스 전부 (Boot에서 연결. 의뢰 보상 코덱스를 여기서 뽑음)</summary>
+        [SerializeField] OtherCodexSO[] _codices;
+
+        /// <summary>남의 코덱스 전부 (연결 순서, 읽기 전용)</summary>
+        public IReadOnlyList<OtherCodexSO> Codices => _codices;
+
+        /// <summary>캐릭터 생성에서 고르는 첫 획득 코덱스 (Boot에서 연결: 계열 초급 코덱스. 이 순서대로 카드가 나옴. 남의 코덱스 목록에도 있어야 함)</summary>
+        [SerializeField] OtherCodexSO[] _firstCodices;
+
+        /// <summary>캐릭터 생성에서 고르는 첫 획득 코덱스 (연결 순서, 읽기 전용)</summary>
+        public IReadOnlyList<OtherCodexSO> FirstCodices => _firstCodices;
+
         /// <summary>시전 실패 사운드 (Boot에서 연결. 비면 무음. 지금은 쓰는 곳 없음: 마법진 칸 판정엔 실패가 없음)</summary>
         [SerializeField] SoundDataSO _castFailSound;
 
         /// <summary>시전 실패 사운드 (없으면 null)</summary>
         public SoundDataSO CastFailSound => _castFailSound;
 
-        #region InitSingleton - 팁·튜토리얼·직업·의뢰·주문·시작 주문 목록 검사, 룬 목록 검사: 비었는지, 빈 칸, 빈 id, id 겹침, 룬 그림·결합 재료·띠 자리
+        #region InitSingleton - 팁·튜토리얼·직업·의뢰·주문·시작 주문·남의 코덱스·첫 획득 코덱스 목록 검사, 룬 목록 검사: 비었는지, 빈 칸, 빈 id, id 겹침, 룬 그림·결합 재료·띠 자리
         protected override void InitSingleton()
         {
             ValidateTips();
@@ -65,6 +77,8 @@ namespace Mage
             ValidateQuests();
             ValidateSpells();
             ValidateStarterSpells();
+            ValidateCodices();
+            ValidateFirstCodices();
             if (_runes == null || _runes.Length == 0)
             {
                 Debug.LogError("[Data] 룬 목록 비어 있음");
@@ -266,6 +280,64 @@ namespace Mage
                     Debug.LogError($"[Data] 시작 주문 {i}번 칸 비어 있음");
                 else if (Array.IndexOf(_spells, spell) < 0)
                     Debug.LogError($"[Data] 시작 주문 {spell.name}이 주문 목록에 없음");
+            }
+        }
+        #endregion
+
+        #region ValidateCodices - 남의 코덱스 목록 검사: 비었으면 경고(보상 코덱스가 없음), 빈 칸, 빈 id, id 겹침, 이름 키 빔, 실린 주문·룬 빈 칸·목록에 없음
+        void ValidateCodices()
+        {
+            if (_codices == null || _codices.Length == 0)
+            {
+                Debug.LogWarning("[Data] 남의 코덱스 목록 비어 있음. 의뢰 보상 코덱스가 없음");
+                _codices = Array.Empty<OtherCodexSO>();
+                return;
+            }
+
+            // 지금까지 본 id (대소문자 구분)
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            for (int i = 0; i < _codices.Length; i++)
+            {
+                // 검사할 코덱스
+                OtherCodexSO codex = _codices[i];
+                if (codex == null)
+                {
+                    Debug.LogError($"[Data] 남의 코덱스 {i}번 칸 비어 있음");
+                    continue;
+                }
+                if (string.IsNullOrWhiteSpace(codex.Id))
+                    Debug.LogError($"[Data] {codex.name}의 id 비어 있음");
+                else if (!ids.Add(codex.Id))
+                    Debug.LogError($"[Data] 남의 코덱스 id 겹침: {codex.Id} ({codex.name})");
+                if (codex.Name.IsEmpty)
+                    Debug.LogError($"[Data] {codex.name}의 이름 키 비어 있음");
+                foreach (SpellSO spell in codex.Spells)
+                    if (spell == null) Debug.LogError($"[Data] {codex.name}의 주문 칸 비어 있음");
+                    else if (Array.IndexOf(_spells, spell) < 0) Debug.LogError($"[Data] {codex.name}의 {spell.name}이 주문 목록에 없음");
+                foreach (RuneSO rune in codex.ExtraRunes)
+                    if (rune == null) Debug.LogError($"[Data] {codex.name}의 룬 칸 비어 있음");
+                    else if (_runes == null || Array.IndexOf(_runes, rune) < 0) Debug.LogError($"[Data] {codex.name}의 {rune.name}가 룬 목록에 없음");
+            }
+        }
+        #endregion
+
+        #region ValidateFirstCodices - 첫 획득 코덱스 검사: 비었으면 에러(캐릭터 생성에서 못 고름), 빈 칸, 남의 코덱스 목록에 없음
+        void ValidateFirstCodices()
+        {
+            if (_firstCodices == null || _firstCodices.Length == 0)
+            {
+                Debug.LogError("[Data] 첫 획득 코덱스 목록 비어 있음. 캐릭터 생성에서 못 고름");
+                _firstCodices = Array.Empty<OtherCodexSO>();
+                return;
+            }
+            for (int i = 0; i < _firstCodices.Length; i++)
+            {
+                // 검사할 첫 획득 코덱스
+                OtherCodexSO codex = _firstCodices[i];
+                if (codex == null)
+                    Debug.LogError($"[Data] 첫 획득 코덱스 {i}번 칸 비어 있음");
+                else if (Array.IndexOf(_codices, codex) < 0)
+                    Debug.LogError($"[Data] 첫 획득 코덱스 {codex.name}이 남의 코덱스 목록에 없음");
             }
         }
         #endregion

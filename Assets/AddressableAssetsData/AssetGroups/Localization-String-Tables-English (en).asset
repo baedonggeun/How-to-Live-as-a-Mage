@@ -113,6 +113,13 @@ MonoBehaviour:
     - Locale-en
     - Preload
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c349eb0cd774a874dbe8ca2ab12d5a30
+    m_Address: OtherCodex_en
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-en
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: caa91729a6cc82d4fbf0d96ff89bb9ee
     m_Address: Rune_en
     m_ReadOnly: 1

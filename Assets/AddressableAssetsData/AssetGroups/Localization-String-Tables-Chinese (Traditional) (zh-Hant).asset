@@ -40,6 +40,13 @@ MonoBehaviour:
     - Locale-zh-Hant
     - Preload
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 62ef282cf5d85454fb2d746cdf39fbe7
+    m_Address: OtherCodex_zh-Hant
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-zh-Hant
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8ced7c285b1e7ce4ebac13a0ae5758c6
     m_Address: UI_zh-Hant
     m_ReadOnly: 1

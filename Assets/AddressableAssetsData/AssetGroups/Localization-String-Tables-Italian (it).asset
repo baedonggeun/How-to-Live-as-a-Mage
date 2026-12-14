@@ -35,6 +35,13 @@ MonoBehaviour:
     - Locale-it
     - Preload
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 27ecdf89cf27b384da3f0b52a24b102b
+    m_Address: OtherCodex_it
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-it
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 370fbaa21ca4ae24998210b6d1644c5f
     m_Address: Quest_it
     m_ReadOnly: 1

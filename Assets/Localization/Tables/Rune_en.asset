@@ -43,27 +43,35 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5099109145542656
-    m_Localized: The fire rune turns mana into flame. Draw a triangle with its point
-      up and close all three sides. Drawn alone, it makes a small fireball you can
-      throw. Drawn as one picture with other runes, they shape the flame.
+    m_Localized: The fire rune is an element rune that turns mana into fire, drawn
+      in three straight strokes. Cross two diagonals at the center, then draw one
+      vertical line through the point where they cross. Drawn alone, it makes a small
+      flame you can throw where you are looking. Drawn with other runes, the fire
+      takes its nature, shape and landing point from them.
     m_Metadata:
       m_Items: []
   - m_Id: 5099109162319873
-    m_Localized: The line rune sends mana in one direction. Draw a single straight
-      stroke from top to bottom. Alone, there is nothing to send, so it does nothing.
-      Joined to a rune that creates something, it shoots that thing forward.
+    m_Localized: The line rune is a form rune that gives magic the shape of a line.
+      It is a single straight horizontal stroke, the easiest of all runes to draw.
+      Alone it has no magic to shape, so the line rune by itself does nothing. Drawn
+      with other runes, it turns their magic into a long, thin stream instead of
+      a lump.
     m_Metadata:
       m_Items: []
   - m_Id: 5099109162319875
-    m_Localized: (Test) The water rune turns mana into water. Draw the wave in one
-      unbroken line so the water gathers into a single mass. Water is heavier and
-      slower than fire. It pushes back whatever it hits, so use it to make distance.
+    m_Localized: The water rune is an element rune that turns mana into water, drawn
+      in three straight strokes. Draw one vertical line, then from its upper part
+      draw two short parallel slashes down to the right. Drawn alone, it makes a
+      mass of water you can throw where you are looking. An enemy hit by the water
+      is pushed back, so use it to put distance between you and the enemy.
     m_Metadata:
       m_Items: []
   - m_Id: 5099109162319876
-    m_Localized: (Test) The spread rune splits mana into several paths. Draw a V
-      whose two lines meet at the bottom. Alone, there is nothing to spread. Drawn
-      as one picture with fire, the flame fans out.
+    m_Localized: The spread rune is an operation rune that spreads magic wide, drawn
+      in five straight strokes. Draw one horizontal line, then add an outward arrowhead
+      at each end to make a two-headed arrow. Alone it has no magic to spread, so
+      the spread rune by itself does nothing. Combined with the coordinate rune,
+      it becomes the field rune, which lays out a wide field.
     m_Metadata:
       m_Items: []
   - m_Id: 9072726992650240
@@ -312,6 +320,154 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9072727013621780
     m_Localized: Repeats. Combines Time and Rotation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9208407387701248
+    m_Localized: The mana rune is an element rune that uses mana as it is, without
+      turning it into anything else, drawn in two strokes. Draw a V open at the top
+      in one stroke, then a short horizontal line across its waist. Alone it has
+      nowhere to send the mana, so the mana rune by itself does nothing. Drawn with
+      other runes, the mana flies, gathers in your body or loads into a weapon, as
+      those runes decide.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9208407408672768
+    m_Localized: The earth rune is an element rune that turns mana into earth, drawn
+      in two strokes. Draw a triangle pointing down in one stroke, then a horizontal
+      line across its waist. The earth rune by itself does nothing yet. Drawn with
+      other runes, the earth flies as a stone, covers a companion's skin, or mixes
+      with water into mud.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9208407408672769
+    m_Localized: The air rune is an element rune that turns mana into air, drawn
+      in two strokes. Draw a zigzag that rises and falls in one stroke, then another
+      like it just below. The air rune by itself does nothing yet. Drawn with other
+      runes, the air becomes a bursting bolt or a cutting blade, striking with force
+      alone and leaving no burn or frost.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9208407408672770
+    m_Localized: The electricity rune is an element rune that turns mana into electricity,
+      drawn in two strokes. Draw a horizontal line at the top, then, in one stroke,
+      a lightning-shaped line that zigzags down from it twice. The electricity rune
+      by itself does nothing yet. Drawn with other runes, the electricity flies or
+      strikes an enemy at once, and the enemy it hits is shocked and slowed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9208407408672771
+    m_Localized: The velocity rune is a physics rune that sets how fast magic moves,
+      drawn in one stroke. Draw a vertical line from bottom to top, bend right from
+      its top end, come back to the middle, then reach down to the right to make
+      an R. Alone it has no magic to speed up, so the velocity rune by itself does
+      nothing. With an element rune that element flies straight where you are looking,
+      and with the annihilation rune it erases speed instead.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9208407408672772
+    m_Localized: The temperature rune is a physics rune that sets how hot or cold
+      magic is, drawn in one stroke. Draw a zigzag running from top to bottom that
+      swings left and right four times. Alone it has nothing to warm or cool, so
+      the temperature rune by itself does nothing. With the decrease rune the temperature
+      drops, and water freezes into a chunk of ice or frost settles on the chosen
+      spot.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9208407408672773
+    m_Localized: The density rune is a physics rune that sets how dense magic is,
+      drawn in two strokes. Draw one vertical line, then attach a pointed bend sticking
+      out from the middle of its right side. Alone it has nothing to pack, so the
+      density rune by itself does nothing. With an element rune it packs that element
+      small and hard, and combined with the circle rune it becomes the sphere rune.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9208407408672774
+    m_Localized: The rotation rune is a physics rune that makes magic spin, drawn
+      in one stroke. Start at the bottom middle, pass the left, top and right in
+      turn to go around once, then bend the end inward into a short tail. Alone it
+      has nothing to spin, so the rotation rune by itself does nothing. With an element
+      rune that element keeps spinning as it drills in, and combined with the time
+      rune it becomes the cycle rune.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9208407408672775
+    m_Localized: The square rune is a form rune that gives magic the shape of a neat
+      square, drawn in one stroke. Start at the top left and pass the top right,
+      bottom right and bottom left back to where you began. Alone it has no magic
+      to shape, so the square rune by itself does nothing. Drawn with other runes,
+      it flattens their magic into a plate that covers the body, as in Mana Shield.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9208407408672776
+    m_Localized: The sphere rune is a form rune that combines circle and density,
+      molding magic into a dense ball. As a combined rune it has no symbol of its
+      own, so draw the circle and density runes, in that order, in its two touching
+      rings. Alone it has no magic to mold, so the sphere rune by itself does nothing.
+      With an element rune that element balls up into a lump that bursts where it
+      lands, as in Fireball.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9208407408672777
+    m_Localized: The field rune is a form rune that combines coordinate and spread,
+      laying magic out as a wide field. As a combined rune it has no symbol of its
+      own, so draw the coordinate and spread runes, in that order, in its two touching
+      rings. Alone it has no magic to lay out, so the field rune by itself does nothing.
+      Drawn with other runes, their magic becomes a field covering its surroundings
+      rather than a single point, and it can settle around your body as in Shield.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9208407408672778
+    m_Localized: The self rune is a target rune that makes magic happen to the caster,
+      drawn in two strokes. Draw the left vertical line from bottom to top and slant
+      down to the right from its top end, then draw the same stroke mirrored on the
+      right so the two slants cross in the middle. Alone it has no magic to bring
+      on the caster, so the self rune by itself does nothing. Drawn with other runes,
+      their magic needs no aiming and happens on the caster's own body at once.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9208407408672779
+    m_Localized: The target rune makes magic happen to the object you aim at and
+      is drawn in two strokes. Draw one vertical line, then put an arrowhead on its
+      top end to make an arrow pointing up. Alone it has no magic to bring on what
+      you aim at, so the target rune by itself does nothing. Drawn with other runes,
+      you must aim at a mark once the drawing is done, and the magic does not go
+      off with nothing to aim at.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9208407408672780
+    m_Localized: The area rune is a target rune that makes magic happen to many around
+      a chosen spot, drawn in two strokes. Draw a V at the top in one stroke, then
+      a flat parallelogram lying beneath it in one stroke. Alone it has no magic
+      to spread, so the area rune by itself does nothing. Drawn with other runes,
+      you pick a spot with the area marker on the ground once the drawing is done,
+      and the magic reaches every enemy around it at once.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9208407408672781
+    m_Localized: The annihilation rune is an operation rune that removes something,
+      drawn in three strokes. Draw two vertical lines side by side, then one short
+      slant joining them from upper left to lower right. Alone it has not been told
+      what to remove, so the annihilation rune by itself does nothing. Drawn with
+      other runes it erases what they point to, and with the velocity rune it erases
+      an enemy's movement and pins it in place.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9208407408672782
+    m_Localized: The decrease rune is an operation rune that lowers something, drawn
+      in two strokes. Draw a chevron pointing down in one stroke, then another just
+      like it right below. Alone it has not been told what to lower, so the decrease
+      rune by itself does nothing. With a physics rune it lowers that property, chilling
+      and freezing with the temperature rune, and combined with the time rune it
+      becomes the delay rune.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9208407408672783
+    m_Localized: The increase rune is an operation rune that raises something, drawn
+      in two strokes. Draw a chevron pointing up in one stroke, then another just
+      like it right below. Alone it has not been told what to raise, so the increase
+      rune by itself does nothing. Drawn with other runes it strengthens their magic,
+      filling more mana when added to Mana Recovery, and combined with the time rune
+      it becomes the duration rune.
     m_Metadata:
       m_Items: []
   references:

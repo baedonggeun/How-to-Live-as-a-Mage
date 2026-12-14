@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9c69db1977afc44983401fcebfc52f6, type: 3}
+  m_Name: WeaponEnhance
+  m_EditorClassIdentifier: Mage::Mage.SpellSO
+  _id: weapon_enhance
+  _name:
+    m_TableReference:
+      m_TableCollectionName: GUID:7ed42dcb59ba7984181f67d802ebf44a
+    m_TableEntryReference:
+      m_KeyId: 8008736355024918
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  _description:
+    m_TableReference:
+      m_TableCollectionName: GUID:7ed42dcb59ba7984181f67d802ebf44a
+    m_TableEntryReference:
+      m_KeyId: 8008736355024919
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  _research:
+    m_TableReference:
+      m_TableCollectionName: GUID:7ed42dcb59ba7984181f67d802ebf44a
+    m_TableEntryReference:
+      m_KeyId: 8008736355024920
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  _kind: 0
+  _runes:
+  - {fileID: 11400000, guid: 376e71153d840774a8d8ea0029511681, type: 2}
+  - {fileID: 11400000, guid: f15cfc18c31e02b40aa0a8260b0906d9, type: 2}
+  _fieldEffect: 10
+  _manaCost: 8
+  _power: 1.5
+  _area: 0
+  _duration: 20
+  _status: 0
+  _color: {r: 0.7, g: 0.55, b: 1, a: 1}
+  _successSound: {fileID: 0}
+  _effectPrefab: {fileID: 0}
+  references:
+    version: 2
+    RefIds: []

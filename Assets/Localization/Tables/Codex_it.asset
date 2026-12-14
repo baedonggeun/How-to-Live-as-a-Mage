@@ -42,6 +42,14 @@ MonoBehaviour:
     m_Localized: '{0}'
     m_Metadata:
       m_Items: []
+  - m_Id: 8008707972169728
+    m_Localized: "\u25BC {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008707972169729
+    m_Localized: "\u203A {0}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

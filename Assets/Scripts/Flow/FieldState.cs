@@ -90,7 +90,7 @@ namespace Mage
         /// <summary>목표가 바뀌었을 때 토스트 키 ({0} 목표 이름, Menu 테이블)</summary>
         const string ObjectiveUpdatedKey = "menu.journal.updated";
 
-        /// <summary>연구를 다 배웠을 때 토스트 키 ({0} 연구 이름, Codex 테이블)</summary>
+        /// <summary>룬·주문을 다 익혀 내 코덱스에 옮겨 적었을 때 토스트 키 ({0} 룬 주문·마법 이름, Codex 테이블)</summary>
         const string ResearchLearnedKey = "codex.toast.learned";
 
         /// <summary>숲 문구 테이블</summary>
@@ -144,7 +144,7 @@ namespace Mage
         /// <summary>코덱스 캡슐 (판정·이름·등록. 현장 시전·손에 든 코덱스·메뉴 주문 도감에 넘김)</summary>
         CodexService _codex;
 
-        /// <summary>연구 캡슐 (가진 연구·하루 한 번 공부. 손에 든 코덱스에 넘김)</summary>
+        /// <summary>연구 캡슐 (가진 남의 코덱스·하루 한 번 공부. 손에 든 코덱스에 넘김)</summary>
         ResearchService _research;
 
         /// <summary>임무 일지 캡슐 (지금 목표)</summary>
@@ -221,8 +221,9 @@ namespace Mage
             _view.Cast.ControlLockChanged += OnCastControlLock;
             _view.Cast.InteractLockChanged += OnCastInteractLock;
             _view.Cast.ShieldChanged += OnCastShieldChanged;
-            _research = new ResearchService(run.Research, DataManager.Instance.Runes, DataManager.Instance.Spells, () => _view.Clock.Day);
-            _research.Learned += OnResearchLearned;
+            _research = new ResearchService(run.Research, DataManager.Instance.Runes, DataManager.Instance.Codices, () => _view.Clock.Day);
+            _research.RuneLearned += OnRuneLearned;
+            _research.SpellLearned += OnSpellLearned;
             _memorize = new MemorizeService(run.Memorize, () => _view.Clock.Day);
             _view.Hands.Init(_codex, _research, run.PlayerName, DataManager.Instance.Runes, true, () => _memorize.CanEdit);
             _view.Hands.PracticeCompleted += OnPracticeCompleted;
@@ -356,7 +357,11 @@ namespace Mage
                 _view.Hands.MemorizeModeChanged -= OnMemorizeModeChanged;
                 _view.Hands.ReadingChanged -= OnReadingChanged;
             }
-            if (_research != null) _research.Learned -= OnResearchLearned;
+            if (_research != null)
+            {
+                _research.RuneLearned -= OnRuneLearned;
+                _research.SpellLearned -= OnSpellLearned;
+            }
         }
         #endregion
 
@@ -712,13 +717,21 @@ namespace Mage
         }
         #endregion
 
-        #region OnResearchLearned - 연구를 다 배움 (연구 캡슐 알림): 코덱스 캡슐에 넣음 (다중 룬 마법 연구는 등록, 룬 주문 연구는 룬을 익힘. 바로 시전할 수 있음), 토스트
-        /// <param name="item">다 배운 연구</param>
-        void OnResearchLearned(ResearchItemEntry item)
+        #region OnRuneLearned - 남의 코덱스의 룬을 다 배움 (연구 캡슐 알림): 코덱스 캡슐이 그 룬을 익힘 (내 코덱스에 옮겨 적음. 바로 시전할 수 있음), 토스트
+        /// <param name="rune">다 배운 룬</param>
+        void OnRuneLearned(RuneSO rune)
         {
-            if (item.Spell != null) _codex.RegisterSpell(item.Spell);
-            else _codex.LearnRune(item.Rune);
-            UIManager.Instance.ShowToast(CodexTable, ResearchLearnedKey, ResearchService.NameOf(item));
+            _codex.LearnRune(rune);
+            UIManager.Instance.ShowToast(CodexTable, ResearchLearnedKey, CodexService.RuneSpellName(rune));
+        }
+        #endregion
+
+        #region OnSpellLearned - 남의 코덱스의 다중 룬 마법을 다 배움 (연구 캡슐 알림): 코덱스 캡슐에 등록 (내 코덱스에 옮겨 적음. 바로 시전할 수 있음), 토스트
+        /// <param name="spell">다 배운 다중 룬 마법</param>
+        void OnSpellLearned(SpellSO spell)
+        {
+            _codex.RegisterSpell(spell);
+            UIManager.Instance.ShowToast(CodexTable, ResearchLearnedKey, spell.Name.GetLocalizedString());
         }
         #endregion
 

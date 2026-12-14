@@ -468,8 +468,8 @@ namespace Mage
             SpellAimStep step = _steps[_step];
             if (step == SpellAimStep.Target)
             {
-                // 겨눈 목표 (없으면 null)
-                FieldUnitController target = _effects.AssistTarget();
+                // 겨눈 목표 (주문이 겨눌 수 있는 몸, 없으면 null)
+                FieldUnitController target = _effects.AssistTarget(SpellAimCalculator.TargetKind(_cast.Effect));
                 if (target == null)
                 {
                     Note(NoTargetKey);
@@ -589,13 +589,13 @@ namespace Mage
             if (step == SpellAimStep.Point || step == SpellAimStep.Area)
             {
                 _hud.AimRing.SetActive(false);
-                ShowMarker(step == SpellAimStep.Area ? AreaMarkerSize : PointMarkerSize);
+                ShowMarker(step == SpellAimStep.Area ? AreaSize() : PointMarkerSize);
                 ShowAimText(step == SpellAimStep.Area ? AimAreaKey : AimPointKey, null);
                 return;
             }
             HideMarker();
-            // 겨눈 목표 (방향 단계는 안 봄)
-            FieldUnitController target = step == SpellAimStep.Target ? _effects.AssistTarget() : null;
+            // 겨눈 목표 (방향 단계는 안 봄. 주문이 겨눌 수 있는 몸)
+            FieldUnitController target = step == SpellAimStep.Target ? _effects.AssistTarget(SpellAimCalculator.TargetKind(_cast.Effect)) : null;
             PlaceRing(target);
             if (step == SpellAimStep.Direction) ShowAimText(AimDirectionKey, null);
             else if (target == null) ShowAimText(AimTargetNoneKey, null);
@@ -619,6 +619,10 @@ namespace Mage
             }
             ring.anchoredPosition = local;
         }
+        #endregion
+
+        #region AreaSize - 범위 조준 표시 지름 (m): 범위에 바로 내는 주문이면 그 범위 지름, 아니면 기본
+        float AreaSize() => _cast.Effect == SpellFieldEffect.Burst && _cast.Area > 0f ? _cast.Area * 2f : AreaMarkerSize;
         #endregion
 
         #region ShowMarker - 땅 조준 표시를 시선이 닿은 땅에 그 지름으로 (처음이면 만듦)
@@ -657,10 +661,13 @@ namespace Mage
         }
         #endregion
 
-        #region TargetName - 목표 이름 (지금 언어, 몬스터가 아니면 빈 글)
+        #region TargetName - 목표 이름 (지금 언어. 몬스터 이름, 용병이면 용병 이름, 아니면 빈 글)
         /// <param name="target">목표</param>
-        static string TargetName(FieldUnitController target) =>
-            target.TryGetComponent(out EnemyController enemy) && enemy.Monster != null ? enemy.Monster.Name.GetLocalizedString() : string.Empty;
+        static string TargetName(FieldUnitController target)
+        {
+            if (target.TryGetComponent(out EnemyController enemy) && enemy.Monster != null) return enemy.Monster.Name.GetLocalizedString();
+            return target.TryGetComponent(out MercenaryController mercenary) && mercenary.Entry != null ? mercenary.Entry.Name.GetLocalizedString() : string.Empty;
+        }
         #endregion
 
         #region Fire - 조준을 끝내고, 마나를 다시 보고 되면 고른 목표·자리로 시전
@@ -692,7 +699,7 @@ namespace Mage
         }
         #endregion
 
-        #region Cast - 마나를 쓰고 효과를 냄: 탄·폭발 탄·물탄·부채꼴 세 발·화염 벽은 효과 서비스가 (고른 목표·자리로), 방호막은 여기서. 효과 프리팹이 있으면 입힘
+        #region Cast - 마나를 쓰고 효과를 냄: 탄·폭발 탄·물탄·부채꼴 세 발·화염 벽·바로·범위·무기 강화·돌 피부는 효과 서비스가 (고른 목표·자리로), 방호막(마나 방패도)은 여기서. 효과 프리팹이 있으면 입힘
         /// <param name="cast">쓸 주문</param>
         /// <param name="aim">조준해서 고른 목표·자리</param>
         void Cast(FieldCastSpec cast, FieldAimSpec aim)

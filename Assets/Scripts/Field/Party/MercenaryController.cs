@@ -130,7 +130,7 @@ namespace Mage
         /// <summary>죽음 (이 용병)</summary>
         public event System.Action<MercenaryController> Died;
 
-        #region Init - 판 데이터 용병·현장 규칙·마법사를 받고 체력(50 + 전투 × 15)·대형 자리를 정해 등록
+        #region Init - 판 데이터 용병·현장 규칙·마법사를 받고 체력(50 + 전투 × 15)·대형 자리를 정해 등록 (용병은 다 무기를 듦: 무기 강화를 받을 수 있음)
         /// <param name="entry">판 데이터 용병</param>
         /// <param name="service">현장 규칙</param>
         /// <param name="leader">따라갈 마법사</param>
@@ -144,6 +144,7 @@ namespace Mage
             _offset = FormationOffsets[Mathf.Abs(index) % FormationOffsets.Length];
             _walkSpeed = _agent.speed;
             _unit.Init(HpBase + entry.Combat * HpPerCombat);
+            _unit.SetArmed(true);
             _unit.Died += OnUnitDied;
             service.Register(_unit);
         }

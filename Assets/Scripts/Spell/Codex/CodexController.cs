@@ -105,11 +105,14 @@ namespace Mage
         /// <summary>익힌 룬·등록한 마법을 맡는 코덱스 캡슐 (앉아 있는 동안. 일어나면 null)</summary>
         CodexService _codex;
 
-        /// <summary>가진 연구·공부를 맡는 연구 캡슐 (앉아 있는 동안. 일어나면 null)</summary>
+        /// <summary>가진 남의 코덱스·공부를 맡는 연구 캡슐 (앉아 있는 동안. 일어나면 null)</summary>
         ResearchService _research;
 
-        /// <summary>연구 탭에서 고른 연구 (없으면 null)</summary>
-        ResearchItemEntry _researchItem;
+        /// <summary>연구 탭에서 펼친 남의 코덱스 (없으면 null)</summary>
+        OtherCodexSO _researchCodex;
+
+        /// <summary>연구 탭에서 고른 룬 주문·다중 룬 마법 (없으면 null)</summary>
+        PageEntry _researchItem;
 
         /// <summary>연구 따라 그리기 중인지 (주문 연습 칸을 빌려 씀)</summary>
         bool _tracing;
@@ -303,6 +306,7 @@ namespace Mage
             SetSeated(false);
             _codex = null;
             _research = null;
+            _researchCodex = null;
             _researchItem = null;
             _onLeave = null;
             _canMemorize = null;
@@ -391,8 +395,8 @@ namespace Mage
         }
         #endregion
 
-        #region Unfold - 표지를 안 누르고 바로 펼침 (손에 든 코덱스): 가진 연구가 있으면 연구 탭, 없으면 룬 주문 탭
-        public void Unfold() => OpenBook(_research != null && _research.Items.Length > 0 ? Tab.Research : Tab.Runes);
+        #region Unfold - 표지를 안 누르고 바로 펼침 (손에 든 코덱스): 가진 남의 코덱스에 안 익힌 것이 있으면 연구 탭, 없으면 룬 주문 탭
+        public void Unfold() => OpenBook(ResearchLeft() ? Tab.Research : Tab.Runes);
         #endregion
 
         #region OpenBook - 쓰는 중이고 덮여 있으면 그 탭으로 펼치는 연출 (책상에서 표지를 누르면 룬 주문 탭)

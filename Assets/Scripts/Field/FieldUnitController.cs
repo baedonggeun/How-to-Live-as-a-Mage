@@ -13,11 +13,42 @@ namespace Mage
         Enemy,
     }
 
-    /// <summary>현장에서 맞고 죽는 몸 하나 (마법사·용병·적 공통): 편, 체력, 받는 피해 배율, 맞음·죽음 알림. 움직임은 같은 오브젝트의 다른 Controller가 함</summary>
+    /// <summary>현장 상태 이상 (주문이 맞은 몸에 검. 값은 FieldUnitController가 정함, 임시)</summary>
+    public enum FieldStatus
+    {
+        /// <summary>없음</summary>
+        None,
+
+        /// <summary>화상: 4초 동안 초당 4 피해</summary>
+        Burn,
+
+        /// <summary>감전: 3초 동안 초당 2 피해, 이동·공격 30% 느려짐</summary>
+        Shock,
+
+        /// <summary>진흙: 5초 동안 이동·공격 50% 느려짐</summary>
+        Mud,
+
+        /// <summary>빙결: 2초 동안 못 움직이고 못 때림</summary>
+        Freeze,
+
+        /// <summary>구속: 3초 동안 못 움직임 (때리기는 됨)</summary>
+        Root,
+    }
+
+    /// <summary>현장에서 맞고 죽는 몸 하나 (마법사·용병·적 공통): 편, 체력, 받는 피해 배율, 무기를 들었는지, 상태 이상(지속 피해·이동·공격 빠르기), 무기 강화(때리는 피해 배율)·돌 피부(받는 피해 배율) 남은 시간, 맞음·죽음·상태 이상 바뀜 알림. 움직임은 같은 오브젝트의 다른 Controller가 함</summary>
     public sealed partial class FieldUnitController : MonoBehaviour
     {
         /// <summary>몸 반지름 최솟값 (m)</summary>
         const float MinRadius = 0.05f;
+
+        /// <summary>지속 피해 간격 (초)</summary>
+        const float TickSeconds = 1f;
+
+        /// <summary>지속 피해 간격 끝을 같은 프레임으로 치는 여유 (초. 마지막 피해가 안 빠지게)</summary>
+        const float TickSlack = 0.001f;
+
+        /// <summary>상태 이상 수 (None 포함)</summary>
+        static readonly int StatusCount = Enum.GetValues(typeof(FieldStatus)).Length;
 
         /// <summary>편 (인스펙터에서만 정함)</summary>
         [SerializeField] FieldTeam _team;
@@ -27,6 +58,27 @@ namespace Mage
 
         /// <summary>겨눌 높이 (m, 발밑 기준)</summary>
         [SerializeField, Min(0f)] float _aimHeight = 1f;
+
+        /// <summary>상태 이상마다 남은 시간 (초, 0이면 안 걸림)</summary>
+        readonly float[] _statusLeft = new float[StatusCount];
+
+        /// <summary>상태 이상마다 다음 지속 피해까지 (초)</summary>
+        readonly float[] _tickLeft = new float[StatusCount];
+
+        /// <summary>상태 이상을 건 몸 (지속 피해 출처. 없으면 null)</summary>
+        FieldUnitController _statusSource;
+
+        /// <summary>무기 강화 남은 시간 (초)</summary>
+        float _enhanceLeft;
+
+        /// <summary>무기 강화 때리는 피해 배율</summary>
+        float _enhanceScale = 1f;
+
+        /// <summary>돌 피부 남은 시간 (초)</summary>
+        float _guardLeft;
+
+        /// <summary>돌 피부 받는 피해 배율</summary>
+        float _guardScale = 1f;
 
         /// <summary>편</summary>
         public FieldTeam Team => _team;
@@ -46,6 +98,38 @@ namespace Mage
         /// <summary>받는 피해 배율 (방호막이면 1보다 작음)</summary>
         public float DamageScale { get; set; } = 1f;
 
+        /// <summary>무기를 들었는지 (무기 강화를 받을 수 있음. 용병·무기 든 적은 그 Controller가 켬)</summary>
+        public bool Armed { get; private set; }
+
+        /// <summary>때리는 피해 배율 (무기 강화 중이면 1보다 큼)</summary>
+        public float AttackScale => _enhanceLeft > 0f ? _enhanceScale : 1f;
+
+        /// <summary>이동 빠르기 배율 (상태 이상 중 가장 느린 것. 0이면 못 움직임)</summary>
+        public float MoveScale
+        {
+            get
+            {
+                // 가장 느린 배율
+                float scale = 1f;
+                for (int i = 1; i < StatusCount; i++)
+                    if (_statusLeft[i] > 0f) scale = Mathf.Min(scale, StatusMoveScale((FieldStatus)i));
+                return scale;
+            }
+        }
+
+        /// <summary>공격 빠르기 배율 (상태 이상 중 가장 느린 것. 0이면 못 때림. 공격 간격·준비가 이 배율로 흐름)</summary>
+        public float AttackRate
+        {
+            get
+            {
+                // 가장 느린 배율
+                float rate = 1f;
+                for (int i = 1; i < StatusCount; i++)
+                    if (_statusLeft[i] > 0f) rate = Mathf.Min(rate, StatusAttackRate((FieldStatus)i));
+                return rate;
+            }
+        }
+
         /// <summary>겨눌 점 (월드)</summary>
         public Vector3 AimPoint => transform.position + Vector3.up * _aimHeight;
 
@@ -55,7 +139,10 @@ namespace Mage
         /// <summary>죽음 (죽은 몸)</summary>
         public event Action<FieldUnitController> Died;
 
-        #region Init - 체력을 다 채우고 피해 배율을 되돌림
+        /// <summary>상태 이상이 걸리거나 풀림 (이 몸). 움직임을 맡은 Controller가 속도·색을 맞춤</summary>
+        public event Action<FieldUnitController> StatusChanged;
+
+        #region Init - 체력을 다 채우고 피해 배율·상태 이상·무기 강화·돌 피부를 되돌림
         /// <param name="maxHp">최대 체력 (0보다 큼)</param>
         public void Init(float maxHp)
         {
@@ -63,6 +150,7 @@ namespace Mage
             MaxHp = maxHp;
             Hp = maxHp;
             DamageScale = 1f;
+            ClearTimed();
         }
         #endregion
 
@@ -80,7 +168,56 @@ namespace Mage
         public void SetRadius(float radius) => _radius = Mathf.Max(MinRadius, radius);
         #endregion
 
-        #region TakeDamage - 살아 있으면 피해 배율을 곱해 체력을 깎고 맞음 알림. 0이 되면 죽음 알림
+        #region SetArmed - 무기를 들었는지 정함 (용병·적 Controller가 Init에서)
+        /// <param name="armed">무기를 들었는지</param>
+        public void SetArmed(bool armed) => Armed = armed;
+        #endregion
+
+        #region HasStatus - 그 상태 이상이 걸려 있는지
+        /// <param name="status">상태 이상</param>
+        public bool HasStatus(FieldStatus status) => status != FieldStatus.None && _statusLeft[(int)status] > 0f;
+        #endregion
+
+        #region ApplyStatus - 살아 있으면 상태 이상을 검 (걸려 있으면 시간만 처음부터, 지속 피해 간격은 그대로). 새로 걸렸으면 알림
+        /// <param name="status">상태 이상 (None이면 무시)</param>
+        /// <param name="source">건 몸 (지속 피해 출처, 없으면 null)</param>
+        public void ApplyStatus(FieldStatus status, FieldUnitController source)
+        {
+            if (status == FieldStatus.None || !IsAlive) return;
+            // 상태 이상 칸
+            int index = (int)status;
+            // 이미 걸려 있었는지
+            bool had = _statusLeft[index] > 0f;
+            _statusLeft[index] = StatusSeconds(status);
+            if (!had) _tickLeft[index] = TickSeconds;
+            _statusSource = source;
+            if (!had) StatusChanged?.Invoke(this);
+        }
+        #endregion
+
+        #region Enhance - 살아 있으면 무기 강화 (때리는 피해 배율, 시간은 처음부터)
+        /// <param name="scale">때리는 피해 배율</param>
+        /// <param name="seconds">지속 (초)</param>
+        public void Enhance(float scale, float seconds)
+        {
+            if (!IsAlive || seconds <= 0f) return;
+            _enhanceScale = Mathf.Max(0f, scale);
+            _enhanceLeft = seconds;
+        }
+        #endregion
+
+        #region Guard - 살아 있으면 돌 피부 (받는 피해 배율, 시간은 처음부터. 방호막 배율과 곱함)
+        /// <param name="scale">받는 피해 배율</param>
+        /// <param name="seconds">지속 (초)</param>
+        public void Guard(float scale, float seconds)
+        {
+            if (!IsAlive || seconds <= 0f) return;
+            _guardScale = Mathf.Max(0f, scale);
+            _guardLeft = seconds;
+        }
+        #endregion
+
+        #region TakeDamage - 살아 있으면 때린 몸의 무기 강화·받는 피해 배율·돌 피부를 곱해 체력을 깎고 맞음 알림. 0이 되면 상태 이상을 풀고 죽음 알림
         /// <param name="amount">피해 (0 이하면 무시)</param>
         /// <param name="source">때린 몸 (없으면 null)</param>
         public void TakeDamage(float amount, FieldUnitController source)
@@ -90,14 +227,117 @@ namespace Mage
             // 디버그 패널 무적 (에디터 전용)
             if (DebugInvincible) return;
 #endif
+            // 받는 피해 배율 (돌 피부 중이면 곱함)
+            float guard = _guardLeft > 0f ? _guardScale : 1f;
             // 실제로 깎는 피해 (배율 적용, 남은 체력까지만)
-            float dealt = Mathf.Min(Hp, amount * DamageScale);
+            float dealt = Mathf.Min(Hp, amount * (source != null ? source.AttackScale : 1f) * DamageScale * guard);
             Hp -= dealt;
             Damaged?.Invoke(this, dealt, source);
             if (Hp > 0f) return;
             Hp = 0f;
+            ClearTimed();
             Died?.Invoke(this);
         }
+        #endregion
+
+        #region Update - 멈췄으면 안 함. 무기 강화·돌 피부 시간을 줄이고, 상태 이상마다 지속 피해(1초마다)·남은 시간. 풀린 게 있으면 알림
+        void Update()
+        {
+            // 이번 프레임 시간 (초)
+            float dt = Time.deltaTime;
+            if (dt <= 0f || !IsAlive) return;
+            if (_enhanceLeft > 0f) _enhanceLeft -= dt;
+            if (_guardLeft > 0f) _guardLeft -= dt;
+            // 이번 프레임에 풀린 상태 이상이 있는지
+            bool ended = false;
+            for (int i = 1; i < StatusCount; i++)
+            {
+                if (_statusLeft[i] <= 0f) continue;
+                // 초당 지속 피해
+                float damagePerSecond = StatusDamagePerSecond((FieldStatus)i);
+                if (damagePerSecond > 0f)
+                {
+                    _tickLeft[i] -= dt;
+                    if (_tickLeft[i] <= TickSlack)
+                    {
+                        _tickLeft[i] += TickSeconds;
+                        TakeDamage(damagePerSecond * TickSeconds, _statusSource);
+                        if (!IsAlive) return;
+                    }
+                }
+                _statusLeft[i] -= dt;
+                if (_statusLeft[i] > 0f) continue;
+                _statusLeft[i] = 0f;
+                ended = true;
+            }
+            if (ended) StatusChanged?.Invoke(this);
+        }
+        #endregion
+
+        #region ClearTimed - 상태 이상·무기 강화·돌 피부를 다 풂 (걸린 게 있었으면 알림)
+        void ClearTimed()
+        {
+            // 걸린 상태 이상이 있었는지
+            bool had = false;
+            for (int i = 0; i < StatusCount; i++)
+            {
+                if (_statusLeft[i] > 0f) had = true;
+                _statusLeft[i] = 0f;
+                _tickLeft[i] = 0f;
+            }
+            _statusSource = null;
+            _enhanceLeft = 0f;
+            _enhanceScale = 1f;
+            _guardLeft = 0f;
+            _guardScale = 1f;
+            if (had) StatusChanged?.Invoke(this);
+        }
+        #endregion
+
+        #region StatusSeconds - 상태 이상 지속 (초, 임시)
+        /// <param name="status">상태 이상</param>
+        static float StatusSeconds(FieldStatus status) => status switch
+        {
+            FieldStatus.Burn => 4f,
+            FieldStatus.Shock => 3f,
+            FieldStatus.Mud => 5f,
+            FieldStatus.Freeze => 2f,
+            FieldStatus.Root => 3f,
+            _ => 0f,
+        };
+        #endregion
+
+        #region StatusDamagePerSecond - 상태 이상 초당 지속 피해 (임시. 화상 4, 감전 2)
+        /// <param name="status">상태 이상</param>
+        static float StatusDamagePerSecond(FieldStatus status) => status switch
+        {
+            FieldStatus.Burn => 4f,
+            FieldStatus.Shock => 2f,
+            _ => 0f,
+        };
+        #endregion
+
+        #region StatusMoveScale - 상태 이상 이동 빠르기 배율 (임시. 감전 0.7, 진흙 0.5, 빙결·구속 0)
+        /// <param name="status">상태 이상</param>
+        static float StatusMoveScale(FieldStatus status) => status switch
+        {
+            FieldStatus.Shock => 0.7f,
+            FieldStatus.Mud => 0.5f,
+            FieldStatus.Freeze => 0f,
+            FieldStatus.Root => 0f,
+            _ => 1f,
+        };
+        #endregion
+
+        #region StatusAttackRate - 상태 이상 공격 빠르기 배율 (임시. 감전 0.7, 진흙 0.5, 빙결 0, 구속은 그대로)
+        /// <param name="status">상태 이상</param>
+        static float StatusAttackRate(FieldStatus status) => status switch
+        {
+            FieldStatus.Shock => 0.7f,
+            FieldStatus.Mud => 0.5f,
+            FieldStatus.Freeze => 0f,
+            _ => 1f,
+        };
         #endregion
     }
 }

@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>전초기지 상태 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 디버그 패널(DebugWindow)에 붙일 곳(이 상태·시계·코덱스·연구 캡슐)을 넘기고, 여러 캡슐·판 데이터에 걸치는 조작(금화·첫 도착 연출·방·방값 남은 날·용병·식량·첫 출발·의뢰·소탕·마감 지나게·숲에 안 남은 몬스터·게시판 다시 붙이기·연구 넣기)을 캡슐 진입점으로 만든 뒤 화면 글자·목표를 맞춤. 어디서든 경비병·접수원과 말하기, 침대 없이 자고 일어나기 (실제 경로 그대로)</summary>
+    /// <summary>전초기지 상태 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 디버그 패널(DebugWindow)에 붙일 곳(이 상태·시계·코덱스·연구 캡슐)을 넘기고, 여러 캡슐·판 데이터에 걸치는 조작(금화·첫 도착 연출·방·방값 남은 날·용병·식량·첫 출발·의뢰·소탕·마감 지나게·숲에 안 남은 몬스터·게시판 다시 붙이기)을 캡슐 진입점으로 만든 뒤 화면 글자·목표를 맞춤. 어디서든 경비병·접수원과 말하기, 침대 없이 자고 일어나기 (실제 경로 그대로)</summary>
     public sealed partial class HubState
     {
         /// <summary>조작을 막을지 (씬 준비 전·첫 도착 연출 중·잠 연출 중)</summary>
@@ -207,28 +207,6 @@ namespace Mage
         {
             _quest.DebugRepost(_clock.Week, _clock.Day, DataManager.Instance.Quests, !_expedition.HasDeparted);
             return string.Format(CultureInfo.InvariantCulture, "{0}주째 게시판 {1}개", _clock.Week, _quest.Board.Length);
-        }
-        #endregion
-
-        #region DebugGiveRune - 룬 주문 연구 하나 넣기 (쉬운 의뢰 보고 보상과 같은 경로, 없으면 안 줌)
-        [DebugControl("연구", "룬 주문 연구 넣기")]
-        string DebugGiveRune() => DebugGive(false);
-        #endregion
-
-        #region DebugGiveMagic - 다중 룬 마법 연구 하나 넣기 (어려운 의뢰 보고 보상과 같은 경로, 없으면 룬 주문 연구)
-        [DebugControl("연구", "다중 룬 마법 연구 넣기")]
-        string DebugGiveMagic() => DebugGive(true);
-        #endregion
-
-        #region DebugGive - 연구 캡슐이 코덱스에 없는 것 중 하나를 줌. 받은 연구 이름·횟수 (줄 게 없으면 그렇다고)
-        /// <param name="magic">다중 룬 마법 연구를 먼저 줄지 (아니면 룬 주문 연구만)</param>
-        string DebugGive(bool magic)
-        {
-            // 받은 연구
-            ResearchItemEntry item = _research.GiveReward(magic, _codex.LearnedRunes(), _codex.CollectedSpells());
-            return item == null
-                ? "줄 연구 없음 (다 알거나 다 가짐, 연구 글 있는 것만)"
-                : string.Format(CultureInfo.InvariantCulture, "{0} ({1}번)", ResearchService.NameOf(item), ResearchService.StudyCount(item));
         }
         #endregion
     }

@@ -69,7 +69,7 @@ namespace Mage
         }
         #endregion
 
-        #region Update - 멈췄거나 죽었으면 예고를 숨기고 안 함. 쫓는 중이면 체력 절반 부하, 예고 중이면 지연 뒤 강타, 아니면 간격마다 패턴
+        #region Update - 멈췄거나 죽었으면 예고를 숨기고 안 함. 쫓는 중이면 체력 절반 부하, 예고 중이면 지연 뒤 강타, 아니면 간격마다 패턴 (지연·간격은 상태 이상 공격 빠르기로 흐름: 빙결이면 멈춤)
         void Update()
         {
             if (_service == null || _enemy == null || _enemy.Monster == null) return;
@@ -82,13 +82,15 @@ namespace Mage
             float dt = Time.deltaTime;
             if (dt <= 0f || _enemy.Target == null) return;
             TrySummon();
+            // 공격 빠르기 배율 (상태 이상)
+            float rate = _enemy.Unit.AttackRate;
             if (_slamLeft > 0f)
             {
-                _slamLeft -= dt;
+                _slamLeft -= dt * rate;
                 if (_slamLeft <= 0f) Slam();
                 return;
             }
-            _timer -= dt;
+            _timer -= dt * rate;
             if (_timer > 0f) return;
             ResetTimer();
             if (_enemy.Monster.Pattern == BossPattern.Slam) StartSlam();

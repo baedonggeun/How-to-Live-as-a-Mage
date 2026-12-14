@@ -24,6 +24,12 @@ namespace Mage
         /// <summary>고른 룬 수 글자 (키 creation.rune_count, {0}/{1}. 인스펙터에서만 연결)</summary>
         [SerializeField, FormerlySerializedAs("_elementCountText")] LocalizeStringEvent _runeCountText;
 
+        /// <summary>첫 획득 코덱스 카드가 생길 자리 (가로 레이아웃. 인스펙터에서만 연결)</summary>
+        [SerializeField] RectTransform _codexGrid;
+
+        /// <summary>첫 획득 코덱스 카드 프리팹 (인스펙터에서만 연결)</summary>
+        [SerializeField] CodexCardView _codexCardPrefab;
+
         /// <summary>생성 화면 배경음. 비면 무음 (인스펙터에서만 연결)</summary>
         [SerializeField] SoundDataSO _bgm;
 
@@ -41,6 +47,12 @@ namespace Mage
 
         /// <summary>고른 룬 수 글자 ({0} 고른 수, {1} 골라야 할 수)</summary>
         public LocalizeStringEvent RuneCountText => _runeCountText;
+
+        /// <summary>첫 획득 코덱스 카드가 생길 자리</summary>
+        public RectTransform CodexGrid => _codexGrid;
+
+        /// <summary>첫 획득 코덱스 카드 프리팹</summary>
+        public CodexCardView CodexCardPrefab => _codexCardPrefab;
 
         /// <summary>생성 화면 배경음. 비면 null</summary>
         public SoundDataSO Bgm => _bgm;

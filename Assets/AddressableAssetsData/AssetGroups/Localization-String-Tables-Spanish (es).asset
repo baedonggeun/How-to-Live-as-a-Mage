@@ -74,6 +74,13 @@ MonoBehaviour:
     m_SerializedLabels:
     - Locale-es
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a0d4a7427a05be347bc9089f5f89af4e
+    m_Address: OtherCodex_es
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a26dc83a6e0853342b2f04a20d554480
     m_Address: Menu_es
     m_ReadOnly: 1

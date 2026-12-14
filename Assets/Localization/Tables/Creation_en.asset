@@ -50,6 +50,20 @@ MonoBehaviour:
     m_Localized: Start with this mage?
     m_Metadata:
       m_Items: []
+  - m_Id: 9208388681105408
+    m_Localized: First Codex
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9208388702076928
+    m_Localized: Choose your first codex
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9208388702076929
+    m_Localized: 'Runes: {0}
+
+      Spells: {1}'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

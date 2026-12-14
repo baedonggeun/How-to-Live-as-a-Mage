@@ -114,6 +114,13 @@ MonoBehaviour:
     m_SerializedLabels:
     - Locale-pl
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c92681409f6cdb24fae55e06ea5bc406
+    m_Address: OtherCodex_pl
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-pl
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e2074a2a414c39048b66320e334a7df0
     m_Address: Field_pl
     m_ReadOnly: 1

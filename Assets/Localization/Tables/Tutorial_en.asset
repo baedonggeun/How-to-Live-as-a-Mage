@@ -128,7 +128,8 @@ MonoBehaviour:
   - m_Id: 1321611907727363
     m_Localized: Once it's complete, take aim. There's no time limit; left-click
       to cast. With no target rune it goes where you're looking; with the Target
-      rune it goes to the enemy in your sights (nothing happens without one); with
+      rune it goes to whoever is in your sights (an enemy, a companion or anyone
+      holding a weapon, depending on the spell; nothing happens without one); with
       the Coordinate or Area rune it lands on the ground you're looking at. If its
       only target rune is Self, it goes off right away without aiming. You can look
       around while aiming, but you can't move.

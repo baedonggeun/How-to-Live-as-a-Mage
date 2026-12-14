@@ -3,7 +3,7 @@ using UnityEngine.AI;
 
 namespace Mage
 {
-    /// <summary>숲 적 하나 (v1 규칙): 집 둘레를 돌다가 알아채는 거리 안에 파티가 오면 무리째 깨어 쫓아옴 → 닿으면 0.26초 준비 뒤 때림. 대상이 46m 넘게 떨어지면 포기하고 그 자리를 집으로. 죽으면 누운 시체. 수치는 MonsterSO, 편·체력은 같은 오브젝트의 FieldUnitController</summary>
+    /// <summary>숲 적 하나 (v1 규칙): 집 둘레를 돌다가 알아채는 거리 안에 파티가 오면 무리째 깨어 쫓아옴 → 닿으면 0.26초 준비 뒤 때림. 대상이 46m 넘게 떨어지면 포기하고 그 자리를 집으로. 죽으면 누운 시체. 상태 이상이면 이동·공격이 느려지거나 멈추고 그 색이 섞임. 수치는 MonsterSO, 편·체력·상태 이상은 같은 오브젝트의 FieldUnitController</summary>
     [RequireComponent(typeof(NavMeshAgent))]
     public sealed class EnemyController : MonoBehaviour
     {
@@ -61,8 +61,21 @@ namespace Mage
         /// <summary>보관 장소에 닿았다고 칠 거리 (m)</summary>
         const float StoreDistance = 3f;
 
+        /// <summary>상태 이상 색을 섞는 비율 (0 몬스터 색 ~ 1 상태 이상 색)</summary>
+        const float StatusTintAmount = 0.6f;
+
         /// <summary>회색 도형 색 셰이더 속성 (URP)</summary>
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+
+        /// <summary>상태 이상마다 섞을 색 (앞이 먼저 보임: 빙결 > 구속 > 진흙 > 감전 > 화상)</summary>
+        static readonly (FieldStatus status, Color color)[] StatusTints =
+        {
+            (FieldStatus.Freeze, new Color(0.6f, 0.85f, 1f)),
+            (FieldStatus.Root, new Color(0.35f, 0.8f, 0.35f)),
+            (FieldStatus.Mud, new Color(0.45f, 0.32f, 0.2f)),
+            (FieldStatus.Shock, new Color(1f, 0.95f, 0.3f)),
+            (FieldStatus.Burn, new Color(1f, 0.35f, 0.1f)),
+        };
 
         /// <summary>적 상태</summary>
         enum EnemyState
@@ -125,6 +138,9 @@ namespace Mage
         /// <summary>다음 길 구하기까지 (초)</summary>
         float _repath;
 
+        /// <summary>마지막으로 정한 걷는 속도 (m/s, 상태 이상 배율 전)</summary>
+        float _moveSpeed;
+
         /// <summary>26m 안의 마법사를 노리는 적인지 (태어날 때 정함)</summary>
         bool _focusMage;
 
@@ -176,6 +192,7 @@ namespace Mage
             _state = EnemyState.Idle;
             _unit.Damaged += OnDamaged;
             _unit.Died += OnUnitDied;
+            _unit.StatusChanged += OnStatusChanged;
             service.RegisterEnemy(this);
         }
         #endregion
@@ -196,7 +213,7 @@ namespace Mage
         }
         #endregion
 
-        #region Setup - 데이터·키·무리를 받고 크기(도형·반지름·높이·콜라이더)와 색을 맞춤
+        #region Setup - 데이터·키·무리를 받고 크기(도형·반지름·높이·콜라이더)와 색, 무기를 들었는지를 맞춤
         /// <param name="monster">몬스터 데이터</param>
         /// <param name="spawnKey">적 자리 키</param>
         /// <param name="pack">무리 번호</param>
@@ -211,26 +228,60 @@ namespace Mage
             _unit.SetRadius(radius);
             _agent.radius = radius;
             _agent.height = height;
-            _agent.speed = monster.Speed * WanderSpeedScale;
+            _moveSpeed = monster.Speed * WanderSpeedScale;
+            _agent.speed = _moveSpeed;
             _collider.radius = BaseColliderRadius * monster.Size;
             _collider.height = height;
             _collider.center = Vector3.up * (height * 0.5f);
             _visual.localScale = Vector3.one * monster.Size;
+            _unit.SetArmed(monster.Armed);
+            Paint();
+        }
+        #endregion
+
+        #region Paint - 도형에 몬스터 색을 칠함 (상태 이상이면 그 색을 섞음: 빙결 > 구속 > 진흙 > 감전 > 화상 중 하나)
+        void Paint()
+        {
+            if (Monster == null) return;
+            // 칠할 색
+            Color color = Monster.Color;
+            foreach (var (status, tint) in StatusTints)
+            {
+                if (!_unit.HasStatus(status)) continue;
+                color = Color.Lerp(color, tint, StatusTintAmount);
+                break;
+            }
             _block ??= new MaterialPropertyBlock();
-            _block.SetColor(BaseColorId, monster.Color);
+            _block.SetColor(BaseColorId, color);
             foreach (Renderer shape in _renderers)
                 if (shape != null) shape.SetPropertyBlock(_block);
         }
         #endregion
 
-        #region Update - 멈췄으면(로딩창·메뉴) 안 함. 상태마다: 쉼(알아채기·줍기·돌아다니기), 줍기, 가져가기, 쫓기·때리기
+        #region OnStatusChanged - 상태 이상이 걸리거나 풀림 (몸 알림): 색을 다시 칠하고, 못 움직이면 멈추고 아니면 걷는 속도를 맞춘 뒤 길을 다시 구함
+        /// <param name="unit">이 적의 몸</param>
+        void OnStatusChanged(FieldUnitController unit)
+        {
+            Paint();
+            if (_state == EnemyState.Dead || !_agent.isOnNavMesh) return;
+            if (_unit.MoveScale <= 0f)
+            {
+                Halt();
+                return;
+            }
+            _agent.speed = _moveSpeed * _unit.MoveScale;
+            _repath = 0f;
+        }
+        #endregion
+
+        #region Update - 멈췄으면(로딩창·메뉴) 안 함. 공격 간격은 상태 이상 공격 빠르기로 흐름. 상태마다: 쉼(알아채기·줍기·돌아다니기), 줍기, 가져가기, 쫓기·때리기
         void Update()
         {
             if (_service == null || _state == EnemyState.Dead) return;
             // 이번 프레임 시간 (초)
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
-            _cooldown -= dt;
+            _cooldown -= dt * _unit.AttackRate;
             _repath -= dt;
             switch (_state)
             {
@@ -347,7 +398,7 @@ namespace Mage
         }
         #endregion
 
-        #region UpdateChase - 대상을 다시 고르고, 46m 넘으면 포기. 닿으면 멈춰서 준비 → 때림, 아니면 쫓아감
+        #region UpdateChase - 대상을 다시 고르고, 46m 넘으면 포기. 닿으면 멈춰서 준비 → 때림 (준비는 상태 이상 공격 빠르기로 흐르고 빙결이면 안 돌아봄), 아니면 쫓아감
         /// <param name="dt">프레임 시간 (초)</param>
         void UpdateChase(float dt)
         {
@@ -377,10 +428,10 @@ namespace Mage
             if (distance <= reach)
             {
                 Halt();
-                Face(to);
+                if (_unit.AttackRate > 0f) Face(to);
                 if (_wind > 0f)
                 {
-                    _wind -= dt;
+                    _wind -= dt * _unit.AttackRate;
                     if (_wind > 0f) return;
                     _wind = 0f;
                     _cooldown = Monster.AttackInterval;
@@ -478,13 +529,19 @@ namespace Mage
         }
         #endregion
 
-        #region MoveTo - NavMesh 위면 그 속도로 그 곳까지 길을 구함
+        #region MoveTo - NavMesh 위면 그 속도(상태 이상 이동 빠르기를 곱함)로 그 곳까지 길을 구함. 상태 이상으로 못 움직이면 멈춤
         /// <param name="point">갈 곳</param>
-        /// <param name="speed">속도 (m/s)</param>
+        /// <param name="speed">속도 (m/s, 상태 이상 배율 전)</param>
         void MoveTo(Vector3 point, float speed)
         {
             if (!_agent.isOnNavMesh) return;
-            _agent.speed = speed;
+            _moveSpeed = speed;
+            if (_unit.MoveScale <= 0f)
+            {
+                Halt();
+                return;
+            }
+            _agent.speed = speed * _unit.MoveScale;
             _agent.isStopped = false;
             _agent.SetDestination(point);
         }
@@ -538,6 +595,8 @@ namespace Mage
             _unit.Damaged += OnDamaged;
             _unit.Died -= OnUnitDied;
             _unit.Died += OnUnitDied;
+            _unit.StatusChanged -= OnStatusChanged;
+            _unit.StatusChanged += OnStatusChanged;
             service.RegisterEnemy(this);
         }
         #endregion
@@ -548,6 +607,7 @@ namespace Mage
             if (_unit == null) return;
             _unit.Damaged -= OnDamaged;
             _unit.Died -= OnUnitDied;
+            _unit.StatusChanged -= OnStatusChanged;
         }
         #endregion
     }

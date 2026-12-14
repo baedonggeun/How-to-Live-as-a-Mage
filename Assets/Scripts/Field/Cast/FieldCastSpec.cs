@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>현장에서 시전할 주문 하나 (완성한 마법을 받을 때 만듦): 효과·마나·위력·범위·시간, 이름(지금 언어), 룬 수(갈무리 초), 성공 사운드·효과 프리팹</summary>
+    /// <summary>현장에서 시전할 주문 하나 (완성한 마법을 받을 때 만듦): 효과·마나·위력·범위·시간·상태 이상·색, 이름(지금 언어), 룬 수(갈무리 초), 성공 사운드·효과 프리팹</summary>
     public readonly struct FieldCastSpec
     {
         /// <summary>현장 효과</summary>
@@ -19,6 +19,12 @@ namespace Mage
 
         /// <summary>지속 시간 (초)</summary>
         public float Duration { get; }
+
+        /// <summary>맞은 적에 거는 상태 이상 (없으면 None)</summary>
+        public FieldStatus Status { get; }
+
+        /// <summary>임시 도형 색 (투명이면 효과 기본색)</summary>
+        public Color Color { get; }
 
         /// <summary>이름 (지금 언어, 조준 글에 씀)</summary>
         public string Name { get; }
@@ -38,17 +44,21 @@ namespace Mage
         /// <param name="power">위력</param>
         /// <param name="area">범위</param>
         /// <param name="duration">지속 시간 (초)</param>
+        /// <param name="status">맞은 적에 거는 상태 이상</param>
+        /// <param name="color">임시 도형 색 (투명이면 효과 기본색)</param>
         /// <param name="name">이름</param>
         /// <param name="tier">마법의 룬 수</param>
         /// <param name="sound">성공 사운드</param>
         /// <param name="effectPrefab">효과 프리팹</param>
-        public FieldCastSpec(SpellFieldEffect effect, int manaCost, float power, float area, float duration, string name, int tier, SoundDataSO sound, GameObject effectPrefab)
+        public FieldCastSpec(SpellFieldEffect effect, int manaCost, float power, float area, float duration, FieldStatus status, Color color, string name, int tier, SoundDataSO sound, GameObject effectPrefab)
         {
             Effect = effect;
             ManaCost = manaCost;
             Power = power;
             Area = area;
             Duration = duration;
+            Status = status;
+            Color = color;
             Name = name ?? string.Empty;
             Tier = tier;
             Sound = sound;
@@ -61,15 +71,15 @@ namespace Mage
         /// <param name="name">이름 (지금 언어)</param>
         /// <param name="tier">마법의 룬 수</param>
         public static FieldCastSpec FromSpell(SpellSO spell, string name, int tier) =>
-            new(spell.FieldEffect, spell.ManaCost, spell.Power, spell.Area, spell.Duration, name, tier, spell.SuccessSound, spell.EffectPrefab);
+            new(spell.FieldEffect, spell.ManaCost, spell.Power, spell.Area, spell.Duration, spell.Status, spell.Color, name, tier, spell.SuccessSound, spell.EffectPrefab);
         #endregion
 
-        #region FromRune - 룬 하나를 혼자 던질 때 값으로 만듦 (지속 없음)
+        #region FromRune - 룬 하나를 혼자 던질 때 값으로 만듦 (지속·상태 이상 없음, 효과 기본색)
         /// <param name="rune">룬</param>
         /// <param name="name">이름 (지금 언어)</param>
         /// <param name="tier">마법의 룬 수 (룬 주문은 1)</param>
         public static FieldCastSpec FromRune(RuneSO rune, string name, int tier) =>
-            new(rune.SoloEffect, rune.SoloManaCost, rune.SoloPower, rune.SoloArea, 0f, name, tier, rune.SuccessSound, rune.EffectPrefab);
+            new(rune.SoloEffect, rune.SoloManaCost, rune.SoloPower, rune.SoloArea, 0f, FieldStatus.None, Color.clear, name, tier, rune.SuccessSound, rune.EffectPrefab);
         #endregion
     }
 }

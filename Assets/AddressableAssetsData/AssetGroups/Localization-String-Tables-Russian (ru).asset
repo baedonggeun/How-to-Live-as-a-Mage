@@ -101,6 +101,13 @@ MonoBehaviour:
     - Locale-ru
     - Preload
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ac9013863fb04e0489389d1da34cd721
+    m_Address: OtherCodex_ru
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-ru
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: eacb8854e01685f45bdfe4bdfebc85ae
     m_Address: Opening_ru
     m_ReadOnly: 1

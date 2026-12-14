@@ -100,6 +100,13 @@ MonoBehaviour:
     - Locale-tr
     - Preload
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c570f77c2fbb45c4c9cb8ef45419409f
+    m_Address: OtherCodex_tr
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-tr
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: dd32d62803a913c4197e355d891fe7f4
     m_Address: Objective_tr
     m_ReadOnly: 1

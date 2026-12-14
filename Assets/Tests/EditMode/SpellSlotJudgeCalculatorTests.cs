@@ -93,11 +93,11 @@ namespace Mage.Tests
             Assert.That(SpellSlotJudgeCalculator.Judge(_slot, new[] { new[] { new Vector2(-40f, -50f), new Vector2(40f, -50f) } }), Is.EqualTo(SpellSlotJudge.Stray));
         #endregion
 
-        #region NearestPicksTheClosestSlot - 화염 투사(불 가운데, 속도 맨 위): 위쪽 획은 속도 칸, 가운데 획은 불 칸, 빈 획·빈 배치는 -1
+        #region NearestPicksTheClosestSlot - 화염탄(불 가운데, 속도 맨 위): 위쪽 획은 속도 칸, 가운데 획은 불 칸, 빈 획·빈 배치는 -1
         [Test]
         public void NearestPicksTheClosestSlot()
         {
-            // 화염 투사 배치
+            // 화염탄 배치
             MagicCircleSpec spec = MagicCircleLayoutCalculator.Build(new[] { _fire, _velocity });
             Assert.That(SpellSlotJudgeCalculator.Nearest(spec, new[] { new Vector2(-5f, 95f), new Vector2(5f, 105f) }), Is.EqualTo(1));
             Assert.That(SpellSlotJudgeCalculator.Nearest(spec, new[] { new Vector2(-5f, 0f), new Vector2(5f, 10f) }), Is.EqualTo(0));

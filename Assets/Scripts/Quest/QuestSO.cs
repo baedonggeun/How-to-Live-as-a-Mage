@@ -31,9 +31,6 @@ namespace Mage
         /// <summary>보고하면 받는 금화 (임시)</summary>
         [SerializeField, Min(0)] int _rewardGold;
 
-        /// <summary>보상 연구가 다중 룬 마법 연구인지 (어려운 의뢰. 줄 게 없으면 룬 주문 연구). 끄면 룬 주문 연구만 (줄 게 없으면 금화만)</summary>
-        [SerializeField] bool _magicReward;
-
         /// <summary>바뀌지 않는 id</summary>
         public string Id => _id;
 
@@ -57,8 +54,5 @@ namespace Mage
 
         /// <summary>보고하면 받는 금화</summary>
         public int RewardGold => _rewardGold;
-
-        /// <summary>보상 연구가 다중 룬 마법 연구인지</summary>
-        public bool MagicReward => _magicReward;
     }
 }

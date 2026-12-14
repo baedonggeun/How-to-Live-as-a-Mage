@@ -31,16 +31,13 @@ namespace Mage
         /// <summary>이번 주 의뢰가 더 없을 때 칸 제목 키</summary>
         const string WeekNoneKey = "hub.board.week_none";
 
-        /// <summary>원정·마감날·보상 줄 키 ({0} 원정 일, {1} 마감날, {2} 금화, {3} 보상 연구 종류)</summary>
+        /// <summary>원정·마감날·보상 줄 키 ({0} 원정 일, {1} 마감날, {2} 금화, {3} 보상 코덱스)</summary>
         const string InfoKey = "hub.board.info";
 
-        /// <summary>보상 연구 종류: 룬 주문 연구 키</summary>
-        const string RewardRuneKey = "hub.board.reward_rune";
+        /// <summary>보상 코덱스: 코덱스 1권 키</summary>
+        const string RewardCodexKey = "hub.board.reward_codex";
 
-        /// <summary>보상 연구 종류: 다중 룬 마법 연구 키</summary>
-        const string RewardMagicKey = "hub.board.reward_magic";
-
-        /// <summary>보상 연구 종류: 없음 키 (줄 연구가 남지 않음)</summary>
+        /// <summary>보상 코덱스: 없음 키 (줄 코덱스가 남지 않음)</summary>
         const string RewardNoneKey = "hub.board.reward_none";
 
         /// <summary>받은 의뢰 상태: 남은 기간 키 ({0} 일)</summary>
@@ -116,7 +113,7 @@ namespace Mage
         #region FillCard - 카드 하나를 만들어 의뢰 이름·설명·원정·마감날·보상 줄을 채움
         /// <param name="list">카드를 넣을 자리</param>
         /// <param name="post">보일 의뢰와 마감날</param>
-        /// <param name="spec">게시판에 보일 것 (줄 연구가 남았는지)</param>
+        /// <param name="spec">게시판에 보일 것 (줄 코덱스가 남았는지)</param>
         QuestCardView FillCard(RectTransform list, QuestPostEntry post, QuestBoardSpec spec)
         {
             // 보일 의뢰
@@ -125,9 +122,9 @@ namespace Mage
             QuestCardView card = Instantiate(_view.CardPrefab, list);
             card.Title.StringReference.SetReference(quest.Title.TableReference, quest.Title.TableEntryReference);
             card.Description.StringReference.SetReference(quest.Description.TableReference, quest.Description.TableEntryReference);
-            // 보상 연구 종류 키 (접수원이 주는 순서: 어려운 의뢰는 다중 룬 마법 먼저, 없으면 룬 주문)
-            string rewardKey = quest.MagicReward && spec.MagicLeft ? RewardMagicKey : spec.RuneLeft ? RewardRuneKey : RewardNoneKey;
-            // 보상 연구 종류 (지금 언어)
+            // 보상 코덱스 키 (줄 코덱스가 남았으면 1권)
+            string rewardKey = spec.CodexLeft ? RewardCodexKey : RewardNoneKey;
+            // 보상 코덱스 (지금 언어)
             string reward = new LocalizedString(Table, rewardKey).GetLocalizedString();
             SetText(card.Info, InfoKey, quest.Days, post.LastDay, quest.RewardGold, reward);
             _cards.Add(card);

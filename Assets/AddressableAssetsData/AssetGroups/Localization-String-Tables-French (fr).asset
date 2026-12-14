@@ -120,6 +120,13 @@ MonoBehaviour:
     - Locale-fr
     - Preload
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: de5f518baf95b5d48ac12365879f8a61
+    m_Address: OtherCodex_fr
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-fr
+    - Preload
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f5d0fdd7b49422a48aa8b47c5516c8a1
     m_Address: Field_fr
     m_ReadOnly: 1

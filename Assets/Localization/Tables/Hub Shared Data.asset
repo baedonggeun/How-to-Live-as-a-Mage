@@ -355,16 +355,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2247095073361100913
-  - m_Id: 4709376464683028
-    m_Key: hub.board.reward_rune
+  - m_Id: 8818675851886592
+    m_Key: hub.board.reward_codex
     m_Metadata:
       m_Items:
-      - rid: 2247095073361100914
-  - m_Id: 4709376464683029
-    m_Key: hub.board.reward_magic
-    m_Metadata:
-      m_Items:
-      - rid: 2247095073361100915
+      - rid: 2247095330117255253
   - m_Id: 4709376464683030
     m_Key: hub.board.switch
     m_Metadata:
@@ -433,11 +428,11 @@ MonoBehaviour:
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
         m_CommentText: "\uC811\uC218\uC6D0: \uBCF4\uACE0 \uC131\uACF5. {0} \uC758\uB8B0
-          \uC774\uB984, {1} \uAE08\uD654, {2} \uC5F0\uAD6C \uC774\uB984"
+          \uC774\uB984, {1} \uAE08\uD654, {2} \uCF54\uB371\uC2A4 \uC774\uB984"
     - rid: 2247095073361100900
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: "\uC811\uC218\uC6D0: \uBCF4\uACE0 \uC131\uACF5, \uC904 \uC5F0\uAD6C
+        m_CommentText: "\uC811\uC218\uC6D0: \uBCF4\uACE0 \uC131\uACF5, \uC904 \uCF54\uB371\uC2A4
           \uC5C6\uC74C. {0} \uC758\uB8B0 \uC774\uB984, {1} \uAE08\uD654"
     - rid: 2247095073361100901
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
@@ -498,17 +493,7 @@ MonoBehaviour:
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
         m_CommentText: "\uC758\uB8B0 \uCE74\uB4DC \uC904. {0} \uC6D0\uC815 \uC77C,
-          {1} \uB9C8\uAC10\uB0A0, {2} \uAE08\uD654, {3} \uBCF4\uC0C1 \uC5F0\uAD6C
-          \uC885\uB958"
-    - rid: 2247095073361100914
-      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
-      data:
-        m_CommentText: "\uBCF4\uC0C1 \uC5F0\uAD6C \uC885\uB958: \uB8EC \uC8FC\uBB38"
-    - rid: 2247095073361100915
-      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
-      data:
-        m_CommentText: "\uBCF4\uC0C1 \uC5F0\uAD6C \uC885\uB958: \uB2E4\uC911 \uB8EC
-          \uB9C8\uBC95"
+          {1} \uB9C8\uAC10\uB0A0, {2} \uAE08\uD654, {3} \uBCF4\uC0C1 \uCF54\uB371\uC2A4"
     - rid: 2247095073361100916
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
@@ -535,7 +520,13 @@ MonoBehaviour:
     - rid: 2247095088193470542
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: "\uBCF4\uC0C1 \uC5F0\uAD6C \uC885\uB958: \uC5C6\uC74C"
+        m_CommentText: "\uBCF4\uC0C1 \uCF54\uB371\uC2A4: \uBC1B\uC744 \uCF54\uB371\uC2A4\uAC00
+          \uC5C6\uC74C (\uB2E4 \uAC00\uC9D0)"
+    - rid: 2247095330117255253
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBCF4\uC0C1 \uCF54\uB371\uC2A4: \uBC1B\uC744 \uCF54\uB371\uC2A4\uAC00
+          \uB0A8\uC74C"
     - rid: 2778220047486419022
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:

@@ -32,6 +32,7 @@ MonoBehaviour:
   _size: 0.82
   _color: {r: 0.33, g: 0.5, b: 0.24, a: 1}
   _picksUpItems: 1
+  _armed: 1
   _bossPattern: 0
   _patternIntervalMin: 6
   _patternIntervalMax: 8

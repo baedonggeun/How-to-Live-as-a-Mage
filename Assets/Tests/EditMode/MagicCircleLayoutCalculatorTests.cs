@@ -124,11 +124,11 @@ namespace Mage.Tests
         }
         #endregion
 
-        #region FlameShotPutsFireInTheCoreAndVelocityOnTop - 화염 투사: 순서와 상관없이 불이 가운데, 속도가 맨 위 확장 띠 (틀은 안쪽 원 65 ~ 장식 안쪽 원 142)
+        #region FlameBoltPutsFireInTheCoreAndVelocityOnTop - 화염탄: 순서와 상관없이 불이 가운데, 속도가 맨 위 확장 띠 (틀은 안쪽 원 65 ~ 장식 안쪽 원 142)
         [Test]
-        public void FlameShotPutsFireInTheCoreAndVelocityOnTop()
+        public void FlameBoltPutsFireInTheCoreAndVelocityOnTop()
         {
-            // 화염 투사 배치 (속도를 먼저 넣음)
+            // 화염탄 배치 (속도를 먼저 넣음)
             MagicCircleSpec spec = MagicCircleLayoutCalculator.Build(new[] { _velocity, _fire });
             Assert.That(spec.Slots.Count, Is.EqualTo(2));
             Assert.That(spec.Slots[0].Rune, Is.SameAs(_fire));
@@ -167,7 +167,7 @@ namespace Mage.Tests
         }
         #endregion
 
-        #region TestSpellGlyphsStayInsideTheirFrames - 시험 마법(화염 투사·화염구·방호막·마나 탄): 모든 칸의 룬 그림이 자기 틀 안
+        #region TestSpellGlyphsStayInsideTheirFrames - 시험 마법(화염탄·화염구·방호막·마나 탄): 모든 칸의 룬 그림이 자기 틀 안
         [Test]
         public void TestSpellGlyphsStayInsideTheirFrames()
         {
@@ -210,7 +210,7 @@ namespace Mage.Tests
         }
         #endregion
 
-        #region TestSpells - 시험 마법 룬 (화염 투사, 화염구, 방호막, 마나 탄)
+        #region TestSpells - 시험 마법 룬 (화염탄, 화염구, 방호막, 마나 탄)
         IEnumerable<RuneSO[]> TestSpells()
         {
             yield return new[] { _fire, _velocity };

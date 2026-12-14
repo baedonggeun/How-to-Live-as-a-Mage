@@ -237,7 +237,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4709376464683013
     m_Localized: '{0}: nice work. Here''s your reward: {1} gold and {2}. Open your
-      codex to study the research.'
+      codex and study it on the Research tab.'
     m_Metadata:
       m_Items: []
   - m_Id: 4709376464683014
@@ -297,12 +297,8 @@ MonoBehaviour:
     m_Localized: "{0}-day trip \xB7 Due Day {1} \xB7 Reward: {2} gold \xB7 {3}"
     m_Metadata:
       m_Items: []
-  - m_Id: 4709376464683028
-    m_Localized: 1 rune spell research
-    m_Metadata:
-      m_Items: []
-  - m_Id: 4709376464683029
-    m_Localized: 1 multi-rune magic research
+  - m_Id: 8818675851886592
+    m_Localized: 1 codex
     m_Metadata:
       m_Items: []
   - m_Id: 4709376464683030
@@ -326,7 +322,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4942787003449344
-    m_Localized: no research
+    m_Localized: no codex
     m_Metadata:
       m_Items: []
   references:

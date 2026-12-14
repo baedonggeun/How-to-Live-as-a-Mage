@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>날아가는 주문·화살 하나: 매 프레임 구 모양으로 앞을 훑어 처음 닿은 것에서 터짐. 노리는 편의 살아 있는 몸이면 피해(+물이면 밀쳐냄), 몸이 아닌 것(땅·나무·바위)이면 그냥 터짐. 같은 편·죽은 몸·쏜 몸은 지나감. 폭발 범위가 있으면 둘레 몸에 절반 피해. 시간이 다 되면 터지지 않고 사라짐 (v1)</summary>
+    /// <summary>날아가는 주문·화살 하나: 매 프레임 구 모양으로 앞을 훑어 처음 닿은 것에서 터짐. 노리는 편의 살아 있는 몸이면 피해(+물이면 밀쳐냄, 상태 이상이 있으면 검), 몸이 아닌 것(땅·나무·바위)이면 그냥 터짐. 같은 편·죽은 몸·쏜 몸은 지나감. 폭발 범위가 있으면 둘레 몸에 절반 피해(+상태 이상). 시간이 다 되면 터지지 않고 사라짐 (v1). 날지 않고 터짐만 보이기도 함 (바로 걸리는 주문·범위 주문)</summary>
     public sealed class SpellProjectileController : MonoBehaviour
     {
         /// <summary>터짐이 보이는 시간 (초, v1)</summary>
@@ -57,6 +57,9 @@ namespace Mage
         /// <summary>노리는 편</summary>
         FieldTeam _targetTeam;
 
+        /// <summary>맞은 몸에 거는 상태 이상 (없으면 None)</summary>
+        FieldStatus _status;
+
         /// <summary>쏜 몸 (안 맞음, 피해 출처)</summary>
         FieldUnitController _source;
 
@@ -72,7 +75,7 @@ namespace Mage
         /// <summary>날아가는 모습으로 입힌 효과 프리팹 (없으면 null)</summary>
         GameObject _custom;
 
-        #region Launch - 쏨: 방향·속도·비행 시간·피해·폭발·밀쳐내기·노리는 편·쏜 몸·현장 규칙·색을 받음
+        #region Launch - 쏨: 방향·속도·비행 시간·피해·폭발·밀쳐내기·노리는 편·쏜 몸·현장 규칙·색·상태 이상을 받음
         /// <param name="direction">방향 (0이면 지금 앞)</param>
         /// <param name="speed">속도 (m/s)</param>
         /// <param name="lifeSeconds">최대 비행 시간 (초)</param>
@@ -84,8 +87,9 @@ namespace Mage
         /// <param name="service">현장 규칙</param>
         /// <param name="color">색</param>
         /// <param name="visualPrefab">날아가는 모습으로 입힐 효과 프리팹 (없으면 임시 도형)</param>
+        /// <param name="status">맞은 몸에 거는 상태 이상 (없으면 None)</param>
         public void Launch(Vector3 direction, float speed, float lifeSeconds, float damage, float splashRadius, float push,
-            FieldTeam targetTeam, FieldUnitController source, FieldService service, Color color, GameObject visualPrefab = null)
+            FieldTeam targetTeam, FieldUnitController source, FieldService service, Color color, GameObject visualPrefab = null, FieldStatus status = FieldStatus.None)
         {
             _service = service ?? throw new System.ArgumentNullException(nameof(service));
             _direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : transform.forward;
@@ -96,6 +100,7 @@ namespace Mage
             _push = Mathf.Max(0f, push);
             _targetTeam = targetTeam;
             _source = source;
+            _status = status;
             _done = false;
             transform.rotation = Quaternion.LookRotation(_direction);
             // 색 칠하기
@@ -108,6 +113,22 @@ namespace Mage
             }
             if (visualPrefab != null) AttachVisual(visualPrefab);
             else if (_visual != null) _visual.SetPropertyBlock(block);
+        }
+        #endregion
+
+        #region Flash - 날지 않고 그 자리에서 터짐만 잠깐 보임 (바로 걸리는 주문·범위 주문. 피해는 부른 쪽이 줌)
+        /// <param name="point">터질 곳</param>
+        /// <param name="radius">터짐 반지름 (m, 0이면 기본 크기)</param>
+        /// <param name="color">색</param>
+        public void Flash(Vector3 point, float radius, Color color)
+        {
+            transform.position = point;
+            _splashRadius = Mathf.Max(0f, radius);
+            // 색 칠하기
+            var block = new MaterialPropertyBlock();
+            block.SetColor(BaseColorId, color);
+            if (_burst != null) _burst.SetPropertyBlock(block);
+            Finish(true);
         }
         #endregion
 
@@ -178,7 +199,7 @@ namespace Mage
         }
         #endregion
 
-        #region Explode - 닿은 몸 피해(+밀쳐내기), 폭발 범위 둘레 몸 절반 피해, 터짐을 보임
+        #region Explode - 닿은 몸 피해(+밀쳐내기·상태 이상), 폭발 범위 둘레 몸 절반 피해(+상태 이상), 터짐을 보임
         /// <param name="point">터진 곳</param>
         /// <param name="unit">닿은 몸 (없으면 null)</param>
         void Explode(Vector3 point, FieldUnitController unit)
@@ -187,6 +208,7 @@ namespace Mage
             if (unit != null)
             {
                 unit.TakeDamage(_damage, _source);
+                unit.ApplyStatus(_status, _source);
                 if (_push > 0f && unit.TryGetComponent(out EnemyController enemy))
                     enemy.Push(Vector3.ProjectOnPlane(_direction, Vector3.up).normalized * _push);
             }
@@ -194,7 +216,11 @@ namespace Mage
             {
                 _service.FindInRadius(_targetTeam, point, _splashRadius, _splashUnits);
                 foreach (FieldUnitController other in _splashUnits)
-                    if (other != unit) other.TakeDamage(_damage * SplashScale, _source);
+                {
+                    if (other == unit) continue;
+                    other.TakeDamage(_damage * SplashScale, _source);
+                    other.ApplyStatus(_status, _source);
+                }
             }
             Finish(true);
         }

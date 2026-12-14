@@ -36,7 +36,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 58137935875
     m_Localized: Practice drawing what you know. New spells are learned by studying
-      research.
+      other mages' codices.
     m_Metadata:
       m_Items: []
   - m_Id: 58137935876
@@ -102,12 +102,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3899408421388288
-    m_Localized: Read and study the research you have. You can trace and learn one
-      part a day.
+    m_Localized: Read and study the other mages' codices you carry. You can trace
+      and learn one part a day.
     m_Metadata:
       m_Items: []
-  - m_Id: 3899408421388289
-    m_Localized: '{0} Research'
+  - m_Id: 8008707938615296
+    m_Localized: "{0} \xB7 Read only"
     m_Metadata:
       m_Items: []
   - m_Id: 3899408421388290
@@ -149,12 +149,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3899408421388299
-    m_Localized: You have no research. Finish a quest and report to the guild clerk
-      to get some.
+    m_Localized: You have no other mage's codex. Finish a quest and report to the
+      guild clerk to get one.
     m_Metadata:
       m_Items: []
   - m_Id: 3899408421388300
-    m_Localized: 'Research complete: {0}. Added to your codex.'
+    m_Localized: 'Learned in full and copied into your codex: {0}'
     m_Metadata:
       m_Items: []
   - m_Id: 7873027824582656
@@ -200,6 +200,19 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 7898878905581575
     m_Localized: "No chance to memorize today \xB7 Sleep to get one"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008707972169728
+    m_Localized: "\u25BC {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008707972169729
+    m_Localized: "\u203A {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008707972169730
+    m_Localized: You've learned everything in this codex. Find what you learned on
+      the Rune Spells and Multi-Rune Magic tabs.
     m_Metadata:
       m_Items: []
   references:

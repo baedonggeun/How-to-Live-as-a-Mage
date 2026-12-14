@@ -33,9 +33,9 @@ MonoBehaviour:
     m_LocalVariables: []
   _research:
     m_TableReference:
-      m_TableCollectionName: 
+      m_TableCollectionName: GUID:8d387949a71ddbe4ca8bdd459a39843d
     m_TableEntryReference:
-      m_KeyId: 0
+      m_KeyId: 9208407408672776
       m_Key: 
     m_FallbackState: 0
     m_WaitForCompletion: 0

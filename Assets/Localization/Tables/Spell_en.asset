@@ -19,11 +19,11 @@ MonoBehaviour:
     m_Items: []
   m_TableData:
   - m_Id: 56909004800
-    m_Localized: Flame Shot
+    m_Localized: Flame Bolt
     m_Metadata:
       m_Items: []
   - m_Id: 56921587712
-    m_Localized: Launches fire at speed. One fire bolt.
+    m_Localized: Launches fire at speed. Enemies hit are burned.
     m_Metadata:
       m_Items: []
   - m_Id: 56921587713
@@ -45,28 +45,47 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3899437680852992
-    m_Localized: Flame Shot is made of two runes, fire and line. Draw a triangle,
-      then run a straight line down from its point to make an arrow. The fire rune
-      makes the flame and the line rune sends it forward. The two parts must connect,
-      so start the line at the triangle's point. The flame flies off and bursts on
-      the first thing it hits. It is the first attack spell most mages learn.
+    m_Localized: Flame Bolt is magic made of two runes, fire and velocity, drawn
+      as one magic circle. The element rune takes the center, so draw the fire rune
+      large inside the central double ring. Draw the velocity rune in the top seat
+      of the band that surrounds the center. The velocity rune lends the fire speed,
+      so it flies straight toward where you are looking. Trace both runes over the
+      faint guide to complete the circle, then left-click to fire. The fire bursts
+      on the first thing it touches and burns it if it is an enemy.
     m_Metadata:
       m_Items: []
   - m_Id: 3899437697630208
-    m_Localized: Fireball layers three runes into one drawing. First, the fire rune
-      turns mana into flame. Fresh flame scatters quickly. Wrap it in the condense
-      rune's circle to press it into a single point. Draw the line rune through the
-      condensed flame to give it a direction. The line must break out of the circle.
-      When the three parts join into one drawing, the fireball flies and bursts where
-      it lands. The blast burns the enemies around it too.
+    m_Localized: 'Fireball is magic made of five runes: fire, density, velocity,
+      target and sphere. The element rune takes the center, so draw the fire rune
+      large inside the central double ring. The other four runes sit in the band
+      around the center, clockwise from the top. At the top of the band, draw the
+      target rune, which picks the mark the fire flies at. Next, on the right, comes
+      the sphere rune, a form rune that combines circle and density. The sphere rune
+      has no symbol of its own, so draw the circle and density runes, in that order,
+      in its two touching rings. On the lower left, the physics runes velocity and
+      density form one group joined by a short line. The density inside the sphere
+      and the density on its own sit in different places, so draw both. The density
+      rune on its own packs the fire small and tight, and the sphere rounds it into
+      a ball. The velocity rune gives the packed fire speed and sends it straight
+      at the target you chose. When the drawing is done, aim at an enemy and left-click,
+      since it cannot be cast with no enemy to aim at. The packed fire bursts free
+      on the first thing it touches, and the blast burns the enemies around it too.'
     m_Metadata:
       m_Items: []
   - m_Id: 3899437697630210
-    m_Localized: (Test) Shield is made of two runes, condense and wall. Draw a bar
-      across a circle. The condense rune presses mana together and the wall rune
-      raises it in front of you. The circle and the bar must join into one drawing
-      for the barrier to stand. While it stands, you take less damage. Once raised,
-      it needs a moment before you can raise it again.
+    m_Localized: 'Shield is magic made of four runes: field, velocity, decrease and
+      self. With no element rune, the self rune takes the center, so draw it large
+      inside the central double ring. The other three runes sit in the band around
+      the center, clockwise from the top. At the top of the band comes the field
+      rune, a form rune that combines coordinate and spread. The field rune has no
+      symbol of its own, so draw the coordinate and spread runes, in that order,
+      in its two touching rings. Draw the physics rune velocity on the lower right
+      and the operation rune decrease on the lower left. Because the self rune is
+      there, the field settles around your own body and nowhere else. The velocity
+      and decrease runes take the force out of any attack that enters the field.
+      Once the drawing is done, it needs no aiming and spreads around you on the
+      spot. For the short while it stands, you take less damage from whatever hits
+      you.'
     m_Metadata:
       m_Items: []
   - m_Id: 7873055397937152
@@ -84,6 +103,373 @@ MonoBehaviour:
   - m_Id: 7898905749127168
     m_Localized: Gathers the mana within you. Restores mana every second until you
       walk or do anything else. Works even with no mana.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736325664768
+    m_Localized: Flame Lance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736350830592
+    m_Localized: Draws fire out long and thin and hurls it like a lance. Enemies
+      hit are burned.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736350830593
+    m_Localized: 'Flame Lance is magic made of three runes: fire, line and velocity.
+      The element rune takes the center, so draw the fire rune large inside the central
+      double ring. The other two runes sit in the band around the center, with the
+      form rune line at the top. Draw the physics rune velocity at the bottom. The
+      line rune draws the fire out long and thin into a lance instead of a lump.
+      The velocity rune gives the lance speed and sends it straight where you are
+      looking. Once the drawing is done, the circle is complete; left-click to fire
+      it where you are looking. The long fire strikes harder than a flame bolt, and
+      it burns the enemy it hits.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736350830594
+    m_Localized: Flame Spray
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736350830595
+    m_Localized: Sprays fire wide ahead in three streams. Enemies hit are burned.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736350830596
+    m_Localized: 'Flame Spray is magic made of three runes: fire, velocity and spread.
+      The element rune takes the center, so draw the fire rune large inside the central
+      double ring. At the top of the band around the center, draw the physics rune
+      velocity. At the bottom, draw the operation rune spread. The velocity rune
+      gives the fire speed, and the spread rune scatters it wide ahead. So the fire
+      flies not as one stream but as three, fanned out. Once the drawing is done,
+      the circle is complete; left-click to fire it where you are looking. Each stream
+      is weak, but several can strike enemies bunched together, and they burn whoever
+      they hit.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736350830597
+    m_Localized: Air Bolt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736350830598
+    m_Localized: Packs air tight and launches it. It bursts where it hits and strikes
+      all around.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736350830599
+    m_Localized: Air Bolt is magic made of two runes, air and density. The element
+      rune takes the center, so draw the air rune large inside the central double
+      ring. Draw the density rune in the top seat of the band that surrounds the
+      center. The density rune packs the air small and tight into an unseen lump.
+      Once the drawing is done, the circle is complete; left-click to fire it where
+      you are looking. The packed air bursts free all at once on the first thing
+      it touches, and the blast strikes the enemies around it too.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736350830600
+    m_Localized: Wind Blade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736350830601
+    m_Localized: Hones air into a thin, hard blade and launches it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736350830602
+    m_Localized: 'Wind Blade is magic made of three runes: air, density and line.
+      The element rune takes the center, so draw the air rune large inside the central
+      double ring. At the top of the band around the center, draw the form rune line.
+      At the bottom, draw the physics rune density. The line rune stretches the air
+      thin and long, and the density rune hardens it into an edge. Once the drawing
+      is done, the circle is complete; left-click to fire it where you are looking.
+      The blade does not burst, but it cuts the first enemy it meets deeper than
+      an air bolt. Wind leaves no burn or frost behind; it cuts with the force of
+      its edge alone.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736350830603
+    m_Localized: Whirl Blade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736350830604
+    m_Localized: Launches dense air as a spinning blade that drills into its target.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736350830605
+    m_Localized: 'Whirl Blade is magic made of three runes: air, density and rotation.
+      The element rune takes the center, so draw the air rune large inside the central
+      double ring. Density and rotation are both physics runes, so they sit side
+      by side at the top of the band, joined by a short line into one group. Draw
+      the density rune on the left and the rotation rune on the right. The density
+      rune hardens the air, and the rotation rune keeps that lump spinning without
+      rest. Once the drawing is done, the circle is complete; left-click to fire
+      it where you are looking. Spinning as it flies, the blade grinds into the enemy
+      it hits and cuts even harder than a wind blade. The rotation rune is hard to
+      learn, but it makes this the strongest of the novice air magic.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736350830606
+    m_Localized: Shock Bolt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736350830607
+    m_Localized: Launches electricity at speed. Enemies hit are shocked and slowed
+      for a moment.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736350830608
+    m_Localized: Shock Bolt is magic made of two runes, electricity and velocity.
+      The element rune takes the center, so draw the electricity rune large inside
+      the central double ring. Draw the velocity rune in the top seat of the band
+      that surrounds the center. The velocity rune lends the electricity speed, so
+      a crackling bolt flies straight toward where you are looking. Once the drawing
+      is done, the circle is complete; left-click to fire it where you are looking.
+      The enemy it hits is shocked, taking damage for a short while as its movement
+      and attacks slow down.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736350830609
+    m_Localized: Lightning Stream
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736350830610
+    m_Localized: Strikes the enemy you aim at with a stream of lightning at once.
+      The enemy is shocked.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024896
+    m_Localized: 'Lightning Stream is magic made of three runes: electricity, line
+      and target. The element rune takes the center, so draw the electricity rune
+      large inside the central double ring. At the top of the band around the center,
+      draw the target rune, which picks the mark the lightning reaches. At the bottom,
+      draw the form rune line. The line rune draws the electricity into one straight
+      stream, and the target rune links that stream straight to the enemy you chose.
+      When the drawing is done, aim at an enemy and left-click, since it cannot be
+      cast with no enemy to aim at. The stream does not fly; it reaches the enemy
+      that very instant, so even a fast enemy cannot slip away. The enemy it hits
+      is shocked, taking damage for a short while as its movement and attacks slow
+      down.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024897
+    m_Localized: Discharge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024898
+    m_Localized: Releases electricity all at once around a chosen spot. Every enemy
+      in range is shocked.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024899
+    m_Localized: Discharge is magic made of two runes, electricity and area. The
+      element rune takes the center, so draw the electricity rune large inside the
+      central double ring. Draw the area rune in the top seat of the band that surrounds
+      the center. The area rune does not gather the electricity on one point; it
+      spreads it at once to everything around the chosen spot. When the drawing is
+      done, place the area marker on the ground where you want it and left-click.
+      Every enemy in range takes damage and is shocked, its movement and attacks
+      slowed for a short while.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024900
+    m_Localized: Stone Sling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024901
+    m_Localized: Packs earth into a hard stone and hurls it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024902
+    m_Localized: Stone Sling is magic made of two runes, earth and density. The element
+      rune takes the center, so draw the earth rune large inside the central double
+      ring. Draw the density rune in the top seat of the band that surrounds the
+      center. The density rune packs the earth small and hard into a stone that fits
+      in your hand. Once the drawing is done, the circle is complete; left-click
+      to fire it where you are looking. The stone does not burst; it strikes the
+      first enemy it meets with a heavy blow.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024903
+    m_Localized: Stone Skin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024904
+    m_Localized: Hardens the skin of the companion you aim at like stone, reducing
+      the damage they take for a while.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024905
+    m_Localized: 'Stone Skin is magic made of three runes: earth, density and target.
+      The element rune takes the center, so draw the earth rune large inside the
+      central double ring. At the top of the band around the center, draw the target
+      rune, which picks the companion to cover in stone. At the bottom, draw the
+      physics rune density. The earth settles thinly over the companion''s body,
+      and the density rune hardens it like stone. When the drawing is done, aim at
+      a companion and left-click, since it cannot be cast with no companion to aim
+      at. It cannot be cast on yourself, so use it to guard the companions fighting
+      up front. For a while, the stone-clad companion takes less damage from whatever
+      hits them.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024906
+    m_Localized: Mud Swamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024907
+    m_Localized: Turns the ground around a chosen spot into a mud swamp. Enemies
+      in range get stuck in the mud and slow down.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024908
+    m_Localized: 'Mud Swamp is magic made of three runes: earth, water and area.
+      Even with two element runes only one takes the center, and in this magic you
+      draw the water rune large inside the central double ring. At the top of the
+      band around the center, draw the other element rune, earth. At the bottom,
+      draw the area rune. The water soaks into the earth to make mud, and the area
+      rune spreads that mud wide around the chosen spot. When the drawing is done,
+      place the area marker on the ground where you want it and left-click. The mud
+      does no damage to enemies. Instead, the enemies in range sink into it, and
+      their movement and attacks slow sharply for a while.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024909
+    m_Localized: Water Bolt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024910
+    m_Localized: Launches water at speed. Enemies hit are pushed back.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024911
+    m_Localized: Water Bolt is magic made of two runes, water and velocity. The element
+      rune takes the center, so draw the water rune large inside the central double
+      ring. Draw the velocity rune in the top seat of the band that surrounds the
+      center. The velocity rune lends the mass of water speed and sends it straight
+      toward where you are looking. Once the drawing is done, the circle is complete;
+      left-click to fire it where you are looking. It does little damage, but the
+      enemy it hits is pushed hard, so use it to put distance between you and an
+      approaching enemy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024912
+    m_Localized: Ice Chunk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024913
+    m_Localized: Freezes water into a chunk of ice and launches it. Enemies hit freeze
+      for a moment.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024914
+    m_Localized: 'Ice Chunk is magic made of three runes: water, temperature and
+      decrease. The element rune takes the center, so draw the water rune large inside
+      the central double ring. At the top of the band around the center, draw the
+      physics rune temperature. At the bottom, draw the operation rune decrease.
+      The decrease rune pulls the temperature down, and the water freezes into a
+      hard chunk of ice. Once the drawing is done, the circle is complete; left-click
+      to fire it where you are looking. The chunk itself does little damage. Instead,
+      the enemy it hits freezes for a moment, unable to move or attack.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024915
+    m_Localized: Frost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024916
+    m_Localized: Coats the ground around a chosen spot in frost. Enemies in range
+      freeze for a moment.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024917
+    m_Localized: 'Frost is magic made of three runes: temperature, decrease and area.
+      With no element rune, the area rune takes the center, so draw it large inside
+      the central double ring. At the top of the band around the center, draw the
+      physics rune temperature. At the bottom, draw the operation rune decrease.
+      It calls no water and only pulls down the temperature of the spot, so the moisture
+      in the air settles as frost. When the drawing is done, place the area marker
+      on the ground where you want it and left-click. Every enemy in range is hurt
+      a little by the cold. They also freeze for a moment, unable to move or attack.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024918
+    m_Localized: Weapon Enhance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024919
+    m_Localized: Loads mana into the weapon of the one you aim at, making it strike
+      harder for a while. It works on armed enemies too.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024920
+    m_Localized: Weapon Enhance is magic made of two runes, mana and target. The
+      element rune takes the center, so draw the mana rune large inside the central
+      double ring. Draw the target rune in the top seat of the band that surrounds
+      the center, to pick the weapon that takes the mana. When the drawing is done,
+      aim at someone holding a weapon and left-click, since it cannot be cast with
+      no one to aim at. A weapon loaded with mana strikes harder for a while. Mana
+      does not care whose weapon it is, so aim at an armed enemy by mistake and that
+      enemy grows stronger.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024921
+    m_Localized: Mana Shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024922
+    m_Localized: Hardens mana into a square shield around you. For a while, you take
+      less damage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024923
+    m_Localized: 'Mana Shield is magic made of three runes: mana, square and self.
+      The element rune takes the center, so draw the mana rune large inside the central
+      double ring. At the top of the band around the center, draw the self rune.
+      At the bottom, draw the form rune square. The square rune hardens the mana
+      into a flat plate, and the self rune holds that plate to your body. Once the
+      drawing is done, it needs no aiming and the mana shield wraps around you on
+      the spot. It blocks less than Shield, but it costs far less mana. For the short
+      while it stands, you take less damage from whatever hits you.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024924
+    m_Localized: Bind
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024925
+    m_Localized: Erases the speed of the enemy you aim at and pins it in place for
+      a moment. A bound enemy can still attack.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024926
+    m_Localized: 'Bind is magic made of three runes: velocity, annihilation and target.
+      With no element rune, the target rune takes the center, so draw it large inside
+      the central double ring. At the top of the band around the center, draw the
+      physics rune velocity. At the bottom, draw the operation rune annihilation.
+      The annihilation rune erases the chosen enemy''s speed, and its feet stick
+      where they stand. When the drawing is done, aim at an enemy and left-click,
+      since it cannot be cast with no enemy to aim at. A bound enemy cannot move
+      for a while, but it still attacks whatever is within reach. It does no damage,
+      so use it to stop a charging enemy or hold one that is running away.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024927
+    m_Localized: Greater Mana Recovery
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024928
+    m_Localized: Draws in the mana within you more strongly. Restores more mana every
+      second than Mana Recovery until you walk or do anything else. Works even with
+      no mana.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8008736355024929
+    m_Localized: 'Greater Mana Recovery is magic made of three runes: mana, self
+      and increase. The element rune takes the center, so draw the mana rune large
+      inside the central double ring. At the top of the band around the center, draw
+      the self rune. At the bottom, draw the operation rune increase. It adds the
+      increase rune to the two runes of Mana Recovery, swelling the flow of mana
+      into your body. Once the drawing is done, it needs no aiming and starts gathering
+      mana on the spot. Until you walk or do anything else, mana fills every second,
+      more than with Mana Recovery. It works even with your mana run dry, so use
+      it to win your mana back in a lull in the fighting.'
     m_Metadata:
       m_Items: []
   references:

@@ -56,6 +56,9 @@ namespace Mage
         /// <summary>떨어진 물건을 주워 던전에 보관하는지 (고블린)</summary>
         [SerializeField] bool _picksUpItems;
 
+        /// <summary>무기를 들었는지 (무기 강화를 받을 수 있음. 고블린 무리)</summary>
+        [SerializeField] bool _armed;
+
         /// <summary>보스 패턴 (보통 적은 None)</summary>
         [SerializeField] BossPattern _bossPattern;
 
@@ -115,6 +118,9 @@ namespace Mage
 
         /// <summary>떨어진 물건을 주워 던전에 보관하는지</summary>
         public bool PicksUpItems => _picksUpItems;
+
+        /// <summary>무기를 들었는지</summary>
+        public bool Armed => _armed;
 
         /// <summary>보스 패턴</summary>
         public BossPattern Pattern => _bossPattern;

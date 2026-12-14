@@ -60,6 +60,11 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 82e4516f929c8464bbd224a3d38880a5
+    m_Address: Assets/Localization/Tables/OtherCodex Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8d387949a71ddbe4ca8bdd459a39843d
     m_Address: Assets/Localization/Tables/Rune Shared Data.asset
     m_ReadOnly: 1

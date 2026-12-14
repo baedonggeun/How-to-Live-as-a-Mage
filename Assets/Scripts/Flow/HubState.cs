@@ -89,10 +89,10 @@ namespace Mage
         /// <summary>길드 접수원: 말 걸 때 대사 키</summary>
         const string ClerkGreetKey = "hub.clerk.greet";
 
-        /// <summary>접수원: 보고 성공 대사 키 ({0} 의뢰 이름, {1} 금화, {2} 연구 이름)</summary>
+        /// <summary>접수원: 보고 성공 대사 키 ({0} 의뢰 이름, {1} 금화, {2} 보상 코덱스 이름)</summary>
         const string ReportSuccessKey = "hub.clerk.report_success";
 
-        /// <summary>접수원: 보고 성공인데 줄 연구가 없을 때 대사 키 ({0} 의뢰 이름, {1} 금화)</summary>
+        /// <summary>접수원: 보고 성공인데 줄 코덱스가 없을 때 대사 키 ({0} 의뢰 이름, {1} 금화)</summary>
         const string ReportGoldKey = "hub.clerk.report_gold";
 
         /// <summary>접수원: 아직 소탕 중일 때 대사 키 ({0} 남은 기간 일)</summary>
@@ -173,7 +173,7 @@ namespace Mage
         /// <summary>코덱스 튜토리얼 id (손에 든 코덱스를 펼치면 배움)</summary>
         const string CodexTutorialId = "codex";
 
-        /// <summary>연구를 다 배웠을 때 토스트 키 ({0} 연구 이름, Codex 테이블)</summary>
+        /// <summary>룬·주문을 다 익혀 내 코덱스에 옮겨 적었을 때 토스트 키 ({0} 룬 주문·마법 이름, Codex 테이블)</summary>
         const string ResearchLearnedKey = "codex.toast.learned";
 
         /// <summary>전초기지 문구 테이블</summary>
@@ -212,7 +212,7 @@ namespace Mage
         /// <summary>의뢰 캡슐 (전초기지 쪽)</summary>
         QuestService _quest;
 
-        /// <summary>연구 캡슐 (가진 연구·하루 한 번 공부)</summary>
+        /// <summary>연구 캡슐 (가진 남의 코덱스·하루 한 번 공부)</summary>
         ResearchService _research;
 
         /// <summary>책상 캡슐</summary>
@@ -267,8 +267,9 @@ namespace Mage
             _quest = new QuestService(run.Quest);
             _journal = new JournalService(run.Journal);
             _codex = new CodexService(run.Codex, DataManager.Instance.Spells, DataManager.Instance.Runes);
-            _research = new ResearchService(run.Research, DataManager.Instance.Runes, DataManager.Instance.Spells, () => _clock.Day);
-            _research.Learned += OnResearchLearned;
+            _research = new ResearchService(run.Research, DataManager.Instance.Runes, DataManager.Instance.Codices, () => _clock.Day);
+            _research.RuneLearned += OnRuneLearned;
+            _research.SpellLearned += OnSpellLearned;
             _mana = new ManaService(run.Mana);
             _memorize = new MemorizeService(run.Memorize, () => _clock.Day);
             _view.Codex.PracticeCompleted += OnPracticeCompleted;
@@ -412,7 +413,11 @@ namespace Mage
                 _view.Hands.ReadingChanged -= OnReadingChanged;
                 _view.MemorizeBar.Unbind();
             }
-            if (_research != null) _research.Learned -= OnResearchLearned;
+            if (_research != null)
+            {
+                _research.RuneLearned -= OnRuneLearned;
+                _research.SpellLearned -= OnSpellLearned;
+            }
             TutorialManager.Instance.Clear();
             UIManager.Instance.HideSubtitle();
             UIManager.Instance.ClearJournalSource();
@@ -546,13 +551,21 @@ namespace Mage
         }
         #endregion
 
-        #region OnResearchLearned - 연구를 다 배움 (연구 캡슐 알림): 코덱스 캡슐에 넣음 (다중 룬 마법 연구는 등록, 룬 주문 연구는 룬을 익힘), 토스트
-        /// <param name="item">다 배운 연구</param>
-        void OnResearchLearned(ResearchItemEntry item)
+        #region OnRuneLearned - 남의 코덱스의 룬을 다 배움 (연구 캡슐 알림): 코덱스 캡슐이 그 룬을 익힘 (내 코덱스에 옮겨 적음), 토스트
+        /// <param name="rune">다 배운 룬</param>
+        void OnRuneLearned(RuneSO rune)
         {
-            if (item.Spell != null) _codex.RegisterSpell(item.Spell);
-            else _codex.LearnRune(item.Rune);
-            UIManager.Instance.ShowToast(CodexTable, ResearchLearnedKey, ResearchService.NameOf(item));
+            _codex.LearnRune(rune);
+            UIManager.Instance.ShowToast(CodexTable, ResearchLearnedKey, CodexService.RuneSpellName(rune));
+        }
+        #endregion
+
+        #region OnSpellLearned - 남의 코덱스의 다중 룬 마법을 다 배움 (연구 캡슐 알림): 코덱스 캡슐에 등록 (내 코덱스에 옮겨 적음), 토스트
+        /// <param name="spell">다 배운 다중 룬 마법</param>
+        void OnSpellLearned(SpellSO spell)
+        {
+            _codex.RegisterSpell(spell);
+            UIManager.Instance.ShowToast(CodexTable, ResearchLearnedKey, spell.Name.GetLocalizedString());
         }
         #endregion
 
@@ -619,7 +632,7 @@ namespace Mage
         }
         #endregion
 
-        #region Report - 접수원 보고 (의뢰 캡슐이 보고한 날로 판정): 성공이면 금화와 보상 연구(연구 캡슐이 코덱스에 없는 것 중에서)를 주고 결과 대사, 기간이 지났으면 실패 대사, 소탕 중이면 남은 기간. 목표 갱신
+        #region Report - 접수원 보고 (의뢰 캡슐이 보고한 날로 판정): 성공이면 금화와 보상 코덱스(연구 캡슐이 안 가진 남의 코덱스 중에서)를 주고 결과 대사, 기간이 지났으면 실패 대사, 소탕 중이면 남은 기간. 목표 갱신
         void Report()
         {
             // 보고 결과와 보고한 의뢰
@@ -629,9 +642,9 @@ namespace Mage
                 case QuestReport.Success:
                     Game.Run.Gold += quest.RewardGold;
                     RefreshMoney();
-                    // 받은 보상 연구 (줄 게 없으면 null)
-                    ResearchItemEntry research = _research.GiveReward(quest.MagicReward, _codex.LearnedRunes(), _codex.CollectedSpells());
-                    if (research != null) LineOk(ClerkKey, ReportSuccessKey, quest.Title.GetLocalizedString(), quest.RewardGold, ResearchService.NameOf(research));
+                    // 받은 보상 코덱스 (줄 게 없으면 null)
+                    OtherCodexSO codex = _research.GiveReward();
+                    if (codex != null) LineOk(ClerkKey, ReportSuccessKey, quest.Title.GetLocalizedString(), quest.RewardGold, codex.Name.GetLocalizedString());
                     else LineOk(ClerkKey, ReportGoldKey, quest.Title.GetLocalizedString(), quest.RewardGold);
                     break;
                 case QuestReport.Failed:
@@ -690,8 +703,8 @@ namespace Mage
         }
         #endregion
 
-        #region BoardNow - 게시판 창에 보일 것: 의뢰 캡슐의 받은 의뢰·지금 보고하면 어떻게 되는지·남은 기간, 이번 주 의뢰, 받기·바꾸기를 누를 수 있는지, 연구 캡슐에 줄 연구가 남았는지
-        QuestBoardSpec BoardNow() => new(_quest.Held, _quest.Status(_clock.Day), _quest.DaysLeft(_clock.Day), _quest.Board, _quest.CanTake(_clock.Day), _research.CanGiveRune(_codex.LearnedRunes()), _research.CanGiveMagic(_codex.CollectedSpells()));
+        #region BoardNow - 게시판 창에 보일 것: 의뢰 캡슐의 받은 의뢰·지금 보고하면 어떻게 되는지·남은 기간, 이번 주 의뢰, 받기·바꾸기를 누를 수 있는지, 연구 캡슐에 줄 코덱스가 남았는지
+        QuestBoardSpec BoardNow() => new(_quest.Held, _quest.Status(_clock.Day), _quest.DaysLeft(_clock.Day), _quest.Board, _quest.CanTake(_clock.Day), _research.CanGiveReward);
         #endregion
 
         #region TakeQuest - 의뢰 캡슐로 게시판 의뢰를 받거나 바꿈 (못 받으면 무시). 창을 새로 그리고, 목표가 바뀌면 목표 알림, 아니면 "의뢰를 받았어"·"의뢰를 바꿨어" 토스트

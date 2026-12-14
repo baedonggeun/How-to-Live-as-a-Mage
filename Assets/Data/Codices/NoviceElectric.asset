@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 971c14af1aa635148a6c9a1757d16e98, type: 3}
+  m_Name: NoviceElectric
+  m_EditorClassIdentifier: Mage::Mage.OtherCodexSO
+  _id: novice_electric
+  _name:
+    m_TableReference:
+      m_TableCollectionName: GUID:82e4516f929c8464bbd224a3d38880a5
+    m_TableEntryReference:
+      m_KeyId: 51557072899
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  _spells:
+  - {fileID: 11400000, guid: dd2bfb7c0a681cb469b47a9f1a8545ca, type: 2}
+  - {fileID: 11400000, guid: 674d791656841ac49bc30d82af662735, type: 2}
+  - {fileID: 11400000, guid: b4940f8102ed10f45a18586a7e9d5a7f, type: 2}
+  - {fileID: 11400000, guid: f62819fbd227ad047b6371cd3a1b750d, type: 2}
+  - {fileID: 11400000, guid: 410041a55285eb74c971a332b90a1961, type: 2}
+  - {fileID: 11400000, guid: 0e1284333e4741d41b4df2cd09aa237d, type: 2}
+  _runes:
+  - {fileID: 11400000, guid: da7f8b439bce02041b0c05f2eec6d49f, type: 2}
+  references:
+    version: 2
+    RefIds: []
