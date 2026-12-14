@@ -9,7 +9,11 @@ using UnityEngine.Localization.Tables;
 
 namespace Mage
 {
-    /// <summary>코덱스 (마법사가 늘 들고 다니는 책이자 주문 도감. 방에선 책상 위에 덮어 두고 앉으면 쓰고, 밖에선 왼손에 들고 펼쳐 봄): 책상에선 덮인 표지를 누르면 왼쪽으로 펼치고, 손에선 바로 펼침. 탭은 룬 주문·다중 룬 마법(장마다 하나, 장 바깥 끝 띠로 넘김, 다중 룬 마법은 묶음 드롭다운)·주문 연습(목록 + 그리기 판정)·연구(가진 연구를 읽고 따라 그려 한 부분씩 익힘, CodexController.Research.cs). 익힌 룬·등록한 마법만 나옴. 판정은 상태가 넘긴 코덱스 캡슐이, 연구 인정은 연구 캡슐이 하고, 연습·따라 그리기 판정은 PracticeJudged로 알림 (소리·튜토리얼·토스트는 상태가 함). 표지 마법진은 CodexEmblemCalculator</summary>
+    /// <summary>
+    /// 코덱스 (마법사가 늘 들고 다니는 책이자 주문 도감. 방에선 책상 위에 덮어 두고 앉으면 쓰고, 밖에선 왼손에 들고 펼쳐 봄): 책상에선 덮인 표지를 누르면 왼쪽으로 펼치고, 손에선 바로 펼침.<br/>
+    /// 탭은 룬 주문·다중 룬 마법(장마다 하나, 완성된 마법진, 장 바깥 끝 띠로 넘김, 다중 룬 마법은 묶음 드롭다운)·주문 연습(목록 + 마법진 그리기 패드, 연습·마법 발동 모드)·연구(가진 연구를 읽고 따라 그려 한 부분씩 익힘, CodexController.Research.cs). 익힌 룬·등록한 마법만 나옴.<br/>
+    /// 연구 인정은 연구 캡슐이 하고, 연습·따라 그리기 완성은 PracticeCompleted, 마법 발동 완성은 MagicCast로 알림 (소리·튜토리얼·토스트·시전은 상태가 함). 패드 갈무리 중엔 입력을 막고 못 덮음. 표지 마법진은 CodexEmblemCalculator, 장·패드 마법진은 MagicCircleLayoutCalculator
+    /// </summary>
     public sealed partial class CodexController : MonoBehaviour
     {
         /// <summary>펼친 책 탭</summary>
@@ -26,6 +30,16 @@ namespace Mage
 
             /// <summary>연구 (왼쪽 가진 연구, 오른쪽 읽기 장·따라 그리기)</summary>
             Research,
+        }
+
+        /// <summary>주문 연습 모드</summary>
+        enum PracticeMode
+        {
+            /// <summary>연습 (완성해도 시전 안 함)</summary>
+            Practice,
+
+            /// <summary>마법 발동 (완성하면 시전. 숲에서만)</summary>
+            Cast,
         }
 
         /// <summary>장 하나 (룬 주문 또는 다중 룬 마법). 빈 장은 null</summary>
@@ -65,9 +79,6 @@ namespace Mage
         /// <summary>다중 룬 마법 탭이 비었을 때 키</summary>
         const string EmptyMagicKey = "codex.empty.magic";
 
-        /// <summary>자유 그리기 키</summary>
-        const string FreeDrawKey = "codex.practice.free";
-
         /// <summary>코덱스 문구 테이블</summary>
         static readonly TableReference Table = "Codex";
 
@@ -92,7 +103,7 @@ namespace Mage
         /// <summary>다중 룬 마법 묶음 → 첫 장 번호 (마법이 있는 묶음만)</summary>
         readonly Dictionary<int, int> _magicStart = new();
 
-        /// <summary>판정·등록을 맡는 코덱스 캡슐 (앉아 있는 동안. 일어나면 null)</summary>
+        /// <summary>익힌 룬·등록한 마법을 맡는 코덱스 캡슐 (앉아 있는 동안. 일어나면 null)</summary>
         CodexService _codex;
 
         /// <summary>가진 연구·공부를 맡는 연구 캡슐 (앉아 있는 동안. 일어나면 null)</summary>
@@ -122,6 +133,24 @@ namespace Mage
         /// <summary>도는 연출 (상태를 나갈 때 멈춤). 없으면 null</summary>
         Coroutine _routine;
 
+        /// <summary>주문 연습 모드</summary>
+        PracticeMode _mode;
+
+        /// <summary>'마법 발동'을 쓸 수 있는지 (Open이 받음. 숲의 손 코덱스만)</summary>
+        bool _canCast;
+
+        /// <summary>현장 시전(조준·갈무리)이 코덱스 입력을 막는 중인지</summary>
+        bool _castBlocked;
+
+        /// <summary>현장 시전 막기가 풀린 프레임 (그 프레임의 발사 클릭으로 새 그리기가 시작되지 않게). 없으면 -1</summary>
+        int _unblockedFrame = -1;
+
+        /// <summary>앉아서 쓰는 중인지 (입력을 켬)</summary>
+        bool _seated;
+
+        /// <summary>마법진 장식 획 (표지를 채울 때 룬 전부로 만듦)</summary>
+        IReadOnlyList<Vector2[]> _decoration = Array.Empty<Vector2[]>();
+
         /// <summary>장을 보이는 탭인지 (룬 주문·다중 룬 마법)</summary>
         bool IsPageTab => _tab == Tab.Runes || _tab == Tab.Magic;
 
@@ -134,10 +163,16 @@ namespace Mage
         /// <summary>주문 연습에서 그리는 중인지 (Esc를 그리기 취소로 씀)</summary>
         public bool IsCasting => _view != null && _view.Draw.IsCasting;
 
-        /// <summary>주문 연습 판정·취소가 끝남 (판정 결과. 상태가 소리·튜토리얼을 맡음)</summary>
-        public event Action<SpellJudgeSpec> PracticeJudged;
+        /// <summary>그리기 패드 갈무리 중인지 (그동안 못 덮음)</summary>
+        public bool IsLocked => _view != null && _view.Draw.IsLocked;
 
-        #region Awake - 연결 확인, 버튼 연결 (처음 한 번), 덮인 책으로 두고 입력을 막음 (책상에 앉으면 Open)
+        /// <summary>주문 연습·연구 따라 그리기 마법진 완성 (다중 룬 마법, 룬 주문의 룬. 둘 중 하나). 상태가 소리·튜토리얼을 맡음</summary>
+        public event Action<SpellSO, RuneSO> PracticeCompleted;
+
+        /// <summary>'마법 발동' 마법진 완성 (다중 룬 마법, 룬 주문의 룬. 둘 중 하나). 상태가 현장 시전에 넘김</summary>
+        public event Action<SpellSO, RuneSO> MagicCast;
+
+        #region Awake - 연결 확인, 버튼·모드 토글·패드 갈무리 연결 (처음 한 번), 덮인 책으로 두고 입력을 막음 (책상에 앉으면 Open)
         void Awake()
         {
             if (_view == null || _flip == null)
@@ -156,43 +191,53 @@ namespace Mage
             _view.NextStrip.onClick.AddListener(() => TurnPage(1));
             _view.CategoryButton.onClick.AddListener(ToggleCategories);
             _view.CategoryBlocker.onClick.AddListener(HideCategories);
+            _view.PracticeMode.onValueChanged.AddListener(on => { if (on) _mode = PracticeMode.Practice; });
+            _view.CastMode.onValueChanged.AddListener(on => { if (on) _mode = PracticeMode.Cast; });
+            _view.Draw.Locked += _ => RefreshInput();
+            _view.Draw.Unlocked += RefreshInput;
             ResetClosed();
             SetSeated(false);
         }
         #endregion
 
-        #region ShowCover - 표지를 채움: 가운데 코덱스 이름('{플레이어}'s Codex'), 마법진 (원 셋 + 육망성 + 둘레 룬 그림). 씬이 준비될 때 상태가 부름
+        #region ShowCover - 표지를 채움: 가운데 코덱스 이름('{플레이어}'s Codex'), 마법진 (원 셋 + 육망성 + 둘레 룬 그림). 장·그리기 패드의 마법진 장식도 만듦. 씬이 준비될 때 상태가 부름
         /// <param name="playerName">플레이어 이름</param>
-        /// <param name="runes">룬 전부 (둘레에 그릴 룬 그림)</param>
+        /// <param name="runes">룬 전부 (둘레에 그릴 룬 그림, 마법진 장식 띠)</param>
         public void ShowCover(string playerName, IReadOnlyList<RuneSO> runes)
         {
             if (_view == null) return;
             _view.CoverName.StringReference.Arguments = new object[] { playerName ?? string.Empty };
             _view.CoverName.RefreshString();
             _view.Emblem.SetStrokes(CodexEmblemCalculator.Build(runes), true);
+            _decoration = MagicCircleLayoutCalculator.Decoration(runes);
+            _view.Draw.SetDecoration(_decoration);
         }
         #endregion
 
-        #region Open - 앉아서 쓰기 시작: 코덱스·연구 캡슐을 받아 장을 만들고 입력을 켬. 책은 덮인 채 (표지를 누르면 펼침)
-        /// <param name="codex">판정·등록을 맡는 코덱스 캡슐</param>
+        #region Open - 앉아서 쓰기 시작: 코덱스·연구 캡슐과 '마법 발동'을 쓸 수 있는지 받아 장을 만들고 입력을 켬 (못 쓰면 연습 모드로). 책은 덮인 채 (표지를 누르면 펼침)
+        /// <param name="codex">익힌 룬·등록한 마법을 맡는 코덱스 캡슐</param>
         /// <param name="research">가진 연구·공부를 맡는 연구 캡슐</param>
         /// <param name="onLeave">일어나기를 누르면 할 일</param>
-        public void Open(CodexService codex, ResearchService research, Action onLeave)
+        /// <param name="canCast">'마법 발동'을 쓸 수 있는지 (숲의 손 코덱스만 true)</param>
+        public void Open(CodexService codex, ResearchService research, Action onLeave, bool canCast)
         {
             if (_view == null) return;
             _codex = codex ?? throw new ArgumentNullException(nameof(codex));
             _research = research ?? throw new ArgumentNullException(nameof(research));
             _onLeave = onLeave;
+            _canCast = canCast;
+            if (!canCast) _mode = PracticeMode.Practice;
+            RefreshModes();
             BuildPages();
             SetSeated(true);
         }
         #endregion
 
-        #region Close - 그만 씀: 펼쳐져 있으면 덮는 연출 뒤, 입력을 막고 판 데이터를 놓은 다음 onClosed (연출 중이면 무시)
+        #region Close - 그만 씀: 펼쳐져 있으면 덮는 연출 뒤, 입력을 막고 판 데이터를 놓은 다음 onClosed (연출 중·패드 갈무리 중이면 무시)
         /// <param name="onClosed">다 덮은 뒤 할 일</param>
         public void Close(Action onClosed)
         {
-            if (_view == null || _busy) return;
+            if (_view == null || _busy || IsLocked) return;
             if (_bookOpen)
             {
                 _routine = StartCoroutine(CloseBookRoutine(() =>
@@ -226,13 +271,14 @@ namespace Mage
         }
         #endregion
 
-        #region Release - 따라 그리기를 끝내고 그리기·목록·드롭다운을 지우고 입력을 막고 판 데이터를 놓음
+        #region Release - 따라 그리기를 끝내고 그리기·목록·드롭다운을 지우고 현장 시전 막기를 풀고 입력을 막고 판 데이터를 놓음
         void Release()
         {
             HideCategories();
             EndTrace();
             _view.Draw.End();
             ClearItems(_listItems);
+            _castBlocked = false;
             SetSeated(false);
             _codex = null;
             _research = null;
@@ -245,10 +291,44 @@ namespace Mage
         /// <param name="on">앉아 있는지</param>
         void SetSeated(bool on)
         {
-            _view.Group.interactable = on;
-            _view.Group.blocksRaycasts = on;
+            _seated = on;
+            RefreshInput();
             _view.SeatedBar.SetActive(on);
             _view.Tabs.SetActive(on && _bookOpen);
+        }
+        #endregion
+
+        #region RefreshInput - 입력을 맞춤: 앉아 있으면 누를 수 있고, 현장 시전이 막는 중·패드 갈무리 중이면 클릭이 안 닿음 (탭을 바꿔 갈무리를 건너뛰지 않게)
+        void RefreshInput()
+        {
+            _view.Group.interactable = _seated;
+            _view.Group.blocksRaycasts = _seated && !_castBlocked && !_view.Draw.IsLocked;
+        }
+        #endregion
+
+        #region SetCastBlocked - 현장 시전(조준·갈무리) 동안 코덱스 입력을 막음. 풀린 프레임을 적어 둠 (그 프레임의 발사 클릭으로 새 그리기가 시작되지 않게)
+        /// <param name="blocked">막을지</param>
+        public void SetCastBlocked(bool blocked)
+        {
+            if (_castBlocked && !blocked) _unblockedFrame = Time.frameCount;
+            _castBlocked = blocked;
+            if (_view != null) RefreshInput();
+        }
+        #endregion
+
+        #region CanStartDraw - 패드가 그리기를 시작해도 되는지 (연출 중·현장 시전이 막는 중·막기가 풀린 그 프레임엔 안 됨)
+        bool CanStartDraw() => !_busy && !_castBlocked && Time.frameCount != _unblockedFrame;
+        #endregion
+
+        #region RefreshModes - 모드 토글을 지금 모드에 맞춤 (알림 없이. 토글 그룹이 둘 다 끄지 않게 켤 쪽 먼저), '마법 발동'은 쓸 수 있을 때만 누름
+        void RefreshModes()
+        {
+            // 켤 토글, 끌 토글
+            UnityEngine.UI.Toggle on = _mode == PracticeMode.Cast ? _view.CastMode : _view.PracticeMode;
+            UnityEngine.UI.Toggle off = _mode == PracticeMode.Cast ? _view.PracticeMode : _view.CastMode;
+            on.SetIsOnWithoutNotify(true);
+            off.SetIsOnWithoutNotify(false);
+            _view.CastMode.interactable = _canCast;
         }
         #endregion
 
@@ -345,7 +425,7 @@ namespace Mage
         }
         #endregion
 
-        #region ApplyTabLayout - 탭에 맞춰 장을 바꿈 (따라 그리던 연구는 끝냄): 룬 주문·다중 룬 마법은 양쪽 장과 넘김 띠, 주문 연습은 왼쪽 목록과 오른쪽 그리기 칸 (처음엔 자유 그리기), 연구는 왼쪽 가진 연구 목록과 오른쪽 읽기 장
+        #region ApplyTabLayout - 탭에 맞춰 장을 바꿈 (따라 그리던 연구는 끝냄): 룬 주문·다중 룬 마법은 양쪽 장과 넘김 띠, 주문 연습은 왼쪽 목록과 오른쪽 그리기 패드·모드 줄 (처음엔 주문 선택 안내), 연구는 왼쪽 가진 연구 목록과 오른쪽 읽기 장
         void ApplyTabLayout()
         {
             EndTrace();
@@ -357,6 +437,7 @@ namespace Mage
             _view.NextStrip.gameObject.SetActive(pages);
             _view.PracticeList.SetActive(!pages);
             _view.PracticePage.SetActive(_tab == Tab.Practice);
+            _view.Modes.SetActive(_tab == Tab.Practice);
             _view.ResearchPage.SetActive(false);
             if (pages)
             {
@@ -423,7 +504,7 @@ namespace Mage
         List<PageEntry> CurrentPages() => _tab == Tab.Magic ? _magicPages : _runePages;
         #endregion
 
-        #region FillPage - 장 하나를 채움: 룬 주문(묶음·'불 룬 주문'·룬 그림·설명) 또는 다중 룬 마법(묶음·이름·그림·필요한 룬·설명), 빈 장이면 (첫 장만) 빈 탭 글. 쪽 번호는 늘
+        #region FillPage - 장 하나를 채움: 룬 주문(묶음·'불 룬 주문'·완성된 마법진·설명) 또는 다중 룬 마법(묶음·이름·완성된 마법진·필요한 룬·설명), 빈 장이면 (첫 장만) 빈 탭 글. 쪽 번호는 늘
         /// <param name="page">채울 장</param>
         /// <param name="entry">장 내용 (빈 장이면 null)</param>
         /// <param name="number">쪽 번호 (1부터)</param>
@@ -447,17 +528,18 @@ namespace Mage
                 page.Drawing.Clear();
                 return;
             }
+            page.Drawing.SetCircleStrokes(
+                MagicCircleLayoutCalculator.Complete(MagicCircleLayoutCalculator.Build(RunesOf(entry)), _decoration),
+                MagicCircleLayoutCalculator.Radius);
             if (entry.Rune != null)
             {
                 SetText(page.Category, Table, RunesCategoryKey);
                 SetText(page.Title, Table, RuneSpellKey, entry.Rune.Name.GetLocalizedString());
-                page.Drawing.SetStrokes(entry.Rune.Shape.PartStrokes.SelectMany(part => part), true);
                 SetText(page.Body, entry.Rune.Description);
                 return;
             }
             SetText(page.Category, Table, MagicCategoryKey, entry.RuneCount);
             SetText(page.Title, entry.Spell.Name);
-            page.Drawing.SetStrokes(entry.Spell.Shape.PartStrokes.SelectMany(part => part), true);
             SetText(page.Runes, Table, RunesKey, RuneNames(entry.Spell));
             SetText(page.Body, entry.Spell.Description);
         }
@@ -572,7 +654,7 @@ namespace Mage
         }
         #endregion
 
-        #region RebuildList - 주문 연습 목록을 다시 만듦: 묶음 제목(룬 주문, N룬 마법. 비면 안 나옴)과 항목. 제목을 누르면 처음 화면, 항목을 누르면 그 그림을 흐리게
+        #region RebuildList - 주문 연습 목록을 다시 만듦: 묶음 제목(룬 주문, N룬 마법. 비면 안 나옴)과 항목. 제목을 누르면 처음 화면, 항목을 누르면 그 마법진을 패드에
         void RebuildList()
         {
             ClearItems(_listItems);
@@ -608,21 +690,29 @@ namespace Mage
         }
         #endregion
 
-        #region SelectPractice - 주문 연습 오른쪽: 제목을 넣고 그리기를 처음부터 받음. 항목이면 그 그림을 흐리게 깔고 안내 글을 숨김, 없으면 자유 그리기 + 안내 글
-        /// <param name="entry">따라 그릴 항목 (자유 그리기면 null)</param>
+        #region SelectPractice - 주문 연습 오른쪽: 항목이면 제목을 넣고 그 마법진을 패드에 받음 (반투명 안내), 없으면 제목을 숨기고 장식만 + 주문 선택 안내
+        /// <param name="entry">그릴 항목 (처음 화면이면 null)</param>
         void SelectPractice(PageEntry entry)
         {
-            if (entry == null) SetText(_view.PracticeTitle, Table, FreeDrawKey);
-            else if (entry.Rune != null) SetText(_view.PracticeTitle, Table, RuneSpellKey, entry.Rune.Name.GetLocalizedString());
+            _view.PracticeTitle.gameObject.SetActive(entry != null);
+            if (entry == null)
+            {
+                _view.Draw.ShowEmpty();
+                return;
+            }
+            if (entry.Rune != null) SetText(_view.PracticeTitle, Table, RuneSpellKey, entry.Rune.Name.GetLocalizedString());
             else SetText(_view.PracticeTitle, entry.Spell.Name);
-            _view.Draw.Begin(_codex, OnJudged);
-            _view.Draw.ShowGuide(entry == null ? null : entry.Rune != null ? entry.Rune.Shape : entry.Spell.Shape);
+            _view.Draw.Begin(RunesOf(entry), NameOf(entry), () => OnPracticeDone(entry), CanStartDraw);
         }
         #endregion
 
-        #region OnJudged - 주문 연습 판정 뒤: 판정을 알림 (상태가 소리·튜토리얼. 그려서는 등록 안 됨)
-        /// <param name="spec">판정 결과</param>
-        void OnJudged(SpellJudgeSpec spec) => PracticeJudged?.Invoke(spec);
+        #region OnPracticeDone - 주문 연습 완성 뒤: '마법 발동' 모드이고 쓸 수 있으면 시전을 알리고(상태가 현장 시전에 넘김), 아니면 연습 완성을 알림 (상태가 소리·튜토리얼. 그려서는 등록 안 됨)
+        /// <param name="entry">완성한 항목</param>
+        void OnPracticeDone(PageEntry entry)
+        {
+            if (_mode == PracticeMode.Cast && _canCast) MagicCast?.Invoke(entry.Spell, entry.Rune);
+            else PracticeCompleted?.Invoke(entry.Spell, entry.Rune);
+        }
         #endregion
 
         #region BuildPages - 장 목록을 다시 만듦 (코덱스 캡슐의 목록): 룬 주문(익힌 룬, 룬 순서), 다중 룬 마법(등록한 마법, 룬 수 순서·묶음마다 왼쪽 장에서 시작). 둘 다 짝수 개로
@@ -638,7 +728,7 @@ namespace Mage
             for (int n = 1; n <= MaxRuneCount; n++)
             {
                 // 이 룬 수의 등록한 마법
-                List<SpellSO> group = collected.Where(spell => spell.Parts.Count == n).ToList();
+                List<SpellSO> group = collected.Where(spell => spell.Runes.Count == n).ToList();
                 if (group.Count == 0) continue;
                 if (_magicPages.Count % 2 == 1) _magicPages.Add(null);
                 _magicStart[n] = _magicPages.Count;
@@ -684,10 +774,20 @@ namespace Mage
         }
         #endregion
 
-        #region RuneNames - 마법 그림 부분 룬 이름 목록 (지금 언어)
+        #region RuneNames - 마법 룬 이름 목록 (지금 언어)
         /// <param name="spell">다중 룬 마법</param>
         static string RuneNames(SpellSO spell) =>
-            TextListCalculator.Join(spell.Parts.Select(part => part.Rune != null ? part.Rune.Name.GetLocalizedString() : null));
+            TextListCalculator.Join(spell.Runes.Select(rune => rune != null ? rune.Name.GetLocalizedString() : null));
+        #endregion
+
+        #region RunesOf - 장 항목의 주문 룬 (룬 주문이면 그 룬 하나)
+        /// <param name="entry">장 항목</param>
+        static IReadOnlyList<RuneSO> RunesOf(PageEntry entry) => entry.Rune != null ? new[] { entry.Rune } : entry.Spell.Runes;
+        #endregion
+
+        #region NameOf - 장 항목 이름 (지금 언어, 룬 주문이면 '불 룬 주문')
+        /// <param name="entry">장 항목</param>
+        static string NameOf(PageEntry entry) => entry.Rune != null ? CodexService.RuneSpellName(entry.Rune) : entry.Spell.Name.GetLocalizedString();
         #endregion
 
         #region SetText - 글자에 테이블 키·자리 값을 넣고 다시 읽음

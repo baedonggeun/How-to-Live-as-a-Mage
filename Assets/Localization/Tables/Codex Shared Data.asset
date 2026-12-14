@@ -105,11 +105,6 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2778220093525459109
-  - m_Id: 58137935885
-    m_Key: codex.practice.free
-    m_Metadata:
-      m_Items:
-      - rid: 2778220093525459083
   - m_Id: 58137935886
     m_Key: codex.toast.registered
     m_Metadata:
@@ -185,6 +180,16 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2247095073361100890
+  - m_Id: 7873027824582656
+    m_Key: codex.practice.mode.practice
+    m_Metadata:
+      m_Items:
+      - rid: 2247095321854738515
+  - m_Id: 7873027841359872
+    m_Key: codex.practice.mode.cast
+    m_Metadata:
+      m_Items:
+      - rid: 2247095321854738516
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -260,6 +265,15 @@ MonoBehaviour:
       data:
         m_CommentText: "\uD1A0\uC2A4\uD2B8: \uC5F0\uAD6C\uB97C \uB2E4 \uBC30\uC6C0.
           {0} \uC5F0\uAD6C \uC774\uB984"
+    - rid: 2247095321854738515
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC8FC\uBB38 \uC5F0\uC2B5 \uBAA8\uB4DC \uD1A0\uAE00: \uC5F0\uC2B5"
+    - rid: 2247095321854738516
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC8FC\uBB38 \uC5F0\uC2B5 \uBAA8\uB4DC \uD1A0\uAE00: \uB9C8\uBC95
+          \uBC1C\uB3D9 (\uC232\uC5D0\uC11C\uB9CC)"
     - rid: 2778220093525459027
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:
@@ -305,11 +319,6 @@ MonoBehaviour:
       data:
         m_CommentText: "\uD544\uC694\uD55C \uB8EC (\uB2E4\uC911 \uB8EC \uB9C8\uBC95
           \uC7A5). {0} \uB8EC \uBAA9\uB85D"
-    - rid: 2778220093525459083
-      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
-      data:
-        m_CommentText: "\uC8FC\uBB38 \uC5F0\uC2B5: \uB530\uB77C \uADF8\uB9B4 \uADF8\uB9BC
-          \uC5C6\uC774 (\uCC98\uC74C \uD654\uBA74)"
     - rid: 2778220093525459084
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:

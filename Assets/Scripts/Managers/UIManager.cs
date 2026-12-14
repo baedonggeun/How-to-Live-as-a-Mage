@@ -552,12 +552,13 @@ namespace Mage
         }
         #endregion
 
-        #region SetCodexSource - 메뉴 창 주문 도감 탭에 코덱스 캡슐·플레이어 이름을 넘김 (전초기지·숲이 들어올 때)
+        #region SetCodexSource - 메뉴 창 주문 도감 탭에 코덱스 캡슐·플레이어 이름·룬 전부(마법진 장식)를 넘김 (전초기지·숲이 들어올 때)
         /// <param name="codex">코덱스 캡슐</param>
         /// <param name="playerName">플레이어 이름</param>
-        public void SetCodexSource(CodexService codex, string playerName)
+        /// <param name="runes">룬 전부</param>
+        public void SetCodexSource(CodexService codex, string playerName, IReadOnlyList<RuneSO> runes)
         {
-            if (_menuSpells != null) _menuSpells.Bind(codex, playerName);
+            if (_menuSpells != null) _menuSpells.Bind(codex, playerName, runes);
         }
         #endregion
 

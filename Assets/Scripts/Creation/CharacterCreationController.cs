@@ -18,20 +18,29 @@ namespace Mage
         RunesMissing,
     }
 
-    /// <summary>캐릭터 생성 캡슐 (MonoBehaviour 아님. CharacterCreationState가 만들고 이음): 생성 화면 참조·룬 목록을 받아 이름 칸 규칙(12자, 서식 태그 글자 막기)을 걸고, 룬마다 카드를 만들어(이름·그림·툴팁) 고른 수를 보이고 다 고르면 안 고른 카드를 잠금. 확정 검사·이름·고른 룬을 알려 줌. 토스트·확인창·판 데이터는 상태가 함</summary>
+    /// <summary>캐릭터 생성 캡슐 (MonoBehaviour 아님. CharacterCreationState가 만들고 이음): 생성 화면 참조·룬 목록을 받아 이름 칸 규칙(12자, 서식 태그 글자 막기)을 걸고, 2단계 룬마다 카드를 만들어(이름·그림·툴팁) 고른 수를 보이고 다 고르면 안 고른 카드를 잠금. 1단계 룬은 카드 없이 다 익힘. 확정 검사·이름·익힐 룬(1단계 전부 + 고른 2단계)을 알려 줌. 토스트·확인창·판 데이터는 상태가 함</summary>
     public sealed class CharacterCreationController
     {
         /// <summary>이름 최대 글자 수</summary>
         public const int NameMaxLength = 12;
 
-        /// <summary>캐릭터 생성에서 고를 룬 수 (임시. 기획 02·12 미정)</summary>
-        public const int StartRuneCount = 4;
+        /// <summary>캐릭터 생성에서 고를 2단계 룬 수</summary>
+        public const int StartRuneCount = 3;
+
+        /// <summary>다 익히는 룬 단계</summary>
+        const int StarterTier = 1;
+
+        /// <summary>카드로 골라 익히는 룬 단계</summary>
+        const int ChoiceTier = 2;
 
         /// <summary>생성 화면 참조</summary>
         readonly CharacterCreationView _view;
 
         /// <summary>만든 카드와 그 룬 (룬 목록 순서)</summary>
         readonly List<(RuneCardView card, RuneSO rune)> _cards = new();
+
+        /// <summary>카드 없이 다 익히는 1단계 룬 (룬 목록 순서)</summary>
+        readonly List<RuneSO> _starters = new();
 
         /// <summary>앞뒤 공백을 지운 이름</summary>
         public string PlayerName => _view.NameInput.text.Trim();
@@ -58,18 +67,18 @@ namespace Mage
         }
         #endregion
 
-        #region ChosenRunes - 고른 룬 (카드 순서, 복사본)
+        #region ChosenRunes - 익힐 룬: 1단계 룬 전부 + 고른 2단계 룬 (룬 목록·카드 순서, 복사본)
         public RuneSO[] ChosenRunes()
         {
-            // 고른 룬 (카드 순서)
-            var chosen = new List<RuneSO>();
+            // 익힐 룬 (1단계 먼저)
+            var chosen = new List<RuneSO>(_starters);
             foreach (var (card, rune) in _cards)
                 if (card.Toggle.isOn) chosen.Add(rune);
             return chosen.ToArray();
         }
         #endregion
 
-        #region CreateCards - 룬마다 카드를 만들어 이름·그림을 넣고 이름·설명은 툴팁으로, 켜고 끌 때 고른 수를 다시 셈
+        #region CreateCards - 1단계 룬은 다 익힐 룬으로 적고, 2단계 룬마다 카드를 만들어 이름·그림을 넣고 이름·설명은 툴팁으로, 켜고 끌 때 고른 수를 다시 셈
         /// <param name="runes">룬 전부 (빈 칸은 건너뜀)</param>
         void CreateCards(IReadOnlyList<RuneSO> runes)
         {
@@ -82,6 +91,12 @@ namespace Mage
             {
                 // 빈 칸은 DataManager가 이미 에러를 남김
                 if (rune == null) continue;
+                if (rune.Tier == StarterTier)
+                {
+                    _starters.Add(rune);
+                    continue;
+                }
+                if (rune.Tier != ChoiceTier) continue;
                 // 이 룬의 카드 (생성 씬 카드 자리 아래라 씬과 같이 지워짐)
                 RuneCardView card = Object.Instantiate(_view.RuneCardPrefab, _view.RuneGrid);
                 card.name = rune.Id;

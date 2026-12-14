@@ -6,7 +6,7 @@ using UnityEngine.Localization.Tables;
 
 namespace Mage
 {
-    /// <summary>현장 시전 (숲): 그리기(F 꾹 → 양피지 → 선 → F 떼면 판정, 우클릭은 취소·갈무리)는 주문 그리기 패드(SpellDrawController)가 하고, 여기서는 패드 결과를 받아 처리함. 성공(성공 사운드) → 방호막은 바로, 나머지는 3초 조준(시점만, 좌클릭이나 3초 끝 발사, 우클릭은 취소·갈무리) → 효과(투사체·불벽·방호막, 효과 프리팹이 있으면 입힘). 실패(맞는 마법이 아님)는 실패 사운드·피격·체력·마나·스태미나 감소. 마나(초당 9 회복)·방호막 재사용, 만드는 룬 혼자 던지기. 그리는 동안 이동·시점, 조준·갈무리 중 이동(갈무리는 시점·상호작용까지)을 막음. 처음엔 꺼져 있고 켜고 끄는 건 상태가 함. 판정·이름·등록은 받은 코덱스 캡슐이, 탄·벽은 SpellEffectService가 하고, 성공·실패는 CastAccepted·CastFailed로 알림 (소리·실패 벌칙은 상태가 함). 조작 잠금·상호작용 잠금·방호막 배율도 알림만 내고, 플레이어·몸·감지기는 상태가 바꿈</summary>
+    /// <summary>현장 시전 (숲): 완성한 마법을 받아(손에 든 코덱스 '마법 발동' → 상태가 Accept로 넘김) 처리함. 두루마리·효과 없는 주문·혼자 효과 없는 룬·마나 모자람은 알림만, 아니면 성공 사운드 → 방호막은 바로, 나머지는 3초 조준(시점만, 좌클릭이나 3초 끝 발사, 우클릭은 취소·룬 수 × 1초 갈무리) → 효과(투사체·불벽·방호막, 효과 프리팹이 있으면 입힘). 마나(초당 9 회복), 만드는 룬 혼자 던지기. 조준 중 이동, 갈무리 중 이동·시점·상호작용을 막음 (갈무리 시간·글은 HUD 그리기 패드). 처음엔 꺼져 있고 켜고 끄는 건 상태가 함. 탄·벽은 SpellEffectService가 하고, 받아들임은 CastAccepted로 알림 (소리는 상태가 함). 조작 잠금·상호작용 잠금·방호막 배율도 알림만 내고, 플레이어·몸·감지기는 상태가 바꿈. 코덱스를 펼친 동안엔 조준점을 숨김</summary>
     public sealed class FieldCastController : MonoBehaviour
     {
         /// <summary>발사 입력 액션 경로 (전역 액션, 왼쪽 버튼. 조준 중에만)</summary>
@@ -15,7 +15,7 @@ namespace Mage
         /// <summary>조준 취소 입력 액션 경로 (전역 액션, 오른쪽 버튼. 조준 중에만)</summary>
         const string CancelActionPath = "Player/CancelCast";
 
-        /// <summary>판정 뒤 조준 시간 (초, v1)</summary>
+        /// <summary>완성 뒤 조준 시간 (초, v1)</summary>
         const float AimSeconds = 3f;
 
         /// <summary>최대 마나 (v1: 100 + 마나 × 8, 마나 0. 임시)</summary>
@@ -24,26 +24,14 @@ namespace Mage
         /// <summary>초당 마나 회복 (v1)</summary>
         const float ManaRegen = 9f;
 
-        /// <summary>시전 실패로 깎는 체력 (임시)</summary>
-        const float FailHp = 10f;
-
-        /// <summary>시전 실패로 깎는 마나 (임시)</summary>
-        const float FailMana = 15f;
-
-        /// <summary>시전 실패로 깎는 스태미나 (임시)</summary>
-        const float FailStamina = 30f;
-
         /// <summary>알림 글이 남는 시간 (초)</summary>
         const float NoteSeconds = 1.6f;
 
-        /// <summary>조준 글 키 ({0} 이름, {1} 일치율 %, {2} 남은 초)</summary>
+        /// <summary>조준 글 키 ({0} 이름, {1} 남은 초)</summary>
         const string AimKey = "field.aim";
 
         /// <summary>알림: 마나 모자람</summary>
         const string NoManaKey = "field.note.no_mana";
-
-        /// <summary>알림: 방호막 재사용 대기 ({0} 남은 초)</summary>
-        const string ShieldCooldownKey = "field.note.shield_cooldown";
 
         /// <summary>알림: 두루마리는 현장에서 안 만듦</summary>
         const string ScrollKey = "field.note.scroll";
@@ -63,17 +51,14 @@ namespace Mage
             /// <summary>Init 전</summary>
             Off,
 
-            /// <summary>그리지도 겨누지도 않음</summary>
+            /// <summary>겨누지 않음</summary>
             Idle,
 
-            /// <summary>패드에서 그리는 중 (F를 누르고 있음)</summary>
-            Drawing,
-
-            /// <summary>판정 뒤 3초 조준</summary>
+            /// <summary>완성 뒤 3초 조준</summary>
             Aiming,
         }
 
-        /// <summary>주문 그리기 패드 (HUD의 Draw. 인스펙터에서만 연결)</summary>
+        /// <summary>HUD 그리기 패드 (갈무리 시간·글. 인스펙터에서만 연결)</summary>
         [SerializeField] SpellDrawController _draw;
 
         /// <summary>숲 HUD (조준점·조준 원·조준 글·알림 글·방호막 화면. 인스펙터에서만 연결)</summary>
@@ -87,9 +72,6 @@ namespace Mage
 
         /// <summary>화염 벽 프리팹 (FlameWall.prefab. 인스펙터에서만 연결)</summary>
         [SerializeField] FlameWallController _wallPrefab;
-
-        /// <summary>판정·이름·등록을 맡는 코덱스 캡슐</summary>
-        CodexService _codex;
 
         /// <summary>탄·벽 효과</summary>
         SpellEffectService _effects;
@@ -118,11 +100,11 @@ namespace Mage
         /// <summary>방호막 남은 시간 (초)</summary>
         float _shieldLeft;
 
-        /// <summary>방호막을 다시 펼칠 수 있을 때까지 (초)</summary>
-        float _shieldCooldown;
-
         /// <summary>방호막에 입힌 효과 프리팹 (없으면 null)</summary>
         GameObject _shieldFx;
+
+        /// <summary>손에 든 코덱스를 펼친 중인지 (조준점을 숨김)</summary>
+        bool _reading;
 
         /// <summary>지금 마나</summary>
         public float Mana { get; private set; }
@@ -130,16 +112,10 @@ namespace Mage
         /// <summary>최대 마나</summary>
         public float ManaMax => ManaMaxValue;
 
-        /// <summary>새 시전을 막을지 (코덱스를 펼쳐 보는 동안 상태가 켬. 마나·방호막은 계속 돎)</summary>
-        public bool Blocked { get; set; }
-
-        /// <summary>맞는 주문을 받아들임 (조준·방호막 전. 상태가 성공 사운드를 냄)</summary>
+        /// <summary>완성한 주문을 받아들임 (조준·방호막 전. 상태가 성공 사운드를 냄)</summary>
         public event Action<FieldCastSpec> CastAccepted;
 
-        /// <summary>시전 실패 (맞는 마법이 아님. 깎을 체력, 깎을 스태미나). 상태가 실패 사운드를 내고 벌칙을 줌</summary>
-        public event Action<float, float> CastFailed;
-
-        /// <summary>조작 잠금이 바뀜 (이동 잠금, 시점 잠금). 상태가 플레이어에 넣음</summary>
+        /// <summary>조작 잠금이 바뀜 (이동 잠금, 시점 잠금). 상태가 손에 넣음</summary>
         public event Action<bool, bool> ControlLockChanged;
 
         /// <summary>상호작용 잠금이 바뀜 (갈무리 동안 잠금). 상태가 상호작용 감지기를 끄고 켬</summary>
@@ -170,13 +146,11 @@ namespace Mage
         }
         #endregion
 
-        #region Init - 코덱스 캡슐·현장 규칙·마법사 몸(탄·벽의 피해 출처)을 받아 탄·벽 효과를 만들고 마나를 채움, HUD 조준·방호막 표시를 끔
-        /// <param name="codex">판정·이름·등록을 맡는 코덱스 캡슐</param>
+        #region Init - 현장 규칙·마법사 몸(탄·벽의 피해 출처)을 받아 탄·벽 효과를 만들고 마나를 채움, HUD 조준·방호막 표시를 끔
         /// <param name="service">현장 규칙 (탄·벽이 씀)</param>
         /// <param name="unit">마법사 몸 (탄·벽의 피해 출처·벽 높이)</param>
-        public void Init(CodexService codex, FieldService service, FieldUnitController unit)
+        public void Init(FieldService service, FieldUnitController unit)
         {
-            _codex = codex ?? throw new ArgumentNullException(nameof(codex));
             if (service == null) throw new ArgumentNullException(nameof(service));
             if (unit == null) throw new ArgumentNullException(nameof(unit));
             _effects = new SpellEffectService(_projectilePrefab, _wallPrefab, _eye, unit, service);
@@ -186,38 +160,34 @@ namespace Mage
             _hud.AimRing.SetActive(false);
             _hud.AimText.gameObject.SetActive(false);
             _hud.NoteText.gameObject.SetActive(false);
-            _hud.Crosshair.SetActive(true);
             if (_hud.Shield != null) _hud.Shield.SetActive(false);
+            RefreshCrosshair();
         }
         #endregion
 
-        #region OnEnable - 발사·취소 입력 구독, 패드에 판정을 넘기고 시작·갈무리 알림 구독
+        #region OnEnable - 발사·취소 입력 구독, 패드 갈무리 알림 구독
         void OnEnable()
         {
             if (_state == CastState.Off || _draw == null) return;
             if (_fireAction != null) _fireAction.performed += OnFirePressed;
             if (_cancelAction != null) _cancelAction.performed += OnCancelPressed;
-            _draw.CastStarted += OnCastStarted;
             _draw.Locked += OnLocked;
             _draw.Unlocked += OnUnlocked;
-            _draw.Begin(_codex, OnJudged, CanStartCast);
         }
         #endregion
 
-        #region OnDisable - 구독 해제, 패드를 끝내고 (그리던 것·겨누던 것·갈무리도 그만둠) 조작 잠금을 풂 (상태가 끄거나 마법사가 죽을 때)
+        #region OnDisable - 구독 해제, 패드를 끝내고 (겨누던 것·갈무리도 그만둠) 조작 잠금을 풂 (상태가 끄거나 마법사가 죽을 때)
         void OnDisable()
         {
             if (_fireAction != null) _fireAction.performed -= OnFirePressed;
             if (_cancelAction != null) _cancelAction.performed -= OnCancelPressed;
             if (_draw != null)
             {
-                _draw.CastStarted -= OnCastStarted;
                 _draw.Locked -= OnLocked;
                 _draw.Unlocked -= OnUnlocked;
                 _draw.End();
             }
             if (_state == CastState.Aiming) HideAim();
-            if (_state != CastState.Off) _state = CastState.Idle;
             if (_state != CastState.Off) UnlockPlayer();
             HideShield();
         }
@@ -241,20 +211,41 @@ namespace Mage
         }
         #endregion
 
-        #region CanStartCast - 패드가 시전을 시작해도 되는지: 그리지도 겨누지도 않고 막히지 않았을 때만
-        bool CanStartCast() => _state == CastState.Idle && !Blocked;
-        #endregion
-
-        #region OnCastStarted - 패드가 시전 상태를 시작함: 이동·시점 잠금 알림, 조준점 숨김
-        void OnCastStarted()
+        #region Accept - 완성한 마법을 받음 (다중 룬 마법이나 룬 주문 중 하나): 켜져 있고 겨누지 않을 때만. 현장 값을 만들어 막을 이유가 없으면 성공 사운드 → 방호막은 바로, 나머지는 3초 조준
+        /// <param name="spell">완성한 다중 룬 마법 (룬 주문이면 null)</param>
+        /// <param name="rune">완성한 룬 주문의 룬 (다중 룬 마법이면 null)</param>
+        public void Accept(SpellSO spell, RuneSO rune)
         {
-            _state = CastState.Drawing;
-            ControlLockChanged?.Invoke(true, true);
-            _hud.Crosshair.SetActive(false);
+            if (!isActiveAndEnabled || _state != CastState.Idle) return;
+            if (!TryMakeCast(spell, rune, out FieldCastSpec cast) || !CanCast(cast)) return;
+            PlaySuccess(cast);
+            if (cast.Effect == SpellFieldEffect.Shield)
+            {
+                Cast(cast);
+                return;
+            }
+            StartAim(cast);
         }
         #endregion
 
-        #region OnLocked - 갈무리 시작: 이동·시점 잠금과 상호작용 잠금 알림 (상태가 감지기를 끔)
+        #region SetReading - 손에 든 코덱스를 펼쳤는지 (펼친 동안 조준점을 숨김. 조준 원은 그대로)
+        /// <param name="reading">펼쳤는지</param>
+        public void SetReading(bool reading)
+        {
+            _reading = reading;
+            RefreshCrosshair();
+        }
+        #endregion
+
+        #region RefreshCrosshair - 조준점은 코덱스를 안 펼쳤고 겨누지 않을 때만
+        void RefreshCrosshair()
+        {
+            if (_hud == null) return;
+            _hud.Crosshair.SetActive(!_reading && _state != CastState.Aiming);
+        }
+        #endregion
+
+        #region OnLocked - 갈무리 시작: 이동·시점 잠금과 상호작용 잠금 알림 (상태가 손·감지기에 넣음)
         /// <param name="seconds">갈무리 초 (안 씀)</param>
         void OnLocked(float seconds)
         {
@@ -283,7 +274,7 @@ namespace Mage
         }
         #endregion
 
-        #region OnCancelPressed - 우클릭: 조준 중이면 조준을 취소하고 그 마법의 룬 수 × 1초 갈무리 (그리는 중 취소는 패드가 함)
+        #region OnCancelPressed - 우클릭: 조준 중이면 조준을 취소하고 그 마법의 룬 수 × 1초 갈무리
         /// <param name="context">입력 정보 (안 씀)</param>
         void OnCancelPressed(InputAction.CallbackContext context)
         {
@@ -295,59 +286,22 @@ namespace Mage
         }
         #endregion
 
-        #region OnJudged - 패드가 판정·취소를 끝냄: 이동·시점 잠금을 풀고 조준점을 되살림. 실패면 벌칙, 맞는 마법이면 값을 만들어 막을 이유가 없으면 성공 사운드 → 방호막은 바로, 나머지는 3초 조준. 그린 것이 없음·직접 취소는 아무 일 없음 (우클릭 갈무리는 패드가 Locked로 따로 알림)
-        /// <param name="spec">판정 결과</param>
-        void OnJudged(SpellJudgeSpec spec)
-        {
-            _state = CastState.Idle;
-            UnlockPlayer();
-            _hud.Crosshair.SetActive(true);
-            if (spec.IsFailure)
-            {
-                Fail();
-                return;
-            }
-            if (!spec.IsCast) return;
-            if (!TryMakeCast(spec, out FieldCastSpec cast) || !CanCast(cast)) return;
-            PlaySuccess(cast);
-            if (cast.Effect == SpellFieldEffect.Shield)
-            {
-                Cast(cast);
-                return;
-            }
-            StartAim(cast);
-        }
-        #endregion
-
-        #region Fail - 시전 실패: 마나를 깎고 알림 (상태가 실패 사운드, 스태미나·체력 벌칙. 체력이 깎이면 피격 붉은 번쩍이 저절로 뜨고 0이 되면 죽음)
-        void Fail()
-        {
-            Mana = Mathf.Max(0f, Mana - FailMana);
-            CastFailed?.Invoke(FailHp, FailStamina);
-        }
-        #endregion
-
         #region PlaySuccess - 받아들인 주문을 알림 (상태가 성공 사운드를 2D로 냄. 소리를 안 넣었으면 조용히 넘어감)
         /// <param name="cast">받아들여진 주문</param>
         void PlaySuccess(FieldCastSpec cast) => CastAccepted?.Invoke(cast);
         #endregion
 
-        #region TryMakeCast - 판정한 그림으로 현장 값을 만듦. 두루마리·현장 효과 없는 주문·혼자 효과 없는 룬이면 알림 후 false
-        /// <param name="spec">시전 판정</param>
+        #region TryMakeCast - 완성한 마법으로 현장 값을 만듦. 두루마리·현장 효과 없는 주문·혼자 효과 없는 룬이면 알림 후 false
+        /// <param name="spell">다중 룬 마법 (룬 주문이면 null)</param>
+        /// <param name="rune">룬 주문의 룬 (다중 룬 마법이면 null)</param>
         /// <param name="cast">만든 현장 값</param>
-        bool TryMakeCast(SpellJudgeSpec spec, out FieldCastSpec cast)
+        bool TryMakeCast(SpellSO spell, RuneSO rune, out FieldCastSpec cast)
         {
             cast = default;
-            // 판정한 그림 번호
-            int index = spec.Candidate.ShapeIndex;
-            // 이름 (지금 언어)
-            string name = _codex.NameAt(index);
-            // 마법의 룬 수
-            int tier = spec.Candidate.Shape.PartRuneIds.Count;
-            // 그린 다중 룬 마법 (룬 주문 번호면 null)
-            SpellSO spell = _codex.SpellAt(index);
             if (spell != null)
             {
+                // 주문 이름 (지금 언어)
+                string name = spell.Name.GetLocalizedString();
                 if (spell.Kind == SpellKind.Scroll)
                 {
                     Note(ScrollKey);
@@ -358,31 +312,26 @@ namespace Mage
                     Note(NoEffectKey, name);
                     return false;
                 }
-                cast = FieldCastSpec.FromSpell(spell, name, spec.Accuracy, tier);
+                cast = FieldCastSpec.FromSpell(spell, name, spell.Runes.Count);
                 return true;
             }
-            // 그린 룬 (다중 룬 마법 번호의 빈 칸이면 null)
-            RuneSO rune = _codex.RuneAt(index);
             if (rune == null) return false;
+            // 룬 주문 이름 (지금 언어)
+            string runeName = CodexService.RuneSpellName(rune);
             if (rune.SoloEffect == SpellFieldEffect.None)
             {
-                Note(RuneAloneKey, name);
+                Note(RuneAloneKey, runeName);
                 return false;
             }
-            cast = FieldCastSpec.FromRune(rune, name, spec.Accuracy, tier);
+            cast = FieldCastSpec.FromRune(rune, runeName, 1);
             return true;
         }
         #endregion
 
-        #region CanCast - 방호막 재사용 대기·마나가 모자라면 알림 후 false
+        #region CanCast - 마나가 모자라면 알림 후 false
         /// <param name="cast">쓸 주문</param>
         bool CanCast(FieldCastSpec cast)
         {
-            if (cast.Effect == SpellFieldEffect.Shield && _shieldCooldown > 0f)
-            {
-                Note(ShieldCooldownKey, Mathf.CeilToInt(_shieldCooldown));
-                return false;
-            }
             if (Mana >= cast.ManaCost) return true;
             Note(NoManaKey);
             return false;
@@ -398,7 +347,7 @@ namespace Mage
             _aimShown = -1;
             _state = CastState.Aiming;
             ControlLockChanged?.Invoke(true, false);
-            _hud.Crosshair.SetActive(false);
+            RefreshCrosshair();
             _hud.AimRing.SetActive(true);
             RefreshAimText();
         }
@@ -418,7 +367,7 @@ namespace Mage
         }
         #endregion
 
-        #region RefreshAimText - 조준 글 "이름 일치율% · 남은 초 · 좌클릭 시전 · 우클릭 취소" (0.1초가 바뀔 때만 다시 씀)
+        #region RefreshAimText - 조준 글 "이름 · 남은 초 · 좌클릭 시전 · 우클릭 취소" (0.1초가 바뀔 때만 다시 씀)
         void RefreshAimText()
         {
             // 보일 남은 시간 (0.1초 단위)
@@ -428,13 +377,13 @@ namespace Mage
             // 조준 글의 String Reference
             var text = _hud.AimText.StringReference;
             text.SetReference(Table, AimKey);
-            text.Arguments = new object[] { _aim.Name, Percent(_aim.Accuracy), (tenths / 10f).ToString("F1", CultureInfo.InvariantCulture) };
+            text.Arguments = new object[] { _aim.Name, (tenths / 10f).ToString("F1", CultureInfo.InvariantCulture) };
             _hud.AimText.gameObject.SetActive(true);
             _hud.AimText.RefreshString();
         }
         #endregion
 
-        #region Fire - 조준을 끝내고, 마나·재사용을 다시 보고 되면 시전
+        #region Fire - 조준을 끝내고, 마나를 다시 보고 되면 시전
         void Fire()
         {
             if (_state != CastState.Aiming) return;
@@ -445,7 +394,7 @@ namespace Mage
         }
         #endregion
 
-        #region HideAim - 조준을 끝냄: 이동·시점 잠금을 풀고 조준 원·글을 끄고 조준점을 켬
+        #region HideAim - 조준을 끝냄: 이동·시점 잠금을 풀고 조준 원·글을 끄고 조준점을 맞춤
         void HideAim()
         {
             if (_state == CastState.Aiming) _state = CastState.Idle;
@@ -453,7 +402,7 @@ namespace Mage
             if (_hud == null) return;
             _hud.AimRing.SetActive(false);
             _hud.AimText.gameObject.SetActive(false);
-            _hud.Crosshair.SetActive(true);
+            RefreshCrosshair();
         }
         #endregion
 
@@ -468,17 +417,15 @@ namespace Mage
                 return;
             }
             _shieldLeft = cast.Duration;
-            _shieldCooldown = cast.Cooldown;
             ShieldChanged?.Invoke(cast.Power);
             ShowShield(cast.EffectPrefab);
         }
         #endregion
 
-        #region UpdateShield - 방호막 재사용 대기를 줄이고, 지속이 끝나면 받는 피해 배율을 되돌리라고 알리고 방호막 모습을 끔
+        #region UpdateShield - 방호막 지속이 끝나면 받는 피해 배율을 되돌리라고 알리고 방호막 모습을 끔
         /// <param name="dt">프레임 시간 (초)</param>
         void UpdateShield(float dt)
         {
-            if (_shieldCooldown > 0f) _shieldCooldown -= dt;
             if (_shieldLeft <= 0f) return;
             _shieldLeft -= dt;
             if (_shieldLeft > 0f) return;
@@ -528,11 +475,6 @@ namespace Mage
             _hud.NoteText.RefreshString();
             _noteLeft = NoteSeconds;
         }
-        #endregion
-
-        #region Percent - 0~1을 % 정수로
-        /// <param name="value">0~1 값</param>
-        static int Percent(float value) => Mathf.RoundToInt(value * 100f);
         #endregion
     }
 }

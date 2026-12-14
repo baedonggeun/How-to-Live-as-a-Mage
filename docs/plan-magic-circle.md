@@ -4390,11 +4390,11 @@ UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
 
 ## 진행 추적
 
-- [ ] 묶음 Logic — 새 파일 6 (MagicCircleSlotSpec·MagicCircleSpec·MagicCircleLayoutCalculator·SpellSlotJudgeCalculator + 테스트 2), 전체 교체 7 (RuneSO·SpellSO·SpellDrawView·SpellDrawController·CodexService·FieldCastSpec·FieldCastController), 부분 17, 지울 파일 8
-- [ ] 묶음 Localization — 시트 Rune·Spell·Cast·Codex·Field·Tutorial 탭 → CSV 6개 → Import → Missing Translations·Glyphs
-- [ ] 묶음 Data — 빌더 (룬 34·주문 4·지움 9·Boot DataManager), 다시 읽어 확인
-- [ ] 묶음 Prefab/Scene — Codex.prefab (Frame·Glyphs·Modes·두께·연결), Forest HUD Draw, Boot 메뉴 Drawing 두께, CharacterCreation 카드 칸, 입력 Cast 지움
-- [ ] 묶음 Compile/Test — 콘솔 에러 0, EditMode 테스트 (MagicCircleLayoutCalculatorTests·SpellSlotJudgeCalculatorTests) 통과
+- [x] 묶음 Logic — 새 파일 6 (MagicCircleSlotSpec·MagicCircleSpec·MagicCircleLayoutCalculator·SpellSlotJudgeCalculator + 테스트 2), 전체 교체 7 (RuneSO·SpellSO·SpellDrawView·SpellDrawController·CodexService·FieldCastSpec·FieldCastController), 부분 17, 지울 파일 8
+- [x] 묶음 Localization — 시트 Rune·Spell·Cast·Codex·Field·Tutorial 탭 → CSV 6개 → Import → Missing Translations·Glyphs
+- [x] 묶음 Data — 빌더 (룬 34·주문 4·지움 9·Boot DataManager), 다시 읽어 확인
+- [x] 묶음 Prefab/Scene — Codex.prefab (Frame·Glyphs·Modes·두께·연결), Forest HUD Draw, Boot 메뉴 Drawing 두께, CharacterCreation 카드 칸, 입력 Cast 지움
+- [x] 묶음 Compile/Test — 콘솔 에러 0, EditMode 테스트 (MagicCircleLayoutCalculatorTests·SpellSlotJudgeCalculatorTests) 통과
 - [ ] 묶음 Verify — 사용자 확인 목록
 
 ---

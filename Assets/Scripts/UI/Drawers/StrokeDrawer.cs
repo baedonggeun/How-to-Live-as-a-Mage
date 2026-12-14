@@ -20,11 +20,26 @@ namespace Mage
         /// <summary>칸에 맞춰 그릴지 (false면 점이 이 그래픽 좌표 그대로)</summary>
         bool _fit;
 
+        /// <summary>마법진 반지름 (0보다 크면 가운데 0,0·이 반지름 원을 칸 짧은 변에 맞춰 그림)</summary>
+        float _radius;
+
+        #region SetCircleStrokes - 마법진 단위 획을 바꾸고 다시 그림 (가운데 0,0·반지름 원이 칸 가운데·짧은 변에 맞음. 그림이 달라도 같은 배율)
+        /// <param name="strokes">획 → 점 (마법진 단위, null이면 지움)</param>
+        /// <param name="radius">칸 짧은 변의 반에 맞출 반지름</param>
+        public void SetCircleStrokes(IEnumerable<IReadOnlyList<Vector2>> strokes, float radius)
+        {
+            SetStrokes(strokes, false);
+            _radius = radius;
+        }
+
+        #endregion
+
         #region SetStrokes - 그릴 획을 바꾸고 다시 그림 (점은 복사, 빈 획은 뺌)
         /// <param name="strokes">획 → 점 (null이면 지움)</param>
         /// <param name="fit">칸에 맞춰 그릴지 (주문 그림 좌표면 true, 그린 획이면 false)</param>
         public void SetStrokes(IEnumerable<IReadOnlyList<Vector2>> strokes, bool fit)
         {
+            _radius = 0f;
             _strokes.Clear();
             if (strokes != null)
                 foreach (IReadOnlyList<Vector2> stroke in strokes)
@@ -76,13 +91,23 @@ namespace Mage
         }
         #endregion
 
-        #region GetMapping - 맞춤이면 모든 점의 테두리 상자를 칸 가운데에 비율을 지켜 맞추는 배율·이동, 아니면 그대로
+        #region GetMapping - 마법진이면 반지름 원을 칸 가운데·짧은 변에 맞추는 배율·이동, 맞춤이면 모든 점의 테두리 상자를 칸 가운데에 비율을 지켜 맞추는 배율·이동, 아니면 그대로
         /// <param name="scale">배율</param>
         /// <param name="offset">이동</param>
         void GetMapping(out float scale, out Vector2 offset)
         {
             scale = 1f;
             offset = Vector2.zero;
+
+            if (_radius > 0f)
+            {
+                // 이 그래픽 칸
+                Rect area = rectTransform.rect;
+                scale = Mathf.Min(area.width, area.height) * 0.5f / _radius;
+                offset = area.center;
+                return;
+            }
+
             if (!_fit) return;
             // 모든 점의 테두리
             Vector2 min = new(float.PositiveInfinity, float.PositiveInfinity);

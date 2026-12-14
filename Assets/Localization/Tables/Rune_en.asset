@@ -23,15 +23,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 22415048704
-    m_Localized: Turns mana into flame.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 22415048705
-    m_Localized: Condense
-    m_Metadata:
-      m_Items: []
-  - m_Id: 22415048706
-    m_Localized: Puts pressure on mana.
+    m_Localized: Works with fire
     m_Metadata:
       m_Items: []
   - m_Id: 22415048707
@@ -39,31 +31,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 22415048708
-    m_Localized: Sends mana flying in a straight line.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 22415048709
-    m_Localized: Block
-    m_Metadata:
-      m_Items: []
-  - m_Id: 22415048710
-    m_Localized: Blocks mana to hold its working in place.
+    m_Localized: In the shape of a line
     m_Metadata:
       m_Items: []
   - m_Id: 22415048711
-    m_Localized: Water (test)
+    m_Localized: Water
     m_Metadata:
       m_Items: []
   - m_Id: 22419243008
-    m_Localized: Spread (test)
-    m_Metadata:
-      m_Items: []
-  - m_Id: 22419243009
-    m_Localized: Wall (test)
-    m_Metadata:
-      m_Items: []
-  - m_Id: 22419243010
-    m_Localized: Test rune. Not final.
+    m_Localized: Spread
     m_Metadata:
       m_Items: []
   - m_Id: 5099109145542656
@@ -72,22 +48,10 @@ MonoBehaviour:
       throw. Drawn as one picture with other runes, they shape the flame.
     m_Metadata:
       m_Items: []
-  - m_Id: 5099109162319872
-    m_Localized: The condense rune puts pressure on mana. Draw one unbroken circle
-      so that its start meets its end. Alone, it does nothing at all. Place another
-      rune inside the circle and its power gathers into a single point.
-    m_Metadata:
-      m_Items: []
   - m_Id: 5099109162319873
     m_Localized: The line rune sends mana in one direction. Draw a single straight
       stroke from top to bottom. Alone, there is nothing to send, so it does nothing.
       Joined to a rune that creates something, it shoots that thing forward.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5099109162319874
-    m_Localized: The block rune stops the flow of mana and holds a working still.
-      Draw a Z in three connected strokes. Alone, there is nothing to hold. Drawn
-      as one picture with a spell, it lets you keep that spell on a scroll.
     m_Metadata:
       m_Items: []
   - m_Id: 5099109162319875
@@ -102,10 +66,252 @@ MonoBehaviour:
       as one picture with fire, the flame fans out.
     m_Metadata:
       m_Items: []
-  - m_Id: 5099109162319877
-    m_Localized: (Test) The wall rune raises mana in a long line to the side. Draw
-      a single straight stroke from left to right. Alone, there is nothing to raise.
-      Drawn as one picture with fire, a wall of flame rises where you aim.
+  - m_Id: 9072726992650240
+    m_Localized: Mana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427456
+    m_Localized: Uses raw mana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427457
+    m_Localized: Earth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427458
+    m_Localized: Works with earth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427459
+    m_Localized: Works with water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427460
+    m_Localized: Air
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427461
+    m_Localized: Works with air
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427462
+    m_Localized: Light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427463
+    m_Localized: Works with light. Combines Fire and Electricity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427464
+    m_Localized: Darkness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427465
+    m_Localized: Works with darkness. Combines Mana and Annihilation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427466
+    m_Localized: Electricity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427467
+    m_Localized: Works with electricity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427468
+    m_Localized: Life
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427469
+    m_Localized: Works with life. Combines Water, Earth and Electricity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427470
+    m_Localized: Ether
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427471
+    m_Localized: Works with ether. Combines Light and Mana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427472
+    m_Localized: Velocity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427473
+    m_Localized: Sets how fast it moves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427474
+    m_Localized: Density
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427475
+    m_Localized: Sets how dense it is
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427476
+    m_Localized: Temperature
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427477
+    m_Localized: Sets how hot or cold it is
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427478
+    m_Localized: Elasticity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427479
+    m_Localized: Sets how much it bounces
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427480
+    m_Localized: Rotation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427481
+    m_Localized: Makes it spin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427482
+    m_Localized: Vibration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427483
+    m_Localized: Makes it vibrate. Combines Air and Elasticity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427484
+    m_Localized: Circle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427485
+    m_Localized: In the shape of a circle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427486
+    m_Localized: Square
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427487
+    m_Localized: In the shape of a square
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427488
+    m_Localized: Sphere
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427489
+    m_Localized: In the shape of a sphere. Combines Circle and Density
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427490
+    m_Localized: Field
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427491
+    m_Localized: As a wide field. Combines Coordinate and Spread
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427492
+    m_Localized: Coordinate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427493
+    m_Localized: Happens at a chosen spot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427494
+    m_Localized: Self
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727009427495
+    m_Localized: Happens to the caster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727013621760
+    m_Localized: Target
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727013621761
+    m_Localized: Happens to the object you aim at
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727013621762
+    m_Localized: Area
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727013621763
+    m_Localized: Happens to many around
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727013621764
+    m_Localized: Annihilation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727013621765
+    m_Localized: Removes it
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727013621766
+    m_Localized: Increase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727013621767
+    m_Localized: Increases it
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727013621768
+    m_Localized: Decrease
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727013621769
+    m_Localized: Decreases it
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727013621770
+    m_Localized: Transfer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727013621771
+    m_Localized: Moves it. Combines Area and Spread
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727013621772
+    m_Localized: Spreads it
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727013621773
+    m_Localized: Time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727013621774
+    m_Localized: Sets when
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727013621775
+    m_Localized: Delay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727013621776
+    m_Localized: Happens later. Combines Time and Decrease
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727013621777
+    m_Localized: Duration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727013621778
+    m_Localized: Lasts longer. Combines Time and Increase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727013621779
+    m_Localized: Cycle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9072727013621780
+    m_Localized: Repeats. Combines Time and Rotation
     m_Metadata:
       m_Items: []
   references:

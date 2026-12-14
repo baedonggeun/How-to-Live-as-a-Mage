@@ -15,76 +15,6 @@ MonoBehaviour:
   m_TableCollectionName: Cast
   m_TableCollectionNameGuidString: 60617f23d9fdae847a5ea391c210fb07
   m_Entries:
-  - m_Id: 56946753536
-    m_Key: cast.result.cast
-    m_Metadata:
-      m_Items:
-      - rid: 2778220093525459053
-  - m_Id: 56955142145
-    m_Key: cast.result.cancel
-    m_Metadata:
-      m_Items:
-      - rid: 2778220093525459055
-  - m_Id: 56955142146
-    m_Key: cast.why.empty
-    m_Metadata:
-      m_Items:
-      - rid: 2778220093525459056
-  - m_Id: 56955142147
-    m_Key: cast.why.small
-    m_Metadata:
-      m_Items:
-      - rid: 2778220093525459057
-  - m_Id: 56955142148
-    m_Key: cast.why.none
-    m_Metadata:
-      m_Items:
-      - rid: 2778220093525459058
-  - m_Id: 56963530752
-    m_Key: cast.why.nomatch
-    m_Metadata:
-      m_Items:
-      - rid: 2778220093525459059
-  - m_Id: 56963530753
-    m_Key: cast.why.parts
-    m_Metadata:
-      m_Items:
-      - rid: 2778220093525459060
-  - m_Id: 56963530754
-    m_Key: cast.why.unlearned
-    m_Metadata:
-      m_Items:
-      - rid: 2778220093525459061
-  - m_Id: 56963530755
-    m_Key: cast.why.ambiguous
-    m_Metadata:
-      m_Items:
-      - rid: 2778220093525459062
-  - m_Id: 56963530756
-    m_Key: cast.why.canceled
-    m_Metadata:
-      m_Items:
-      - rid: 2778220093525459063
-  - m_Id: 56963530757
-    m_Key: cast.part
-    m_Metadata:
-      m_Items:
-      - rid: 2778220093525459064
-  - m_Id: 56963530758
-    m_Key: cast.extra
-    m_Metadata:
-      m_Items:
-      - rid: 2778220093525459065
-  - m_Id: 56963530759
-    m_Key: cast.parts
-    m_Metadata:
-      m_Items:
-      - rid: 2778220093525459066
-  - m_Id: 56963530760
-    m_Key: cast.nearest
-    m_Metadata:
-      m_Items:
-      - rid: 2778220093525459067
   - m_Id: 56963530761
     m_Key: cast.hint
     m_Metadata:
@@ -95,16 +25,36 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2778220139109941333
-  - m_Id: 665802106372096
-    m_Key: cast.result.fail
+  - m_Id: 7873021377937408
+    m_Key: cast.select
     m_Metadata:
       m_Items:
-      - rid: 2778220139109941334
-  - m_Id: 4132811431378944
-    m_Key: cast.why.unstudied
+      - rid: 2247095321854738509
+  - m_Id: 7873021415686144
+    m_Key: cast.slot.lit
     m_Metadata:
       m_Items:
-      - rid: 2247095088193470541
+      - rid: 2247095321854738510
+  - m_Id: 7873021415686145
+    m_Key: cast.slot.cross
+    m_Metadata:
+      m_Items:
+      - rid: 2247095321854738511
+  - m_Id: 7873021415686146
+    m_Key: cast.slot.extra
+    m_Metadata:
+      m_Items:
+      - rid: 2247095321854738512
+  - m_Id: 7873021415686147
+    m_Key: cast.result.complete
+    m_Metadata:
+      m_Items:
+      - rid: 2247095321854738513
+  - m_Id: 7873021415686148
+    m_Key: cast.result.canceled
+    m_Metadata:
+      m_Items:
+      - rid: 2247095321854738514
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -112,91 +62,45 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 2247095088193470541
+    - rid: 2247095321854738509
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: "\uCDE8\uC18C \uC774\uC720: \uACF5\uBD80\uB85C \uBC30\uC6B0\uC9C0
-          \uC54A\uC740 \uB2E4\uC911 \uB8EC \uB9C8\uBC95. {0} \uB9C8\uBC95 \uC774\uB984"
+        m_CommentText: "\uADF8\uB9AC\uAE30 \uD328\uB4DC \uCC98\uC74C \uD654\uBA74
+          (\uC8FC\uBB38 \uC120\uD0DD \uC804)"
+    - rid: 2247095321854738510
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uCE78 \uCF1C\uC9D0. {0} \uB8EC \uC774\uB984, {1} \uCF1C\uC9C4
+          \uC218, {2} \uB8EC \uC218"
+    - rid: 2247095321854738511
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uCE78 \uC9C0\uC6C0: \uD2C0\uC744 \uB118\uC740 \uC120. {0}
+          \uB8EC \uC774\uB984"
+    - rid: 2247095321854738512
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uCE78 \uC9C0\uC6C0: \uB0A8\uB294 \uC120. {0} \uB8EC \uC774\uB984"
+    - rid: 2247095321854738513
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uB9C8\uBC95\uC9C4 \uC644\uC131. {0} \uC8FC\uBB38 \uC774\uB984"
+    - rid: 2247095321854738514
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uADF8\uB9AC\uAE30 \uCDE8\uC18C (\uC120\uC744 \uAE0B\uAE30
+          \uC804 \uC6B0\uD074\uB9AD\xB7Esc\xB7\uCC3D)"
     - rid: 2778220093525459026
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:
         m_CustomEpoch: 1795334867403
-    - rid: 2778220093525459053
-      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
-      data:
-        m_CommentText: "\uD310\uC815: \uC2DC\uC804. {0} \uC8FC\uBB38 \uC774\uB984,
-          {1} \uC77C\uCE58\uC728 %"
-    - rid: 2778220093525459055
-      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
-      data:
-        m_CommentText: "\uD310\uC815: \uCDE8\uC18C. {0} \uC774\uC720"
-    - rid: 2778220093525459056
-      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
-      data:
-        m_CommentText: "\uCDE8\uC18C \uC774\uC720"
-    - rid: 2778220093525459057
-      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
-      data:
-        m_CommentText: "\uCDE8\uC18C \uC774\uC720"
-    - rid: 2778220093525459058
-      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
-      data:
-        m_CommentText: "\uCDE8\uC18C \uC774\uC720"
-    - rid: 2778220093525459059
-      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
-      data:
-        m_CommentText: "\uCDE8\uC18C \uC774\uC720"
-    - rid: 2778220093525459060
-      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
-      data:
-        m_CommentText: "\uCDE8\uC18C \uC774\uC720. {0} \uC8FC\uBB38 \uC774\uB984,
-          {1} \uBAA8\uC790\uB780 \uBD80\uBD84 \uBAA9\uB85D, {2} \uBD80\uBD84 \uAE30\uC900
-          %"
-    - rid: 2778220093525459061
-      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
-      data:
-        m_CommentText: "\uCDE8\uC18C \uC774\uC720. {0} \uC8FC\uBB38 \uC774\uB984,
-          {1} \uB8EC \uBAA9\uB85D"
-    - rid: 2778220093525459062
-      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
-      data:
-        m_CommentText: "\uCDE8\uC18C \uC774\uC720. {0} \uC8FC\uBB38 \uC774\uB984
-          \uBAA9\uB85D"
-    - rid: 2778220093525459063
-      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
-      data:
-        m_CommentText: "\uCDE8\uC18C \uC774\uC720 (Esc\xB7\uC6B0\uD074\uB9AD)"
-    - rid: 2778220093525459064
-      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
-      data:
-        m_CommentText: "\uBD80\uBD84 \uD558\uB098. {0} \uB8EC \uC774\uB984, {1} \uC77C\uCE58\uC728
-          %"
-    - rid: 2778220093525459065
-      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
-      data:
-        m_CommentText: "\uB0A8\uB294 \uC120. {0} %"
-    - rid: 2778220093525459066
-      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
-      data:
-        m_CommentText: "\uD310\uC815 \uC790\uC138\uD788: \uBD80\uBD84 \uC77C\uCE58\uC728.
-          {0} \uBD80\uBD84 \uBAA9\uB85D"
-    - rid: 2778220093525459067
-      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
-      data:
-        m_CommentText: "\uD310\uC815 \uC790\uC138\uD788: \uB9DE\uB294 \uC8FC\uBB38\uC774
-          \uC5C6\uC744 \uB54C. {0} \uC8FC\uBB38 \uC774\uB984, {1} \uC77C\uCE58\uC728
-          %"
     - rid: 2778220093525459068
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: "\uADF8\uB9AC\uAE30 \uCE78 \uC548\uB0B4"
+        m_CommentText: "\uADF8\uB9AC\uAE30 \uD328\uB4DC \uC548\uB0B4 (\uC8FC\uBB38\uC744
+          \uBC1B\uC740 \uB4A4)"
     - rid: 2778220139109941333
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
         m_CommentText: "\uAC08\uBB34\uB9AC \uC911 (\uC6B0\uD074\uB9AD \uCDE8\uC18C
           \uB4A4). {0} \uB0A8\uC740 \uCD08"
-    - rid: 2778220139109941334
-      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
-      data:
-        m_CommentText: "\uD310\uC815: \uC2E4\uD328 (\uADF8\uB9BC\uC774 \uB9C8\uBC95\uC774
-          \uC544\uB2D8). {0} \uC774\uC720"

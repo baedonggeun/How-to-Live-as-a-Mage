@@ -263,11 +263,11 @@ namespace Mage
             _codex = new CodexService(run.Codex, DataManager.Instance.Spells, DataManager.Instance.Runes);
             _research = new ResearchService(run.Research, DataManager.Instance.Runes, DataManager.Instance.Spells, () => _clock.Day);
             _research.Learned += OnResearchLearned;
-            _view.Codex.PracticeJudged += OnPracticeJudged;
+            _view.Codex.PracticeCompleted += OnPracticeCompleted;
             _desk = new DeskService(_view.DeskSequence, _view.Codex, _view.Player.Head, _view.DeskSeat);
             _desk.Left += OnDeskLeft;
-            _view.Hands.Init(_codex, _research, run.PlayerName, DataManager.Instance.Runes);
-            _view.Hands.PracticeJudged += OnPracticeJudged;
+            _view.Hands.Init(_codex, _research, run.PlayerName, DataManager.Instance.Runes, false);
+            _view.Hands.PracticeCompleted += OnPracticeCompleted;
             _view.Hands.ReadingChanged += OnReadingChanged;
             _arriving = !run.HasArrived;
             _respawning = !_arriving && _arrival == HubArrival.FromDeath;
@@ -282,7 +282,7 @@ namespace Mage
             RefreshDate();
             _view.Codex.ShowCover(run.PlayerName, DataManager.Instance.Runes);
             UIManager.Instance.SetJournalSource(JournalNow);
-            UIManager.Instance.SetCodexSource(_codex, run.PlayerName);
+            UIManager.Instance.SetCodexSource(_codex, run.PlayerName, DataManager.Instance.Runes);
             _view.Stamina.Bind(_view.Player);
         }
         #endregion
@@ -381,14 +381,14 @@ namespace Mage
                 _view.Sleep.Stop();
                 _view.Detector.TargetChanged -= OnTargetChanged;
                 _view.Detector.Interacted -= OnInteracted;
-                _view.Codex.PracticeJudged -= OnPracticeJudged;
+                _view.Codex.PracticeCompleted -= OnPracticeCompleted;
                 if (_desk != null)
                 {
                     _desk.Left -= OnDeskLeft;
                     _desk.ForceStop();
                 }
                 SetControl(false);
-                _view.Hands.PracticeJudged -= OnPracticeJudged;
+                _view.Hands.PracticeCompleted -= OnPracticeCompleted;
                 _view.Hands.ReadingChanged -= OnReadingChanged;
             }
             if (_research != null) _research.Learned -= OnResearchLearned;
@@ -490,18 +490,15 @@ namespace Mage
         }
         #endregion
 
-        #region OnPracticeJudged - 책상·손에 든 코덱스의 연습·따라 그리기 판정 (코덱스 알림): 성공이면 그 주문의 성공 사운드, 실패면 실패 사운드 (실전과 같게. 소리를 안 넣었으면 조용히 넘어감), 직접 취소가 아니면 주문 그리기 배움
-        /// <param name="spec">판정 결과</param>
-        void OnPracticeJudged(SpellJudgeSpec spec)
+        #region OnPracticeCompleted - 책상·손에 든 코덱스의 연습·따라 그리기 마법진 완성 (코덱스 알림): 그 주문의 성공 사운드 (소리를 안 넣었으면 조용히 넘어감), 주문 그리기 배움
+        /// <param name="spell">완성한 다중 룬 마법 (룬 주문이면 null)</param>
+        /// <param name="rune">완성한 룬 주문의 룬 (다중 룬 마법이면 null)</param>
+        void OnPracticeCompleted(SpellSO spell, RuneSO rune)
         {
             // 소리를 낼 곳 (없으면 무음)
             AudioManager audio = AudioManager.Instance;
-            if (audio != null)
-            {
-                if (spec.IsFailure) audio.Play(DataManager.Instance.CastFailSound);
-                else if (spec.IsCast) audio.Play(_codex.SuccessSoundAt(spec.Candidate.ShapeIndex));
-            }
-            if (spec.Reason != SpellJudgeReason.Canceled) TutorialManager.Instance.MarkLearned(DrawTutorialId);
+            if (audio != null) audio.Play(spell != null ? spell.SuccessSound : rune != null ? rune.SuccessSound : null);
+            TutorialManager.Instance.MarkLearned(DrawTutorialId);
         }
         #endregion
 

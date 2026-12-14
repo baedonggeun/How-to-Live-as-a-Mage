@@ -48,7 +48,7 @@ namespace Mage
             if (IsActive) return;
             IsActive = true;
             Cursor.lockState = CursorLockMode.None;
-            _sequence.Enter(_head, _seat, () => _codex.Open(codex, research, TryLeave));
+            _sequence.Enter(_head, _seat, () => _codex.Open(codex, research, TryLeave, false));
         }
         #endregion
 

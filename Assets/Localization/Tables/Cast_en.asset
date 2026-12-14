@@ -18,78 +18,37 @@ MonoBehaviour:
   m_Metadata:
     m_Items: []
   m_TableData:
-  - m_Id: 56946753536
-    m_Localized: '{0} {1}%'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56955142145
-    m_Localized: 'Canceled: {0}'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56955142146
-    m_Localized: Nothing was drawn
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56955142147
-    m_Localized: The drawing is too small
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56955142148
-    m_Localized: No spell drawings to compare
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56963530752
-    m_Localized: No matching spell
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56963530753
-    m_Localized: 'Part match too low: {1} in {0} (part threshold {2}%)'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56963530754
-    m_Localized: 'Unlearned rune: {1} in {0}'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56963530755
-    m_Localized: Can't tell which spell ({0})
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56963530756
-    m_Localized: Canceled by you
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56963530757
-    m_Localized: '{0} {1}%'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56963530758
-    m_Localized: Stray lines {0}%
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56963530759
-    m_Localized: 'Part match: {0}'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56963530760
-    m_Localized: 'Closest spell: {0} {1}%'
-    m_Metadata:
-      m_Items: []
   - m_Id: 56963530761
-    m_Localized: Hold F to draw. While holding, left-click to draw lines; release
-      F to judge. Space judges now; right-click or Esc cancels (right-click costs
-      recovery time).
+    m_Localized: "Left-click inside the circle to start drawing \xB7 Right-click
+      to cancel"
     m_Metadata:
       m_Items: []
   - m_Id: 665802081206272
     m_Localized: "Recovering \xB7 {0}s"
     m_Metadata:
       m_Items: []
-  - m_Id: 665802106372096
-    m_Localized: 'Failed: {0}'
+  - m_Id: 7873021377937408
+    m_Localized: Choose a spell
     m_Metadata:
       m_Items: []
-  - m_Id: 4132811431378944
-    m_Localized: 'You haven''t learned this magic by studying yet: {0}'
+  - m_Id: 7873021415686144
+    m_Localized: '{0} rune ({1}/{2})'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7873021415686145
+    m_Localized: '{0} rune: crossed the frame, erased'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7873021415686146
+    m_Localized: '{0} rune: stray lines, erased'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7873021415686147
+    m_Localized: '{0} complete'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7873021415686148
+    m_Localized: Canceled
     m_Metadata:
       m_Items: []
   references:

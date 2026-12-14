@@ -75,7 +75,7 @@ namespace Mage
         }
         #endregion
 
-        #region MissingRunes - 배우는 데 모자란 룬 (다중 룬 마법 연구에서 안 익힌 룬, 그림 부분 순서·겹침 없이. 룬 주문 연구는 늘 빔)
+        #region MissingRunes - 배우는 데 모자란 룬 (다중 룬 마법 연구에서 안 익힌 룬, 주문 룬 순서·겹침 없이. 룬 주문 연구는 늘 빔)
         /// <param name="item">연구</param>
         /// <param name="learned">익힌 룬 (코덱스 캡슐)</param>
         public static List<RuneSO> MissingRunes(ResearchItemEntry item, ICollection<RuneSO> learned)
@@ -83,8 +83,8 @@ namespace Mage
             // 모자란 룬
             var missing = new List<RuneSO>();
             if (item.Spell == null) return missing;
-            foreach (SpellPartEntry part in item.Spell.Parts)
-                if (part.Rune != null && !learned.Contains(part.Rune) && !missing.Contains(part.Rune)) missing.Add(part.Rune);
+            foreach (RuneSO rune in item.Spell.Runes)
+                if (rune != null && !learned.Contains(rune) && !missing.Contains(rune)) missing.Add(rune);
             return missing;
         }
         #endregion

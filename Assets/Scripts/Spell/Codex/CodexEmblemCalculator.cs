@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>코덱스 표지 마법진 그림 (static pure function): 원 셋(바깥·안쪽·가운데), 안쪽 원에 닿는 육망성(세모 둘), 둘레에 룬 그림 (룬 순서로 위에서 시계 방향). 바깥 원 반지름 1 기준 좌표</summary>
+    /// <summary>코덱스 표지 마법진 그림 (static pure function): 원 셋(바깥·안쪽·가운데), 안쪽 원에 닿는 육망성(세모 둘), 둘레에 그림 있는 룬 (마법진 장식 띠 차례로 위에서 시계 방향). 바깥 원 반지름 1 기준 좌표</summary>
     public static class CodexEmblemCalculator
     {
         /// <summary>마법진 원 점 수</summary>
@@ -23,7 +23,7 @@ namespace Mage
         const float GlyphScale = 0.07f;
 
         #region Build - 마법진 획: 원 셋, 육망성, 둘레 룬 그림
-        /// <param name="runes">둘레에 그릴 룬 (빈 칸은 건너뜀, null이면 룬 없이)</param>
+        /// <param name="runes">룬 전부 (띠 자리가 있는 그림 룬만 띠 차례로, null이면 룬 없이)</param>
         public static List<Vector2[]> Build(IReadOnlyList<RuneSO> runes)
         {
             // 마법진 획
@@ -42,14 +42,14 @@ namespace Mage
             }
             if (runes == null) return strokes;
             // 그릴 룬
-            List<RuneSO> drawn = runes.Where(rune => rune != null).ToList();
+            List<RuneSO> drawn = runes.Where(rune => rune != null && rune.Band >= 0 && rune.Strokes.Count > 0).OrderBy(rune => rune.Band).ToList();
             for (int i = 0; i < drawn.Count; i++)
             {
                 // 이 룬 그림 자리
                 float a = i * 2f * Mathf.PI / drawn.Count;
                 Vector2 center = new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * GlyphRadius;
-                foreach (StrokeEntry stroke in drawn[i].Strokes)
-                    strokes.Add(stroke.Points.Select(p => center + p * GlyphScale).ToArray());
+                foreach (Vector2[] stroke in drawn[i].Strokes)
+                    strokes.Add(stroke.Select(p => center + p * GlyphScale).ToArray());
             }
             return strokes;
         }

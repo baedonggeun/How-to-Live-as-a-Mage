@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9600011f39e68654b92c849d14be9ee8, type: 3}
+  m_Name: Earth
+  m_EditorClassIdentifier: Mage::Mage.RuneSO
+  _id: earth
+  _name:
+    m_TableReference:
+      m_TableCollectionName: GUID:8d387949a71ddbe4ca8bdd459a39843d
+    m_TableEntryReference:
+      m_KeyId: 9072727009427457
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  _description:
+    m_TableReference:
+      m_TableCollectionName: GUID:8d387949a71ddbe4ca8bdd459a39843d
+    m_TableEntryReference:
+      m_KeyId: 9072727009427458
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  _research:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  _icon: {fileID: 0}
+  _category: 0
+  _tier: 2
+  _order: 1
+  _band: 3
+  _glyph: M0,.8L.85,-.65L-.85,-.65ZM-.9,.05L.9,.05
+  _materials: []
+  _soloEffect: 0
+  _soloManaCost: 0
+  _soloPower: 0
+  _soloArea: 0
+  _successSound: {fileID: 0}
+  _effectPrefab: {fileID: 0}
+  references:
+    version: 2
+    RefIds: []

@@ -8,7 +8,7 @@ namespace Mage
     /// <summary>정적 데이터 목록 담당 (룬·주문·몬스터·의뢰 SO). 지금은 룬만</summary>
     public sealed class DataManager : MonoSingleton<DataManager>
     {
-        /// <summary>모든 룬 (Boot에서 연결. 이 순서대로 생성 화면 카드·코덱스 룬 주문 장이 나옴)</summary>
+        /// <summary>모든 룬 (Boot에서 연결. 이 순서대로 생성 화면 카드(2단계)·코덱스 룬 주문 장이 나옴)</summary>
         [SerializeField, FormerlySerializedAs("_elements")] RuneSO[] _runes;
 
         /// <summary>모든 룬 (연결 순서, 읽기 전용)</summary>
@@ -38,19 +38,19 @@ namespace Mage
         /// <summary>의뢰 전부 (연결 순서, 읽기 전용)</summary>
         public IReadOnlyList<QuestSO> Quests => _quests;
 
-        /// <summary>도감 주문 전부 (Boot에서 연결. 이 순서가 인식기 비교 순서)</summary>
+        /// <summary>도감 주문 전부 (Boot에서 연결. 이 순서대로 코덱스 다중 룬 마법 장이 나옴)</summary>
         [SerializeField] SpellSO[] _spells;
 
         /// <summary>도감 주문 전부 (연결 순서, 읽기 전용)</summary>
         public IReadOnlyList<SpellSO> Spells => _spells;
 
-        /// <summary>시전 실패 사운드 (숲·책상 연습 공용. Boot에서 연결. 비면 무음)</summary>
+        /// <summary>시전 실패 사운드 (Boot에서 연결. 비면 무음. 지금은 쓰는 곳 없음: 마법진 칸 판정엔 실패가 없음)</summary>
         [SerializeField] SoundDataSO _castFailSound;
 
         /// <summary>시전 실패 사운드 (없으면 null)</summary>
         public SoundDataSO CastFailSound => _castFailSound;
 
-        #region InitSingleton - 팁·튜토리얼·직업·의뢰·주문 목록 검사, 룬 목록 검사: 비었는지, 빈 칸, 빈 id, id 겹침, 그림 획 없음·점 2개 미만 획
+        #region InitSingleton - 팁·튜토리얼·직업·의뢰·주문 목록 검사, 룬 목록 검사: 비었는지, 빈 칸, 빈 id, id 겹침, 룬 그림·결합 재료·띠 자리
         protected override void InitSingleton()
         {
             ValidateTips();
@@ -67,6 +67,9 @@ namespace Mage
 
             // 지금까지 본 id (대소문자 구분)
             var ids = new HashSet<string>(StringComparer.Ordinal);
+            // 지금까지 본 띠 자리의 룬 (빈 자리는 null)
+            var bands = new RuneSO[MagicCircleLayoutCalculator.BandCount];
+
             for (int i = 0; i < _runes.Length; i++)
             {
                 // 검사할 룬
@@ -77,16 +80,36 @@ namespace Mage
                     Debug.LogError($"[Data] {rune.name}의 id 비어 있음");
                 else if (!ids.Add(rune.Id))
                     Debug.LogError($"[Data] 룬 id 겹침: {rune.Id} ({rune.name})");
-                else if (rune.Strokes.Count == 0)
-                    Debug.LogError($"[Data] {rune.name}의 그림 획 없음");
                 else
-                    foreach (StrokeEntry stroke in rune.Strokes)
-                        if (stroke.Points.Count < 2)
-                        {
-                            Debug.LogError($"[Data] {rune.name}에 점 2개 미만 획");
-                            break;
-                        }
+                    ValidateRuneShape(rune, bands);
             }
+        }
+        #endregion
+
+        #region ValidateRuneShape - 룬 모양 검사: 그림 룬은 그림 획·띠 자리(0~22, 겹침 없음), 결합 룬은 재료(빈 칸·룬 목록에 없음)와 그림 없음
+        /// <param name="rune">검사할 룬</param>
+        /// <param name="bands">지금까지 본 띠 자리의 룬 (이 룬 자리를 채움)</param>
+        void ValidateRuneShape(RuneSO rune, RuneSO[] bands)
+        {
+            if (rune.Materials.Count > 0)
+            {
+                if (rune.Strokes.Count > 0) Debug.LogError($"[Data] {rune.name}는 결합 룬인데 룬 그림도 있음");
+                foreach (RuneSO material in rune.Materials)
+                    if (material == null) Debug.LogError($"[Data] {rune.name}의 결합 재료 칸 비어 있음");
+                    else if (Array.IndexOf(_runes, material) < 0) Debug.LogError($"[Data] {rune.name}의 결합 재료 {material.name}가 룬 목록에 없음");
+                return;
+            }
+            if (rune.Strokes.Count == 0)
+            {
+                Debug.LogError($"[Data] {rune.name}의 룬 그림·결합 재료 둘 다 없음");
+                return;
+            }
+            if (rune.Band < 0 || rune.Band >= bands.Length)
+                Debug.LogError($"[Data] {rune.name}의 띠 자리 없음 ({rune.Band})");
+            else if (bands[rune.Band] != null)
+                Debug.LogError($"[Data] 띠 자리 겹침: {rune.Band} ({bands[rune.Band].name}, {rune.name})");
+            else
+                bands[rune.Band] = rune;
         }
         #endregion
 
@@ -192,12 +215,12 @@ namespace Mage
         }
         #endregion
 
-        #region ValidateSpells - 주문 목록 검사: 비었으면 경고(책상 연습에 비교할 그림이 없음), 빈 칸, 빈 id, id 겹침, 이름·설명 키 빔, 그림 부분 없음, 부분 검사
+        #region ValidateSpells - 주문 목록 검사: 비었으면 경고(코덱스에 다중 룬 마법이 없음), 빈 칸, 빈 id, id 겹침, 이름·설명 키 빔, 룬 없음, 룬 검사
         void ValidateSpells()
         {
             if (_spells == null || _spells.Length == 0)
             {
-                Debug.LogWarning("[Data] 주문 목록 비어 있음. 책상 연습에 비교할 그림이 없음");
+                Debug.LogWarning("[Data] 주문 목록 비어 있음. 코덱스에 다중 룬 마법이 없음");
                 _spells = Array.Empty<SpellSO>();
                 return;
             }
@@ -216,39 +239,31 @@ namespace Mage
                     Debug.LogError($"[Data] 주문 id 겹침: {spell.Id} ({spell.name})");
                 else if (spell.Name.IsEmpty || spell.Description.IsEmpty)
                     Debug.LogError($"[Data] {spell.name}의 이름·설명 키 비어 있음");
-                else if (spell.Parts.Count == 0)
-                    Debug.LogError($"[Data] {spell.name}의 그림 부분 없음");
+                else if (spell.Runes.Count == 0)
+                    Debug.LogError($"[Data] {spell.name}의 룬 없음");
                 else
-                    ValidateParts(spell);
+                    ValidateSpellRunes(spell);
             }
         }
         #endregion
 
-        #region ValidateParts - 주문 그림 부분 검사: 룬 빔·룬 목록에 없음·같은 룬 두 번, 획 없음·점 2개 미만 획
+        #region ValidateSpellRunes - 주문 룬 검사: 룬 빔·룬 목록에 없음·같은 룬 두 번
         /// <param name="spell">검사할 주문</param>
-        void ValidateParts(SpellSO spell)
+        void ValidateSpellRunes(SpellSO spell)
         {
             // 이 주문에서 이미 본 룬
             var seen = new HashSet<RuneSO>();
-            foreach (SpellPartEntry part in spell.Parts)
+            foreach (RuneSO rune in spell.Runes)
             {
-                if (part.Rune == null)
+                if (rune == null)
                 {
-                    Debug.LogError($"[Data] {spell.name}의 그림 부분 룬 비어 있음");
+                    Debug.LogError($"[Data] {spell.name}의 룬 칸 비어 있음");
                     continue;
                 }
-                if (_runes == null || Array.IndexOf(_runes, part.Rune) < 0)
-                    Debug.LogError($"[Data] {spell.name}의 {part.Rune.name}가 룬 목록에 없음");
-                if (!seen.Add(part.Rune))
-                    Debug.LogError($"[Data] {spell.name}에 {part.Rune.name} 부분이 둘 이상");
-                if (part.Strokes.Count == 0)
-                    Debug.LogError($"[Data] {spell.name}의 {part.Rune.name} 부분에 획 없음");
-                foreach (StrokeEntry stroke in part.Strokes)
-                    if (stroke.Points.Count < 2)
-                    {
-                        Debug.LogError($"[Data] {spell.name}의 {part.Rune.name} 부분에 점 2개 미만 획");
-                        break;
-                    }
+                if (_runes == null || Array.IndexOf(_runes, rune) < 0)
+                    Debug.LogError($"[Data] {spell.name}의 {rune.name}가 룬 목록에 없음");
+                if (!seen.Add(rune))
+                    Debug.LogError($"[Data] {spell.name}에 {rune.name}가 둘 이상");
             }
         }
         #endregion

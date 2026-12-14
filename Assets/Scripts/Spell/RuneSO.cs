@@ -6,11 +6,35 @@ using UnityEngine.Localization;
 
 namespace Mage
 {
-    /// <summary>룬 하나 (룬 주문. 다중 룬 마법의 재료). 캐릭터 생성에서 골라 익힘. 그림은 코덱스 룬 주문 장·연습 흐린 그림·판정 비교 그림에 씀</summary>
+    /// <summary>룬 카테고리. 마법진 핵심·확장 띠 차례도 이 순서 (원소 → 대상 → 형태 → 물리 → 연산 → 시간)</summary>
+    public enum RuneCategory
+    {
+        /// <summary>원소: 무엇을 (주어)</summary>
+        Element,
+
+        /// <summary>대상: 어디서 일어나나</summary>
+        Target,
+
+        /// <summary>형태: 어떤 모양으로</summary>
+        Shape,
+
+        /// <summary>물리: 어떤 성질을</summary>
+        Physics,
+
+        /// <summary>연산: 어떻게 바꾸나 (동사)</summary>
+        Operation,
+
+        /// <summary>시간: 언제</summary>
+        Time,
+    }
+
+    /// <summary>룬 하나 (룬 주문. 다중 룬 마법의 재료). 캐릭터 생성에서 1단계 룬은 다 익히고 2단계 룬은 골라 익힘. 
+    /// 그림은 룬 그림 경로 글자(그림 있는 룬) 또는 룬 결합 재료(결합 룬은 자기 그림 없이 재료를 그림). 
+    /// 마법진 자리는 MagicCircleLayoutCalculator</summary>
     [CreateAssetMenu(fileName = "Rune", menuName = "Mage/Rune")]
     public sealed class RuneSO : ScriptableObject
     {
-        /// <summary>바뀌지 않는 id (프로토타입 spell-core.js와 같음: fire, condense, line, block, water, spread, wall)</summary>
+        /// <summary>바뀌지 않는 id (mana, fire, velocity …)</summary>
         [SerializeField] string _id;
 
         /// <summary>룬 이름 (Rune 테이블 rune.{id}.name)</summary>
@@ -25,8 +49,23 @@ namespace Mage
         /// <summary>카드에 보일 그림 (룬 그림 모양). 비면 안 보임</summary>
         [SerializeField] Sprite _icon;
 
-        /// <summary>룬 그림 획 (y 위가 +, 대략 -1~1. 프로토타입 spell-core.js 룬 그림의 y를 뒤집음)</summary>
-        [SerializeField] List<StrokeEntry> _strokes = new();
+        /// <summary>카테고리</summary>
+        [SerializeField] RuneCategory _category;
+
+        /// <summary>단계 (1~4. 배우는 차례가 아님. 마법진에서 같은 카테고리 안 차례)</summary>
+        [SerializeField, Range(1, 4)] int _tier = 1;
+
+        /// <summary>룬 그림 차례 (룬 표 차례, 0부터. 마법진에서 같은 카테고리·단계 안 차례)</summary>
+        [SerializeField, Min(0)] int _order;
+
+        /// <summary>장식 띠 자리 (맨 위에서 시계 방향, 0~22. 띠에 없는 결합 룬은 -1)</summary>
+        [SerializeField, Range(-1, MagicCircleLayoutCalculator.BandCount - 1)] int _band = -1;
+
+        /// <summary>룬 그림 경로 (SVG path 글자 M·L·Z, 절대 좌표, y 아래가 +, 대략 -1~1). 결합 룬은 비움</summary>
+        [SerializeField] string _glyph;
+
+        /// <summary>룬 결합 재료 (결합 룬만. 마법진에 재료 차례대로 그림). 그림 있는 룬은 비움</summary>
+        [SerializeField] List<RuneSO> _materials = new();
 
         /// <summary>이 룬 하나만 그렸을 때 현장 효과. 불·물처럼 만드는 룬만 정하고, 나머지는 None (혼자서는 효과 없음)</summary>
         [SerializeField] SpellFieldEffect _soloEffect;
@@ -46,8 +85,8 @@ namespace Mage
         /// <summary>룬 주문 효과 프리팹 (투사체에 입힘. 비면 임시 도형)</summary>
         [SerializeField] GameObject _effectPrefab;
 
-        /// <summary>인식기에 넘길 그림 (처음 쓸 때 만듦. 인스펙터에서 고치면 비움)</summary>
-        [NonSerialized] SpellShapeEntry _shape;
+        /// <summary>룬 그림 획 (y 위가 +. 처음 쓸 때 경로 글자에서 만듦, 인스펙터에서 고치면 비움)</summary>
+        [NonSerialized] Vector2[][] _strokes;
 
         /// <summary>바뀌지 않는 id</summary>
         public string Id => _id;
@@ -64,8 +103,23 @@ namespace Mage
         /// <summary>카드에 보일 그림. 비면 null</summary>
         public Sprite Icon => _icon;
 
-        /// <summary>룬 그림 획</summary>
-        public IReadOnlyList<StrokeEntry> Strokes => _strokes;
+        /// <summary>카테고리</summary>
+        public RuneCategory Category => _category;
+
+        /// <summary>단계 (1~4)</summary>
+        public int Tier => _tier;
+
+        /// <summary>룬 그림 차례</summary>
+        public int Order => _order;
+
+        /// <summary>장식 띠 자리 (없으면 -1)</summary>
+        public int Band => _band;
+
+        /// <summary>룬 결합 재료 (그림 있는 룬은 빔)</summary>
+        public IReadOnlyList<RuneSO> Materials => _materials;
+
+        /// <summary>룬 그림 획 (y 위가 +, 대략 -1~1. 결합 룬은 빔)</summary>
+        public IReadOnlyList<Vector2[]> Strokes => _strokes ??= MagicCircleLayoutCalculator.ParseGlyph(_glyph);
 
         /// <summary>이 룬 하나만 그렸을 때 현장 효과 (None = 혼자서는 효과 없음)</summary>
         public SpellFieldEffect SoloEffect => _soloEffect;
@@ -85,16 +139,9 @@ namespace Mage
         /// <summary>룬 주문 효과 프리팹 (없으면 null)</summary>
         public GameObject EffectPrefab => _effectPrefab;
 
-        /// <summary>인식기에 넘길 그림 (부분 하나 = 이 룬)</summary>
-        public SpellShapeEntry Shape => _shape ??= BuildShape();
-
-        #region OnValidate - 인스펙터에서 고치면 만들어 둔 그림을 비움
-        void OnValidate() => _shape = null;
-        #endregion
-
-        #region BuildShape - 이 룬 하나로 된 인식기용 그림 (id = 룬 id, 부분 하나)
-        SpellShapeEntry BuildShape() =>
-            new(_id, new[] { _id ?? string.Empty }, new[] { _strokes.Select(stroke => stroke.Points.ToArray()).ToArray() });
+        #region OnValidate - 인스펙터에서 고치면 만들어 둔 획을 비움
+        void OnValidate() => _strokes = null;
         #endregion
     }
+
 }

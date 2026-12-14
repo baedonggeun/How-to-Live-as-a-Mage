@@ -41,54 +41,16 @@ MonoBehaviour:
     m_WaitForCompletion: 0
     m_LocalVariables: []
   _kind: 0
-  _parts:
-  - _rune: {fileID: 11400000, guid: d75ccf79217fec144a433b5156c5af2b, type: 2}
-    _strokes:
-    - _points:
-      - {x: 0, y: 0.85}
-      - {x: 0.166, y: 0.834}
-      - {x: 0.325, y: 0.785}
-      - {x: 0.472, y: 0.707}
-      - {x: 0.601, y: 0.601}
-      - {x: 0.707, y: 0.472}
-      - {x: 0.785, y: 0.325}
-      - {x: 0.834, y: 0.166}
-      - {x: 0.85, y: 0}
-      - {x: 0.834, y: -0.166}
-      - {x: 0.785, y: -0.325}
-      - {x: 0.707, y: -0.472}
-      - {x: 0.601, y: -0.601}
-      - {x: 0.472, y: -0.707}
-      - {x: 0.325, y: -0.785}
-      - {x: 0.166, y: -0.834}
-      - {x: 0, y: -0.85}
-      - {x: -0.166, y: -0.834}
-      - {x: -0.325, y: -0.785}
-      - {x: -0.472, y: -0.707}
-      - {x: -0.601, y: -0.601}
-      - {x: -0.707, y: -0.472}
-      - {x: -0.785, y: -0.325}
-      - {x: -0.834, y: -0.166}
-      - {x: -0.85, y: -0}
-      - {x: -0.834, y: 0.166}
-      - {x: -0.785, y: 0.325}
-      - {x: -0.707, y: 0.472}
-      - {x: -0.601, y: 0.601}
-      - {x: -0.472, y: 0.707}
-      - {x: -0.325, y: 0.785}
-      - {x: -0.166, y: 0.834}
-      - {x: -0, y: 0.85}
-  - _rune: {fileID: 11400000, guid: 86b0959e7c9b2ea49ab21291650a3a9d, type: 2}
-    _strokes:
-    - _points:
-      - {x: -1.1, y: 0}
-      - {x: 1.1, y: 0}
+  _runes:
+  - {fileID: 11400000, guid: 044a3f67bcbf7d848a155282a54f4453, type: 2}
+  - {fileID: 11400000, guid: bbaf74fb954f89c4cabeb281b048f9fa, type: 2}
+  - {fileID: 11400000, guid: 04238f2f124552b45a14fbce82b42ca5, type: 2}
+  - {fileID: 11400000, guid: 55777a88295bda14fa7370bc5eb764b1, type: 2}
   _fieldEffect: 6
   _manaCost: 30
   _power: 0.4
   _area: 0
   _duration: 4
-  _cooldown: 9
   _successSound: {fileID: 0}
   _effectPrefab: {fileID: 0}
   references:

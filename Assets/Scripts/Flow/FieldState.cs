@@ -202,16 +202,16 @@ namespace Mage
             _dungeon.Spawn();
             _loot.Spawn();
             _codex = new CodexService(run.Codex, DataManager.Instance.Spells, DataManager.Instance.Runes);
-            _view.Cast.Init(_codex, _service, _view.PlayerUnit);
+            _view.Cast.Init(_service, _view.PlayerUnit);
             _view.Cast.CastAccepted += OnCastAccepted;
-            _view.Cast.CastFailed += OnCastFailed;
             _view.Cast.ControlLockChanged += OnCastControlLock;
             _view.Cast.InteractLockChanged += OnCastInteractLock;
             _view.Cast.ShieldChanged += OnCastShieldChanged;
             _research = new ResearchService(run.Research, DataManager.Instance.Runes, DataManager.Instance.Spells, () => _view.Clock.Day);
             _research.Learned += OnResearchLearned;
-            _view.Hands.Init(_codex, _research, run.PlayerName, DataManager.Instance.Runes);
-            _view.Hands.PracticeJudged += OnPracticeJudged;
+            _view.Hands.Init(_codex, _research, run.PlayerName, DataManager.Instance.Runes, true);
+            _view.Hands.PracticeCompleted += OnPracticeCompleted;
+            _view.Hands.MagicCast += OnMagicCast;
             _view.Hands.ReadingChanged += OnReadingChanged;
             _view.FogReveal.Init(_fog);
             _view.Clock.Init(run.Clock);
@@ -219,7 +219,7 @@ namespace Mage
             _view.Hud.Minimap.Bind(_fog, _view.Player.transform, ObjectivePosition, _view.Entry.position, _portals.CopyFound);
             UIManager.Instance.SetMapSource(_fog, _view.Player.transform, ObjectivePosition, _view.Entry.position, _portals.CopyFound);
             UIManager.Instance.SetJournalSource(JournalNow);
-            UIManager.Instance.SetCodexSource(_codex, run.PlayerName);
+            UIManager.Instance.SetCodexSource(_codex, run.PlayerName, DataManager.Instance.Runes);
             _view.Hud.InteractPrompt.gameObject.SetActive(false);
             if (!_reset.IsResetting) _quest.SettleIfEmpty();
             _objectiveChanged = UpdateObjective(false);
@@ -323,11 +323,11 @@ namespace Mage
             if (_view != null)
             {
                 _view.Cast.CastAccepted -= OnCastAccepted;
-                _view.Cast.CastFailed -= OnCastFailed;
                 _view.Cast.ControlLockChanged -= OnCastControlLock;
                 _view.Cast.InteractLockChanged -= OnCastInteractLock;
                 _view.Cast.ShieldChanged -= OnCastShieldChanged;
-                _view.Hands.PracticeJudged -= OnPracticeJudged;
+                _view.Hands.PracticeCompleted -= OnPracticeCompleted;
+                _view.Hands.MagicCast -= OnMagicCast;
                 _view.Hands.ReadingChanged -= OnReadingChanged;
             }
             if (_research != null) _research.Learned -= OnResearchLearned;
@@ -581,38 +581,22 @@ namespace Mage
         }
         #endregion
 
-        #region OnCastFailed - 시전 실패 (현장 시전 알림): 실패 사운드, 스태미나·체력 벌칙 (체력이 깎이면 피격 붉은 번쩍이 저절로 뜨고 0이 되면 죽음. 씬이 내려갔으면 소리만)
-        /// <param name="hp">깎을 체력</param>
-        /// <param name="stamina">깎을 스태미나</param>
-        void OnCastFailed(float hp, float stamina)
-        {
-            // 소리를 낼 곳과 데이터 (둘 중 하나라도 없으면 무음)
-            AudioManager audio = AudioManager.Instance;
-            DataManager data = DataManager.Instance;
-            if (audio != null && data != null) audio.Play(data.CastFailSound);
-            if (_view == null) return;
-            _view.Player.DrainStamina(stamina);
-            _view.PlayerUnit.TakeDamage(hp, null);
-        }
-        #endregion
-
-        #region OnCastControlLock - 현장 시전이 조작 잠금을 바꿈 (그리기·갈무리·조준): 이동·시점 잠금을 플레이어에 넣음 (씬이 내려갔으면 무시)
+        #region OnCastControlLock - 현장 시전이 조작 잠금을 바꿈 (조준·갈무리): 손에 넣음 (손이 코덱스를 펼쳤는지에 맞춰 플레이어 이동·시점·커서를 맞춤. 씬이 내려갔으면 무시)
         /// <param name="move">이동 잠금</param>
         /// <param name="look">시점 잠금</param>
         void OnCastControlLock(bool move, bool look)
         {
             if (_view == null) return;
-            _view.Player.MoveLocked = move;
-            _view.Player.LookLocked = look;
+            _view.Hands.SetCastLock(move, look);
         }
         #endregion
 
-        #region OnCastInteractLock - 현장 시전 갈무리 동안 상호작용을 막음: 상호작용 감지기를 끄고 켬 (씬이 내려갔으면 무시)
+        #region OnCastInteractLock - 현장 시전 갈무리 동안 상호작용을 막음: 상호작용 감지기를 끄고 켬 (코덱스를 펼쳐 보는 중이면 꺼 둔 채. 씬이 내려갔으면 무시)
         /// <param name="locked">막을지</param>
         void OnCastInteractLock(bool locked)
         {
             if (_view == null) return;
-            _view.Detector.enabled = !locked;
+            _view.Detector.enabled = !locked && !_view.Hands.IsReading;
         }
         #endregion
 
@@ -625,29 +609,36 @@ namespace Mage
         }
         #endregion
 
-        #region OnReadingChanged - 손에 든 코덱스를 펼치거나 덮음 (손 알림): 펼친 동안 새 시전을 막고 조준점을 숨김, 펼치면 코덱스 튜토리얼 배움 (Play를 끌 때처럼 HUD가 먼저 지워졌으면 무시)
+        #region OnReadingChanged - 손에 든 코덱스를 펼치거나 덮음 (손 알림): 펼친 동안 조준점을 숨김, 펼치면 코덱스 튜토리얼 배움 (Play를 끌 때처럼 HUD가 먼저 지워졌으면 무시)
         /// <param name="reading">펼쳤는지</param>
         void OnReadingChanged(bool reading)
         {
             if (_view == null || _view.Hud == null) return;
-            _view.Cast.Blocked = reading;
-            _view.Hud.Crosshair.SetActive(!reading);
+            _view.Cast.SetReading(reading);
             if (reading) TutorialManager.Instance.MarkLearned(CodexTutorialId);
         }
         #endregion
 
-        #region OnPracticeJudged - 손에 든 코덱스의 연습·따라 그리기 판정 (코덱스 알림): 성공이면 그 주문의 성공 사운드, 실패면 실패 사운드 (책상과 같게, 벌칙 없음), 직접 취소가 아니면 주문 그리기 배움
-        /// <param name="spec">판정 결과</param>
-        void OnPracticeJudged(SpellJudgeSpec spec)
+        #region OnPracticeCompleted - 손에 든 코덱스의 연습·따라 그리기 마법진 완성 (코덱스 알림): 그 주문의 성공 사운드 (책상과 같게. 소리를 안 넣었으면 조용히 넘어감), 주문 그리기 배움
+        /// <param name="spell">완성한 다중 룬 마법 (룬 주문이면 null)</param>
+        /// <param name="rune">완성한 룬 주문의 룬 (다중 룬 마법이면 null)</param>
+        void OnPracticeCompleted(SpellSO spell, RuneSO rune)
         {
             // 소리를 낼 곳 (없으면 무음)
             AudioManager audio = AudioManager.Instance;
-            if (audio != null)
-            {
-                if (spec.IsFailure) audio.Play(DataManager.Instance.CastFailSound);
-                else if (spec.IsCast) audio.Play(_codex.SuccessSoundAt(spec.Candidate.ShapeIndex));
-            }
-            if (spec.Reason != SpellJudgeReason.Canceled) TutorialManager.Instance.MarkLearned(DrawTutorialId);
+            if (audio != null) audio.Play(spell != null ? spell.SuccessSound : rune != null ? rune.SuccessSound : null);
+            TutorialManager.Instance.MarkLearned(DrawTutorialId);
+        }
+        #endregion
+
+        #region OnMagicCast - 손에 든 코덱스의 '마법 발동' 마법진 완성 (코덱스 알림): 현장 시전에 넘김 (소리는 받아들일 때), 주문 그리기 배움 (씬이 내려갔으면 무시)
+        /// <param name="spell">완성한 다중 룬 마법 (룬 주문이면 null)</param>
+        /// <param name="rune">완성한 룬 주문의 룬 (다중 룬 마법이면 null)</param>
+        void OnMagicCast(SpellSO spell, RuneSO rune)
+        {
+            if (_view == null) return;
+            _view.Cast.Accept(spell, rune);
+            TutorialManager.Instance.MarkLearned(DrawTutorialId);
         }
         #endregion
 

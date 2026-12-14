@@ -17,7 +17,6 @@
 "codex.dropdown","묶음 드롭다운 표시 (묶음 제목 옆). 번역 안 함: 모든 언어 칸에 같은 값","▼","▼","▼","▼","▼","▼","▼","▼","▼","▼","▼","▼","▼"
 "codex.empty.runes","룬 주문 탭에 장이 없을 때","아직 익힌 룬 주문이 없어","You don't know any rune spells yet","","","","","","","","","","",""
 "codex.empty.magic","다중 룬 마법 탭에 장이 없을 때","아직 등록한 다중 룬 마법이 없어","No multi-rune magic registered yet","","","","","","","","","","",""
-"codex.practice.free","주문 연습: 따라 그릴 그림 없이 (처음 화면)","자유 그리기","Free drawing","","","","","","","","","","",""
 "codex.toast.registered","토스트: 다중 룬 마법 등록. {0} 마법 이름","주문 도감 갱신: {0}","Spell codex updated: {0}","","","","","","","","","","",""
 "codex.tab.research","코덱스 탭 (툴팁 제목도)","연구","Research","","","","","","","","","","",""
 "codex.tab.research.tip","코덱스 탭 툴팁","가진 연구를 읽고 공부한다. 하루에 한 부분을 따라 그려 익힐 수 있다.","Read and study the research you have. You can trace and learn one part a day.","","","","","","","","","","",""
@@ -33,3 +32,5 @@
 "codex.research.trace_title","따라 그리기 칸 제목. {0} 연구 이름","{0} · 따라 그리기","{0} · Tracing","","","","","","","","","","",""
 "codex.research.empty","연구 탭에 가진 연구가 없을 때","가진 연구가 없다. 의뢰를 끝내고 길드 접수원에게 보고하면 받는다","You have no research. Finish a quest and report to the guild clerk to get some.","","","","","","","","","","",""
 "codex.toast.learned","토스트: 연구를 다 배움. {0} 연구 이름","연구를 다 배웠다: {0}. 코덱스에 들어갔다","Research complete: {0}. Added to your codex.","","","","","","","","","","",""
+"codex.practice.mode.practice","주문 연습 모드 토글: 연습","연습","Practice","","","","","","","","","","",""
+"codex.practice.mode.cast","주문 연습 모드 토글: 마법 발동 (숲에서만)","마법 발동","Cast Magic","","","","","","","","","","",""

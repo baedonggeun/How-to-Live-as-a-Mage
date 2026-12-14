@@ -23,7 +23,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56921587712
-    m_Localized: Launches fire in a straight line. One fire bolt.
+    m_Localized: Launches fire at speed. One fire bolt.
     m_Metadata:
       m_Items: []
   - m_Id: 56921587713
@@ -31,31 +31,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56921587714
-    m_Localized: Creates fire, condenses it and launches it straight. Bursts on impact.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56921587715
-    m_Localized: Water Shot
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56921587716
-    m_Localized: (Test) Launches water straight, pushing the target back.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56921587717
-    m_Localized: Flame Fan
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56921587718
-    m_Localized: (Test) Spreads fire into a fan of three bolts.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56921587719
-    m_Localized: Flame Wall
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56921587720
-    m_Localized: (Test) Raises a long wall of fire where you aim.
+    m_Localized: Packs fire into a dense sphere and hurls it at your target. Bursts
+      on impact.
     m_Metadata:
       m_Items: []
   - m_Id: 56921587721
@@ -63,31 +40,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56921587722
-    m_Localized: (Test) Condensed mana forms a barrier that reduces damage taken.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56921587723
-    m_Localized: Fireball Scroll
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56921587724
-    m_Localized: A fireball drawn on a scroll, its mana held back until use.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56921587725
-    m_Localized: Flame Shot Scroll
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56929976320
-    m_Localized: (Test) A flame shot held on a scroll.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56929976321
-    m_Localized: Shield Scroll
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56929976322
-    m_Localized: (Test) A shield held on a scroll.
+    m_Localized: Spreads a field around you that slows what comes at you and reduces
+      damage taken.
     m_Metadata:
       m_Items: []
   - m_Id: 3899437680852992
@@ -107,20 +61,20 @@ MonoBehaviour:
       it lands. The blast burns the enemies around it too.
     m_Metadata:
       m_Items: []
-  - m_Id: 3899437697630209
-    m_Localized: (Test) Water Shot is made of two runes, water and line. The water
-      rune forms a mass of water and the line rune sends it forward. The two parts
-      must join into one drawing or the water scatters. Water is slower than fire
-      but heavier. Whatever it hits is pushed back. Use it to keep approaching enemies
-      away.
-    m_Metadata:
-      m_Items: []
   - m_Id: 3899437697630210
     m_Localized: (Test) Shield is made of two runes, condense and wall. Draw a bar
       across a circle. The condense rune presses mana together and the wall rune
       raises it in front of you. The circle and the bar must join into one drawing
       for the barrier to stand. While it stands, you take less damage. Once raised,
       it needs a moment before you can raise it again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7873055397937152
+    m_Localized: Mana Bolt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7873055406325760
+    m_Localized: Launches raw mana at speed. One mana bolt.
     m_Metadata:
       m_Items: []
   references:

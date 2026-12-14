@@ -6,7 +6,9 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>코덱스 연구 탭 (CodexController 나머지): 왼쪽 장에 가진 연구('이름 · 인정/횟수', 없으면 빈 글), 오른쪽 장에 고른 연구의 다음 부분 글(오늘 이미 공부했어도 읽힘)과 상태 줄·따라 그리기 버튼(오늘 아직 공부 안 했고 룬이 다 있을 때). 따라 그리기는 주문 연습 칸에 그 그림을 흐리게 깔고(코덱스 캡슐이 그 그림의 룬을 익힌 것으로 침) 생략 없이 그 그림으로 판정되면 연구 캡슐이 그 부분을 인정 (다 배우면 상태가 코덱스에 넣음)</summary>
+    /// <summary>코덱스 연구 탭 (CodexController 나머지): 왼쪽 장에 가진 연구('이름 · 인정/횟수', 없으면 빈 글), <br/>
+    /// 오른쪽 장에 고른 연구의 다음 부분 글(오늘 이미 공부했어도 읽힘)과 상태 줄·따라 그리기 버튼(오늘 아직 공부 안 했고 룬이 다 있을 때). <br/>
+    /// 따라 그리기는 주문 연습 패드에 그 마법진을 반투명 안내로 깔고 완성하면 연구 캡슐이 그 부분을 인정 (다 배우면 상태가 코덱스에 넣음)</summary>
     public sealed partial class CodexController
     {
         /// <summary>연구 목록 항목 키 ({0} 연구 이름, {1} 인정, {2} 횟수)</summary>
@@ -39,7 +41,7 @@ namespace Mage
         /// <summary>가진 연구가 없을 때 키</summary>
         const string ResearchEmptyKey = "codex.research.empty";
 
-        /// <summary>따라 그리기를 통과한 뒤 판정 글을 보이는 시간 (초, 실제 시간. 이 사이 그리기 칸이 포인터를 시전 전 자리로 되돌림)</summary>
+        /// <summary>따라 그리기를 완성한 뒤 완성 글을 보이는 시간 (초, 실제 시간. 이 사이 그리기 패드가 포인터를 그리기 시작한 자리로 되돌림)</summary>
         const float TracePassSeconds = 1f;
 
         #region ShowResearch - 연구 탭: 따라 그리기를 끝내고 왼쪽 목록을 다시 만들고, 고른 연구(목록에 없으면 첫 연구)의 읽기 장을 보임 (연구가 없으면 빈 글만)
@@ -97,7 +99,7 @@ namespace Mage
         }
         #endregion
 
-        #region StartTrace - 따라 그리기 버튼: 오늘 아직 공부 안 했고 룬이 다 있으면 읽기 장을 끄고 주문 연습 칸에 그 그림을 흐리게 깔고 그리기를 받음 (코덱스 캡슐이 그 그림의 룬을 익힌 것으로 침)
+        #region StartTrace - 따라 그리기 버튼: 오늘 아직 공부 안 했고 룬이 다 있으면 읽기 장을 끄고 주문 연습 패드에 그 마법진을 받음 (모드 줄은 숨김)
         void StartTrace()
         {
             if (!_bookOpen || _busy || _tab != Tab.Research || _researchItem == null || _research == null || !_research.StudyReady) return;
@@ -105,22 +107,20 @@ namespace Mage
             _tracing = true;
             _view.ResearchPage.SetActive(false);
             _view.PracticePage.SetActive(true);
+            _view.Modes.SetActive(false);
+            _view.PracticeTitle.gameObject.SetActive(true);
             SetText(_view.PracticeTitle, Table, ResearchTraceTitleKey, ResearchService.NameOf(_researchItem));
-            _codex.SetTrace(_researchItem.Shape);
-            _view.Draw.Begin(_codex, OnTraceJudged, () => !_busy);
-            _view.Draw.ShowGuide(_researchItem.Shape);
+            _view.Draw.Begin(_researchItem.Runes, ResearchService.SubjectName(_researchItem), OnTraceDone, CanStartDraw);
         }
         #endregion
 
-        #region OnTraceJudged - 따라 그리기 판정 뒤: 판정을 알림(상태가 소리·튜토리얼). 생략 없이 그 그림이면 연구 캡슐이 그 부분을 인정하고(다 배우면 상태가 코덱스에 넣음) 잠깐 뒤 읽기 장으로, 아니면 그리기 칸 그대로 (판정 글을 보고 다시 그림)
-        /// <param name="spec">판정 결과</param>
-        void OnTraceJudged(SpellJudgeSpec spec)
+        #region OnTraceDone - 따라 그리기 완성 뒤: 완성을 알리고(상태가 소리·튜토리얼) 연구 캡슐이 그 부분을 인정하면(다 배우면 상태가 코덱스에 넣음) 잠깐 뒤 읽기 장으로
+        void OnTraceDone()
         {
             if (_codex == null || _research == null || _researchItem == null) return;
-            PracticeJudged?.Invoke(spec);
-            if (!_codex.IsTrace(spec)) return;
             // 인정받을 연구
             ResearchItemEntry item = _researchItem;
+            PracticeCompleted?.Invoke(item.Spell, item.Rune);
             // 인정 뒤 인정 수
             int studied = item.Studied + 1;
             // 공부 횟수
@@ -130,7 +130,7 @@ namespace Mage
         }
         #endregion
 
-        #region TracePassRoutine - 통과 뒤: 판정 글을 잠깐 보인 다음(그동안 입력을 막음. 바로 끄면 그리기 칸이 포인터를 못 되돌림) 장·목록을 다시 만들고 읽기 장으로 (다 배웠으면 남은 첫 연구, 아니면 익힘 글)
+        #region TracePassRoutine - 통과 뒤: 완성 글을 잠깐 보인 다음(그동안 입력을 막음. 바로 끄면 그리기 패드가 포인터를 못 되돌림) 장·목록을 다시 만들고 읽기 장으로 (다 배웠으면 남은 첫 연구, 아니면 익힘 글)
         /// <param name="item">인정받은 연구</param>
         /// <param name="studied">인정 뒤 인정 수</param>
         /// <param name="count">공부 횟수</param>
@@ -146,12 +146,11 @@ namespace Mage
         }
         #endregion
 
-        #region EndTrace - 따라 그리던 중이면 끝냄: 코덱스 캡슐의 따라 그릴 그림을 비우고 주문 연습 칸을 끔 (꺼지면 그리기 칸이 그리기를 끝냄)
+        #region EndTrace - 따라 그리던 중이면 끝냄: 주문 연습 패드를 끔 (꺼지면 패드가 그리기를 끝냄)
         void EndTrace()
         {
             if (!_tracing) return;
             _tracing = false;
-            if (_codex != null) _codex.SetTrace(null);
             _view.PracticePage.SetActive(false);
         }
         #endregion

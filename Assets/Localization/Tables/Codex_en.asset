@@ -77,10 +77,6 @@ MonoBehaviour:
       edge to turn the page.
     m_Metadata:
       m_Items: []
-  - m_Id: 58137935885
-    m_Localized: Free drawing
-    m_Metadata:
-      m_Items: []
   - m_Id: 58137935886
     m_Localized: 'Spell codex updated: {0}'
     m_Metadata:
@@ -159,6 +155,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3899408421388300
     m_Localized: 'Research complete: {0}. Added to your codex.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7873027824582656
+    m_Localized: Practice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7873027841359872
+    m_Localized: Cast Magic
     m_Metadata:
       m_Items: []
   references:

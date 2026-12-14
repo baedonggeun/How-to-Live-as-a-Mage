@@ -3484,7 +3484,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  _thickness: 6
+  _thickness: 1.5
   _fitPadding: 0.1
 --- !u!222 &362995023
 CanvasRenderer:
@@ -5167,13 +5167,40 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Mage::Mage.DataManager
   _runes:
-  - {fileID: 11400000, guid: 58b8bcce3257f9b4f8302d1cb41728b0, type: 2}
-  - {fileID: 11400000, guid: d75ccf79217fec144a433b5156c5af2b, type: 2}
-  - {fileID: 11400000, guid: 74cbe0082c37d2f458c90649cd7562d3, type: 2}
-  - {fileID: 11400000, guid: 9093b719a7ba0704ab558ee0cb3c7c53, type: 2}
+  - {fileID: 11400000, guid: 376e71153d840774a8d8ea0029511681, type: 2}
+  - {fileID: 11400000, guid: 7fd6e23a47c7f6a418515bdeaeafa548, type: 2}
   - {fileID: 11400000, guid: 97d90fc78f274984f9bcdd5a5072ff58, type: 2}
+  - {fileID: 11400000, guid: cca54c2339a13be4ea9ecf5ac4f70c21, type: 2}
+  - {fileID: 11400000, guid: 58b8bcce3257f9b4f8302d1cb41728b0, type: 2}
+  - {fileID: 11400000, guid: bf22a0c8e7dff5549b74eb934cf70409, type: 2}
+  - {fileID: 11400000, guid: 79bd34614439adc47bdb288f16b2009f, type: 2}
+  - {fileID: 11400000, guid: da7f8b439bce02041b0c05f2eec6d49f, type: 2}
+  - {fileID: 11400000, guid: f3e608345c8f8664380d3e2a635e60a2, type: 2}
+  - {fileID: 11400000, guid: 11f2068f04000cd4d8711a59bfce24d8, type: 2}
+  - {fileID: 11400000, guid: bbaf74fb954f89c4cabeb281b048f9fa, type: 2}
+  - {fileID: 11400000, guid: 156e6ecdee42c264ebccfabc8acb5c66, type: 2}
+  - {fileID: 11400000, guid: df3fde809324a744797e69746e3533be, type: 2}
+  - {fileID: 11400000, guid: 0b8e7ef75bac46b4b94c220733dc7a28, type: 2}
+  - {fileID: 11400000, guid: 6f90b8c1f03cc2941bb4f816bb93e2f2, type: 2}
+  - {fileID: 11400000, guid: 23fb153c7b9eb574c9894a73798a23e9, type: 2}
+  - {fileID: 11400000, guid: 74cbe0082c37d2f458c90649cd7562d3, type: 2}
+  - {fileID: 11400000, guid: 60f042f434f690a4d8471a14acaef526, type: 2}
+  - {fileID: 11400000, guid: b36a8e6da98e4a943b6de51eca359cde, type: 2}
+  - {fileID: 11400000, guid: e7cd5437fde604a40ac10034973ea0d6, type: 2}
+  - {fileID: 11400000, guid: 044a3f67bcbf7d848a155282a54f4453, type: 2}
+  - {fileID: 11400000, guid: 9e1733a78673d6e4ebbdca0cef8fbdd6, type: 2}
+  - {fileID: 11400000, guid: 55777a88295bda14fa7370bc5eb764b1, type: 2}
+  - {fileID: 11400000, guid: f15cfc18c31e02b40aa0a8260b0906d9, type: 2}
+  - {fileID: 11400000, guid: a18732ce5e6edd84e8efcd1102ebe96b, type: 2}
+  - {fileID: 11400000, guid: 4330b6e51bef2464f918d94152b7654f, type: 2}
+  - {fileID: 11400000, guid: 6869c8df19823e24d9decbaaaa4049ee, type: 2}
+  - {fileID: 11400000, guid: 04238f2f124552b45a14fbce82b42ca5, type: 2}
+  - {fileID: 11400000, guid: 68daec0e307bf0345b774b8e9c76366b, type: 2}
   - {fileID: 11400000, guid: 88f49578276da51449e630a423d95b00, type: 2}
-  - {fileID: 11400000, guid: 86b0959e7c9b2ea49ab21291650a3a9d, type: 2}
+  - {fileID: 11400000, guid: d438264289df44e498575029502b46a4, type: 2}
+  - {fileID: 11400000, guid: 96935cf35d18a11408f7f4a070e0bf0c, type: 2}
+  - {fileID: 11400000, guid: 10488f589503f7541b8483043338035c, type: 2}
+  - {fileID: 11400000, guid: aba6cd953cbd1e641b1bd2bd61757459, type: 2}
   _tips:
   - {fileID: 11400000, guid: 2a72cf80ca3473d4fa047403b6847d2c, type: 2}
   - {fileID: 11400000, guid: 81c6ad5810b43a04db9096695925582b, type: 2}
@@ -5202,13 +5229,8 @@ MonoBehaviour:
   _spells:
   - {fileID: 11400000, guid: 056d533ff7b3b1745a69e2b7f4abe8be, type: 2}
   - {fileID: 11400000, guid: 08b9624669845074d93bafe6f90a26de, type: 2}
-  - {fileID: 11400000, guid: 47707a5cfb7ea2744b4c357d701274f3, type: 2}
-  - {fileID: 11400000, guid: c4f0d9af01a731b48a99a4638a78c644, type: 2}
-  - {fileID: 11400000, guid: 87d0f5138a58a2f4b926b2246a7282ae, type: 2}
   - {fileID: 11400000, guid: a5cada091ba6e0d4892f6ac88fa771be, type: 2}
-  - {fileID: 11400000, guid: 3f18d1bc7764bf04287819838cb323b6, type: 2}
-  - {fileID: 11400000, guid: 723787665b5dffb40996a1bfebb93541, type: 2}
-  - {fileID: 11400000, guid: 245f78a7d09246347a39dcba8d4b4842, type: 2}
+  - {fileID: 11400000, guid: 09b9f59e275a4804e8af1ec18663eec4, type: 2}
   _castFailSound: {fileID: 0}
 --- !u!1 &619195331
 GameObject:

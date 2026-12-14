@@ -26,7 +26,7 @@ MonoBehaviour:
     m_TableReference:
       m_TableCollectionName: GUID:8d387949a71ddbe4ca8bdd459a39843d
     m_TableEntryReference:
-      m_KeyId: 22419243010
+      m_KeyId: 9072727013621772
       m_Key: 
     m_FallbackState: 0
     m_WaitForCompletion: 0
@@ -41,11 +41,12 @@ MonoBehaviour:
     m_WaitForCompletion: 0
     m_LocalVariables: []
   _icon: {fileID: 0}
-  _strokes:
-  - _points:
-    - {x: -0.8, y: 0.8}
-    - {x: 0, y: -0.8}
-    - {x: 0.8, y: 0.8}
+  _category: 4
+  _tier: 3
+  _order: 29
+  _band: 12
+  _glyph: M-.45,-.5L-.95,0L-.45,.5M-.95,0L.95,0M.45,-.5L.95,0L.45,.5
+  _materials: []
   _soloEffect: 0
   _soloManaCost: 0
   _soloPower: 0

@@ -47,16 +47,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 60830679042
-    m_Localized: "{0} {1}% \xB7 {2}s \xB7 Left-click to cast \xB7 Right-click to
-      cancel"
+    m_Localized: "{0} \xB7 {1}s \xB7 Left-click to cast \xB7 Right-click to cancel"
     m_Metadata:
       m_Items: []
   - m_Id: 60830679044
     m_Localized: Not enough mana
-    m_Metadata:
-      m_Items: []
-  - m_Id: 60830679045
-    m_Localized: The shield is ready again in {0}s
     m_Metadata:
       m_Items: []
   - m_Id: 60830679046

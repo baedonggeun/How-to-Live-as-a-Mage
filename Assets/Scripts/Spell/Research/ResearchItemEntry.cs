@@ -1,5 +1,6 @@
 using System;
 using UnityEngine.Localization;
+using System.Collections.Generic;
 
 namespace Mage
 {
@@ -15,14 +16,14 @@ namespace Mage
         /// <summary>인정받은 부분 수 (0부터, 공부 횟수가 되면 다 배움)</summary>
         public int Studied { get; set; }
 
-        /// <summary>주문에 쓰인 룬 수 (룬 주문 1, 다중 룬 마법은 그림 부분 수)</summary>
-        public int RuneCount => Spell != null ? Spell.Parts.Count : 1;
+        /// <summary>주문에 쓰인 룬 수 (룬 주문 1, 다중 룬 마법은 그 룬 수)</summary>
+        public int RuneCount => Runes.Count;
+
+        /// <summary>따라 그릴 주문 룬 (룬 주문은 그 룬 하나, 다중 룬 마법은 그 룬들)</summary>
+        public IReadOnlyList<RuneSO> Runes { get; }
 
         /// <summary>연구 글 (그 룬·마법의 연구 글)</summary>
         public LocalizedString Text => Spell != null ? Spell.Research : Rune.Research;
-
-        /// <summary>따라 그릴 그림 (그 룬·마법의 그림)</summary>
-        public SpellShapeEntry Shape => Spell != null ? Spell.Shape : Rune.Shape;
 
         #region ResearchItemEntry - 룬과 마법 중 하나만 받아 만듦 (인정 0)
         /// <param name="rune">룬 주문 연구의 룬 (다중 룬 마법 연구면 null)</param>
@@ -32,6 +33,7 @@ namespace Mage
             if ((rune == null) == (spell == null)) throw new ArgumentException("룬과 마법 중 하나만 넣어야 함");
             Rune = rune;
             Spell = spell;
+            Runes = spell != null ? spell.Runes : new[] { rune };
         }
         #endregion
     }

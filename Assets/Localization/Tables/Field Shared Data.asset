@@ -60,11 +60,6 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2778220126650499174
-  - m_Id: 60830679045
-    m_Key: field.note.shield_cooldown
-    m_Metadata:
-      m_Items:
-      - rid: 2778220126650499175
   - m_Id: 60830679046
     m_Key: field.note.scroll
     m_Metadata:
@@ -215,17 +210,12 @@ MonoBehaviour:
     - rid: 2778220126650499172
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: "\uC870\uC900 \uAE00. {0} \uC8FC\uBB38 \uC774\uB984, {1} \uC77C\uCE58\uC728
-          %, {2} \uB0A8\uC740 \uCD08"
+        m_CommentText: "\uC870\uC900 \uAE00. {0} \uC8FC\uBB38 \uC774\uB984, {1} \uB0A8\uC740
+          \uCD08"
     - rid: 2778220126650499174
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
         m_CommentText: "\uC54C\uB9BC: \uB9C8\uB098 \uBAA8\uC790\uB78C"
-    - rid: 2778220126650499175
-      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
-      data:
-        m_CommentText: "\uC54C\uB9BC: \uBC29\uD638\uB9C9 \uC7AC\uC0AC\uC6A9 \uB300\uAE30.
-          {0} \uB0A8\uC740 \uCD08"
     - rid: 2778220126650499176
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:

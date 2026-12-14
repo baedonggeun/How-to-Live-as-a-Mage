@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Mage
 {
-    /// <summary>코덱스 참조 (Codex.prefab 루트, World Space 캔버스. 여관 방 책상과 플레이어 왼손이 같이 씀). 덮인 표지(오른쪽 절반), 펼친 책(왼쪽·오른쪽 장, 넘김 띠, 묶음 드롭다운, 연습 목록·그리기 칸, 연구 읽기 장), 앉아 있을 때 위 줄(탭·일어나기)</summary>
+    /// <summary>코덱스 참조 (Codex.prefab 루트, World Space 캔버스. 여관 방 책상과 플레이어 왼손이 같이 씀). 덮인 표지(오른쪽 절반), 펼친 책(왼쪽·오른쪽 장, 넘김 띠, 묶음 드롭다운, 연습 목록·그리기 패드·모드, 연구 읽기 장), 앉아 있을 때 위 줄(탭·일어나기)</summary>
     public sealed class CodexView : MonoBehaviour
     {
         /// <summary>코덱스 입력 (책상에 앉아 있을 때만 켬. 인스펙터에서만 연결)</summary>
@@ -97,11 +97,20 @@ namespace Mage
         /// <summary>주문 연습 장 (오른쪽 장. 인스펙터에서만 연결)</summary>
         [SerializeField] GameObject _practicePage;
 
-        /// <summary>주문 연습 제목 (따라 그릴 이름 또는 자유 그리기. 인스펙터에서만 연결)</summary>
+        /// <summary>주문 연습 제목 (그릴 주문 이름, 주문을 고르기 전엔 숨김. 인스펙터에서만 연결)</summary>
         [SerializeField] LocalizeStringEvent _practiceTitle;
 
-        /// <summary>그리기 칸 (인스펙터에서만 연결)</summary>
+        /// <summary>그리기 패드 (인스펙터에서만 연결)</summary>
         [SerializeField] SpellDrawController _draw;
+
+        /// <summary>주문 연습 모드 줄 (주문 연습 탭에서만 켬. 인스펙터에서만 연결)</summary>
+        [SerializeField] GameObject _modes;
+
+        /// <summary>'연습' 모드 토글 (모드 줄 토글 그룹. 인스펙터에서만 연결)</summary>
+        [SerializeField] Toggle _practiceMode;
+
+        /// <summary>'마법 발동' 모드 토글 (모드 줄 토글 그룹, 숲에서만 누름. 인스펙터에서만 연결)</summary>
+        [SerializeField] Toggle _castMode;
 
         /// <summary>연구 탭 버튼 (주문 연습 탭 뒤. 인스펙터에서만 연결)</summary>
         [SerializeField] Button _researchTab;
@@ -217,8 +226,17 @@ namespace Mage
         /// <summary>주문 연습 제목</summary>
         public LocalizeStringEvent PracticeTitle => _practiceTitle;
 
-        /// <summary>그리기 칸</summary>
+        /// <summary>그리기 패드</summary>
         public SpellDrawController Draw => _draw;
+
+        /// <summary>주문 연습 모드 줄</summary>
+        public GameObject Modes => _modes;
+
+        /// <summary>'연습' 모드 토글</summary>
+        public Toggle PracticeMode => _practiceMode;
+
+        /// <summary>'마법 발동' 모드 토글</summary>
+        public Toggle CastMode => _castMode;
 
         /// <summary>연구 탭 버튼</summary>
         public Button ResearchTab => _researchTab;
