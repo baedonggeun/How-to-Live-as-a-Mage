@@ -38,17 +38,18 @@ namespace Mage
         }
         #endregion
 
-        #region Sit - 책상에 앉음: 커서를 풀고 머리를 책상 시점으로 옮긴 뒤 코덱스를 엶 (코덱스·연구 캡슐을 넘김, 일어나기 버튼은 TryLeave). 이미 앉았으면 무시
+        #region Sit - 책상에 앉음: 커서를 풀고 머리를 책상 시점으로 옮긴 뒤 코덱스를 엶 (코덱스·연구 캡슐과 메모라이즈를 쓸 수 있는지 묻는 함수를 넘김, 일어나기 버튼은 TryLeave). 이미 앉았으면 무시
         /// <param name="codex">코덱스 캡슐 (판정·이름·등록. 상태가 만듦)</param>
         /// <param name="research">연구 캡슐 (가진 연구·공부. 상태가 만듦)</param>
-        public void Sit(CodexService codex, ResearchService research)
+        /// <param name="canMemorize">'메모라이즈'를 쓸 수 있는지 묻는 함수 (오늘 기회가 있거나 바꾸는 중. 상태가 넘김)</param>
+        public void Sit(CodexService codex, ResearchService research, Func<bool> canMemorize)
         {
             if (codex == null) throw new ArgumentNullException(nameof(codex));
             if (research == null) throw new ArgumentNullException(nameof(research));
             if (IsActive) return;
             IsActive = true;
             Cursor.lockState = CursorLockMode.None;
-            _sequence.Enter(_head, _seat, () => _codex.Open(codex, research, TryLeave, false));
+            _sequence.Enter(_head, _seat, () => _codex.Open(codex, research, TryLeave, false, canMemorize));
         }
         #endregion
 

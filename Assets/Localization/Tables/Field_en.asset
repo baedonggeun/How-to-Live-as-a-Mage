@@ -46,10 +46,6 @@ MonoBehaviour:
     m_Localized: Map {0}% explored
     m_Metadata:
       m_Items: []
-  - m_Id: 60830679042
-    m_Localized: "{0} \xB7 {1}s \xB7 Left-click to cast \xB7 Right-click to cancel"
-    m_Metadata:
-      m_Items: []
   - m_Id: 60830679044
     m_Localized: Not enough mana
     m_Metadata:
@@ -128,6 +124,46 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3451947181572096
     m_Localized: 'Day {0}: not enough food, the party went hungry ({1}/{2} rations)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7451416717852672
+    m_Localized: "{0} \xB7 Left-click to cast \xB7 Right-click to cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7451416738824192
+    m_Localized: "{0} \xB7 {1} \xB7 Left-click to cast \xB7 Right-click to cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7451416738824193
+    m_Localized: "{0} \xB7 {1} \xB7 Left-click to choose \xB7 Right-click to cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7451416738824194
+    m_Localized: "{0} \xB7 No target in sight \xB7 Right-click to cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7451416738824195
+    m_Localized: "{0} \xB7 Left-click a spot \xB7 Right-click to cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7451416738824196
+    m_Localized: "{0} \xB7 Left-click an area \xB7 Right-click to cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7451416738824197
+    m_Localized: "{0} \xB7 Gathering mana \xB7 Moving breaks it"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7451416738824198
+    m_Localized: No target in sight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7451416738824199
+    m_Localized: Mana is full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7451416738824200
+    m_Localized: '{0} broken'
     m_Metadata:
       m_Items: []
   references:

@@ -44,13 +44,19 @@ namespace Mage
         /// <summary>도감 주문 전부 (연결 순서, 읽기 전용)</summary>
         public IReadOnlyList<SpellSO> Spells => _spells;
 
+        /// <summary>새 판에 등록해 주는 다중 룬 마법 (Boot에서 연결: 마나 탄·마나 회복. 도감 주문 목록에도 있어야 코덱스에 나옴)</summary>
+        [SerializeField] SpellSO[] _starterSpells;
+
+        /// <summary>새 판에 등록해 주는 다중 룬 마법 (연결 순서, 읽기 전용)</summary>
+        public IReadOnlyList<SpellSO> StarterSpells => _starterSpells;
+
         /// <summary>시전 실패 사운드 (Boot에서 연결. 비면 무음. 지금은 쓰는 곳 없음: 마법진 칸 판정엔 실패가 없음)</summary>
         [SerializeField] SoundDataSO _castFailSound;
 
         /// <summary>시전 실패 사운드 (없으면 null)</summary>
         public SoundDataSO CastFailSound => _castFailSound;
 
-        #region InitSingleton - 팁·튜토리얼·직업·의뢰·주문 목록 검사, 룬 목록 검사: 비었는지, 빈 칸, 빈 id, id 겹침, 룬 그림·결합 재료·띠 자리
+        #region InitSingleton - 팁·튜토리얼·직업·의뢰·주문·시작 주문 목록 검사, 룬 목록 검사: 비었는지, 빈 칸, 빈 id, id 겹침, 룬 그림·결합 재료·띠 자리
         protected override void InitSingleton()
         {
             ValidateTips();
@@ -58,6 +64,7 @@ namespace Mage
             ValidateJobs();
             ValidateQuests();
             ValidateSpells();
+            ValidateStarterSpells();
             if (_runes == null || _runes.Length == 0)
             {
                 Debug.LogError("[Data] 룬 목록 비어 있음");
@@ -243,6 +250,22 @@ namespace Mage
                     Debug.LogError($"[Data] {spell.name}의 룬 없음");
                 else
                     ValidateSpellRunes(spell);
+            }
+        }
+        #endregion
+
+        #region ValidateStarterSpells - 시작 주문 검사: 빈 칸, 도감 주문 목록에 없음 (없으면 코덱스에 안 나옴). 비면 빈 목록
+        void ValidateStarterSpells()
+        {
+            _starterSpells ??= Array.Empty<SpellSO>();
+            for (int i = 0; i < _starterSpells.Length; i++)
+            {
+                // 검사할 시작 주문
+                SpellSO spell = _starterSpells[i];
+                if (spell == null)
+                    Debug.LogError($"[Data] 시작 주문 {i}번 칸 비어 있음");
+                else if (Array.IndexOf(_spells, spell) < 0)
+                    Debug.LogError($"[Data] 시작 주문 {spell.name}이 주문 목록에 없음");
             }
         }
         #endregion

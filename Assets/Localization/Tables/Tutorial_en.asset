@@ -72,9 +72,12 @@ MonoBehaviour:
       runes appear faintly in the magic circle. Left-click inside the circle to start,
       then hold left-click and trace the runes one by one. A finished rune lights
       up; if you cross its frame or leave stray lines, only that rune's lines are
-      erased. The spell is complete when every rune is lit. In the field, switch
-      to Cast Magic and a completed spell is cast. Right-click cancels (if you've
-      drawn anything, you recover for one second per rune); Esc also cancels.
+      erased. The spell is complete when every rune is lit. On your first day and
+      after you sleep, switch to Memorize and a completed spell goes into a hotkey
+      slot (meanwhile you can drag slots to move them and right-click to empty them).
+      In the field, switch to Cast Magic and a completed spell is cast. Right-click
+      cancels (if you've drawn anything, you recover for one second per rune). In
+      Practice and Memorize, Esc also cancels.
     m_Metadata:
       m_Items: []
   - m_Id: 1103304004894722
@@ -96,42 +99,54 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1321611907727360
-    m_Localized: "Hold F to draw \u2192 release F to judge \u2192 aim for 3 seconds
-      \u2192 fire. A wrong drawing fails and costs health, mana, and stamina. Canceling
-      with right-click makes you recover for one second per rune. Fire and Water
-      runes can be thrown on their own. Companions fight on their own and die if
-      they fall. If you fall, you drop your gold and wake up at the inn."
+    m_Localized: "Press a hotkey (` 1-9 0) to bring up the parchment for that slot's
+      spell \u2192 trace the runes one by one until all are lit \u2192 aim by the
+      target rune (no time limit) \u2192 left-click to cast. There's no penalty for
+      failing. Right-click cancels: while drawing you recover for one second per
+      rune; while aiming you also spend the mana. Esc pauses. Mana doesn't refill
+      on its own: sleep in a bed or use Mana Recovery. Fill your slots in your codex's
+      Memorize mode on your first day or after you sleep. Companions fight on their
+      own and die if they fall. If you fall, you drop your gold and wake up at the
+      inn with full mana."
     m_Metadata:
       m_Items: []
   - m_Id: 1321611907727361
-    m_Localized: Enemies are coming. Hold F to start casting; a parchment appears
-      in the middle of the screen. While you hold F, hold the left mouse button and
-      move the mouse to draw a spell on the parchment. You can draw in several strokes.
+    m_Localized: Enemies are coming. Press a hotkey (` 1-9 0) and the parchment for
+      the spell memorized in that slot appears in the middle of the screen, ready
+      to draw. A slot is dark when you don't have enough mana, and pressing it brings
+      up nothing. Once a parchment is up, other hotkeys do nothing until you cast
+      or cancel.
     m_Metadata:
       m_Items: []
   - m_Id: 1321611907727362
-    m_Localized: Release F to judge your drawing. It must match a drawing in your
-      Codex. A wrong drawing makes the magic fail, and you lose health, mana, and
-      stamina. Tapping F for less than 0.35 seconds interacts instead of casting.
+    m_Localized: Hold the left mouse button and trace the runes one by one. Cover
+      most of a rune and it lights up; cross its frame or leave stray lines and only
+      that rune's lines are erased. The spell is complete when every rune is lit.
+      There's no penalty for failing. You can't move or look around while drawing.
     m_Metadata:
       m_Items: []
   - m_Id: 1321611907727363
-    m_Localized: 'Right-click while drawing to cancel. If your drawing is a magic,
-      you can do nothing while you recover for one second per rune: 1 second for
-      a rune spell, 2 seconds for a 2-rune magic. A drawing that isn''t a magic is
-      canceled right away.'
+    m_Localized: Once it's complete, take aim. There's no time limit; left-click
+      to cast. With no target rune it goes where you're looking; with the Target
+      rune it goes to the enemy in your sights (nothing happens without one); with
+      the Coordinate or Area rune it lands on the ground you're looking at. If its
+      only target rune is Self, it goes off right away without aiming. You can look
+      around while aiming, but you can't move.
     m_Metadata:
       m_Items: []
   - m_Id: 1321611907727364
-    m_Localized: If it matches, aim with your mouse for 3 seconds. Left-click to
-      fire, or it fires on its own when time runs out. You can't move while aiming.
-      Right-clicking while aiming makes you recover too.
+    m_Localized: Right-click to cancel. Before you draw a line it simply closes;
+      while drawing, you recover for one second per rune (your mana is kept). Canceling
+      while aiming spends the mana, and you recover as well. You can't do anything
+      while recovering. Esc pauses the game instead of canceling.
     m_Metadata:
       m_Items: []
   - m_Id: 1321611907727365
-    m_Localized: Runes that create something, like Fire and Water, can be thrown
-      on their own. Condense, Line and Block do nothing alone. Multi-rune magic is
-      stronger.
+    m_Localized: Mana doesn't refill on its own. It fills up when you sleep in the
+      inn bed or wake up after falling; in the field, use the Mana Recovery spell.
+      Mana Recovery keeps filling until you walk or do anything else. Among rune
+      spells, only runes that create something, like Fire and Water, work on their
+      own.
     m_Metadata:
       m_Items: []
   - m_Id: 1321611907727366

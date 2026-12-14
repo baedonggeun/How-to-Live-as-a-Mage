@@ -5231,6 +5231,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 08b9624669845074d93bafe6f90a26de, type: 2}
   - {fileID: 11400000, guid: a5cada091ba6e0d4892f6ac88fa771be, type: 2}
   - {fileID: 11400000, guid: 09b9f59e275a4804e8af1ec18663eec4, type: 2}
+  - {fileID: 11400000, guid: 1b595f695eb6e0344bab0a27d0f08761, type: 2}
+  _starterSpells:
+  - {fileID: 11400000, guid: 09b9f59e275a4804e8af1ec18663eec4, type: 2}
+  - {fileID: 11400000, guid: 1b595f695eb6e0344bab0a27d0f08761, type: 2}
   _castFailSound: {fileID: 0}
 --- !u!1 &619195331
 GameObject:

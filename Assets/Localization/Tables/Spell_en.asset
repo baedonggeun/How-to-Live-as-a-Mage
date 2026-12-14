@@ -77,6 +77,15 @@ MonoBehaviour:
     m_Localized: Launches raw mana at speed. One mana bolt.
     m_Metadata:
       m_Items: []
+  - m_Id: 7898905732349952
+    m_Localized: Mana Recovery
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7898905749127168
+    m_Localized: Gathers the mana within you. Restores mana every second until you
+      walk or do anything else. Works even with no mana.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

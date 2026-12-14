@@ -95,6 +95,17 @@ MonoBehaviour:
       \uB9C8\uB098 \uD0C4 \uD55C \uBC1C"
     m_Metadata:
       m_Items: []
+  - m_Id: 7898905732349952
+    m_Localized: "\uB9C8\uB098 \uD68C\uBCF5"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7898905749127168
+    m_Localized: "\uBAB8 \uC548\uC758 \uB9C8\uB098\uB97C \uAC00\uB2E4\uB4EC\uB294\uB2E4.
+      \uAC77\uAC70\uB098 \uB2E4\uB978 \uD589\uB3D9\uC744 \uD558\uAE30 \uC804\uAE4C\uC9C0
+      \uCD08\uB9C8\uB2E4 \uB9C8\uB098\uAC00 \uCC2C\uB2E4. \uB9C8\uB098\uAC00 \uC5C6\uC5B4\uB3C4
+      \uC4F8 \uC218 \uC788\uB2E4"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -5,12 +5,7 @@ using UnityEngine.InputSystem;
 
 namespace Mage
 {
-    /// <summary>1인칭 두 손 (Player 프리팹 Head/Hands): 왼손에 코덱스, 오른손에 지팡이. <br/>
-    /// 코덱스 키(C)를 누르면 왼손이 올라오며 코덱스가 눈앞에 펼쳐짐 (화면을 다 가리지 않는 월드 물건, 시간은 계속 흐름). <br/>
-    /// 다시 누르거나 Esc·닫기 버튼이면 덮고 내림 (코덱스 갈무리 중엔 못 덮음). <br/>
-    /// 펼친 동안 시점·상호작용을 막고 걷기는 됨 (그리는 중·갈무리 중엔 걷기도 막음). <br/>
-    /// 현장 시전 잠금(조준·갈무리)은 상태가 SetCastLock으로 넣고, 펼친 채 조준하면 커서를 잠그고 시점을 풂 (그동안 코덱스 입력은 막음). <br/>
-    /// 처음엔 꺼져 있고 켜고 끄는 건 상태가 함. 여관 방에서 손을 비우는 것, 화면 글자는 상태가 함</summary>
+    /// <summary>1인칭 두 손 (Player 프리팹 Head/Hands): 왼손에 코덱스, 오른손에 지팡이. 코덱스 키(C)를 누르면 왼손이 올라오며 코덱스가 눈앞에 펼쳐짐 (화면을 다 가리지 않는 월드 물건, 시간은 계속 흐름). 다시 누르거나 Esc·닫기 버튼이면 덮고 내림 (코덱스 갈무리 중엔 못 덮음, 그리는 중엔 그리기 취소. '마법 발동'으로 그리는 중엔 C·Esc를 안 먹음: 우클릭으로 취소). 단축키 시전 전엔 상태가 TryClose로 덮음. 펼친 동안 시점·상호작용을 막고 걷기는 됨 (그리는 중·갈무리 중엔 걷기도 막음). 현장 시전 잠금(조준·갈무리)은 상태가 SetCastLock으로 넣고, 펼친 채 조준하면 커서를 잠그고 시점을 풂 (그동안 코덱스 입력은 막음). 처음엔 꺼져 있고 켜고 끄는 건 상태가 함. 여관 방에서 손을 비우는 것, 화면 글자는 상태가 함</summary>
     public sealed class HandsController : MonoBehaviour
     {
         /// <summary>코덱스 입력 액션 경로 (전역 액션, C)</summary>
@@ -55,6 +50,9 @@ namespace Mage
         /// <summary>펼친 코덱스에서 '마법 발동'을 쓸 수 있는지 (숲만)</summary>
         bool _canCast;
 
+        /// <summary>펼친 코덱스에서 '메모라이즈'를 쓸 수 있는지 묻는 함수 (Init이 받음)</summary>
+        Func<bool> _canMemorize;
+
         /// <summary>현장 시전 이동 잠금 (조준·갈무리)</summary>
         bool _castMove;
 
@@ -81,6 +79,20 @@ namespace Mage
             remove => _book.MagicCast -= value;
         }
 
+        /// <summary>손에 든 코덱스의 '메모라이즈' 마법진 완성 (다중 룬 마법, 룬 주문의 룬. 둘 중 하나). 상태가 메모라이즈 캡슐에 넣음</summary>
+        public event Action<SpellSO, RuneSO> MemorizeDrawn
+        {
+            add => _book.MemorizeDrawn += value;
+            remove => _book.MemorizeDrawn -= value;
+        }
+
+        /// <summary>손에 든 코덱스를 메모라이즈 모드로 펼쳤는지가 바뀜. 상태가 메모라이즈 칸 줄에 넣음</summary>
+        public event Action<bool> MemorizeModeChanged
+        {
+            add => _book.MemorizeModeChanged += value;
+            remove => _book.MemorizeModeChanged -= value;
+        }
+
         #region Awake - 연결 확인, 코덱스 액션 찾기, 들고 걷는 자리 적기, 처음엔 꺼 둠 (Reveal에서 상태가 켬)
         void Awake()
         {
@@ -93,17 +105,19 @@ namespace Mage
         }
         #endregion
 
-        #region Init - 코덱스·연구 캡슐과 '마법 발동'을 쓸 수 있는지 받고 손에 든 코덱스 표지를 채움
+        #region Init - 코덱스·연구 캡슐과 '마법 발동'·'메모라이즈'를 쓸 수 있는지 받고 손에 든 코덱스 표지를 채움
         /// <param name="codex">익힌 룬·등록한 마법을 맡는 코덱스 캡슐</param>
         /// <param name="research">가진 연구·공부를 맡는 연구 캡슐</param>
         /// <param name="playerName">표지에 쓸 플레이어 이름</param>
         /// <param name="runes">룬 전부 (표지·마법진 장식)</param>
         /// <param name="canCast">'마법 발동'을 쓸 수 있는지 (숲 true, 전초기지 false)</param>
-        public void Init(CodexService codex, ResearchService research, string playerName, IReadOnlyList<RuneSO> runes, bool canCast)
+        /// <param name="canMemorize">'메모라이즈'를 쓸 수 있는지 묻는 함수 (오늘 기회가 있거나 바꾸는 중)</param>
+        public void Init(CodexService codex, ResearchService research, string playerName, IReadOnlyList<RuneSO> runes, bool canCast, Func<bool> canMemorize)
         {
             _codex = codex ?? throw new ArgumentNullException(nameof(codex));
             _research = research ?? throw new ArgumentNullException(nameof(research));
             _canCast = canCast;
+            _canMemorize = canMemorize ?? throw new ArgumentNullException(nameof(canMemorize));
             _book.ShowCover(playerName, runes);
         }
         #endregion
@@ -177,7 +191,7 @@ namespace Mage
         }
         #endregion
 
-        #region OnCodexPressed - 코덱스 키: 펼쳐 보는 중이면 Esc와 같고 (그리는 중엔 그리기 취소, 아니면 덮음), 아니면 펼침
+        #region OnCodexPressed - 코덱스 키: 펼쳐 보는 중이면 Esc와 같고 (그리는 중엔 그리기 취소, 아니면 덮음. '마법 발동'으로 그리는 중엔 안 먹음), 아니면 펼침
         /// <param name="context">입력 정보 (안 씀)</param>
         void OnCodexPressed(InputAction.CallbackContext context)
         {
@@ -185,13 +199,23 @@ namespace Mage
         }
         #endregion
 
-        #region HandleCancel - Esc: 펼쳐 보는 중이면 그리던 것을 취소하거나 코덱스를 덮음. 펼쳐 보는 중이면 true (상태가 일시정지 메뉴를 안 엶)
+        #region HandleCancel - Esc: 펼쳐 보는 중이면 그리던 것(연습·메모라이즈·따라 그리기)을 갈무리 없이 취소하거나 코덱스를 덮음. 그랬으면 true (상태가 일시정지 메뉴를 안 엶). '마법 발동'으로 그리는 중엔 false (일시정지 메뉴, 그림은 남음)
         public bool HandleCancel()
         {
-            if (!IsReading) return false;
+            if (!IsReading || _book.IsCastDrawing) return false;
             if (_book.IsCasting) _book.CancelCast();
             else Close();
             return true;
+        }
+        #endregion
+
+        #region TryClose - 단축키 시전 전: 펼쳐 보는 중이면 덮음. 안 펼쳤거나 덮었으면 true, 그리는 중·장을 넘기는 중·갈무리 중이라 못 덮으면 false
+        public bool TryClose()
+        {
+            if (!IsReading) return true;
+            if (_book.IsCasting) return false;
+            Close();
+            return !IsReading;
         }
         #endregion
 
@@ -200,7 +224,7 @@ namespace Mage
         {
             if (_codex == null || !_held.activeSelf || _book.IsOpen || _player.MoveLocked) return;
             SetReading(true);
-            _book.Open(_codex, _research, Close, _canCast);
+            _book.Open(_codex, _research, Close, _canCast, _canMemorize);
             _book.Unfold();
         }
         #endregion

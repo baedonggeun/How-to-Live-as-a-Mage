@@ -165,6 +165,43 @@ MonoBehaviour:
     m_Localized: Cast Magic
     m_Metadata:
       m_Items: []
+  - m_Id: 7898878863638528
+    m_Localized: Memorize
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7898878905581568
+    m_Localized: '{0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7898878905581569
+    m_Localized: "You can memorize today \xB7 Codex: Memorize"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7898878905581570
+    m_Localized: "Draw a spell to put it in a slot \xB7 Drag to move a slot, right-click
+      to empty it"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7898878905581571
+    m_Localized: "Memorizing \xB7 Close the codex to finish"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7898878905581572
+    m_Localized: Memorized {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7898878905581573
+    m_Localized: "All slots are full \xB7 Empty one first"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7898878905581574
+    m_Localized: '{0} is already memorized'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7898878905581575
+    m_Localized: "No chance to memorize today \xB7 Sleep to get one"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

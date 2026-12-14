@@ -9,11 +9,7 @@ using UnityEngine.Localization.Tables;
 
 namespace Mage
 {
-    /// <summary>
-    /// 코덱스 (마법사가 늘 들고 다니는 책이자 주문 도감. 방에선 책상 위에 덮어 두고 앉으면 쓰고, 밖에선 왼손에 들고 펼쳐 봄): 책상에선 덮인 표지를 누르면 왼쪽으로 펼치고, 손에선 바로 펼침.<br/>
-    /// 탭은 룬 주문·다중 룬 마법(장마다 하나, 완성된 마법진, 장 바깥 끝 띠로 넘김, 다중 룬 마법은 묶음 드롭다운)·주문 연습(목록 + 마법진 그리기 패드, 연습·마법 발동 모드)·연구(가진 연구를 읽고 따라 그려 한 부분씩 익힘, CodexController.Research.cs). 익힌 룬·등록한 마법만 나옴.<br/>
-    /// 연구 인정은 연구 캡슐이 하고, 연습·따라 그리기 완성은 PracticeCompleted, 마법 발동 완성은 MagicCast로 알림 (소리·튜토리얼·토스트·시전은 상태가 함). 패드 갈무리 중엔 입력을 막고 못 덮음. 표지 마법진은 CodexEmblemCalculator, 장·패드 마법진은 MagicCircleLayoutCalculator
-    /// </summary>
+    /// <summary>코덱스 (마법사가 늘 들고 다니는 책이자 주문 도감. 방에선 책상 위에 덮어 두고 앉으면 쓰고, 밖에선 왼손에 들고 펼쳐 봄): 책상에선 덮인 표지를 누르면 왼쪽으로 펼치고, 손에선 바로 펼침. 탭은 룬 주문·다중 룬 마법(장마다 하나, 완성된 마법진, 장 바깥 끝 띠로 넘김, 다중 룬 마법은 묶음 드롭다운)·주문 연습(목록 + 마법진 그리기 패드, 연습·메모라이즈·마법 발동 모드 중 하나)·연구(가진 연구를 읽고 따라 그려 한 부분씩 익힘, CodexController.Research.cs). 익힌 룬·등록한 마법만 나옴. 연구 인정은 연구 캡슐이 하고, 연습·따라 그리기 완성은 PracticeCompleted, 메모라이즈 완성은 MemorizeDrawn, 마법 발동 완성은 MagicCast로 알림 (소리·튜토리얼·토스트·메모라이즈·시전은 상태가 함). 메모라이즈 모드로 펼쳤는지는 MemorizeModeChanged로 알림 (상태가 메모라이즈 칸 줄에). 패드 갈무리 중엔 입력을 막고 못 덮음. 표지 마법진은 CodexEmblemCalculator, 장·패드 마법진은 MagicCircleLayoutCalculator</summary>
     public sealed partial class CodexController : MonoBehaviour
     {
         /// <summary>펼친 책 탭</summary>
@@ -37,6 +33,9 @@ namespace Mage
         {
             /// <summary>연습 (완성해도 시전 안 함)</summary>
             Practice,
+
+            /// <summary>메모라이즈 (완성하면 단축키 칸에 넣음. 오늘 기회가 있거나 바꾸는 중일 때만)</summary>
+            Memorize,
 
             /// <summary>마법 발동 (완성하면 시전. 숲에서만)</summary>
             Cast,
@@ -139,6 +138,12 @@ namespace Mage
         /// <summary>'마법 발동'을 쓸 수 있는지 (Open이 받음. 숲의 손 코덱스만)</summary>
         bool _canCast;
 
+        /// <summary>'메모라이즈'를 쓸 수 있는지 묻는 함수 (Open이 받음. 오늘 기회가 있거나 바꾸는 중. 없으면 null)</summary>
+        Func<bool> _canMemorize;
+
+        /// <summary>마지막으로 알린 '메모라이즈 모드로 펼침'</summary>
+        bool _memorizeShown;
+
         /// <summary>현장 시전(조준·갈무리)이 코덱스 입력을 막는 중인지</summary>
         bool _castBlocked;
 
@@ -163,6 +168,12 @@ namespace Mage
         /// <summary>주문 연습에서 그리는 중인지 (Esc를 그리기 취소로 씀)</summary>
         public bool IsCasting => _view != null && _view.Draw.IsCasting;
 
+        /// <summary>'마법 발동' 모드로 그리는 중인지 (Esc는 취소 대신 일시정지 메뉴, 그림은 남음)</summary>
+        public bool IsCastDrawing => IsCasting && !_tracing && _mode == PracticeMode.Cast && _canCast;
+
+        /// <summary>'메모라이즈'를 쓸 수 있는지</summary>
+        bool CanMemorize => _canMemorize != null && _canMemorize();
+
         /// <summary>그리기 패드 갈무리 중인지 (그동안 못 덮음)</summary>
         public bool IsLocked => _view != null && _view.Draw.IsLocked;
 
@@ -171,6 +182,12 @@ namespace Mage
 
         /// <summary>'마법 발동' 마법진 완성 (다중 룬 마법, 룬 주문의 룬. 둘 중 하나). 상태가 현장 시전에 넘김</summary>
         public event Action<SpellSO, RuneSO> MagicCast;
+
+        /// <summary>'메모라이즈' 마법진 완성 (다중 룬 마법, 룬 주문의 룬. 둘 중 하나). 상태가 메모라이즈 캡슐에 넣음</summary>
+        public event Action<SpellSO, RuneSO> MemorizeDrawn;
+
+        /// <summary>메모라이즈 모드로 펼쳤는지가 바뀜 (펼친 동안 메모라이즈 모드면 true). 상태가 메모라이즈 칸 줄에 넣음</summary>
+        public event Action<bool> MemorizeModeChanged;
 
         #region Awake - 연결 확인, 버튼·모드 토글·패드 갈무리 연결 (처음 한 번), 덮인 책으로 두고 입력을 막음 (책상에 앉으면 Open)
         void Awake()
@@ -191,8 +208,9 @@ namespace Mage
             _view.NextStrip.onClick.AddListener(() => TurnPage(1));
             _view.CategoryButton.onClick.AddListener(ToggleCategories);
             _view.CategoryBlocker.onClick.AddListener(HideCategories);
-            _view.PracticeMode.onValueChanged.AddListener(on => { if (on) _mode = PracticeMode.Practice; });
-            _view.CastMode.onValueChanged.AddListener(on => { if (on) _mode = PracticeMode.Cast; });
+            _view.PracticeMode.onValueChanged.AddListener(on => { if (on) SetMode(PracticeMode.Practice); });
+            _view.MemorizeMode.onValueChanged.AddListener(on => { if (on) SetMode(PracticeMode.Memorize); });
+            _view.CastMode.onValueChanged.AddListener(on => { if (on) SetMode(PracticeMode.Cast); });
             _view.Draw.Locked += _ => RefreshInput();
             _view.Draw.Unlocked += RefreshInput;
             ResetClosed();
@@ -214,22 +232,25 @@ namespace Mage
         }
         #endregion
 
-        #region Open - 앉아서 쓰기 시작: 코덱스·연구 캡슐과 '마법 발동'을 쓸 수 있는지 받아 장을 만들고 입력을 켬 (못 쓰면 연습 모드로). 책은 덮인 채 (표지를 누르면 펼침)
+        #region Open - 앉아서 쓰기 시작: 코덱스·연구 캡슐과 '마법 발동'·'메모라이즈'를 쓸 수 있는지 받아 장을 만들고 입력을 켬 (지금 모드를 못 쓰면 연습 모드로), 메모라이즈 모드인지 알림. 책은 덮인 채 (표지를 누르면 펼침)
         /// <param name="codex">익힌 룬·등록한 마법을 맡는 코덱스 캡슐</param>
         /// <param name="research">가진 연구·공부를 맡는 연구 캡슐</param>
         /// <param name="onLeave">일어나기를 누르면 할 일</param>
         /// <param name="canCast">'마법 발동'을 쓸 수 있는지 (숲의 손 코덱스만 true)</param>
-        public void Open(CodexService codex, ResearchService research, Action onLeave, bool canCast)
+        /// <param name="canMemorize">'메모라이즈'를 쓸 수 있는지 묻는 함수 (오늘 기회가 있거나 바꾸는 중)</param>
+        public void Open(CodexService codex, ResearchService research, Action onLeave, bool canCast, Func<bool> canMemorize)
         {
             if (_view == null) return;
             _codex = codex ?? throw new ArgumentNullException(nameof(codex));
             _research = research ?? throw new ArgumentNullException(nameof(research));
             _onLeave = onLeave;
             _canCast = canCast;
-            if (!canCast) _mode = PracticeMode.Practice;
+            _canMemorize = canMemorize;
+            if ((_mode == PracticeMode.Cast && !canCast) || (_mode == PracticeMode.Memorize && !CanMemorize)) _mode = PracticeMode.Practice;
             RefreshModes();
             BuildPages();
             SetSeated(true);
+            NotifyMemorizeMode();
         }
         #endregion
 
@@ -284,6 +305,8 @@ namespace Mage
             _research = null;
             _researchItem = null;
             _onLeave = null;
+            _canMemorize = null;
+            NotifyMemorizeMode();
         }
         #endregion
 
@@ -320,15 +343,36 @@ namespace Mage
         bool CanStartDraw() => !_busy && !_castBlocked && Time.frameCount != _unblockedFrame;
         #endregion
 
-        #region RefreshModes - 모드 토글을 지금 모드에 맞춤 (알림 없이. 토글 그룹이 둘 다 끄지 않게 켤 쪽 먼저), '마법 발동'은 쓸 수 있을 때만 누름
+        #region RefreshModes - 모드 토글을 지금 모드에 맞춤 (알림 없이. 토글 그룹이 다 끄지 않게 켤 쪽 먼저), '메모라이즈'·'마법 발동'은 쓸 수 있을 때만 누름
         void RefreshModes()
         {
-            // 켤 토글, 끌 토글
-            UnityEngine.UI.Toggle on = _mode == PracticeMode.Cast ? _view.CastMode : _view.PracticeMode;
-            UnityEngine.UI.Toggle off = _mode == PracticeMode.Cast ? _view.PracticeMode : _view.CastMode;
+            // 켤 토글
+            UnityEngine.UI.Toggle on = _mode == PracticeMode.Cast ? _view.CastMode : _mode == PracticeMode.Memorize ? _view.MemorizeMode : _view.PracticeMode;
             on.SetIsOnWithoutNotify(true);
-            off.SetIsOnWithoutNotify(false);
+            foreach (UnityEngine.UI.Toggle toggle in new[] { _view.PracticeMode, _view.MemorizeMode, _view.CastMode })
+                if (toggle != on) toggle.SetIsOnWithoutNotify(false);
+            _view.MemorizeMode.interactable = CanMemorize;
             _view.CastMode.interactable = _canCast;
+        }
+        #endregion
+
+        #region SetMode - 모드 토글을 누름: 모드를 바꾸고 메모라이즈 모드인지 알림
+        /// <param name="mode">누른 모드</param>
+        void SetMode(PracticeMode mode)
+        {
+            _mode = mode;
+            NotifyMemorizeMode();
+        }
+        #endregion
+
+        #region NotifyMemorizeMode - 펼친 동안 메모라이즈 모드인지가 바뀌었으면 알림
+        void NotifyMemorizeMode()
+        {
+            // 지금 메모라이즈 모드로 펼쳤는지
+            bool on = IsOpen && _mode == PracticeMode.Memorize;
+            if (on == _memorizeShown) return;
+            _memorizeShown = on;
+            MemorizeModeChanged?.Invoke(on);
         }
         #endregion
 
@@ -706,11 +750,12 @@ namespace Mage
         }
         #endregion
 
-        #region OnPracticeDone - 주문 연습 완성 뒤: '마법 발동' 모드이고 쓸 수 있으면 시전을 알리고(상태가 현장 시전에 넘김), 아니면 연습 완성을 알림 (상태가 소리·튜토리얼. 그려서는 등록 안 됨)
+        #region OnPracticeDone - 주문 연습 완성 뒤: '마법 발동' 모드이고 쓸 수 있으면 시전을 알리고(상태가 현장 시전에 넘김), '메모라이즈' 모드면 메모라이즈 완성을 알리고(상태가 칸에 넣음), 아니면 연습 완성을 알림 (상태가 소리·튜토리얼. 그려서는 등록 안 됨)
         /// <param name="entry">완성한 항목</param>
         void OnPracticeDone(PageEntry entry)
         {
             if (_mode == PracticeMode.Cast && _canCast) MagicCast?.Invoke(entry.Spell, entry.Rune);
+            else if (_mode == PracticeMode.Memorize) MemorizeDrawn?.Invoke(entry.Spell, entry.Rune);
             else PracticeCompleted?.Invoke(entry.Spell, entry.Rune);
         }
         #endregion

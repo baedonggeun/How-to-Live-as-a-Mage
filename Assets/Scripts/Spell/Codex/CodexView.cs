@@ -109,6 +109,9 @@ namespace Mage
         /// <summary>'연습' 모드 토글 (모드 줄 토글 그룹. 인스펙터에서만 연결)</summary>
         [SerializeField] Toggle _practiceMode;
 
+        /// <summary>'메모라이즈' 모드 토글 (모드 줄 토글 그룹, 연습과 마법 발동 사이. 오늘 기회가 있거나 바꾸는 중일 때만 누름. 인스펙터에서만 연결)</summary>
+        [SerializeField] Toggle _memorizeMode;
+
         /// <summary>'마법 발동' 모드 토글 (모드 줄 토글 그룹, 숲에서만 누름. 인스펙터에서만 연결)</summary>
         [SerializeField] Toggle _castMode;
 
@@ -234,6 +237,9 @@ namespace Mage
 
         /// <summary>'연습' 모드 토글</summary>
         public Toggle PracticeMode => _practiceMode;
+
+        /// <summary>'메모라이즈' 모드 토글</summary>
+        public Toggle MemorizeMode => _memorizeMode;
 
         /// <summary>'마법 발동' 모드 토글</summary>
         public Toggle CastMode => _castMode;

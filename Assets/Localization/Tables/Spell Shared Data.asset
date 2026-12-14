@@ -70,6 +70,16 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2247095321854738580
+  - m_Id: 7898905732349952
+    m_Key: spell.mana_recovery.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095321854738612
+  - m_Id: 7898905749127168
+    m_Key: spell.mana_recovery.desc
+    m_Metadata:
+      m_Items:
+      - rid: 2247095321854738613
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -94,6 +104,14 @@ MonoBehaviour:
       data:
         m_CommentText: "\uC8FC\uBB38 \uC774\uB984"
     - rid: 2247095321854738580
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC8FC\uBB38 \uC124\uBA85 (\uC784\uC2DC)"
+    - rid: 2247095321854738612
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC8FC\uBB38 \uC774\uB984"
+    - rid: 2247095321854738613
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
         m_CommentText: "\uC8FC\uBB38 \uC124\uBA85 (\uC784\uC2DC)"

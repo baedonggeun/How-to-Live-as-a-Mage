@@ -253,7 +253,7 @@ MonoBehaviour:
     - rid: 2778220139109941337
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: "\uC124\uBA85\uCC3D 1\uC7A5: \uADF8\uB9AC\uAE30"
+        m_CommentText: "\uC124\uBA85\uCC3D 1\uC7A5: \uB2E8\uCD95\uD0A4"
     - rid: 2778220139109941338
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
@@ -261,15 +261,15 @@ MonoBehaviour:
     - rid: 2778220139109941339
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: "\uC124\uBA85\uCC3D 3\uC7A5: \uCDE8\uC18C"
+        m_CommentText: "\uC124\uBA85\uCC3D 3\uC7A5: \uC870\uC900"
     - rid: 2778220139109941340
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: "\uC124\uBA85\uCC3D 4\uC7A5: \uC870\uC900"
+        m_CommentText: "\uC124\uBA85\uCC3D 4\uC7A5: \uCDE8\uC18C"
     - rid: 2778220139109941341
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: "\uC124\uBA85\uCC3D 5\uC7A5: \uB8EC \uD558\uB098"
+        m_CommentText: "\uC124\uBA85\uCC3D 5\uC7A5: \uB9C8\uB098\uC640 \uB8EC \uC8FC\uBB38"
     - rid: 2778220139109941342
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:

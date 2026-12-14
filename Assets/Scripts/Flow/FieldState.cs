@@ -6,7 +6,7 @@ using UnityEngine.Localization.Tables;
 
 namespace Mage
 {
-    /// <summary>숲. 전초기지를 둘러싼 원형 3지역 회색 숲에 마법사·용병·적(쓰러뜨린 적은 쓰러진 자리에 시체), 지역마다 차원문(24m 안에 가면 발견), 1지역 고블린 던전(지하, 보스)을 두고 현장 시전·안개 지도·시계·12시 안내(전투 중엔 숨김)를 켬. 숲이 70% 넘게 빈 채 나갔으면 들어올 때 가장 가까운 차원문의 리셋 연출 뒤 시체가 일어남. 숲 가운데 전초기지 정문에서 F로 귀환, 소탕 대상을 다 쓰러뜨리면 의뢰 목표 달성 (기간은 접수원 보고 때 따짐). 하루가 지날 때마다 원정 식량을 인원만큼 먹고 모자라면 굶음. 왼손에 든 코덱스를 C로 펼쳐 연구를 공부함 (시간은 계속 흐름). 죽으면 금화를 떨구고 덮개 밑에서 용병 도망을 빠르게 돌린 뒤 여관 방 침대(방값 기간이 아니면 정문)에서 부활. 숲 적·의뢰·원정·용병·던전·숲 리셋·차원문·떨어진 금화·임무 일지·코덱스·연구는 캡슐이 맡고, 여기선 캡슐을 만들어 이음 (토스트·금화·목표·튜토리얼·화면 전환·시전 소리·벌칙·조작 잠금)</summary>
+    /// <summary>숲. 전초기지를 둘러싼 원형 3지역 회색 숲에 마법사·용병·적(쓰러뜨린 적은 쓰러진 자리에 시체), 지역마다 차원문(24m 안에 가면 발견), 1지역 고블린 던전(지하, 보스)을 두고 현장 시전·안개 지도·시계·12시 안내(전투 중엔 숨김)를 켬. 숲이 70% 넘게 빈 채 나갔으면 들어올 때 가장 가까운 차원문의 리셋 연출 뒤 시체가 일어남. 숲 가운데 전초기지 정문에서 F로 귀환, 소탕 대상을 다 쓰러뜨리면 의뢰 목표 달성 (기간은 접수원 보고 때 따짐). 하루가 지날 때마다 원정 식량을 인원만큼 먹고 모자라면 굶음. 왼손에 든 코덱스를 C로 펼쳐 연구를 공부하고 메모라이즈 모드로 그린 주문을 단축키 칸에 넣음 (시간은 계속 흐름). 단축키(` 1~9 0)를 누르면 그 칸 주문을 HUD 양피지에 띄워 시전 (펼친 코덱스는 덮음). 죽으면 금화를 떨구고 덮개 밑에서 용병 도망을 빠르게 돌린 뒤 여관 방 침대(방값 기간이 아니면 정문)에서 부활. 숲 적·의뢰·원정·용병·던전·숲 리셋·차원문·떨어진 금화·임무 일지·코덱스·연구·마나·메모라이즈는 캡슐이 맡고, 여기선 캡슐을 만들어 이음 (토스트·금화·목표·튜토리얼·화면 전환·시전 소리·벌칙·조작 잠금)</summary>
     public sealed partial class FieldState : FlowStateBase
     {
         /// <summary>이 상태의 씬 이름 (지역이 늘면 의뢰 데이터에서 받음)</summary>
@@ -14,6 +14,9 @@ namespace Mage
 
         /// <summary>지도 탭 입력 액션 경로 (전역 액션, M. 누르면 지도 튜토리얼 배움)</summary>
         const string MapActionPath = "UI/Map";
+
+        /// <summary>단축키 입력 액션 경로 (전역 액션, ` 1~9 0. 칸 번호 = 바인딩 순서)</summary>
+        const string MemorizeActionPath = "Player/Memorize";
 
         /// <summary>전투 설명창 튜토리얼 id (첫 전투에 한 번)</summary>
         const string CombatTutorialId = "combat";
@@ -150,8 +153,17 @@ namespace Mage
         /// <summary>원정 캡슐 (식량, 하루마다 먹음)</summary>
         ExpeditionService _expedition;
 
+        /// <summary>마나 캡슐 (현장 시전·메모라이즈 칸 줄에 넘김)</summary>
+        ManaService _mana;
+
+        /// <summary>메모라이즈 캡슐 (단축키 칸. 메모라이즈 칸 줄에 넘김)</summary>
+        MemorizeService _memorize;
+
         /// <summary>지도 탭 입력 (Exit에서 구독 해제)</summary>
         InputAction _map;
+
+        /// <summary>단축키 입력 (Exit에서 구독 해제)</summary>
+        InputAction _memorizeKey;
 
         /// <summary>죽은 뒤 도망 시뮬 코루틴 (GameManager가 돌림. 없으면 null)</summary>
         Coroutine _death;
@@ -165,7 +177,7 @@ namespace Mage
         /// <summary>들어올 때 목표가 바뀌었는지 (Reveal에서 알림)</summary>
         bool _objectiveChanged;
 
-        #region OnSceneReady - 현장 규칙(보관 장소 = 던전 입구 밖)·숲 지역·안개 지도(둥근 숲 안만 진행도)와 캡슐(의뢰·임무 일지·원정·숲 리셋·차원문·숲 적·용병·던전·떨어진 금화·코덱스·연구)을 만들어 잇고(숲 적 → 의뢰 소탕 대상·리셋 시체, 차원문 발견 → 토스트, 몬스터가 보관한 금화 → 던전, 시전 성공·실패 → 소리·벌칙, 시전 조작 잠금·방호막 → 플레이어·몸·감지기, 손에 든 코덱스 판정 → 소리·튜토리얼, 연구 다 배움 → 코덱스·토스트, 메뉴 임무 일지·주문 도감·지도에 출처), 차원문을 놓고, 마법사를 입구에, 용병·숲 적·던전·떨어진 금화를 놓고, 시전·안개·시계·HUD·지도(발견한 차원문 포함)를 연결, 목표를 정함 (덮개 밑)
+        #region OnSceneReady - 현장 규칙(보관 장소 = 던전 입구 밖)·숲 지역·안개 지도(둥근 숲 안만 진행도)와 캡슐(의뢰·임무 일지·원정·숲 리셋·차원문·숲 적·용병·던전·떨어진 금화·코덱스·연구)을 만들어 잇고(숲 적 → 의뢰 소탕 대상·리셋 시체, 차원문 발견 → 토스트, 몬스터가 보관한 금화 → 던전, 시전 성공·실패 → 소리·벌칙, 시전 조작 잠금·방호막 → 플레이어·몸·감지기, 손에 든 코덱스 판정 → 소리·튜토리얼, 메모라이즈 완성 → 칸·토스트, 메모라이즈 모드 → 칸 줄, 시전 끝 → 칸 테두리, 연구 다 배움 → 코덱스·토스트, 메뉴 임무 일지·주문 도감·지도에 출처), 차원문을 놓고, 마법사를 입구에, 용병·숲 적·던전·떨어진 금화를 놓고, 시전·안개·시계·HUD·지도(발견한 차원문 포함)를 연결, 목표를 정함 (덮개 밑)
         protected override void OnSceneReady()
         {
             _view = FindView<FieldView>();
@@ -202,17 +214,23 @@ namespace Mage
             _dungeon.Spawn();
             _loot.Spawn();
             _codex = new CodexService(run.Codex, DataManager.Instance.Spells, DataManager.Instance.Runes);
-            _view.Cast.Init(_service, _view.PlayerUnit);
+            _mana = new ManaService(run.Mana);
+            _view.Cast.Init(_service, _view.PlayerUnit, _mana);
             _view.Cast.CastAccepted += OnCastAccepted;
+            _view.Cast.CastEnded += OnCastEnded;
             _view.Cast.ControlLockChanged += OnCastControlLock;
             _view.Cast.InteractLockChanged += OnCastInteractLock;
             _view.Cast.ShieldChanged += OnCastShieldChanged;
             _research = new ResearchService(run.Research, DataManager.Instance.Runes, DataManager.Instance.Spells, () => _view.Clock.Day);
             _research.Learned += OnResearchLearned;
-            _view.Hands.Init(_codex, _research, run.PlayerName, DataManager.Instance.Runes, true);
+            _memorize = new MemorizeService(run.Memorize, () => _view.Clock.Day);
+            _view.Hands.Init(_codex, _research, run.PlayerName, DataManager.Instance.Runes, true, () => _memorize.CanEdit);
             _view.Hands.PracticeCompleted += OnPracticeCompleted;
             _view.Hands.MagicCast += OnMagicCast;
+            _view.Hands.MemorizeDrawn += OnMemorizeDrawn;
+            _view.Hands.MemorizeModeChanged += OnMemorizeModeChanged;
             _view.Hands.ReadingChanged += OnReadingChanged;
+            _view.MemorizeBar.Bind(_memorize, _mana);
             _view.FogReveal.Init(_fog);
             _view.Clock.Init(run.Clock);
             _view.HudBinder.Bind(_view.PlayerUnit, _view.Player, _view.Cast, _party.Mercenaries, _service, _fog, RegionAt, () => _view.Clock.Day);
@@ -226,7 +244,7 @@ namespace Mage
         }
         #endregion
 
-        #region Reveal - 커서 잠금, 지점·죽음·전투 상황 구독, 시계 하루 → 식량, M 구독, 차원문 발견 확인 시작. 리셋이면 조작·HUD를 끄고 마법사에서 가장 가까운 차원문으로 연출 → 끝나면 OnResetFinished, 아니면 바로 조작 시작 (로딩창을 넘길 때 누른 키는 구독 전이라 안 들어감)
+        #region Reveal - 커서 잠금, 지점·죽음·전투 상황 구독, 시계 하루 → 식량, M·단축키 구독, 차원문 발견 확인 시작. 리셋이면 조작·HUD를 끄고 마법사에서 가장 가까운 차원문으로 연출 → 끝나면 OnResetFinished, 아니면 바로 조작 시작 (로딩창을 넘길 때 누른 키는 구독 전이라 안 들어감)
         public override void Reveal()
         {
             if (_view == null) return;
@@ -239,6 +257,9 @@ namespace Mage
             _map = InputSystem.actions.FindAction(MapActionPath);
             if (_map != null) _map.performed += OnMapPressed;
             else Debug.LogError($"[Field] {MapActionPath} 액션 없음. 지도 튜토리얼을 못 배움");
+            _memorizeKey = InputSystem.actions.FindAction(MemorizeActionPath);
+            if (_memorizeKey != null) _memorizeKey.performed += OnMemorizeKey;
+            else Debug.LogError($"[Field] {MemorizeActionPath} 액션 없음. 단축키 시전을 못 함");
             _portalCheck = Game.StartCoroutine(PortalCheckRoutine());
             if (_reset.IsResetting)
             {
@@ -261,7 +282,7 @@ namespace Mage
         }
         #endregion
 
-        #region Exit - 도망 시뮬·차원문 확인을 멈추고 게임 속도를 되돌림, 구독·캡슐 연결 해제, 조작 끔, HUD·지도·임무 일지·주문 도감 출처를 놓음, 안내 숨김 풀고 정리, 자막 숨김, 커서 풂
+        #region Exit - 도망 시뮬·차원문 확인을 멈추고 게임 속도를 되돌림, 구독·캡슐 연결 해제, 조작 끔, HUD·메모라이즈 칸 줄·지도·임무 일지·주문 도감 출처를 놓음, 안내 숨김 풀고 정리, 자막 숨김, 커서 풂
         public override void Exit()
         {
             if (_death != null)
@@ -285,10 +306,12 @@ namespace Mage
                 SetControl(false);
                 _view.HudBinder.Unbind();
                 _view.Hud.Minimap.Unbind();
+                _view.MemorizeBar.Unbind();
             }
             if (_service != null) _service.CombatChanged -= OnCombatChanged;
             Unwire();
             if (_map != null) _map.performed -= OnMapPressed;
+            if (_memorizeKey != null) _memorizeKey.performed -= OnMemorizeKey;
             UIManager.Instance.ClearMapSource();
             UIManager.Instance.ClearJournalSource();
             UIManager.Instance.ClearCodexSource();
@@ -323,19 +346,22 @@ namespace Mage
             if (_view != null)
             {
                 _view.Cast.CastAccepted -= OnCastAccepted;
+                _view.Cast.CastEnded -= OnCastEnded;
                 _view.Cast.ControlLockChanged -= OnCastControlLock;
                 _view.Cast.InteractLockChanged -= OnCastInteractLock;
                 _view.Cast.ShieldChanged -= OnCastShieldChanged;
                 _view.Hands.PracticeCompleted -= OnPracticeCompleted;
                 _view.Hands.MagicCast -= OnMagicCast;
+                _view.Hands.MemorizeDrawn -= OnMemorizeDrawn;
+                _view.Hands.MemorizeModeChanged -= OnMemorizeModeChanged;
                 _view.Hands.ReadingChanged -= OnReadingChanged;
             }
             if (_research != null) _research.Learned -= OnResearchLearned;
         }
         #endregion
 
-        #region HandleCancel - 죽어서 마을로 가는 중엔 Esc를 먹고, 코덱스를 펼쳤으면 손이 처리 (그리는 중엔 그리기 취소, 아니면 덮음. 일시정지 메뉴 안 엶)
-        public override bool HandleCancel() => _dying || (_view != null && _view.Hands.HandleCancel());
+        #region HandleCancel - 죽어서 마을로 가는 중엔 Esc를 먹고, 양피지에 그리거나 조준하는 중이면 안 먹음 (일시정지 메뉴, 그림·조준은 남음), 코덱스를 펼쳤으면 손이 처리 (연습·메모라이즈 그리는 중엔 그리기 취소, 아니면 덮음. 일시정지 메뉴 안 엶)
+        public override bool HandleCancel() => _dying || (_view != null && !_view.Cast.IsBusy && _view.Hands.HandleCancel());
         #endregion
 
         #region SetControl - 손(코덱스 키)·조작·지점 찾기·현장 시전 켜고 끄기 (손을 먼저 꺼야 펼친 코덱스를 덮으며 켠 지점 찾기가 다시 꺼짐. 씬이 내려갔으면 무시)
@@ -582,6 +608,27 @@ namespace Mage
         }
         #endregion
 
+        #region OnCastEnded - 양피지·조준이 끝남 (현장 시전 알림): 메모라이즈 칸 테두리를 끔 (씬이 내려갔으면 무시)
+        void OnCastEnded()
+        {
+            if (_view == null) return;
+            _view.MemorizeBar.SetActive(-1);
+        }
+        #endregion
+
+        #region OnMemorizeKey - 단축키(` 1~9 0): 그 칸에 주문이 있고 현장 시전이 받을 수 있으면 (펼친 코덱스는 덮고) HUD 양피지에 띄워 그리기 시작, 칸 테두리. 빈 칸·양피지·조준·갈무리 중·조작이 꺼졌거나 못 덮으면 무시 (마나 모자람·효과 없음은 현장 시전이 알림)
+        /// <param name="context">입력 정보 (누른 키)</param>
+        void OnMemorizeKey(InputAction.CallbackContext context)
+        {
+            if (_view == null || _dying) return;
+            // 누른 칸 (바인딩 순서)
+            int slot = context.action.GetBindingIndexForControl(context.control);
+            if (!_memorize.TryGet(slot, out SpellSO spell, out RuneSO rune)) return;
+            if (!_view.Cast.CanBegin(spell, rune) || !_view.Hands.TryClose()) return;
+            if (_view.Cast.Begin(spell, rune)) _view.MemorizeBar.SetActive(slot);
+        }
+        #endregion
+
         #region OnCastControlLock - 현장 시전이 조작 잠금을 바꿈 (조준·갈무리): 손에 넣음 (손이 코덱스를 펼쳤는지에 맞춰 플레이어 이동·시점·커서를 맞춤. 씬이 내려갔으면 무시)
         /// <param name="move">이동 잠금</param>
         /// <param name="look">시점 잠금</param>
@@ -592,7 +639,7 @@ namespace Mage
         }
         #endregion
 
-        #region OnCastInteractLock - 현장 시전 갈무리 동안 상호작용을 막음: 상호작용 감지기를 끄고 켬 (코덱스를 펼쳐 보는 중이면 꺼 둔 채. 씬이 내려갔으면 무시)
+        #region OnCastInteractLock - 현장 시전 그리기·조준·갈무리 동안 상호작용을 막음: 상호작용 감지기를 끄고 켬 (코덱스를 펼쳐 보는 중이면 꺼 둔 채. 씬이 내려갔으면 무시)
         /// <param name="locked">막을지</param>
         void OnCastInteractLock(bool locked)
         {
@@ -610,13 +657,14 @@ namespace Mage
         }
         #endregion
 
-        #region OnReadingChanged - 손에 든 코덱스를 펼치거나 덮음 (손 알림): 펼친 동안 조준점을 숨김, 펼치면 코덱스 튜토리얼 배움 (Play를 끌 때처럼 HUD가 먼저 지워졌으면 무시)
+        #region OnReadingChanged - 손에 든 코덱스를 펼치거나 덮음 (손 알림): 펼친 동안 조준점을 숨김, 펼치면 코덱스 튜토리얼 배움, 덮으면 메모라이즈 바꾸기 끝 (Play를 끌 때처럼 HUD가 먼저 지워졌으면 무시)
         /// <param name="reading">펼쳤는지</param>
         void OnReadingChanged(bool reading)
         {
             if (_view == null || _view.Hud == null) return;
             _view.Cast.SetReading(reading);
             if (reading) TutorialManager.Instance.MarkLearned(CodexTutorialId);
+            else _memorize.EndEditing();
         }
         #endregion
 
@@ -629,6 +677,27 @@ namespace Mage
             AudioManager audio = AudioManager.Instance;
             if (audio != null) audio.Play(spell != null ? spell.SuccessSound : rune != null ? rune.SuccessSound : null);
             TutorialManager.Instance.MarkLearned(DrawTutorialId);
+        }
+        #endregion
+
+        #region OnMemorizeDrawn - 손에 든 코덱스의 '메모라이즈' 마법진 완성 (코덱스 알림): 연습 완성과 같게 소리·주문 그리기 배움, 메모라이즈 캡슐에 넣고 결과 토스트 (넣음·칸이 다 참·이미 넣음·기회 없음)
+        /// <param name="spell">완성한 다중 룬 마법 (룬 주문이면 null)</param>
+        /// <param name="rune">완성한 룬 주문의 룬 (다중 룬 마법이면 null)</param>
+        void OnMemorizeDrawn(SpellSO spell, RuneSO rune)
+        {
+            OnPracticeCompleted(spell, rune);
+            // 넣은 결과
+            MemorizeResult result = _memorize.Memorize(spell, rune);
+            UIManager.Instance.ShowToast(CodexTable, MemorizeService.ResultKey(result), spell != null ? spell.Name.GetLocalizedString() : CodexService.RuneSpellName(rune));
+        }
+        #endregion
+
+        #region OnMemorizeModeChanged - 손에 든 코덱스를 메모라이즈 모드로 펼쳤는지가 바뀜 (코덱스 알림): 메모라이즈 칸 줄에 넣음 (씬이 내려갔으면 무시)
+        /// <param name="on">메모라이즈 모드로 펼쳤는지</param>
+        void OnMemorizeModeChanged(bool on)
+        {
+            if (_view == null) return;
+            _view.MemorizeBar.SetEditMode(on);
         }
         #endregion
 

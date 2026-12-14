@@ -10,3 +10,5 @@
 "spell.shield.research","연구 글: 방호막 (시험용)","(시험용) 방호막은 응축과 벽 두 룬으로 이룬다. 원을 가로지르는 막대를 그린다. 응축 룬이 마나를 눌러 담고 벽 룬이 그것을 몸 앞에 세운다. 원과 막대가 한 그림으로 이어져야 막이 선다. 막이 서 있는 동안 받는 피해가 줄어든다. 한 번 펼치면 다시 펼칠 때까지 잠깐 기다려야 한다.","(Test) Shield is made of two runes, condense and wall. Draw a bar across a circle. The condense rune presses mana together and the wall rune raises it in front of you. The circle and the bar must join into one drawing for the barrier to stand. While it stands, you take less damage. Once raised, it needs a moment before you can raise it again.","","","","","","","","","","",""
 "spell.mana_bolt.name","주문 이름","마나 탄","Mana Bolt","","","","","","","","","","",""
 "spell.mana_bolt.desc","주문 설명 (임시)","마나를 그대로 빠르게 날린다. 마나 탄 한 발","Launches raw mana at speed. One mana bolt.","","","","","","","","","","",""
+"spell.mana_recovery.name","주문 이름","마나 회복","Mana Recovery","","","","","","","","","","",""
+"spell.mana_recovery.desc","주문 설명 (임시)","몸 안의 마나를 가다듬는다. 걷거나 다른 행동을 하기 전까지 초마다 마나가 찬다. 마나가 없어도 쓸 수 있다","Gathers the mana within you. Restores mana every second until you walk or do anything else. Works even with no mana.","","","","","","","","","","",""

@@ -65,12 +65,15 @@ namespace Mage
         }
         #endregion
 
-        #region StartRun - 이름을 판 데이터에 넣고 고른 룬(카드 순서)을 코덱스 캡슐로 익힌 뒤 전초기지로 (첫 도착이라 역마차 연출부터)
+        #region StartRun - 이름을 판 데이터에 넣고 고른 룬(카드 순서)을 코덱스 캡슐로 익히고 시작 주문(마나 탄·마나 회복)을 등록한 뒤 전초기지로 (첫 도착이라 역마차 연출부터. 단축키 칸은 비운 채, 첫날 메모라이즈 기회)
         /// <param name="playerName">앞뒤 공백을 지운 이름</param>
         void StartRun(string playerName)
         {
             Game.Run.PlayerName = playerName;
-            new CodexService(Game.Run.Codex, DataManager.Instance.Spells, DataManager.Instance.Runes).SetLearned(_creation.ChosenRunes());
+            // 이번 판 코덱스 캡슐
+            var codex = new CodexService(Game.Run.Codex, DataManager.Instance.Spells, DataManager.Instance.Runes);
+            codex.SetLearned(_creation.ChosenRunes());
+            foreach (SpellSO spell in DataManager.Instance.StarterSpells) codex.RegisterSpell(spell);
             Game.ChangeState(new HubState());
         }
         #endregion

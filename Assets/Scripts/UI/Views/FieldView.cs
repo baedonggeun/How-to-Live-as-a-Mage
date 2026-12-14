@@ -80,6 +80,9 @@ namespace Mage
         /// <summary>두 손 (씬의 Player/Head/Hands. 인스펙터에서만 연결)</summary>
         [SerializeField] HandsController _hands;
 
+        /// <summary>메모라이즈 칸 줄 (MemorizeBar 프리팹, 화면 가운데 아래. 인스펙터에서만 연결)</summary>
+        [SerializeField] MemorizeBarController _memorizeBar;
+
         /// <summary>1인칭 조작</summary>
         public PlayerController Player => _player;
 
@@ -154,5 +157,8 @@ namespace Mage
 
         /// <summary>두 손 (왼손 코덱스, 오른손 지팡이)</summary>
         public HandsController Hands => _hands;
+
+        /// <summary>메모라이즈 칸 줄</summary>
+        public MemorizeBarController MemorizeBar => _memorizeBar;
     }
 }

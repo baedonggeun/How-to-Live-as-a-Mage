@@ -61,6 +61,12 @@ namespace Mage
         /// <summary>가진 연구·마지막으로 공부한 날 (ResearchService만 만짐)</summary>
         public ResearchEntry Research { get; } = new();
 
+        /// <summary>지금 마나 (ManaService만 만짐. 씬을 넘어도 그대로)</summary>
+        public ManaEntry Mana { get; } = new();
+
+        /// <summary>단축키 칸·메모라이즈 기회가 있는 날 (MemorizeService만 만짐)</summary>
+        public MemorizeEntry Memorize { get; } = new();
+
         #region CreateDebug - 에디터에서 중간 씬부터 Play할 때 쓰는 판 데이터 (도착한 판). 룬을 다 익히고 다중 룬 마법을 다 등록함 (코덱스 탭·묶음을 바로 확인)
         /// <param name="runes">룬 목록 (DataManager 순서, 빈 칸은 건너뜀)</param>
         /// <param name="spells">다중 룬 마법 목록 (빈 칸은 건너뜀)</param>

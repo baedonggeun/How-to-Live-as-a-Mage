@@ -37,6 +37,9 @@ namespace Mage
 
         /// <summary>방호막 (조준 없이 바로). 위력 = 받는 피해 배율, 시간 = 지속 (초)</summary>
         Shield,
+
+        /// <summary>마나 회복 (조준 없이 바로, 붙잡는 동안 참. 움직이거나 다른 입력을 하면 풀림). 위력 = 초당 마나</summary>
+        ManaRecovery,
     }
 
     /// <summary>주문 하나 (도감에 실린 다중 룬 마법). 룬 목록으로 정하고, 그림은 그 룬을 마법진 규칙(MagicCircleLayoutCalculator)대로 놓은 것</summary>

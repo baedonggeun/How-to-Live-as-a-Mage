@@ -190,6 +190,51 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2247095321854738516
+  - m_Id: 7898878863638528
+    m_Key: codex.practice.mode.memorize
+    m_Metadata:
+      m_Items:
+      - rid: 2247095321854738593
+  - m_Id: 7898878905581568
+    m_Key: codex.memorize.key
+    m_Metadata:
+      m_Items:
+      - rid: 2247095321854738594
+  - m_Id: 7898878905581569
+    m_Key: codex.memorize.chance
+    m_Metadata:
+      m_Items:
+      - rid: 2247095321854738595
+  - m_Id: 7898878905581570
+    m_Key: codex.memorize.chance_edit
+    m_Metadata:
+      m_Items:
+      - rid: 2247095321854738596
+  - m_Id: 7898878905581571
+    m_Key: codex.memorize.editing
+    m_Metadata:
+      m_Items:
+      - rid: 2247095321854738597
+  - m_Id: 7898878905581572
+    m_Key: codex.memorize.done
+    m_Metadata:
+      m_Items:
+      - rid: 2247095321854738598
+  - m_Id: 7898878905581573
+    m_Key: codex.memorize.full
+    m_Metadata:
+      m_Items:
+      - rid: 2247095321854738599
+  - m_Id: 7898878905581574
+    m_Key: codex.memorize.duplicate
+    m_Metadata:
+      m_Items:
+      - rid: 2247095321854738600
+  - m_Id: 7898878905581575
+    m_Key: codex.memorize.no_chance
+    m_Metadata:
+      m_Items:
+      - rid: 2247095321854738601
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -274,6 +319,53 @@ MonoBehaviour:
       data:
         m_CommentText: "\uC8FC\uBB38 \uC5F0\uC2B5 \uBAA8\uB4DC \uD1A0\uAE00: \uB9C8\uBC95
           \uBC1C\uB3D9 (\uC232\uC5D0\uC11C\uB9CC)"
+    - rid: 2247095321854738593
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC8FC\uBB38 \uC5F0\uC2B5 \uBAA8\uB4DC \uD1A0\uAE00: \uBA54\uBAA8\uB77C\uC774\uC988
+          (\uCCAB\uB0A0\xB7\uC790\uACE0 \uC77C\uC5B4\uB09C \uB0A0)"
+    - rid: 2247095321854738594
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uB2E8\uCD95\uD0A4 \uCE78 \uC67C\uCABD \uC704 \uD0A4 \uAE00.
+          {0} \uD0A4 \uC774\uB984"
+    - rid: 2247095321854738595
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uCE78 \uC904 \uC704 \uAE00: \uC624\uB298 \uBA54\uBAA8\uB77C\uC774\uC988
+          \uAE30\uD68C\uAC00 \uC788\uC74C"
+    - rid: 2247095321854738596
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uCE78 \uC904 \uC704 \uAE00: \uBA54\uBAA8\uB77C\uC774\uC988
+          \uBAA8\uB4DC\uB85C \uD3BC\uCE68 (\uAE30\uD68C\uB97C \uC4F0\uAE30 \uC804)"
+    - rid: 2247095321854738597
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uCE78 \uC904 \uC704 \uAE00: \uC624\uB298 \uAE30\uD68C\uB97C
+          \uC4F0\uACE0 \uBC14\uAFB8\uB294 \uC911 (\uCF54\uB371\uC2A4\uB97C \uB36E\uC73C\uBA74
+          \uB05D)"
+    - rid: 2247095321854738598
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uD1A0\uC2A4\uD2B8: \uCE78\uC5D0 \uB123\uC74C. {0} \uC8FC\uBB38
+          \uC774\uB984"
+    - rid: 2247095321854738599
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uD1A0\uC2A4\uD2B8: \uCE78\uC774 \uB2E4 \uCC38. {0} \uC8FC\uBB38
+          \uC774\uB984"
+    - rid: 2247095321854738600
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uD1A0\uC2A4\uD2B8: \uC774\uBBF8 \uCE78\uC5D0 \uC788\uB294
+          \uC8FC\uBB38. {0} \uC8FC\uBB38 \uC774\uB984"
+    - rid: 2247095321854738601
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uD1A0\uC2A4\uD2B8: \uC624\uB298 \uAE30\uD68C\uAC00 \uC5C6\uC74C
+          (\uD3BC\uCE5C \uC0AC\uC774 \uB0A0\uC774 \uBC14\uB01C). {0} \uC8FC\uBB38
+          \uC774\uB984"
     - rid: 2778220093525459027
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:

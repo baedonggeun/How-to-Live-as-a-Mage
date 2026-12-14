@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 
 namespace Mage
 {
-    /// <summary>숲 상태 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 디버그 패널(DebugWindow)에 붙일 곳(이 상태·현장 규칙·시계·캡슐)을 넘기고, 캡슐 여럿에 걸치는 조작(금화·무적·식량·소탕 끝냄·숲 적 쓰러뜨린 수·죽기·나갔다 다시 들어오기·파티 옮기기(차원문 근처 포함)·의뢰 마감날·숲 적 쓰러뜨리기)을 캡슐 진입점과 실제 경로(OnPlayerDied·MarkLeaving·MoveParty·피해)로 만듦</summary>
+    /// <summary>숲 상태 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 디버그 패널(DebugWindow)에 붙일 곳(이 상태·현장 규칙·시계·캡슐)을 넘기고, 캡슐 여럿에 걸치는 조작(금화·무적·식량·소탕 끝냄·숲 적 쓰러뜨린 수·죽기·나갔다 다시 들어오기·파티 옮기기(차원문 근처 포함)·의뢰 마감날·숲 적 쓰러뜨리기·코덱스 주문으로 단축키 칸 채우기)을 캡슐 진입점과 실제 경로(OnPlayerDied·MarkLeaving·MoveParty·피해)로 만듦</summary>
     public sealed partial class FieldState
     {
         /// <summary>보스방 앞에서 보스까지 거리 (m)</summary>
@@ -24,7 +24,7 @@ namespace Mage
         /// <summary>조작을 막을지 (씬 준비 전·죽는 중·리셋 연출 중)</summary>
         public override bool DebugBusy => _view == null || _dying || _reset == null || _reset.IsResetting;
 
-        #region DebugTargets - 조작을 붙일 곳: 기본(이 상태·튜토리얼 담당), 현장 규칙, 시계, 의뢰·숲 적·숲 리셋·차원문·떨어진 금화·던전·코덱스·연구 캡슐 (씬 준비 전엔 기본만)
+        #region DebugTargets - 조작을 붙일 곳: 기본(이 상태·튜토리얼 담당), 현장 규칙, 시계, 의뢰·숲 적·숲 리셋·차원문·떨어진 금화·던전·코덱스·연구 캡슐, 현장 시전, 메모라이즈·마나 캡슐 (씬 준비 전엔 기본만)
         public override IEnumerable<object> DebugTargets()
         {
             foreach (object target in base.DebugTargets()) yield return target;
@@ -39,6 +39,23 @@ namespace Mage
             yield return _dungeon;
             yield return _codex;
             yield return _research;
+            yield return _view.Cast;
+            yield return _memorize;
+            yield return _mana;
+        }
+        #endregion
+
+        #region DebugFillSlots - 코덱스의 다중 룬 마법(도감 순서)으로 빈 단축키 칸을 채움 (오늘 기회를 주고 메모라이즈 캡슐 진입점으로 넣은 뒤 바꾸기 끝. 하나라도 넣으면 그날 기회는 씀)
+        [DebugControl("메모라이즈", "코덱스 주문으로 칸 채우기")]
+        string DebugFillSlots()
+        {
+            _memorize.GrantChance(_view.Clock.Day);
+            // 넣은 수
+            int count = 0;
+            foreach (SpellSO spell in _codex.CollectedSpells())
+                if (_memorize.Memorize(spell, null) == MemorizeResult.Done) count++;
+            _memorize.EndEditing();
+            return string.Format(CultureInfo.InvariantCulture, "{0}칸 채움", count);
         }
         #endregion
 

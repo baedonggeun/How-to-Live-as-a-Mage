@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace Mage
 {
-    /// <summary>주문 그리기 패드 (책상·손에 든 코덱스의 주문 연습·연구 따라 그리기. 숲 HUD는 갈무리 글만): 주문 룬을 받으면 마법진(장식·바탕)에 그 룬을 반투명 안내로 깔고, 마법진 안을 좌클릭하면 그리기 시작 (커서 잠금, 펜은 누른 자리에서 마우스 이동량으로 움직임, 양피지 안에서만). 좌클릭을 누른 동안 선을 긋고, 떼면 그 획에 가장 가까운 칸을 바로 판정 (SpellSlotJudgeCalculator): 켜지면 그 룬 그림이 진하게 남고, 틀(원)을 넘었거나 남는 선이 있으면 그 칸 선을 지움. 모든 칸이 켜지면 완성 (커서를 되돌리고 할 일). 우클릭은 취소: 선을 그었으면 룬 수 × 1초 갈무리 (아무것도 못 함), 아니면 그냥 취소. Esc·창(게임 시간이 멈춤)은 갈무리 없이 취소. 결과 글·갈무리 시간은 게임 시간 (일시정지 중엔 멈춤)</summary>
+    /// <summary>주문 그리기 패드 (책상·손에 든 코덱스의 주문 연습·메모라이즈·마법 발동·연구 따라 그리기, 숲 HUD의 단축키 시전 양피지): 주문 룬을 받으면 마법진(장식·바탕)에 그 룬을 반투명 안내로 깔고, 마법진 안을 좌클릭하면 그리기 시작 (커서 잠금, 펜은 누른 자리에서 마우스 이동량으로 움직임, 양피지 안에서만). 좌클릭을 누른 동안 선을 긋고, 떼면 그 획에 가장 가까운 칸을 바로 판정 (SpellSlotJudgeCalculator): 켜지면 그 룬 그림이 진하게 남고, 틀(원)을 넘었거나 남는 선이 있으면 그 칸 선을 지움. 모든 칸이 켜지면 완성 (커서를 되돌리고 할 일). 우클릭은 취소: 선을 그었으면 룬 수 × 1초 갈무리 (아무것도 못 함), 아니면 그냥 취소 (둘 다 취소 알림). 코덱스 연습·메모라이즈의 Esc는 갈무리 없이 취소 (CancelCast). 숲 HUD는 단축키로 받자마자 그리기 시작 (BeginNow, 펜은 가운데). 일시정지 중엔 입력이 꺼져 그리던 그대로 멈춤. 결과 글·갈무리 시간은 게임 시간 (일시정지 중엔 멈춤)</summary>
     public sealed class SpellDrawController : MonoBehaviour
     {
         /// <summary>그리기 시작·선 긋기 입력 액션 경로 (전역 액션, 왼쪽 버튼)</summary>
@@ -162,6 +162,9 @@ namespace Mage
         /// <summary>갈무리가 끝남</summary>
         public event Action Unlocked;
 
+        /// <summary>그리기를 취소함 (우클릭·직접 취소. 선을 그은 우클릭이면 갈무리가 먼저 시작됨)</summary>
+        public event Action Canceled;
+
         /// <summary>주문을 받은 중인지 (Begin ~ ShowEmpty·End)</summary>
         public bool IsActive => _runes != null;
 
@@ -236,7 +239,19 @@ namespace Mage
         }
         #endregion
 
-        #region ShowEmpty - 주문 선택 전 화면: 주문을 놓고 장식만 보임, "주문을 선택하세요" 안내 (갈무리는 그대로 이어짐)
+        #region BeginNow - 주문을 받고 바로 그리기 시작 (숲 HUD 단축키 시전): 펜은 양피지 가운데, 커서는 이미 잠겨 있어 되돌릴 포인터 자리 없음. 갈무리 중이면 받기만 함
+        /// <param name="runes">주문 룬 (룬 주문이면 하나)</param>
+        /// <param name="name">주문 이름 (지금 언어, 완성 글)</param>
+        /// <param name="onCompleted">완성 뒤 할 일 (없으면 null)</param>
+        public void BeginNow(IReadOnlyList<RuneSO> runes, string name, Action onCompleted)
+        {
+            Begin(runes, name, onCompleted);
+            if (IsLocked) return;
+            StartCast(null, ((RectTransform)transform).rect.center);
+        }
+        #endregion
+
+        #region ShowEmpty - 주문 선택 전 화면: 주문을 놓고 장식만 보임, "주문을 선택하세요" 안내 (갈무리·남는 결과 글은 그대로 이어짐)
         public void ShowEmpty()
         {
             if (_casting) EndCasting();
@@ -254,13 +269,14 @@ namespace Mage
         }
         #endregion
 
-        #region CancelCast - 직접 취소 (Esc·창이 떠서 게임 시간이 멈춤): 갈무리 없이 그리기를 끝내고 선·켜진 룬을 비움
+        #region CancelCast - 직접 취소 (코덱스 연습·메모라이즈의 Esc): 갈무리 없이 그리기를 끝내고 선·켜진 룬을 비움, 취소 알림
         public void CancelCast()
         {
             if (!_casting) return;
             EndCasting();
             ResetSlots();
             ShowResult(CanceledKey);
+            Canceled?.Invoke();
         }
         #endregion
 
@@ -282,11 +298,10 @@ namespace Mage
         }
         #endregion
 
-        #region Update - 포인터 되돌리기 확인. 그리는 중이면 (게임 시간이 멈췄으면 취소) 펜 이동. 갈무리·결과 글 시간 (게임 시간)
+        #region Update - 포인터 되돌리기 확인. 그리는 중이면 펜 이동. 갈무리·결과 글 시간 (게임 시간)
         void Update()
         {
             UpdateRestore();
-            if (_casting && Time.timeScale <= 0f) CancelCast();
             if (_casting) UpdatePen();
             // 이번 프레임 게임 시간 (초). 일시정지 중엔 0
             float dt = Time.deltaTime;
@@ -424,9 +439,9 @@ namespace Mage
         #endregion
 
         #region StartCast - 그리기 시작: 앞 결과·선·켜진 룬을 지우고 양피지·펜 점을 켬(펜은 누른 자리), 커서를 잠금
-        /// <param name="screen">누른 포인터 화면 위치 (끝나면 되돌림)</param>
+        /// <param name="screen">누른 포인터 화면 위치 (끝나면 되돌림. 커서가 이미 잠겨 있었으면 null)</param>
         /// <param name="local">누른 자리 (칸 좌표)</param>
-        void StartCast(Vector2 screen, Vector2 local)
+        void StartCast(Vector2? screen, Vector2 local)
         {
             _casting = true;
             _penDown = false;
@@ -467,7 +482,7 @@ namespace Mage
         }
         #endregion
 
-        #region CancelRecover - 우클릭 취소: 그리기를 끝내고 선·켜진 룬을 비움. 선을 그었으면 주문 룬 수 × 1초 갈무리, 아니면 "취소"
+        #region CancelRecover - 우클릭 취소: 그리기를 끝내고 선·켜진 룬을 비움. 선을 그었으면 주문 룬 수 × 1초 갈무리, 아니면 "취소". 취소 알림
         void CancelRecover()
         {
             // 선을 그었는지 (끝난 획 또는 그리는 중인 획)
@@ -478,6 +493,7 @@ namespace Mage
             ResetSlots();
             if (drew) Recover(runes);
             else ShowResult(CanceledKey);
+            Canceled?.Invoke();
         }
         #endregion
 
@@ -624,7 +640,7 @@ namespace Mage
         }
         #endregion
 
-        #region ClearRunes - 주문을 놓음: 입력 구독 해제, 배치·선·켜진 룬을 비우고 장식만 보임, "주문을 선택하세요" 안내 (갈무리 중이면 갈무리 글은 그대로)
+        #region ClearRunes - 주문을 놓음: 입력 구독 해제, 배치·선·켜진 룬을 비우고 장식만 보임, "주문을 선택하세요" 안내 (갈무리 중이면 갈무리 글, 시간이 남은 결과 글이면 결과 글은 그대로)
         void ClearRunes()
         {
             Subscribe(false);
@@ -639,8 +655,7 @@ namespace Mage
             if (_view.Guide != null) _view.Guide.Clear();
             if (_view.Board != null) _view.Board.SetActive(false);
             if (_view.Pen != null) _view.Pen.gameObject.SetActive(false);
-            if (IsLocked) return;
-            _resultLeft = 0f;
+            if (IsLocked || _resultLeft > 0f) return;
             if (_view.Result != null) _view.Result.gameObject.SetActive(false);
             ShowHint(SelectKey);
         }

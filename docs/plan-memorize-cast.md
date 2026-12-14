@@ -3682,12 +3682,12 @@ Comment만 고침 (Esc·창은 숲 HUD·마법 발동 그리기를 더는 취소
 
 ## 진행 추적
 
-- [ ] 묶음 Logic — 새 파일 13 (마나 3·메모라이즈 7·SpellAimCalculator·FieldAimSpec·FieldCastController.Debug) + 테스트 3, 전체 교체 3 (FieldCastController·SpellEffectService·InteractDetector), 부분 15
-- [ ] 묶음 Input — `Memorize` 액션·바인딩 11, `Previous`·`Next` 지움
-- [ ] 묶음 Localization — 시트 Codex·Field·Spell·Cast·Tutorial 탭 → CSV 5개 → Import → Missing Translations·Glyphs
-- [ ] 묶음 Data — 빌더 (ManaRecovery·Boot DataManager `_spells`·`_starterSpells`), 다시 읽어 확인
-- [ ] 묶음 Prefab/Scene — Codex.prefab MemorizeMode, AimMarker·MemorizeSlot·MemorizeBar 프리팹, Forest (칸 줄·조준 표시·`_tapOnRelease` 정리)·Outpost (칸 줄)
-- [ ] 묶음 Compile/Test — 콘솔 에러 0, EditMode 테스트 (SpellAimCalculatorTests·MemorizeServiceTests·ManaServiceTests) 통과
+- [x] 묶음 Logic — 새 파일 13 (마나 3·메모라이즈 7·SpellAimCalculator·FieldAimSpec·FieldCastController.Debug) + 테스트 3, 전체 교체 3 (FieldCastController·SpellEffectService·InteractDetector), 부분 15
+- [x] 묶음 Input — `Memorize` 액션·바인딩 11, `Previous`·`Next` 지움
+- [x] 묶음 Localization — 시트 Codex·Field·Spell·Cast·Tutorial 탭 → CSV 5개 → Import → Missing Translations·Glyphs
+- [x] 묶음 Data — 빌더 (ManaRecovery·Boot DataManager `_spells`·`_starterSpells`), 다시 읽어 확인
+- [x] 묶음 Prefab/Scene — Codex.prefab MemorizeMode, AimMarker·MemorizeSlot·MemorizeBar 프리팹, Forest (칸 줄·조준 표시·`_tapOnRelease` 정리)·Outpost (칸 줄)
+- [x] 묶음 Compile/Test — 콘솔 에러 0, EditMode 테스트 (SpellAimCalculatorTests·MemorizeServiceTests·ManaServiceTests) 통과
 - [ ] 묶음 Verify — 사용자 확인 목록
 
 ---
