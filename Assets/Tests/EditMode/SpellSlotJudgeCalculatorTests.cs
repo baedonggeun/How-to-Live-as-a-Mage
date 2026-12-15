@@ -8,7 +8,7 @@ using Object = UnityEngine.Object;
 
 namespace Mage.Tests
 {
-    /// <summary>마법진 칸 판정 확인 (불 룬 주문 칸, 그림 배율 37.2, 틀 반지름 66.65): 룬 그림을 그대로 그리면 켜짐, 덜 그리면 그대로, 불은 판정 획 셋이라 X만 그으면 그대로, 틀을 넘으면 지움, 먼 선이면 지움, 획은 가장 가까운 칸으로</summary>
+    /// <summary>마법진 칸 판정 확인 (불 룬 주문 칸, 그림 배율 55.8, 틀 반지름 97.65): 룬 그림을 그대로 그리면 켜짐, 덜 그리면 그대로, 불은 판정 획 셋이라 X만 그으면 그대로, 틀을 넘으면 지움, 먼 선이면 지움, 획은 가장 가까운 칸으로</summary>
     public sealed class SpellSlotJudgeCalculatorTests
     {
         /// <summary>테스트가 만든 룬 (끝나면 지움)</summary>
@@ -77,12 +77,12 @@ namespace Mage.Tests
         }
         #endregion
 
-        #region StrokeOutsideTheFrameIsCrossed - 룬 그림을 다 그려도 틀(66.65 + 여유 3)을 넘은 선이 있으면 틀 넘음
+        #region StrokeOutsideTheFrameIsCrossed - 룬 그림을 다 그려도 틀(97.65 + 여유 3)을 넘은 선이 있으면 틀 넘음
         [Test]
         public void StrokeOutsideTheFrameIsCrossed()
         {
             // 룬 그림 + 틀 밖까지 그은 선
-            var strokes = new List<Vector2[]>(_slot.Template) { new[] { Vector2.zero, new Vector2(0f, 80f) } };
+            var strokes = new List<Vector2[]>(_slot.Template) { new[] { Vector2.zero, new Vector2(0f, 120f) } };
             Assert.That(SpellSlotJudgeCalculator.Judge(_slot, strokes), Is.EqualTo(SpellSlotJudge.Crossed));
         }
         #endregion
@@ -90,7 +90,7 @@ namespace Mage.Tests
         #region FarLineIsStray - 틀 안이어도 룬 그림에서 먼(배율 × 0.35 넘게) 가로선이면 남는 선
         [Test]
         public void FarLineIsStray() =>
-            Assert.That(SpellSlotJudgeCalculator.Judge(_slot, new[] { new[] { new Vector2(-40f, -50f), new Vector2(40f, -50f) } }), Is.EqualTo(SpellSlotJudge.Stray));
+            Assert.That(SpellSlotJudgeCalculator.Judge(_slot, new[] { new[] { new Vector2(-60f, -75f), new Vector2(60f, -75f) } }), Is.EqualTo(SpellSlotJudge.Stray));
         #endregion
 
         #region NearestPicksTheClosestSlot - 화염탄(불 가운데, 속도 맨 위): 위쪽 획은 속도 칸, 가운데 획은 불 칸, 빈 획·빈 배치는 -1

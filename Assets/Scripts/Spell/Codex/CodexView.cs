@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Mage
 {
-    /// <summary>코덱스 참조 (Codex.prefab 루트, World Space 캔버스. 여관 방 책상과 플레이어 왼손이 같이 씀). 덮인 표지(오른쪽 절반), 펼친 책(왼쪽·오른쪽 장, 넘김 띠, 묶음 드롭다운, 연습 목록·그리기 패드·모드, 연구 읽기 장), 앉아 있을 때 위 줄(탭·일어나기)</summary>
+    /// <summary>코덱스 참조 (Codex.prefab 루트, World Space 캔버스. 여관 방 책상과 플레이어 왼손이 같이 씀). 덮인 표지(오른쪽 절반), 펼친 책(왼쪽·오른쪽 장, 넘김 띠, 묶음 드롭다운, 두 장에 이어지는 주문 연습 목록·메모라이즈 버튼, 연구 목록·읽기 장), 앉아 있을 때 위 줄(탭·일어나기)</summary>
     public sealed class CodexView : MonoBehaviour
     {
         /// <summary>코덱스 입력 (책상에 앉아 있을 때만 켬. 인스펙터에서만 연결)</summary>
@@ -82,11 +82,23 @@ namespace Mage
         /// <summary>묶음 목록 밖을 누르면 닫는 막 (인스펙터에서만 연결)</summary>
         [SerializeField] Button _categoryBlocker;
 
-        /// <summary>주문 연습 목록 (왼쪽 장, 스크롤. 인스펙터에서만 연결)</summary>
-        [SerializeField] GameObject _practiceList;
+        /// <summary>연구 목록 (왼쪽 장, 스크롤. 인스펙터에서만 연결)</summary>
+        [SerializeField] GameObject _researchList;
 
-        /// <summary>주문 연습 목록 항목 자리 (VerticalLayoutGroup. 인스펙터에서만 연결)</summary>
-        [SerializeField] RectTransform _list;
+        /// <summary>연구 목록 항목 자리 (VerticalLayoutGroup. 인스펙터에서만 연결)</summary>
+        [SerializeField] RectTransform _researchItems;
+
+        /// <summary>주문 연습 목록 왼쪽 장 자리 (메모라이즈 버튼 아래, VerticalLayoutGroup. 인스펙터에서만 연결)</summary>
+        [SerializeField] RectTransform _practiceLeft;
+
+        /// <summary>주문 연습 목록 오른쪽 장 자리 (왼쪽 장에서 이어짐, VerticalLayoutGroup. 인스펙터에서만 연결)</summary>
+        [SerializeField] RectTransform _practiceRight;
+
+        /// <summary>메모라이즈 버튼 (주문 연습 탭 왼쪽 장 맨 위. 켠 채 주문을 누르면 단축키 칸에 넣음. 인스펙터에서만 연결)</summary>
+        [SerializeField] Toggle _memorizeButton;
+
+        /// <summary>메모라이즈 버튼 글자 (Codex/codex.memorize.button, {0} 키 이름. 인스펙터에서만 연결)</summary>
+        [SerializeField] LocalizeStringEvent _memorizeLabel;
 
         /// <summary>목록·묶음 항목 프리팹 (버튼 + 글자. 인스펙터에서만 연결)</summary>
         [SerializeField] TutorialListItemView _itemPrefab;
@@ -94,31 +106,10 @@ namespace Mage
         /// <summary>연습 목록 묶음 제목 프리팹 (버튼 + 글자. 인스펙터에서만 연결)</summary>
         [SerializeField] TutorialListItemView _headerPrefab;
 
-        /// <summary>주문 연습 장 (오른쪽 장. 인스펙터에서만 연결)</summary>
-        [SerializeField] GameObject _practicePage;
-
-        /// <summary>주문 연습 제목 (그릴 주문 이름, 주문을 고르기 전엔 숨김. 인스펙터에서만 연결)</summary>
-        [SerializeField] LocalizeStringEvent _practiceTitle;
-
-        /// <summary>그리기 패드 (인스펙터에서만 연결)</summary>
-        [SerializeField] SpellDrawController _draw;
-
-        /// <summary>주문 연습 모드 줄 (주문 연습 탭에서만 켬. 인스펙터에서만 연결)</summary>
-        [SerializeField] GameObject _modes;
-
-        /// <summary>'연습' 모드 토글 (모드 줄 토글 그룹. 인스펙터에서만 연결)</summary>
-        [SerializeField] Toggle _practiceMode;
-
-        /// <summary>'메모라이즈' 모드 토글 (모드 줄 토글 그룹, 연습과 마법 발동 사이. 오늘 기회가 있거나 바꾸는 중일 때만 누름. 인스펙터에서만 연결)</summary>
-        [SerializeField] Toggle _memorizeMode;
-
-        /// <summary>'마법 발동' 모드 토글 (모드 줄 토글 그룹, 숲에서만 누름. 인스펙터에서만 연결)</summary>
-        [SerializeField] Toggle _castMode;
-
         /// <summary>연구 탭 버튼 (주문 연습 탭 뒤. 인스펙터에서만 연결)</summary>
         [SerializeField] Button _researchTab;
 
-        /// <summary>연구 읽기 장 (오른쪽 장, 주문 연습 장 자리. 인스펙터에서만 연결)</summary>
+        /// <summary>연구 읽기 장 (오른쪽 장. 인스펙터에서만 연결)</summary>
         [SerializeField] GameObject _researchPage;
 
         /// <summary>연구 이름: 룬은 Codex/codex.rune_spell({0} 룬 이름), 다중 룬 마법은 마법 이름, 다 익힌 코덱스는 코덱스 이름 (인스펙터에서만 연결)</summary>
@@ -211,38 +202,29 @@ namespace Mage
         /// <summary>묶음 목록 닫는 막</summary>
         public Button CategoryBlocker => _categoryBlocker;
 
-        /// <summary>주문 연습 목록</summary>
-        public GameObject PracticeList => _practiceList;
+        /// <summary>연구 목록</summary>
+        public GameObject ResearchList => _researchList;
 
-        /// <summary>주문 연습 목록 항목 자리</summary>
-        public RectTransform List => _list;
+        /// <summary>연구 목록 항목 자리</summary>
+        public RectTransform ResearchItems => _researchItems;
+
+        /// <summary>주문 연습 목록 왼쪽 장 자리</summary>
+        public RectTransform PracticeLeft => _practiceLeft;
+
+        /// <summary>주문 연습 목록 오른쪽 장 자리</summary>
+        public RectTransform PracticeRight => _practiceRight;
+
+        /// <summary>메모라이즈 버튼</summary>
+        public Toggle MemorizeButton => _memorizeButton;
+
+        /// <summary>메모라이즈 버튼 글자</summary>
+        public LocalizeStringEvent MemorizeLabel => _memorizeLabel;
 
         /// <summary>목록·묶음 항목 프리팹</summary>
         public TutorialListItemView ItemPrefab => _itemPrefab;
 
         /// <summary>연습 목록 묶음 제목 프리팹</summary>
         public TutorialListItemView HeaderPrefab => _headerPrefab;
-
-        /// <summary>주문 연습 장</summary>
-        public GameObject PracticePage => _practicePage;
-
-        /// <summary>주문 연습 제목</summary>
-        public LocalizeStringEvent PracticeTitle => _practiceTitle;
-
-        /// <summary>그리기 패드</summary>
-        public SpellDrawController Draw => _draw;
-
-        /// <summary>주문 연습 모드 줄</summary>
-        public GameObject Modes => _modes;
-
-        /// <summary>'연습' 모드 토글</summary>
-        public Toggle PracticeMode => _practiceMode;
-
-        /// <summary>'메모라이즈' 모드 토글</summary>
-        public Toggle MemorizeMode => _memorizeMode;
-
-        /// <summary>'마법 발동' 모드 토글</summary>
-        public Toggle CastMode => _castMode;
 
         /// <summary>연구 탭 버튼</summary>
         public Button ResearchTab => _researchTab;

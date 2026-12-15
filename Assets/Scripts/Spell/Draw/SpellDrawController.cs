@@ -9,10 +9,10 @@ using UnityEngine.UI;
 
 namespace Mage
 {
-    /// <summary>주문 그리기 패드 (책상·손에 든 코덱스의 주문 연습·메모라이즈·마법 발동·연구 따라 그리기, 숲 HUD의 단축키 시전 양피지): 주문 룬을 받으면 마법진(장식·바탕)에 그 룬을 반투명 안내로 깔고, 마법진 안을 좌클릭하면 그리기 시작 (커서 잠금, 펜은 누른 자리에서 마우스 이동량으로 움직임, 양피지 안에서만). 좌클릭을 누른 동안 선을 긋고, 떼면 그 획에 가장 가까운 칸을 바로 판정 (SpellSlotJudgeCalculator): 켜지면 그 룬 그림이 진하게 남고, 틀(원)을 넘었거나 남는 선이 있으면 그 칸 선을 지움. 모든 칸이 켜지면 완성 (커서를 되돌리고 할 일). 우클릭은 취소: 선을 그었으면 룬 수 × 1초 갈무리 (아무것도 못 함), 아니면 그냥 취소 (둘 다 취소 알림). 코덱스 연습·메모라이즈의 Esc는 갈무리 없이 취소 (CancelCast). 숲 HUD는 단축키로 받자마자 그리기 시작 (BeginNow, 펜은 가운데). 일시정지 중엔 입력이 꺼져 그리던 그대로 멈춤. 결과 글·갈무리 시간은 게임 시간 (일시정지 중엔 멈춤)</summary>
+    /// <summary>화면 양피지 (전초기지·숲 HUD 하나. 단축키 시전·코덱스 마법 발동은 현장 시전이, 코덱스 주문 연습·연구 따라 그리기는 코덱스가 씀): 주문 룬을 받으면 양피지를 띄우고 마법진(장식·바탕)에 그 룬을 반투명 안내로 깔고 바로 그리기 시작 (커서 잠금, 펜은 양피지 가운데에서 마우스 이동량으로 움직임, 양피지 안에서만. 커서가 보이던 때면 끝난 뒤 포인터를 그 자리로 되돌림). 좌클릭을 누른 동안 선을 긋고, 떼면 그 획에 가장 가까운 칸을 바로 판정 (SpellSlotJudgeCalculator): 켜지면 그 룬 그림이 진하게 남고, 틀(원)을 넘었거나 남는 선이 있으면 그 칸 선을 지움. 모든 칸이 켜지면 완성 (커서를 되돌리고 할 일, 양피지는 닫을 때까지 완성 그림을 보임). 우클릭은 취소: 시전이면 선을 그었을 때 룬 수 × 1초 갈무리 (아무것도 못 함), 연습이거나 선을 안 그었으면 그냥 취소 (둘 다 취소 알림). 연습의 Esc는 갈무리 없이 취소 (CancelCast). 일시정지 중엔 입력이 꺼져 그리던 그대로 멈춤. 결과 글·갈무리 시간은 게임 시간 (일시정지 중엔 멈춤)</summary>
     public sealed class SpellDrawController : MonoBehaviour
     {
-        /// <summary>그리기 시작·선 긋기 입력 액션 경로 (전역 액션, 왼쪽 버튼)</summary>
+        /// <summary>선 긋기 입력 액션 경로 (전역 액션, 왼쪽 버튼)</summary>
         const string PenActionPath = "Player/Attack";
 
         /// <summary>취소 입력 액션 경로 (전역 액션, 오른쪽 버튼)</summary>
@@ -29,12 +29,6 @@ namespace Mage
 
         /// <summary>룬 하나당 갈무리 시간 (초). 룬 주문 1초, 2룬 마법 2초 …</summary>
         public const float RecoverSecondsPerRune = 1f;
-
-        /// <summary>안내 글: 주문 선택 전</summary>
-        const string SelectKey = "cast.select";
-
-        /// <summary>안내 글: 주문을 고른 뒤 (그리기 시작·취소 방법)</summary>
-        const string HintKey = "cast.hint";
 
         /// <summary>룬이 켜짐 ({0} 룬 이름, {1} 켜진 칸 수, {2} 칸 수)</summary>
         const string LitKey = "cast.slot.lit";
@@ -63,11 +57,8 @@ namespace Mage
         /// <summary>펜 속도 (마우스 화면 픽셀 1당 펜 화면 픽셀)</summary>
         [SerializeField, Min(0.1f)] float _penSpeed = 1f;
 
-        /// <summary>안내 글을 보일지 (책상·손 코덱스는 켬, 숲 HUD는 끔)</summary>
-        [SerializeField] bool _showHint = true;
-
-        /// <summary>결과 글을 보이는 시간 (초, 게임 시간). 0이면 다음 글까지 남김 (코덱스). 숲은 1.4</summary>
-        [SerializeField, Min(0f)] float _resultSeconds;
+        /// <summary>결과 글을 보이는 시간 (초, 게임 시간). 0이면 다음 글까지 남김</summary>
+        [SerializeField, Min(0f)] float _resultSeconds = 1.4f;
 
         /// <summary>칸마다 쌓인 선 (마법진 단위, 켜진 칸은 비움)</summary>
         readonly List<List<Vector2[]>> _slotStrokes = new();
@@ -75,10 +66,10 @@ namespace Mage
         /// <summary>칸 모서리 월드 좌표 (펜 속도 계산에 다시 씀)</summary>
         readonly Vector3[] _corners = new Vector3[4];
 
-        /// <summary>마법진 장식 획 (코덱스가 넘김. 없으면 빔)</summary>
+        /// <summary>마법진 장식 획 (상태가 넘김. 없으면 빔. 주문을 받은 동안만 보임)</summary>
         IReadOnlyList<Vector2[]> _decoration = Array.Empty<Vector2[]>();
 
-        /// <summary>받은 주문 룬 (Begin ~ ShowEmpty·End. 없으면 null)</summary>
+        /// <summary>받은 주문 룬 (BeginNow ~ Close·End. 없으면 null)</summary>
         IReadOnlyList<RuneSO> _runes;
 
         /// <summary>받은 주문 배치</summary>
@@ -96,8 +87,8 @@ namespace Mage
         /// <summary>완성 뒤 할 일</summary>
         Action _onCompleted;
 
-        /// <summary>그리기를 시작해도 되는지 묻는 함수 (넘기는 중·조준 중 같은 때 막음). 없으면 null (늘 됨)</summary>
-        Func<bool> _canStart;
+        /// <summary>연습인지 (우클릭 취소에 갈무리 없음)</summary>
+        bool _practice;
 
         /// <summary>그리는 중인 획 (마법진 단위). 없으면 null</summary>
         List<Vector2> _stroke;
@@ -105,7 +96,7 @@ namespace Mage
         /// <summary>이번 그리기에서 선을 그었는지 (우클릭 취소 갈무리)</summary>
         bool _drew;
 
-        /// <summary>그리는 중인지 (좌클릭으로 시작한 때부터 완성·취소까지)</summary>
+        /// <summary>그리는 중인지 (받은 때부터 완성·취소까지)</summary>
         bool _casting;
 
         /// <summary>좌클릭을 누르고 있는지 (선을 긋는 중)</summary>
@@ -114,7 +105,7 @@ namespace Mage
         /// <summary>펜 자리 (칸 가운데 기준, 칸 단위)</summary>
         Vector2 _pen;
 
-        /// <summary>칸 단위 1당 화면 픽셀 (그리기를 시작할 때 잼. 월드 캔버스도 마우스 1픽셀 = 펜 1픽셀이 되게)</summary>
+        /// <summary>칸 단위 1당 화면 픽셀 (그리기를 시작할 때 잼. 마우스 1픽셀 = 펜 1픽셀이 되게)</summary>
         float _pixelsPerUnit = 1f;
 
         /// <summary>갈무리 남은 시간 (초, 게임 시간). 0이면 갈무리 아님</summary>
@@ -129,7 +120,7 @@ namespace Mage
         /// <summary>그리기를 시작하기 전 커서 잠금 상태</summary>
         CursorLockMode _prevCursor;
 
-        /// <summary>그리기를 시작한 포인터의 화면 위치 (끝나면 되돌림)</summary>
+        /// <summary>그리기를 시작할 때 보이던 포인터의 화면 위치 (끝나면 되돌림. 커서가 이미 잠겨 있었으면 null)</summary>
         Vector2? _pointerBefore;
 
         /// <summary>커서를 푼 뒤 포인터를 되돌릴 차례인지 (푼 프레임엔 유니티가 포인터를 가운데에 두어서 다음 프레임에 되돌림)</summary>
@@ -141,13 +132,13 @@ namespace Mage
         /// <summary>입력을 구독했는지</summary>
         bool _subscribed;
 
-        /// <summary>이 칸이 든 맨 위 캔버스 (펜 속도·포인터 자리 계산)</summary>
+        /// <summary>이 칸이 든 맨 위 캔버스 (펜 속도 계산)</summary>
         Canvas _canvas;
 
         /// <summary>이 칸이 든 캔버스의 UI 클릭 검출 (그리는 동안엔 꺼서 커서 자리의 버튼이 눌리지 않게)</summary>
         GraphicRaycaster _raycaster;
 
-        /// <summary>그리기 시작·선 긋기 입력. 없으면 null (Awake에서 에러 로그)</summary>
+        /// <summary>선 긋기 입력. 없으면 null (Awake에서 에러 로그)</summary>
         InputAction _penAction;
 
         /// <summary>취소 입력</summary>
@@ -162,10 +153,10 @@ namespace Mage
         /// <summary>갈무리가 끝남</summary>
         public event Action Unlocked;
 
-        /// <summary>그리기를 취소함 (우클릭·직접 취소. 선을 그은 우클릭이면 갈무리가 먼저 시작됨)</summary>
+        /// <summary>그리기를 취소함 (우클릭·직접 취소. 시전에서 선을 그은 우클릭이면 갈무리가 먼저 시작됨)</summary>
         public event Action Canceled;
 
-        /// <summary>주문을 받은 중인지 (Begin ~ ShowEmpty·End)</summary>
+        /// <summary>주문을 받아 양피지가 떠 있는지 (BeginNow ~ Close·End)</summary>
         public bool IsActive => _runes != null;
 
         /// <summary>그리는 중인지</summary>
@@ -174,10 +165,10 @@ namespace Mage
         /// <summary>갈무리 중인지 (아무것도 못 함)</summary>
         public bool IsLocked => _lockLeft > 0f;
 
-        #region Awake - 연결 확인, 입력 액션·캔버스 찾기, 빈 칸으로
+        #region Awake - 연결 확인, 입력 액션·캔버스 찾기, 닫은 양피지로
         void Awake()
         {
-            if (_view == null || _view.Frame == null || _view.Guide == null || _view.Glyphs == null || _view.Ink == null || _view.Result == null || _view.Hint == null)
+            if (_view == null || _view.Frame == null || _view.Guide == null || _view.Glyphs == null || _view.Ink == null || _view.Result == null)
                 Debug.LogError("[Draw] SpellDrawView·그림 칸·글자 연결 안 됨", this);
             _penAction = FindAction(PenActionPath);
             _cancelAction = FindAction(CancelActionPath);
@@ -204,7 +195,7 @@ namespace Mage
         void OnDisable() => End();
         #endregion
 
-        #region SetDecoration - 마법진 장식 획을 정함 (코덱스 표지를 채울 때. 주문이 없으면 장식만 보임)
+        #region SetDecoration - 마법진 장식 획을 정함 (씬이 준비될 때 상태가 룬 전부로 만들어 넘김. 주문을 받은 동안만 보임)
         /// <param name="decoration">장식 획 (마법진 단위, 없으면 null)</param>
         public void SetDecoration(IReadOnlyList<Vector2[]> decoration)
         {
@@ -213,46 +204,35 @@ namespace Mage
         }
         #endregion
 
-        #region Begin - 주문 받기: 마법진 장식·바탕에 그 룬을 반투명 안내로 깔고 입력을 구독, 선·켜진 룬·결과 글을 비움 (다시 부르면 처음부터. 갈무리는 그대로 이어짐)
+        #region BeginNow - 주문을 받아 양피지를 띄우고 바로 그리기 시작: 마법진 장식·바탕에 그 룬을 반투명 안내로 깔고 입력을 구독, 선·켜진 룬·결과 글을 비움, 펜은 양피지 가운데 (커서가 보이던 때면 끝난 뒤 포인터를 되돌림). 갈무리 중이면 받기만 함
         /// <param name="runes">주문 룬 (룬 주문이면 하나)</param>
         /// <param name="name">주문 이름 (지금 언어, 완성 글)</param>
         /// <param name="onCompleted">완성 뒤 할 일 (없으면 null)</param>
-        /// <param name="canStart">그리기를 시작해도 되는지 묻는 함수 (없으면 null: 늘 됨)</param>
-        public void Begin(IReadOnlyList<RuneSO> runes, string name, Action onCompleted, Func<bool> canStart = null)
+        /// <param name="practice">연습인지 (우클릭 취소에 갈무리 없음. 코덱스 주문 연습·연구 따라 그리기)</param>
+        public void BeginNow(IReadOnlyList<RuneSO> runes, string name, Action onCompleted, bool practice = false)
         {
             if (runes == null) throw new ArgumentNullException(nameof(runes));
             if (_casting) EndCasting();
             _runes = runes;
             _name = name ?? string.Empty;
             _onCompleted = onCompleted;
-            _canStart = canStart;
+            _practice = practice;
             _spec = MagicCircleLayoutCalculator.Build(runes);
             ResetSlots();
             Subscribe(true);
             RefreshFrame();
             if (_view == null) return;
             _view.Guide.SetCircleStrokes(Templates(false), MagicCircleLayoutCalculator.Radius);
+            if (_view.Board != null) _view.Board.SetActive(true);
             if (IsLocked) return;
-            _resultLeft = 0f;
-            _view.Result.gameObject.SetActive(false);
-            ShowHint(HintKey);
+            // 커서가 보이던 때의 포인터 자리 (잠겨 있었으면 없음)
+            Vector2? pointer = Cursor.lockState != CursorLockMode.Locked && Mouse.current != null ? Mouse.current.position.ReadValue() : null;
+            StartCast(pointer, ((RectTransform)transform).rect.center);
         }
         #endregion
 
-        #region BeginNow - 주문을 받고 바로 그리기 시작 (숲 HUD 단축키 시전): 펜은 양피지 가운데, 커서는 이미 잠겨 있어 되돌릴 포인터 자리 없음. 갈무리 중이면 받기만 함
-        /// <param name="runes">주문 룬 (룬 주문이면 하나)</param>
-        /// <param name="name">주문 이름 (지금 언어, 완성 글)</param>
-        /// <param name="onCompleted">완성 뒤 할 일 (없으면 null)</param>
-        public void BeginNow(IReadOnlyList<RuneSO> runes, string name, Action onCompleted)
-        {
-            Begin(runes, name, onCompleted);
-            if (IsLocked) return;
-            StartCast(null, ((RectTransform)transform).rect.center);
-        }
-        #endregion
-
-        #region ShowEmpty - 주문 선택 전 화면: 주문을 놓고 장식만 보임, "주문을 선택하세요" 안내 (갈무리·남는 결과 글은 그대로 이어짐)
-        public void ShowEmpty()
+        #region Close - 양피지를 닫음: 그리던 것을 끝내고 주문을 놓아 안 보임 (갈무리·남은 결과 글·포인터 되돌리기는 그대로 이어짐)
+        public void Close()
         {
             if (_casting) EndCasting();
             ClearRunes();
@@ -269,7 +249,7 @@ namespace Mage
         }
         #endregion
 
-        #region CancelCast - 직접 취소 (코덱스 연습·메모라이즈의 Esc): 갈무리 없이 그리기를 끝내고 선·켜진 룬을 비움, 취소 알림
+        #region CancelCast - 직접 취소 (연습의 Esc): 갈무리 없이 그리기를 끝내고 선·켜진 룬을 비움, 취소 알림
         public void CancelCast()
         {
             if (!_casting) return;
@@ -310,7 +290,7 @@ namespace Mage
         }
         #endregion
 
-        #region UpdateRestore - 커서를 푼 다음 프레임에 포인터를 그리기 시작한 자리로 되돌림 (그 사이 다시 잠겼으면 안 함)
+        #region UpdateRestore - 커서를 푼 다음 프레임에 포인터를 그리기 시작할 때 자리로 되돌림 (그 사이 다시 잠겼으면 안 함)
         void UpdateRestore()
         {
             if (!_restorePending) return;
@@ -362,7 +342,7 @@ namespace Mage
         }
         #endregion
 
-        #region Subscribe - 입력 구독·해제 (그리기 시작·선 긋기, 취소). 이미 그 상태면 그대로
+        #region Subscribe - 입력 구독·해제 (선 긋기, 취소). 이미 그 상태면 그대로
         /// <param name="on">구독할지 (false면 해제)</param>
         void Subscribe(bool on)
         {
@@ -389,16 +369,11 @@ namespace Mage
         }
         #endregion
 
-        #region OnPenPressed - 좌클릭: 그리는 중이면 펜 자리에서 새 획. 아니면 주문을 받았고 갈무리 중이 아니고 시작을 막지 않았을 때, 포인터가 마법진 안이면 그 자리에서 그리기 시작 + 새 획
+        #region OnPenPressed - 좌클릭: 그리는 중이면 펜 자리에서 새 획
         /// <param name="context">입력 정보 (안 씀)</param>
         void OnPenPressed(InputAction.CallbackContext context)
         {
-            if (!_casting)
-            {
-                if (!IsActive || IsLocked || (_canStart != null && !_canStart())) return;
-                if (!TryPointer(out Vector2 screen, out Vector2 local)) return;
-                StartCast(screen, local);
-            }
+            if (!_casting) return;
             _penDown = true;
             BeginStroke(ToCircle(_pen));
         }
@@ -414,7 +389,7 @@ namespace Mage
         }
         #endregion
 
-        #region OnCancelPressed - 우클릭: 그리는 중이면 취소 (선을 그었으면 갈무리)
+        #region OnCancelPressed - 우클릭: 그리는 중이면 취소 (시전에서 선을 그었으면 갈무리)
         /// <param name="context">입력 정보 (안 씀)</param>
         void OnCancelPressed(InputAction.CallbackContext context)
         {
@@ -422,25 +397,9 @@ namespace Mage
         }
         #endregion
 
-        #region TryPointer - 보이는 포인터가 마법진 안이면 그 화면 위치·칸 좌표 (커서가 잠겼거나 마우스가 없거나 마법진 밖이면 false)
-        /// <param name="screen">포인터 화면 위치</param>
-        /// <param name="local">칸 좌표</param>
-        bool TryPointer(out Vector2 screen, out Vector2 local)
-        {
-            screen = default;
-            local = default;
-            if (Cursor.lockState == CursorLockMode.Locked || Mouse.current == null) return false;
-            screen = Mouse.current.position.ReadValue();
-            // 월드 캔버스면 그 카메라 (오버레이면 없음)
-            Camera cam = _canvas != null && _canvas.renderMode != RenderMode.ScreenSpaceOverlay ? _canvas.worldCamera : null;
-            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, screen, cam, out local)) return false;
-            return ToCircle(local).magnitude <= MagicCircleLayoutCalculator.Radius;
-        }
-        #endregion
-
-        #region StartCast - 그리기 시작: 앞 결과·선·켜진 룬을 지우고 양피지·펜 점을 켬(펜은 누른 자리), 커서를 잠금
-        /// <param name="screen">누른 포인터 화면 위치 (끝나면 되돌림. 커서가 이미 잠겨 있었으면 null)</param>
-        /// <param name="local">누른 자리 (칸 좌표)</param>
+        #region StartCast - 그리기 시작: 앞 결과·선·켜진 룬을 지우고 펜 점을 켬(펜은 받은 자리), 커서를 잠금
+        /// <param name="screen">그리기 전 보이던 포인터 화면 위치 (끝나면 되돌림. 커서가 이미 잠겨 있었으면 null)</param>
+        /// <param name="local">펜 자리 (칸 좌표)</param>
         void StartCast(Vector2? screen, Vector2 local)
         {
             _casting = true;
@@ -454,8 +413,6 @@ namespace Mage
             if (_view != null)
             {
                 _view.Result.gameObject.SetActive(false);
-                _view.Hint.gameObject.SetActive(false);
-                if (_view.Board != null) _view.Board.SetActive(true);
                 if (_view.Pen != null)
                 {
                     _view.Pen.anchoredPosition = _pen;
@@ -466,23 +423,19 @@ namespace Mage
         }
         #endregion
 
-        #region EndCasting - 그리기 끝: 그리던 획·양피지·펜 점을 끄고 커서·UI 클릭을 되돌림 (선·켜진 룬·결과 글은 부른 쪽이 정함)
+        #region EndCasting - 그리기 끝: 그리던 획·펜 점을 끄고 커서·UI 클릭을 되돌림 (양피지·선·켜진 룬·결과 글은 부른 쪽이 정함)
         void EndCasting()
         {
             _casting = false;
             _penDown = false;
             _stroke = null;
-            if (_view != null)
-            {
-                if (_view.Board != null) _view.Board.SetActive(false);
-                if (_view.Pen != null) _view.Pen.gameObject.SetActive(false);
-            }
+            if (_view != null && _view.Pen != null) _view.Pen.gameObject.SetActive(false);
             RefreshInk();
             UnlockCursor();
         }
         #endregion
 
-        #region CancelRecover - 우클릭 취소: 그리기를 끝내고 선·켜진 룬을 비움. 선을 그었으면 주문 룬 수 × 1초 갈무리, 아니면 "취소". 취소 알림
+        #region CancelRecover - 우클릭 취소: 그리기를 끝내고 선·켜진 룬을 비움. 시전에서 선을 그었으면 주문 룬 수 × 1초 갈무리, 아니면 "취소". 취소 알림
         void CancelRecover()
         {
             // 선을 그었는지 (끝난 획 또는 그리는 중인 획)
@@ -491,16 +444,16 @@ namespace Mage
             int runes = _runes != null ? _runes.Count : 0;
             EndCasting();
             ResetSlots();
-            if (drew) Recover(runes);
+            if (drew && !_practice) Recover(runes);
             else ShowResult(CanceledKey);
             Canceled?.Invoke();
         }
         #endregion
 
-        #region Complete - 모든 칸이 켜짐: 그리기를 끝내고(켜진 룬은 다음 그리기까지 남김) "{이름} 완성"을 보인 뒤 할 일
+        #region Complete - 모든 칸이 켜짐: 그리기를 끝내고(켜진 룬·양피지는 닫을 때까지 남김) "{이름} 완성"을 보인 뒤 할 일
         void Complete()
         {
-            // 완성 뒤 할 일 (그 안에서 다시 Begin해도 되게 먼저 꺼냄)
+            // 완성 뒤 할 일 (그 안에서 다시 받아도 되게 먼저 꺼냄)
             Action done = _onCompleted;
             EndCasting();
             ShowResult(CompleteKey, _name);
@@ -546,7 +499,7 @@ namespace Mage
         }
         #endregion
 
-        #region UnlockCursor - 커서·UI 클릭을 되돌림. 커서는 우리가 잠근 그대로일 때만 (그 사이 일시정지가 풀었으면 건드리지 않음). 그리기 시작한 포인터 자리로 되돌릴 차례를 받음
+        #region UnlockCursor - 커서·UI 클릭을 되돌림. 커서는 우리가 잠근 그대로일 때만 (그 사이 일시정지가 풀었으면 건드리지 않음). 그리기 전 포인터 자리로 되돌릴 차례를 받음
         void UnlockCursor()
         {
             if (Cursor.lockState == CursorLockMode.Locked)
@@ -559,7 +512,7 @@ namespace Mage
         }
         #endregion
 
-        #region PixelsPerUnit - 이 칸의 화면 픽셀 폭 / 칸 단위 폭 (오버레이 캔버스면 배율, 월드 캔버스면 카메라에 비친 크기)
+        #region PixelsPerUnit - 이 칸의 화면 픽셀 폭 / 칸 단위 폭 (오버레이 캔버스면 배율, 아니면 카메라에 비친 크기)
         float PixelsPerUnit()
         {
             // 이 칸
@@ -640,14 +593,14 @@ namespace Mage
         }
         #endregion
 
-        #region ClearRunes - 주문을 놓음: 입력 구독 해제, 배치·선·켜진 룬을 비우고 장식만 보임, "주문을 선택하세요" 안내 (갈무리 중이면 갈무리 글, 시간이 남은 결과 글이면 결과 글은 그대로)
+        #region ClearRunes - 주문을 놓음: 입력 구독 해제, 배치·선·켜진 룬·장식을 비우고 양피지·펜 점을 끔 (갈무리 중이면 갈무리 글, 시간이 남은 결과 글이면 결과 글은 그대로)
         void ClearRunes()
         {
             Subscribe(false);
             _runes = null;
             _name = string.Empty;
             _onCompleted = null;
-            _canStart = null;
+            _practice = false;
             _spec = default;
             ResetSlots();
             RefreshFrame();
@@ -657,7 +610,6 @@ namespace Mage
             if (_view.Pen != null) _view.Pen.gameObject.SetActive(false);
             if (IsLocked || _resultLeft > 0f) return;
             if (_view.Result != null) _view.Result.gameObject.SetActive(false);
-            ShowHint(SelectKey);
         }
         #endregion
 
@@ -688,10 +640,15 @@ namespace Mage
         }
         #endregion
 
-        #region RefreshFrame - 장식 + 받은 주문 바탕을 그림
+        #region RefreshFrame - 주문을 받았으면 장식 + 그 주문 바탕을 그림, 아니면 지움
         void RefreshFrame()
         {
             if (_view == null || _view.Frame == null) return;
+            if (!IsActive)
+            {
+                _view.Frame.Clear();
+                return;
+            }
             // 그릴 획 (장식 + 바탕)
             var strokes = new List<Vector2[]>(_decoration);
             strokes.AddRange(_spec.Frame);
@@ -719,26 +676,11 @@ namespace Mage
         }
         #endregion
 
-        #region ShowHint - 안내 글 키를 넣고 보임 (안내 글을 안 보이는 칸이면 끔)
-        /// <param name="key">문구 키</param>
-        void ShowHint(string key)
-        {
-            if (_view == null || _view.Hint == null) return;
-            if (!_showHint)
-            {
-                _view.Hint.gameObject.SetActive(false);
-                return;
-            }
-            SetText(_view.Hint, key);
-        }
-        #endregion
-
-        #region HideResult - 결과 글을 지우고, 그리는 중이 아니면 안내 글을 다시 보임 (주문을 받았으면 그리기 안내, 아니면 주문 선택 안내)
+        #region HideResult - 결과 글을 지움
         void HideResult()
         {
             if (_view == null) return;
             _view.Result.gameObject.SetActive(false);
-            if (!_casting) ShowHint(IsActive ? HintKey : SelectKey);
         }
         #endregion
 
@@ -750,18 +692,16 @@ namespace Mage
             int tenths = Mathf.CeilToInt(_lockLeft * 10f);
             if (tenths == _lockShown) return;
             _lockShown = tenths;
-            _view.Hint.gameObject.SetActive(false);
             SetText(_view.Result, RecoverKey, (tenths / 10f).ToString("F1", CultureInfo.InvariantCulture));
         }
         #endregion
 
-        #region ShowResult - 결과 글을 보임 (안내 글은 숨김, 정한 시간 뒤 지움)
+        #region ShowResult - 결과 글을 보임 (정한 시간 뒤 지움)
         /// <param name="key">문구 키</param>
         /// <param name="args">자리 값</param>
         void ShowResult(string key, params object[] args)
         {
             if (_view == null) return;
-            _view.Hint.gameObject.SetActive(false);
             SetText(_view.Result, key, args);
             _resultLeft = _resultSeconds;
         }

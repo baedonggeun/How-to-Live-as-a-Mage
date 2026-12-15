@@ -68,16 +68,17 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 655830354132992
-    m_Localized: On the Spell Practice tab of your codex, choose a spell and its
-      runes appear faintly in the magic circle. Left-click inside the circle to start,
-      then hold left-click and trace the runes one by one. A finished rune lights
-      up; if you cross its frame or leave stray lines, only that rune's lines are
-      erased. The spell is complete when every rune is lit. On your first day and
-      after you sleep, switch to Memorize and a completed spell goes into a hotkey
-      slot (meanwhile you can drag slots to move them and right-click to empty them).
-      In the field, switch to Cast Magic and a completed spell is cast. Right-click
-      cancels (if you've drawn anything, you recover for one second per rune). In
-      Practice and Memorize, Esc also cancels.
+    m_Localized: 'On the Spell Practice tab of your codex, click a spell and a parchment
+      appears on screen with its runes laid faintly in the magic circle. Hold left-click
+      and trace the runes one by one. A finished rune lights up; if you cross its
+      frame or leave stray lines, only that rune''s lines are erased. The spell is
+      complete when every rune is lit. Inside the outpost it''s practice: no mana
+      is spent, and you return to your codex when it''s done. Outside, your codex
+      closes as you click, and the rest works just like a hotkey cast. On your first
+      day and after you sleep, turn on Memorize (N) and click a spell to put it in
+      a hotkey slot (meanwhile you can drag slots to move them and right-click to
+      empty them). Right-click cancels (outside, if you''ve drawn anything, you recover
+      for one second per rune). While practicing, Esc also cancels.'
     m_Metadata:
       m_Items: []
   - m_Id: 1103304004894722

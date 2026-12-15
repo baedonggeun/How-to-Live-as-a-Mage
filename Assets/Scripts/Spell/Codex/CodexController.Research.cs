@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -9,7 +8,7 @@ namespace Mage
 {
     /// <summary>코덱스 연구 탭 (CodexController 나머지): 왼쪽 장에 가진 남의 코덱스를 접었다 펴는 목록('▼ 이름' 펼침 · '› 이름' 접힘, 하나만 펼침)과 펼친 코덱스의 아직 안 익힌 룬 주문·다중 룬 마법('이름 · 인정/횟수', 룬이 모자라면 '이름 · 읽기만'. 익힌 것은 빠짐), 없으면 빈 글. <br/>
     /// 오른쪽 장에 고른 것의 다음 부분 글(오늘 이미 공부했어도 읽힘)과 상태 줄·따라 그리기 버튼(오늘 아직 공부 안 했고 룬이 다 있을 때), 펼친 코덱스를 다 익혔으면 다 익혔다는 글. <br/>
-    /// 따라 그리기는 주문 연습 패드에 그 마법진을 반투명 안내로 깔고 완성하면 연구 캡슐이 그 부분을 인정 (다 배우면 상태가 내 코덱스에 옮겨 적음)</summary>
+    /// 따라 그리기는 주문 연습처럼 코덱스를 편 채 화면 양피지에 그 마법진을 반투명 안내로 깔고 (갈무리 없음) 완성하면 연구 캡슐이 그 부분을 인정 (다 배우면 상태가 내 코덱스에 옮겨 적음)</summary>
     public sealed partial class CodexController
     {
         /// <summary>연구 목록 항목 키 ({0} 이름, {1} 인정, {2} 횟수)</summary>
@@ -42,17 +41,11 @@ namespace Mage
         /// <summary>상태 줄: 한 부분을 익힘 키 ({0} 인정, {1} 횟수)</summary>
         const string ResearchPassedKey = "codex.research.passed";
 
-        /// <summary>따라 그리기 칸 제목 키 ({0} 이름)</summary>
-        const string ResearchTraceTitleKey = "codex.research.trace_title";
-
         /// <summary>가진 남의 코덱스가 없을 때 키</summary>
         const string ResearchEmptyKey = "codex.research.empty";
 
         /// <summary>펼친 코덱스를 다 익혔을 때 키</summary>
         const string ResearchAllLearnedKey = "codex.research.all_learned";
-
-        /// <summary>따라 그리기를 완성한 뒤 완성 글을 보이는 시간 (초, 실제 시간. 이 사이 그리기 패드가 포인터를 그리기 시작한 자리로 되돌림)</summary>
-        const float TracePassSeconds = 1f;
 
         #region ShowResearch - 연구 탭: 따라 그리기를 끝내고, 펼칠 코덱스(펼친 게 없으면 안 익힌 게 남은 첫 코덱스)와 고를 것(그 코덱스에 없으면 남은 첫 것)을 정해 왼쪽 목록을 다시 만들고 오른쪽 장을 채움 (코덱스가 없으면 빈 글만)
         /// <param name="pick">고를 룬 주문·다중 룬 마법 (없으면 null: 남은 첫 것)</param>
@@ -115,7 +108,7 @@ namespace Mage
             if (codices.Length == 0)
             {
                 // 빈 글 제목 (눌러도 아무 일 없음)
-                TutorialListItemView empty = CreateItem(_view.HeaderPrefab, _view.List, _listItems, () => { });
+                TutorialListItemView empty = CreateItem(_view.HeaderPrefab, _view.ResearchItems, _listItems, () => { });
                 SetText(empty.Title, Table, ResearchEmptyKey);
                 return;
             }
@@ -128,7 +121,7 @@ namespace Mage
                 // 펼친 코덱스인지
                 bool open = codex == _researchCodex;
                 // 이 코덱스 제목
-                TutorialListItemView header = CreateItem(_view.HeaderPrefab, _view.List, _listItems, () => OpenResearchCodex(picked));
+                TutorialListItemView header = CreateItem(_view.HeaderPrefab, _view.ResearchItems, _listItems, () => OpenResearchCodex(picked));
                 SetText(header.Title, Table, open ? ResearchCodexOpenKey : ResearchCodexClosedKey, codex.Name.GetLocalizedString());
                 if (!open) continue;
                 foreach (PageEntry entry in left)
@@ -136,7 +129,7 @@ namespace Mage
                     // 누를 때 쓸 항목 (반복 변수를 붙잡지 않게)
                     PageEntry pickedEntry = entry;
                     // 이 항목
-                    TutorialListItemView row = CreateItem(_view.ItemPrefab, _view.List, _listItems, () => PickResearch(pickedEntry));
+                    TutorialListItemView row = CreateItem(_view.ItemPrefab, _view.ResearchItems, _listItems, () => PickResearch(pickedEntry));
                     if (entry.Spell != null && ResearchService.MissingRunes(entry.Spell, learned).Count > 0)
                         SetText(row.Title, Table, ResearchReadOnlyKey, NameOf(entry));
                     else
@@ -191,25 +184,25 @@ namespace Mage
         }
         #endregion
 
-        #region StartTrace - 따라 그리기 버튼: 오늘 아직 공부 안 했고 룬이 다 있으면 읽기 장을 끄고 주문 연습 패드에 그 마법진을 받음 (모드 줄은 숨김)
+        #region StartTrace - 따라 그리기 버튼: 오늘 아직 공부 안 했고 룬이 다 있으면 코덱스를 편 채 화면 양피지에 그 마법진을 받음 (연습처럼, 갈무리 없음)
         void StartTrace()
         {
-            if (!_bookOpen || _busy || _tab != Tab.Research || _researchItem == null || _research == null || !_research.StudyReady) return;
+            if (!_bookOpen || _busy || _drawing || _tab != Tab.Research || _researchItem == null || _research == null || !_research.StudyReady) return;
             if (MissingOf(_researchItem).Count > 0) return;
             _tracing = true;
-            _view.ResearchPage.SetActive(false);
-            _view.PracticePage.SetActive(true);
-            _view.Modes.SetActive(false);
-            _view.PracticeTitle.gameObject.SetActive(true);
-            SetText(_view.PracticeTitle, Table, ResearchTraceTitleKey, NameOf(_researchItem));
-            _view.Draw.Begin(RunesOf(_researchItem), NameOf(_researchItem), OnTraceDone, CanStartDraw);
+            if (!StartDraw(_researchItem, OnTraceDone)) _tracing = false;
         }
         #endregion
 
-        #region OnTraceDone - 따라 그리기 완성 뒤: 완성을 알리고(상태가 소리·튜토리얼) 연구 캡슐이 그 부분을 인정하면(다 배우면 상태가 내 코덱스에 옮겨 적음) 잠깐 뒤 읽기 장으로
+        #region OnTraceDone - 따라 그리기 완성 뒤: 완성을 알리고(상태가 소리·튜토리얼) 연구 캡슐에 그 부분을 인정받은 뒤 (다 배우면 상태가 내 코덱스에 옮겨 적음) 잠깐 있다 양피지를 닫고, 인정받았으면 읽기 장을 다시 채움
         void OnTraceDone()
         {
-            if (_codex == null || _research == null || _researchItem == null) return;
+            _tracing = false;
+            if (_codex == null || _research == null || _researchItem == null)
+            {
+                _routine = StartCoroutine(DrawDoneRoutine(null));
+                return;
+            }
             // 인정받을 것
             PageEntry item = _researchItem;
             PracticeCompleted?.Invoke(item.Spell, item.Rune);
@@ -219,33 +212,29 @@ namespace Mage
             int count = StudyCountOf(item);
             // 연구 캡슐이 인정했는지
             bool passed = item.Rune != null ? _research.StudyRune(item.Rune) : _research.StudySpell(item.Spell, _codex.LearnedRunes());
-            if (!passed) return;
-            _routine = StartCoroutine(TracePassRoutine(item, studied, count));
+            _routine = StartCoroutine(DrawDoneRoutine(passed ? () => ShowTracePassed(item, studied, count) : null));
         }
         #endregion
 
-        #region TracePassRoutine - 통과 뒤: 완성 글을 잠깐 보인 다음(그동안 입력을 막음. 바로 끄면 그리기 패드가 포인터를 못 되돌림) 장·목록을 다시 만들고 읽기 장으로 (다 배웠으면 남은 첫 것, 아니면 익힘 글)
+        #region ShowTracePassed - 인정받은 뒤: 장·목록을 다시 만들고 읽기 장으로 (다 배웠으면 남은 첫 것, 아니면 익힘 글)
         /// <param name="item">인정받은 것</param>
         /// <param name="studied">인정 뒤 인정 수</param>
         /// <param name="count">공부 횟수</param>
-        IEnumerator TracePassRoutine(PageEntry item, int studied, int count)
+        void ShowTracePassed(PageEntry item, int studied, int count)
         {
-            _busy = true;
-            yield return new WaitForSecondsRealtime(TracePassSeconds);
-            _busy = false;
-            _routine = null;
+            if (!IsOpen || _tab != Tab.Research) return;
             BuildPages();
             ShowResearch(item);
             if (studied < count && _researchItem != null) SetText(_view.ResearchStatus, Table, ResearchPassedKey, studied, count);
         }
         #endregion
 
-        #region EndTrace - 따라 그리던 중이면 끝냄: 주문 연습 패드를 끔 (꺼지면 패드가 그리기를 끝냄)
+        #region EndTrace - 따라 그리던 중이면 끝냄: 양피지를 닫음
         void EndTrace()
         {
             if (!_tracing) return;
             _tracing = false;
-            _view.PracticePage.SetActive(false);
+            EndDraw();
         }
         #endregion
 

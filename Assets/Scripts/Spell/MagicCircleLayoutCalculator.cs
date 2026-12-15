@@ -15,46 +15,46 @@ namespace Mage
         public const int BandCount = 23;
 
         /// <summary>가운데 겹원 안쪽 반지름 (낱개 핵심 룬의 틀)</summary>
-        const float CoreRing = 43f;
+        const float CoreRing = 63f;
 
         /// <summary>가운데 겹원 바깥 반지름</summary>
-        const float CoreRingOuter = 47.5f;
+        const float CoreRingOuter = 67.5f;
 
         /// <summary>안쪽 원 반지름 (낱개 확장 룬 틀의 안쪽)</summary>
-        const float InnerRing = 65f;
+        const float InnerRing = 79f;
 
         /// <summary>확장 띠 반지름 (확장 룬 가운데)</summary>
-        const float BandRadius = 102f;
+        const float BandRadius = 117f;
 
         /// <summary>확장 룬 자리 반지름</summary>
-        const float BandSeat = 20f;
+        const float BandSeat = 30f;
 
         /// <summary>같은 카테고리 무리 안 룬 사이 길이</summary>
-        const float GroupGap = 22f;
+        const float GroupGap = 26f;
 
         /// <summary>낱개 핵심 룬 자리 반지름</summary>
-        const float CoreSeat = 30f;
+        const float CoreSeat = 45f;
 
         /// <summary>결합 핵심 룬 재료 원 반지름</summary>
-        const float CoreMember = 18.5f;
+        const float CoreMember = 27.75f;
 
         /// <summary>룬이 하나뿐인 주문(룬 주문)의 가운데 배율</summary>
         const float SoloScale = 1.55f;
 
         /// <summary>홑줄 끝과 낱개 룬 가운데 사이</summary>
-        const float LineEnd = 18.5f;
+        const float LineEnd = 31f;
 
         /// <summary>홑줄 끝과 결합 룬 끝 사이</summary>
-        const float LinePad = 4f;
+        const float LinePad = 5f;
 
         /// <summary>겹줄 살이 가운데 겹원 바깥에서 떨어진 거리</summary>
         const float SpokeStart = 3f;
 
         /// <summary>겹줄 살 두 줄 사이의 반</summary>
-        const float SpokeHalf = 2.6f;
+        const float SpokeHalf = 3f;
 
         /// <summary>무리 사이 점·보석 가운데 점 반지름</summary>
-        const float DotRadius = 1.5f;
+        const float DotRadius = 2f;
 
         /// <summary>낱개 핵심 룬 그림 배율 (자리 반지름 대비)</summary>
         const float CoreGlyph = 0.8f;
@@ -63,31 +63,31 @@ namespace Mage
         const float SeatGlyph = 0.78f;
 
         /// <summary>장식 안쪽 원 반지름 (낱개 확장 룬 틀의 바깥)</summary>
-        const float DecorInner = 142f;
+        const float DecorInner = 160f;
 
         /// <summary>띠 안 원 반지름</summary>
-        const float BandInner = 146f;
+        const float BandInner = 163f;
 
         /// <summary>띠 바깥 원 반지름</summary>
-        const float BandOuter = 180f;
+        const float BandOuter = 185f;
 
         /// <summary>띠 룬 가운데 반지름</summary>
-        const float BandGlyphRadius = 163f;
+        const float BandGlyphRadius = 174f;
 
         /// <summary>띠 룬 그림 배율</summary>
-        const float BandGlyphScale = 10f;
+        const float BandGlyphScale = 9f;
 
         /// <summary>톱니 안쪽 반지름</summary>
-        const float TeethInner = 184f;
+        const float TeethInner = 188f;
 
         /// <summary>톱니 바깥 반지름</summary>
-        const float TeethOuter = 194f;
+        const float TeethOuter = 195f;
 
         /// <summary>톱니 수</summary>
         const int TeethCount = 72;
 
         /// <summary>보석 반지름</summary>
-        const float GemRadius = 5.5f;
+        const float GemRadius = 5f;
 
         /// <summary>보석 수 (위에서 45도마다)</summary>
         const int GemCount = 8;

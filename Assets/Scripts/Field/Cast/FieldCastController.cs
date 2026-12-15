@@ -6,7 +6,7 @@ using UnityEngine.Localization.Tables;
 
 namespace Mage
 {
-    /// <summary>현장 시전 (숲): 메모라이즈한 주문은 단축키(상태가 Begin으로 넘김)로 HUD 양피지에 그 주문을 띄워 바로 그리고, 코덱스 '마법 발동'으로 완성한 주문은 Accept로 받음. 두루마리·효과 없는 주문·혼자 효과 없는 룬·마나 모자람은 알림만 (양피지가 안 뜸). 완성하면 성공 사운드 → 대상 룬대로 조준 (시간 제한 없음, 방향·목표·땅 자리·범위 자리 차례, 좌클릭으로 고르고 마지막에 발사, 목표 없이 좌클릭하면 안 나감) → 효과 (투사체·불벽은 SpellEffectService, 방호막은 여기서, 효과 프리팹이 있으면 입힘). 대상 룬이 자신뿐이면 조준 없이 바로 (마나 회복은 붙잡는 동안 마나가 차고 움직이거나 다른 입력을 하면 풀림). 끝나는 법 넷: 안 그리고 우클릭(마나·갈무리 없음), 그리다 우클릭(갈무리, 양피지가 함), 조준 중 우클릭(마나를 쓰고 룬 수 × 1초 갈무리), 발사(마나를 씀). 양피지·조준이 끝날 때까지 다른 시전을 안 받음 (상태가 CanBegin으로 물음). 그리는 중엔 이동·시점·상호작용, 조준 중엔 이동·상호작용, 갈무리 중엔 다 막고, 잠금은 알림만 냄 (플레이어·감지기는 상태가). 마나는 마나 캡슐 (저절로 안 참). 처음엔 꺼져 있고 켜고 끄는 건 상태가 함. 코덱스를 펼친 동안엔 조준점을 숨김</summary>
+    /// <summary>현장 시전 (전초기지 밖): 메모라이즈한 주문의 단축키와 펼친 코덱스에서 누른 주문(상태가 둘 다 Begin으로 넘김)을 HUD 양피지에 띄워 바로 그림. 두루마리·효과 없는 주문·혼자 효과 없는 룬·마나 모자람은 알림만 (양피지가 안 뜸). 완성하면 성공 사운드 → 대상 룬대로 조준 (시간 제한 없음, 방향·목표·땅 자리·범위 자리 차례, 좌클릭으로 고르고 마지막에 발사, 목표 없이 좌클릭하면 안 나감) → 효과 (투사체·불벽은 SpellEffectService, 방호막은 여기서, 효과 프리팹이 있으면 입힘). 대상 룬이 자신뿐이면 조준 없이 바로 (마나 회복은 붙잡는 동안 마나가 차고 움직이거나 다른 입력을 하면 풀림). 끝나는 법 넷: 안 그리고 우클릭(마나·갈무리 없음), 그리다 우클릭(갈무리, 양피지가 함), 조준 중 우클릭(마나를 쓰고 룬 수 × 1초 갈무리), 발사(마나를 씀). 양피지·조준이 끝날 때까지 다른 시전을 안 받음 (상태가 CanBegin으로 물음). 그리는 중엔 이동·시점·상호작용, 조준 중엔 이동·상호작용, 갈무리 중엔 다 막고, 잠금은 알림만 냄 (플레이어·감지기는 상태가). 마나는 마나 캡슐 (저절로 안 참). 처음엔 꺼져 있고 켜고 끄는 건 상태가 함. 코덱스를 펼친 동안엔 조준점을 숨김</summary>
     public sealed partial class FieldCastController : MonoBehaviour
     {
         /// <summary>발사 입력 액션 경로 (전역 액션, 왼쪽 버튼. 조준 중에만)</summary>
@@ -97,7 +97,7 @@ namespace Mage
             Channeling,
         }
 
-        /// <summary>HUD 양피지 (단축키 시전 그리기·갈무리 시간·글. 인스펙터에서만 연결)</summary>
+        /// <summary>HUD 양피지 (시전 그리기·갈무리 시간·글. 손에 든 코덱스 연구 따라 그리기도 씀. 인스펙터에서만 연결)</summary>
         [SerializeField] SpellDrawController _draw;
 
         /// <summary>숲 HUD (조준점·조준 원·조준 글·알림 글·방호막 화면. 인스펙터에서만 연결)</summary>
@@ -327,19 +327,19 @@ namespace Mage
         }
         #endregion
 
-        #region CanBegin - 단축키 시전을 받을 수 있는지: 켜져 있고 양피지·조준 중이 아니고 갈무리 중이 아닐 때 (마나 회복 중은 됨, 새 시전이 풂). 두루마리·효과 없음·혼자 효과 없는 룬·마나 모자람이면 알림 후 false (양피지가 안 뜸)
+        #region CanBegin - 시전(단축키·코덱스)을 받을 수 있는지: 켜져 있고 양피지·조준 중이 아니고 갈무리 중이 아니고 양피지를 다른 데서(코덱스 따라 그리기) 쓰지 않을 때 (마나 회복 중은 됨, 새 시전이 풂). 두루마리·효과 없음·혼자 효과 없는 룬·마나 모자람이면 알림 후 false (양피지가 안 뜸)
         /// <param name="spell">메모라이즈한 다중 룬 마법 (룬 주문이면 null)</param>
         /// <param name="rune">메모라이즈한 룬 주문의 룬 (다중 룬 마법이면 null)</param>
         public bool CanBegin(SpellSO spell, RuneSO rune)
         {
-            if (!isActiveAndEnabled || IsBusy || _state == CastState.Off || _draw.IsLocked) return false;
+            if (!isActiveAndEnabled || IsBusy || _state == CastState.Off || _draw.IsLocked || _draw.IsActive) return false;
             return TryMakeCast(spell, rune, out FieldCastSpec cast) && CanAfford(cast);
         }
         #endregion
 
-        #region Begin - 단축키 시전: 받을 수 있으면 (마나 회복 중이면 풀고) HUD 양피지에 그 주문을 띄워 바로 그리기 시작 (펜은 가운데), 이동·시점·상호작용을 막음. 시작했으면 true
-        /// <param name="spell">메모라이즈한 다중 룬 마법 (룬 주문이면 null)</param>
-        /// <param name="rune">메모라이즈한 룬 주문의 룬 (다중 룬 마법이면 null)</param>
+        #region Begin - 시전 (단축키·코덱스): 받을 수 있으면 (마나 회복 중이면 풀고) HUD 양피지에 그 주문을 띄워 바로 그리기 시작 (펜은 가운데), 이동·시점·상호작용을 막음. 시작했으면 true
+        /// <param name="spell">다중 룬 마법 (룬 주문이면 null)</param>
+        /// <param name="rune">룬 주문의 룬 (다중 룬 마법이면 null)</param>
         public bool Begin(SpellSO spell, RuneSO rune)
         {
             if (!CanBegin(spell, rune)) return false;
@@ -354,20 +354,6 @@ namespace Mage
         }
         #endregion
 
-        #region Accept - 코덱스 '마법 발동'으로 완성한 마법을 받음 (다중 룬 마법이나 룬 주문 중 하나): 켜져 있고 양피지·조준·갈무리 중이 아닐 때만 (마나 회복 중이면 풂). 막을 이유가 없으면 대상 룬대로 조준·바로 나가기 (코덱스를 펼친 채 조준)
-        /// <param name="spell">완성한 다중 룬 마법 (룬 주문이면 null)</param>
-        /// <param name="rune">완성한 룬 주문의 룬 (다중 룬 마법이면 null)</param>
-        public void Accept(SpellSO spell, RuneSO rune)
-        {
-            if (!isActiveAndEnabled || IsBusy || _state == CastState.Off || _draw.IsLocked) return;
-            if (!TryMakeCast(spell, rune, out FieldCastSpec cast) || !CanAfford(cast)) return;
-            if (_state == CastState.Channeling) BreakChannel();
-            _cast = cast;
-            SetSteps(spell, rune);
-            Release();
-        }
-        #endregion
-
         #region SetReading - 손에 든 코덱스를 펼쳤는지 (펼친 동안 조준점을 숨김. 조준 원은 그대로)
         /// <param name="reading">펼쳤는지</param>
         public void SetReading(bool reading)
@@ -377,22 +363,22 @@ namespace Mage
         }
         #endregion
 
-        #region OnDrawn - HUD 양피지가 완성됨: 양피지를 비우고 (완성 글은 잠깐 남음) 대상 룬대로 조준·바로 나가기
+        #region OnDrawn - HUD 양피지가 완성됨: 양피지를 닫고 (완성 글은 잠깐 남음) 대상 룬대로 조준·바로 나가기
         void OnDrawn()
         {
             if (_state != CastState.Drawing) return;
             _state = CastState.Idle;
-            _draw.ShowEmpty();
+            _draw.Close();
             Release();
         }
         #endregion
 
-        #region OnDrawCanceled - HUD 양피지를 우클릭으로 취소함 (선을 그었으면 양피지가 갈무리): 마나는 안 씀, 양피지를 비우고 끝냄
+        #region OnDrawCanceled - HUD 양피지를 우클릭으로 취소함 (선을 그었으면 양피지가 갈무리): 마나는 안 씀, 양피지를 닫고 끝냄
         void OnDrawCanceled()
         {
             if (_state != CastState.Drawing) return;
             _state = CastState.Idle;
-            _draw.ShowEmpty();
+            _draw.Close();
             EndFlow();
         }
         #endregion

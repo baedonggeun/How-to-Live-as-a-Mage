@@ -3,13 +3,17 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Components;
 using UnityEngine.Localization.Tables;
+using UnityEngine.UI;
 
 namespace Mage
 {
-    /// <summary>코덱스 (마법사가 늘 들고 다니는 책이자 주문 도감. 방에선 책상 위에 덮어 두고 앉으면 쓰고, 밖에선 왼손에 들고 펼쳐 봄): 책상에선 덮인 표지를 누르면 왼쪽으로 펼치고, 손에선 바로 펼침. 탭은 룬 주문·다중 룬 마법(장마다 하나, 완성된 마법진, 장 바깥 끝 띠로 넘김, 다중 룬 마법은 묶음 드롭다운)·주문 연습(목록 + 마법진 그리기 패드, 연습·메모라이즈·마법 발동 모드 중 하나)·연구(가진 연구를 읽고 따라 그려 한 부분씩 익힘, CodexController.Research.cs). 익힌 룬·등록한 마법만 나옴. 연구 인정은 연구 캡슐이 하고, 연습·따라 그리기 완성은 PracticeCompleted, 메모라이즈 완성은 MemorizeDrawn, 마법 발동 완성은 MagicCast로 알림 (소리·튜토리얼·토스트·메모라이즈·시전은 상태가 함). 메모라이즈 모드로 펼쳤는지는 MemorizeModeChanged로 알림 (상태가 메모라이즈 칸 줄에). 패드 갈무리 중엔 입력을 막고 못 덮음. 표지 마법진은 CodexEmblemCalculator, 장·패드 마법진은 MagicCircleLayoutCalculator</summary>
+    /// <summary>코덱스 (마법사가 늘 들고 다니는 책이자 주문 도감. 방에선 책상 위에 덮어 두고 앉으면 쓰고, 밖에선 왼손에 들고 펼쳐 봄): 책상에선 덮인 표지를 누르면 왼쪽으로 펼치고, 손에선 바로 펼침. 탭은 룬 주문·다중 룬 마법(장마다 하나, 완성된 마법진, 장 바깥 끝 띠로 넘김, 다중 룬 마법은 묶음 드롭다운)·주문 연습(왼쪽 장에서 오른쪽 장으로 이어지는 목록, 넘치면 끝 띠로 넘김, 맨 위 메모라이즈 버튼)·연구(가진 연구를 읽고 따라 그려 한 부분씩 익힘, CodexController.Research.cs). 익힌 룬·등록한 마법만 나옴. <br/>
+    /// 주문 연습에서 주문을 누르면: 메모라이즈를 켰으면 MemorizePicked (상태가 단축키 칸에 넣음), 전초기지 밖이면 MagicCast (상태가 덮고 현장 시전 양피지에 띄움), 전초기지 안이면 연습 (펼친 채 화면 양피지에 그리고, 완성하면 PracticeCompleted 뒤 잠깐 있다 양피지를 닫음. 우클릭·Esc 취소, 갈무리 없음). 연구 따라 그리기도 연습처럼 화면 양피지에 그림. <br/>
+    /// 메모라이즈 버튼(N은 상태가 StartMemorize로)은 오늘 기회가 있거나 바꾸는 중일 때만 켜지고, 아니면 MemorizeNoChance로 알림 (토스트는 상태가). 켰는지는 MemorizeModeChanged로 알림 (상태가 메모라이즈 칸 줄에). 연구 인정은 연구 캡슐이 함. 표지 마법진은 CodexEmblemCalculator, 장·양피지 마법진은 MagicCircleLayoutCalculator</summary>
     public sealed partial class CodexController : MonoBehaviour
     {
         /// <summary>펼친 책 탭</summary>
@@ -21,24 +25,11 @@ namespace Mage
             /// <summary>등록한 다중 룬 마법 (룬 수 묶음, 장마다 하나)</summary>
             Magic,
 
-            /// <summary>주문 연습 (왼쪽 목록, 오른쪽 그리기 칸)</summary>
+            /// <summary>주문 연습 (왼쪽 장에서 오른쪽 장으로 이어지는 목록, 넘치면 끝 띠로 넘김)</summary>
             Practice,
 
-            /// <summary>연구 (왼쪽 가진 연구, 오른쪽 읽기 장·따라 그리기)</summary>
+            /// <summary>연구 (왼쪽 가진 연구, 오른쪽 읽기 장. 따라 그리기는 화면 양피지)</summary>
             Research,
-        }
-
-        /// <summary>주문 연습 모드</summary>
-        enum PracticeMode
-        {
-            /// <summary>연습 (완성해도 시전 안 함)</summary>
-            Practice,
-
-            /// <summary>메모라이즈 (완성하면 단축키 칸에 넣음. 오늘 기회가 있거나 바꾸는 중일 때만)</summary>
-            Memorize,
-
-            /// <summary>마법 발동 (완성하면 시전. 숲에서만)</summary>
-            Cast,
         }
 
         /// <summary>장 하나 (룬 주문 또는 다중 룬 마법). 빈 장은 null</summary>
@@ -54,8 +45,24 @@ namespace Mage
             public int RuneCount;
         }
 
+        /// <summary>주문 연습 목록 한 줄 (묶음 제목 또는 주문)</summary>
+        sealed class PracticeRow
+        {
+            /// <summary>주문 (묶음 제목이면 null)</summary>
+            public PageEntry Entry;
+
+            /// <summary>묶음 제목의 다중 룬 마법 룬 수 (룬 주문 묶음이면 0)</summary>
+            public int RuneCount;
+        }
+
         /// <summary>다중 룬 마법 묶음의 최대 룬 수 (1룬 ~ 8룬 마법)</summary>
         const int MaxRuneCount = 8;
+
+        /// <summary>메모라이즈 버튼 입력 액션 경로 (전역 액션, N. 버튼 글자에 키 이름만 씀, 누르는 건 상태가 받음)</summary>
+        const string MemorizeModeActionPath = "Player/MemorizeMode";
+
+        /// <summary>양피지를 다 그린 뒤 닫기까지 (초, 실제 시간. 완성 그림·글을 보이고, 그 사이 양피지가 포인터를 되돌림)</summary>
+        const float DrawDoneSeconds = 1f;
 
         /// <summary>룬 주문 이름 키 ({0} 룬 이름)</summary>
         const string RuneSpellKey = "codex.rune_spell";
@@ -87,7 +94,7 @@ namespace Mage
         /// <summary>장 넘김·표지 여닫기 연출 (인스펙터에서만 연결)</summary>
         [SerializeField] PageFlipSequence _flip;
 
-        /// <summary>지금 만든 연습 목록 항목 (묶음 제목 포함)</summary>
+        /// <summary>지금 만든 연습·연구 목록 항목 (묶음 제목 포함)</summary>
         readonly List<TutorialListItemView> _listItems = new();
 
         /// <summary>지금 만든 묶음 드롭다운 항목</summary>
@@ -102,11 +109,17 @@ namespace Mage
         /// <summary>다중 룬 마법 묶음 → 첫 장 번호 (마법이 있는 묶음만)</summary>
         readonly Dictionary<int, int> _magicStart = new();
 
-        /// <summary>익힌 룬·등록한 마법을 맡는 코덱스 캡슐 (앉아 있는 동안. 일어나면 null)</summary>
+        /// <summary>주문 연습 목록 장 (장마다 줄, 짝수 개. 왼쪽 장 = 2×펼침)</summary>
+        readonly List<List<PracticeRow>> _practicePages = new();
+
+        /// <summary>익힌 룬·등록한 마법을 맡는 코덱스 캡슐 (쓰는 동안. 그만 쓰면 null)</summary>
         CodexService _codex;
 
-        /// <summary>가진 남의 코덱스·공부를 맡는 연구 캡슐 (앉아 있는 동안. 일어나면 null)</summary>
+        /// <summary>가진 남의 코덱스·공부를 맡는 연구 캡슐 (쓰는 동안. 그만 쓰면 null)</summary>
         ResearchService _research;
+
+        /// <summary>화면 양피지 (연습·따라 그리기에 씀. 쓰는 동안. 그만 쓰면 null)</summary>
+        SpellDrawController _pad;
 
         /// <summary>연구 탭에서 펼친 남의 코덱스 (없으면 null)</summary>
         OtherCodexSO _researchCodex;
@@ -114,8 +127,14 @@ namespace Mage
         /// <summary>연구 탭에서 고른 룬 주문·다중 룬 마법 (없으면 null)</summary>
         PageEntry _researchItem;
 
-        /// <summary>연구 따라 그리기 중인지 (주문 연습 칸을 빌려 씀)</summary>
+        /// <summary>연구 따라 그리기 중인지 (화면 양피지)</summary>
         bool _tracing;
+
+        /// <summary>코덱스가 화면 양피지를 쓰는 중인지 (연습·따라 그리기를 띄운 때부터 닫을 때까지)</summary>
+        bool _drawing;
+
+        /// <summary>메모라이즈를 켰는지</summary>
+        bool _memorizing;
 
         /// <summary>일어나기를 누르면 할 일 (상태가 넘김)</summary>
         Action _onLeave;
@@ -129,70 +148,64 @@ namespace Mage
         /// <summary>책이 펼쳐져 있는지</summary>
         bool _bookOpen;
 
-        /// <summary>여닫기·장 넘김 연출 중인지 (그동안 입력 무시)</summary>
+        /// <summary>여닫기·장 넘김 연출이나 양피지를 닫기 전 기다림 중인지 (그동안 입력 무시)</summary>
         bool _busy;
 
         /// <summary>도는 연출 (상태를 나갈 때 멈춤). 없으면 null</summary>
         Coroutine _routine;
 
-        /// <summary>주문 연습 모드</summary>
-        PracticeMode _mode;
-
-        /// <summary>'마법 발동'을 쓸 수 있는지 (Open이 받음. 숲의 손 코덱스만)</summary>
+        /// <summary>주문을 누르면 마법 발동인지 (Open이 받음. 전초기지 밖의 손 코덱스만)</summary>
         bool _canCast;
 
-        /// <summary>'메모라이즈'를 쓸 수 있는지 묻는 함수 (Open이 받음. 오늘 기회가 있거나 바꾸는 중. 없으면 null)</summary>
+        /// <summary>메모라이즈를 켤 수 있는지 묻는 함수 (Open이 받음. 오늘 기회가 있거나 바꾸는 중. 없으면 null)</summary>
         Func<bool> _canMemorize;
 
-        /// <summary>마지막으로 알린 '메모라이즈 모드로 펼침'</summary>
+        /// <summary>마지막으로 알린 '메모라이즈를 켬'</summary>
         bool _memorizeShown;
 
         /// <summary>현장 시전(조준·갈무리)이 코덱스 입력을 막는 중인지</summary>
         bool _castBlocked;
 
-        /// <summary>현장 시전 막기가 풀린 프레임 (그 프레임의 발사 클릭으로 새 그리기가 시작되지 않게). 없으면 -1</summary>
-        int _unblockedFrame = -1;
-
         /// <summary>앉아서 쓰는 중인지 (입력을 켬)</summary>
         bool _seated;
 
-        /// <summary>마법진 장식 획 (표지를 채울 때 룬 전부로 만듦)</summary>
+        /// <summary>마법진 장식 획 (표지를 채울 때 룬 전부로 만듦. 장 마법진에 씀)</summary>
         IReadOnlyList<Vector2[]> _decoration = Array.Empty<Vector2[]>();
 
         /// <summary>장을 보이는 탭인지 (룬 주문·다중 룬 마법)</summary>
         bool IsPageTab => _tab == Tab.Runes || _tab == Tab.Magic;
 
-        /// <summary>앉아서 쓰는 중인지 (Open ~ Close)</summary>
+        /// <summary>쓰는 중인지 (Open ~ Close)</summary>
         public bool IsOpen => _codex != null;
 
-        /// <summary>여닫기·장 넘김 연출 중인지</summary>
+        /// <summary>여닫기·장 넘김 연출이나 양피지를 닫기 전 기다림 중인지</summary>
         public bool IsBusy => _busy;
 
-        /// <summary>주문 연습에서 그리는 중인지 (Esc를 그리기 취소로 씀)</summary>
-        public bool IsCasting => _view != null && _view.Draw.IsCasting;
+        /// <summary>연습·따라 그리기로 화면 양피지에 그리는 중인지 (Esc를 그리기 취소로 씀)</summary>
+        public bool IsCasting => _drawing && _pad != null && _pad.IsCasting;
 
-        /// <summary>'마법 발동' 모드로 그리는 중인지 (Esc는 취소 대신 일시정지 메뉴, 그림은 남음)</summary>
-        public bool IsCastDrawing => IsCasting && !_tracing && _mode == PracticeMode.Cast && _canCast;
+        /// <summary>메모라이즈를 켰는지</summary>
+        public bool IsMemorizing => IsOpen && _memorizing;
 
-        /// <summary>'메모라이즈'를 쓸 수 있는지</summary>
+        /// <summary>메모라이즈를 켤 수 있는지</summary>
         bool CanMemorize => _canMemorize != null && _canMemorize();
-
-        /// <summary>그리기 패드 갈무리 중인지 (그동안 못 덮음)</summary>
-        public bool IsLocked => _view != null && _view.Draw.IsLocked;
 
         /// <summary>주문 연습·연구 따라 그리기 마법진 완성 (다중 룬 마법, 룬 주문의 룬. 둘 중 하나). 상태가 소리·튜토리얼을 맡음</summary>
         public event Action<SpellSO, RuneSO> PracticeCompleted;
 
-        /// <summary>'마법 발동' 마법진 완성 (다중 룬 마법, 룬 주문의 룬. 둘 중 하나). 상태가 현장 시전에 넘김</summary>
+        /// <summary>전초기지 밖에서 주문 연습의 주문을 누름 (다중 룬 마법, 룬 주문의 룬. 둘 중 하나). 상태가 현장 시전에 넘김 (받으면 코덱스를 덮음)</summary>
         public event Action<SpellSO, RuneSO> MagicCast;
 
-        /// <summary>'메모라이즈' 마법진 완성 (다중 룬 마법, 룬 주문의 룬. 둘 중 하나). 상태가 메모라이즈 캡슐에 넣음</summary>
-        public event Action<SpellSO, RuneSO> MemorizeDrawn;
+        /// <summary>메모라이즈를 켠 채 주문 연습의 주문을 누름 (다중 룬 마법, 룬 주문의 룬. 둘 중 하나). 상태가 메모라이즈 캡슐에 넣음</summary>
+        public event Action<SpellSO, RuneSO> MemorizePicked;
 
-        /// <summary>메모라이즈 모드로 펼쳤는지가 바뀜 (펼친 동안 메모라이즈 모드면 true). 상태가 메모라이즈 칸 줄에 넣음</summary>
+        /// <summary>메모라이즈를 켰는지가 바뀜 (쓰는 동안 켰으면 true). 상태가 메모라이즈 칸 줄에 넣음</summary>
         public event Action<bool> MemorizeModeChanged;
 
-        #region Awake - 연결 확인, 버튼·모드 토글·패드 갈무리 연결 (처음 한 번), 덮인 책으로 두고 입력을 막음 (책상에 앉으면 Open)
+        /// <summary>오늘 기회가 없는데 메모라이즈 버튼을 누름. 상태가 토스트를 띄움</summary>
+        public event Action MemorizeNoChance;
+
+        #region Awake - 연결 확인, 버튼·메모라이즈 버튼 연결과 버튼 글자 키 이름 (처음 한 번), 덮인 책으로 두고 입력을 막음 (Open하면 켬)
         void Awake()
         {
             if (_view == null || _flip == null)
@@ -211,17 +224,18 @@ namespace Mage
             _view.NextStrip.onClick.AddListener(() => TurnPage(1));
             _view.CategoryButton.onClick.AddListener(ToggleCategories);
             _view.CategoryBlocker.onClick.AddListener(HideCategories);
-            _view.PracticeMode.onValueChanged.AddListener(on => { if (on) SetMode(PracticeMode.Practice); });
-            _view.MemorizeMode.onValueChanged.AddListener(on => { if (on) SetMode(PracticeMode.Memorize); });
-            _view.CastMode.onValueChanged.AddListener(on => { if (on) SetMode(PracticeMode.Cast); });
-            _view.Draw.Locked += _ => RefreshInput();
-            _view.Draw.Unlocked += RefreshInput;
+            _view.MemorizeButton.onValueChanged.AddListener(OnMemorizePressed);
+            // 메모라이즈 버튼 키 (없으면 빈 글)
+            InputAction memorizeKey = InputSystem.actions.FindAction(MemorizeModeActionPath);
+            if (memorizeKey == null) Debug.LogError($"[Codex] {MemorizeModeActionPath} 액션 없음");
+            _view.MemorizeLabel.StringReference.Arguments = new object[] { memorizeKey != null ? memorizeKey.GetBindingDisplayString() : string.Empty };
+            _view.MemorizeLabel.RefreshString();
             ResetClosed();
             SetSeated(false);
         }
         #endregion
 
-        #region ShowCover - 표지를 채움: 가운데 코덱스 이름('{플레이어}'s Codex'), 마법진 (원 셋 + 육망성 + 둘레 룬 그림). 장·그리기 패드의 마법진 장식도 만듦. 씬이 준비될 때 상태가 부름
+        #region ShowCover - 표지를 채움: 가운데 코덱스 이름('{플레이어}'s Codex'), 마법진 (원 셋 + 육망성 + 둘레 룬 그림). 장 마법진의 장식도 만듦. 씬이 준비될 때 상태가 부름
         /// <param name="playerName">플레이어 이름</param>
         /// <param name="runes">룬 전부 (둘레에 그릴 룬 그림, 마법진 장식 띠)</param>
         public void ShowCover(string playerName, IReadOnlyList<RuneSO> runes)
@@ -231,37 +245,41 @@ namespace Mage
             _view.CoverName.RefreshString();
             _view.Emblem.SetStrokes(CodexEmblemCalculator.Build(runes), true);
             _decoration = MagicCircleLayoutCalculator.Decoration(runes);
-            _view.Draw.SetDecoration(_decoration);
         }
         #endregion
 
-        #region Open - 앉아서 쓰기 시작: 코덱스·연구 캡슐과 '마법 발동'·'메모라이즈'를 쓸 수 있는지 받아 장을 만들고 입력을 켬 (지금 모드를 못 쓰면 연습 모드로), 메모라이즈 모드인지 알림. 책은 덮인 채 (표지를 누르면 펼침)
+        #region Open - 쓰기 시작: 코덱스·연구 캡슐과 화면 양피지, 주문을 누르면 마법 발동인지·메모라이즈를 켤 수 있는지 받아 장을 만들고 입력을 켬 (메모라이즈는 끈 채). 책은 덮인 채 (표지를 누르거나 Unfold하면 펼침)
         /// <param name="codex">익힌 룬·등록한 마법을 맡는 코덱스 캡슐</param>
         /// <param name="research">가진 연구·공부를 맡는 연구 캡슐</param>
+        /// <param name="pad">화면 양피지 (연습·따라 그리기)</param>
         /// <param name="onLeave">일어나기를 누르면 할 일</param>
-        /// <param name="canCast">'마법 발동'을 쓸 수 있는지 (숲의 손 코덱스만 true)</param>
-        /// <param name="canMemorize">'메모라이즈'를 쓸 수 있는지 묻는 함수 (오늘 기회가 있거나 바꾸는 중)</param>
-        public void Open(CodexService codex, ResearchService research, Action onLeave, bool canCast, Func<bool> canMemorize)
+        /// <param name="canCast">주문을 누르면 마법 발동인지 (전초기지 밖의 손 코덱스만 true)</param>
+        /// <param name="canMemorize">메모라이즈를 켤 수 있는지 묻는 함수 (오늘 기회가 있거나 바꾸는 중)</param>
+        public void Open(CodexService codex, ResearchService research, SpellDrawController pad, Action onLeave, bool canCast, Func<bool> canMemorize)
         {
             if (_view == null) return;
             _codex = codex ?? throw new ArgumentNullException(nameof(codex));
             _research = research ?? throw new ArgumentNullException(nameof(research));
+            if (pad == null) throw new ArgumentNullException(nameof(pad));
+            if (_pad != null) _pad.Canceled -= OnPadCanceled;
+            _pad = pad;
+            _pad.Canceled += OnPadCanceled;
             _onLeave = onLeave;
             _canCast = canCast;
             _canMemorize = canMemorize;
-            if ((_mode == PracticeMode.Cast && !canCast) || (_mode == PracticeMode.Memorize && !CanMemorize)) _mode = PracticeMode.Practice;
-            RefreshModes();
+            _memorizing = false;
+            _view.MemorizeButton.SetIsOnWithoutNotify(false);
             BuildPages();
             SetSeated(true);
             NotifyMemorizeMode();
         }
         #endregion
 
-        #region Close - 그만 씀: 펼쳐져 있으면 덮는 연출 뒤, 입력을 막고 판 데이터를 놓은 다음 onClosed (연출 중·패드 갈무리 중이면 무시)
+        #region Close - 그만 씀: 펼쳐져 있으면 덮는 연출 뒤, 입력을 막고 판 데이터를 놓은 다음 onClosed (연출 중·양피지를 닫기 전 기다림 중이면 무시)
         /// <param name="onClosed">다 덮은 뒤 할 일</param>
         public void Close(Action onClosed)
         {
-            if (_view == null || _busy || IsLocked) return;
+            if (_view == null || _busy) return;
             if (_bookOpen)
             {
                 _routine = StartCoroutine(CloseBookRoutine(() =>
@@ -288,21 +306,25 @@ namespace Mage
         }
         #endregion
 
-        #region CancelCast - 그리는 중이면 그리기를 취소 (Esc)
+        #region CancelCast - 연습·따라 그리기로 그리는 중이면 갈무리 없이 취소 (Esc. 양피지가 취소를 알리면 닫음)
         public void CancelCast()
         {
-            if (_view != null) _view.Draw.CancelCast();
+            if (IsCasting) _pad.CancelCast();
         }
         #endregion
 
-        #region Release - 따라 그리기를 끝내고 그리기·목록·드롭다운을 지우고 현장 시전 막기를 풀고 입력을 막고 판 데이터를 놓음
+        #region Release - 따라 그리기·양피지를 끝내고 목록·드롭다운을 지우고 메모라이즈를 끄고 현장 시전 막기를 풀고 입력을 막고 판 데이터를 놓음
         void Release()
         {
             HideCategories();
             EndTrace();
-            _view.Draw.End();
+            EndDraw();
+            if (_pad != null) _pad.Canceled -= OnPadCanceled;
+            _pad = null;
             ClearItems(_listItems);
             _castBlocked = false;
+            _memorizing = false;
+            _view.MemorizeButton.SetIsOnWithoutNotify(false);
             SetSeated(false);
             _codex = null;
             _research = null;
@@ -314,8 +336,8 @@ namespace Mage
         }
         #endregion
 
-        #region SetSeated - 앉아 있는지에 맞춰 입력과 위 줄(일어나기, 펼쳤으면 탭)을 켜고 끔
-        /// <param name="on">앉아 있는지</param>
+        #region SetSeated - 쓰는 중인지에 맞춰 입력과 위 줄(일어나기, 펼쳤으면 탭)을 켜고 끔
+        /// <param name="on">쓰는 중인지</param>
         void SetSeated(bool on)
         {
             _seated = on;
@@ -325,55 +347,74 @@ namespace Mage
         }
         #endregion
 
-        #region RefreshInput - 입력을 맞춤: 앉아 있으면 누를 수 있고, 현장 시전이 막는 중·패드 갈무리 중이면 클릭이 안 닿음 (탭을 바꿔 갈무리를 건너뛰지 않게)
+        #region RefreshInput - 입력을 맞춤: 쓰는 중이면 누를 수 있고, 현장 시전이 막는 중·양피지를 띄운 중이면 클릭이 안 닿음 (커서를 잠근 채 그리는 동안 가운데 버튼이 눌리지 않게)
         void RefreshInput()
         {
             _view.Group.interactable = _seated;
-            _view.Group.blocksRaycasts = _seated && !_castBlocked && !_view.Draw.IsLocked;
+            _view.Group.blocksRaycasts = _seated && !_castBlocked && !_drawing;
         }
         #endregion
 
-        #region SetCastBlocked - 현장 시전(조준·갈무리) 동안 코덱스 입력을 막음. 풀린 프레임을 적어 둠 (그 프레임의 발사 클릭으로 새 그리기가 시작되지 않게)
+        #region SetCastBlocked - 현장 시전(조준·갈무리) 동안 코덱스 입력을 막음
         /// <param name="blocked">막을지</param>
         public void SetCastBlocked(bool blocked)
         {
-            if (_castBlocked && !blocked) _unblockedFrame = Time.frameCount;
             _castBlocked = blocked;
             if (_view != null) RefreshInput();
         }
         #endregion
 
-        #region CanStartDraw - 패드가 그리기를 시작해도 되는지 (연출 중·현장 시전이 막는 중·막기가 풀린 그 프레임엔 안 됨)
-        bool CanStartDraw() => !_busy && !_castBlocked && Time.frameCount != _unblockedFrame;
-        #endregion
-
-        #region RefreshModes - 모드 토글을 지금 모드에 맞춤 (알림 없이. 토글 그룹이 다 끄지 않게 켤 쪽 먼저), '메모라이즈'·'마법 발동'은 쓸 수 있을 때만 누름
-        void RefreshModes()
+        #region StartMemorize - 메모라이즈를 켜고 주문 연습 탭으로 (N. 덮여 있으면 펼침). 쓰는 중이 아니거나 연출·양피지 중이면 무시, 기회가 없으면 알림만
+        public void StartMemorize()
         {
-            // 켤 토글
-            UnityEngine.UI.Toggle on = _mode == PracticeMode.Cast ? _view.CastMode : _mode == PracticeMode.Memorize ? _view.MemorizeMode : _view.PracticeMode;
-            on.SetIsOnWithoutNotify(true);
-            foreach (UnityEngine.UI.Toggle toggle in new[] { _view.PracticeMode, _view.MemorizeMode, _view.CastMode })
-                if (toggle != on) toggle.SetIsOnWithoutNotify(false);
-            _view.MemorizeMode.interactable = CanMemorize;
-            _view.CastMode.interactable = _canCast;
+            if (!IsOpen || _busy || _drawing) return;
+            if (!CanMemorize)
+            {
+                MemorizeNoChance?.Invoke();
+                return;
+            }
+            SetMemorize(true);
+            if (!_bookOpen) OpenBook(Tab.Practice);
+            else if (_tab != Tab.Practice) ShowTab(Tab.Practice);
         }
         #endregion
 
-        #region SetMode - 모드 토글을 누름: 모드를 바꾸고 메모라이즈 모드인지 알림
-        /// <param name="mode">누른 모드</param>
-        void SetMode(PracticeMode mode)
+        #region StopMemorize - 메모라이즈를 끔 (N을 다시 누름)
+        public void StopMemorize()
         {
-            _mode = mode;
+            if (IsOpen) SetMemorize(false);
+        }
+        #endregion
+
+        #region OnMemorizePressed - 메모라이즈 버튼: 켜려는데 기회가 없으면 꺼 두고 알림, 아니면 켜거나 끔
+        /// <param name="on">버튼을 켰는지</param>
+        void OnMemorizePressed(bool on)
+        {
+            if (on && !CanMemorize)
+            {
+                _view.MemorizeButton.SetIsOnWithoutNotify(false);
+                MemorizeNoChance?.Invoke();
+                return;
+            }
+            SetMemorize(on);
+        }
+        #endregion
+
+        #region SetMemorize - 메모라이즈를 켜거나 끄고 버튼을 맞춘 뒤 바뀌었으면 알림
+        /// <param name="on">켤지</param>
+        void SetMemorize(bool on)
+        {
+            _memorizing = on;
+            _view.MemorizeButton.SetIsOnWithoutNotify(on);
             NotifyMemorizeMode();
         }
         #endregion
 
-        #region NotifyMemorizeMode - 펼친 동안 메모라이즈 모드인지가 바뀌었으면 알림
+        #region NotifyMemorizeMode - 쓰는 동안 메모라이즈를 켰는지가 바뀌었으면 알림
         void NotifyMemorizeMode()
         {
-            // 지금 메모라이즈 모드로 펼쳤는지
-            bool on = IsOpen && _mode == PracticeMode.Memorize;
+            // 지금 메모라이즈를 켰는지
+            bool on = IsMemorizing;
             if (on == _memorizeShown) return;
             _memorizeShown = on;
             MemorizeModeChanged?.Invoke(on);
@@ -395,8 +436,13 @@ namespace Mage
         }
         #endregion
 
-        #region Unfold - 표지를 안 누르고 바로 펼침 (손에 든 코덱스): 가진 남의 코덱스에 안 익힌 것이 있으면 연구 탭, 없으면 룬 주문 탭
-        public void Unfold() => OpenBook(ResearchLeft() ? Tab.Research : Tab.Runes);
+        #region Unfold - 표지를 안 누르고 바로 펼침 (손에 든 코덱스): 메모라이즈로 펼치면(N, 기회가 있을 때) 메모라이즈를 켜고 주문 연습 탭, 아니면 가진 남의 코덱스에 안 익힌 것이 있으면 연구 탭, 없으면 룬 주문 탭
+        /// <param name="memorize">메모라이즈를 켜고 펼칠지</param>
+        public void Unfold(bool memorize = false)
+        {
+            if (memorize && CanMemorize) SetMemorize(true);
+            OpenBook(_memorizing ? Tab.Practice : ResearchLeft() ? Tab.Research : Tab.Runes);
+        }
         #endregion
 
         #region OpenBook - 쓰는 중이고 덮여 있으면 그 탭으로 펼치는 연출 (책상에서 표지를 누르면 룬 주문 탭)
@@ -430,13 +476,14 @@ namespace Mage
         }
         #endregion
 
-        #region CloseBookRoutine - 덮기: 그리기·드롭다운·탭을 끄고, 왼쪽 절반을 책등으로 접은 뒤 표지를 책등에서 펴고 펼친 책을 숨김. 끝나면 onDone
+        #region CloseBookRoutine - 덮기: 따라 그리기·양피지·드롭다운·탭을 끄고, 왼쪽 절반을 책등으로 접은 뒤 표지를 책등에서 펴고 펼친 책을 숨김. 끝나면 onDone
         /// <param name="onDone">다 덮은 뒤 할 일</param>
         IEnumerator CloseBookRoutine(Action onDone)
         {
             _busy = true;
             HideCategories();
-            _view.Draw.End();
+            EndTrace();
+            EndDraw();
             _view.Tabs.SetActive(false);
             yield return StartCoroutine(_flip.Fold(_view.LeftHalf, 1f, 0f, _flip.CoverHalf));
             _view.Cover.gameObject.SetActive(true);
@@ -450,11 +497,12 @@ namespace Mage
         }
         #endregion
 
-        #region ShowTab - 탭을 바꿈 (펼쳐 있고 연출 중이 아닐 때): 첫 펼침부터, 드롭다운 닫음
+        #region ShowTab - 탭을 바꿈 (펼쳐 있고 연출 중이 아닐 때): 주문 연습을 떠나면 메모라이즈를 끄고, 첫 펼침부터, 드롭다운 닫음
         /// <param name="tab">보일 탭</param>
         void ShowTab(Tab tab)
         {
             if (!_bookOpen || _busy) return;
+            if (tab != Tab.Practice) SetMemorize(false);
             _tab = tab;
             _spread = 0;
             HideCategories();
@@ -473,23 +521,26 @@ namespace Mage
         }
         #endregion
 
-        #region ApplyTabLayout - 탭에 맞춰 장을 바꿈 (따라 그리던 연구는 끝냄): 룬 주문·다중 룬 마법은 양쪽 장과 넘김 띠, 주문 연습은 왼쪽 목록과 오른쪽 그리기 패드·모드 줄 (처음엔 주문 선택 안내), 연구는 왼쪽 가진 연구 목록과 오른쪽 읽기 장
+        #region ApplyTabLayout - 탭에 맞춰 장을 바꿈 (따라 그리던 연구는 끝냄): 룬 주문·다중 룬 마법은 양쪽 장과 넘김 띠, 주문 연습은 맨 위 메모라이즈 버튼과 두 장에 이어지는 목록·넘김 띠, 연구는 왼쪽 가진 연구 목록과 오른쪽 읽기 장
         void ApplyTabLayout()
         {
             EndTrace();
             // 장을 보이는 탭인지
             bool pages = IsPageTab;
+            // 주문 연습 탭인지
+            bool practice = _tab == Tab.Practice;
             _view.LeftPage.gameObject.SetActive(pages);
             _view.RightPage.gameObject.SetActive(pages);
-            _view.PrevStrip.gameObject.SetActive(pages);
-            _view.NextStrip.gameObject.SetActive(pages);
-            _view.PracticeList.SetActive(!pages);
-            _view.PracticePage.SetActive(_tab == Tab.Practice);
-            _view.Modes.SetActive(_tab == Tab.Practice);
+            _view.PrevStrip.gameObject.SetActive(pages || practice);
+            _view.NextStrip.gameObject.SetActive(pages || practice);
+            _view.ResearchList.SetActive(_tab == Tab.Research);
+            _view.PracticeLeft.gameObject.SetActive(practice);
+            _view.PracticeRight.gameObject.SetActive(practice);
+            _view.MemorizeButton.gameObject.SetActive(practice);
             _view.ResearchPage.SetActive(false);
+            ClearItems(_listItems);
             if (pages)
             {
-                ClearItems(_listItems);
                 ShowSpread();
                 return;
             }
@@ -499,8 +550,9 @@ namespace Mage
                 ShowResearch(null);
                 return;
             }
-            RebuildList();
-            SelectPractice(null);
+            BuildPracticePages();
+            if (_spread >= _practicePages.Count / 2) _spread = 0;
+            ShowPracticeSpread();
         }
         #endregion
 
@@ -518,6 +570,12 @@ namespace Mage
         #region RefreshSpreadControls - 넘길 장이 있을 때만 넘김 띠를 켬 (연출 중엔 끔). 다중 룬 마법 탭이면 왼쪽 장 묶음 이름 대신 드롭다운 버튼
         void RefreshSpreadControls()
         {
+            if (_tab == Tab.Practice)
+            {
+                SetStrip(_view.PrevStrip, _view.PrevStripGroup, !_busy && _spread > 0);
+                SetStrip(_view.NextStrip, _view.NextStripGroup, !_busy && _spread < _practicePages.Count / 2 - 1);
+                return;
+            }
             if (!IsPageTab) return;
             // 지금 탭 장, 펼침 수
             List<PageEntry> pages = CurrentPages();
@@ -541,7 +599,7 @@ namespace Mage
         /// <param name="strip">띠 버튼</param>
         /// <param name="group">띠 흐림</param>
         /// <param name="on">켤지</param>
-        static void SetStrip(UnityEngine.UI.Button strip, CanvasGroup group, bool on)
+        static void SetStrip(Button strip, CanvasGroup group, bool on)
         {
             strip.interactable = on;
             group.alpha = on ? 1f : 0.35f;
@@ -593,14 +651,21 @@ namespace Mage
         }
         #endregion
 
-        #region TurnPage - 넘김 띠: 펼쳐 있고 연출 중이 아니면 한 펼침 넘김
+        #region TurnPage - 넘김 띠: 펼쳐 있고 연출 중이 아니면 한 펼침 넘김 (주문 연습 목록은 바로 바꿈, 장 탭은 넘김 연출)
         /// <param name="delta">넘길 펼침 수 (-1 이전, 1 다음)</param>
         void TurnPage(int delta)
         {
-            if (!_bookOpen || _busy || !IsPageTab) return;
+            if (!_bookOpen || _busy) return;
             // 넘긴 펼침 번호
             int target = _spread + delta;
-            if (target < 0 || target >= CurrentPages().Count / 2) return;
+            if (_tab == Tab.Practice)
+            {
+                if (target < 0 || target >= _practicePages.Count / 2) return;
+                _spread = target;
+                ShowPracticeSpread();
+                return;
+            }
+            if (!IsPageTab || target < 0 || target >= CurrentPages().Count / 2) return;
             _routine = StartCoroutine(FlipRoutine(target));
         }
         #endregion
@@ -702,65 +767,188 @@ namespace Mage
         }
         #endregion
 
-        #region RebuildList - 주문 연습 목록을 다시 만듦: 묶음 제목(룬 주문, N룬 마법. 비면 안 나옴)과 항목. 제목을 누르면 처음 화면, 항목을 누르면 그 마법진을 패드에
-        void RebuildList()
+        #region BuildPracticePages - 주문 연습 목록을 장으로 나눔: 묶음 제목(룬 주문, N룬 마법. 비면 안 나옴)과 주문을 차례로 왼쪽 장 자리(메모라이즈 버튼 아래)·오른쪽 장 자리 높이만큼 채우고 넘치면 다음 장 (묶음 제목은 첫 주문과 같은 장에). 짝수 장으로
+        void BuildPracticePages()
+        {
+            _practicePages.Clear();
+            // 목록 줄 (묶음 제목 + 주문)
+            var rows = new List<PracticeRow>();
+            AddSection(rows, 0, _runePages.Where(page => page != null));
+            for (int n = 1; n <= MaxRuneCount; n++)
+            {
+                // 누를 때 쓸 룬 수 (반복 변수를 붙잡지 않게)
+                int count = n;
+                AddSection(rows, count, _magicPages.Where(page => page != null && page.RuneCount == count));
+            }
+            // 줄 사이 (왼쪽 장 자리 레이아웃)
+            float spacing = _view.PracticeLeft.TryGetComponent(out VerticalLayoutGroup layout) ? layout.spacing : 0f;
+            // 채우는 장
+            var page = new List<PracticeRow>();
+            // 채우는 장에 쓴 높이
+            float used = 0f;
+            for (int i = 0; i < rows.Count; i++)
+            {
+                // 이 줄 높이, 앞 줄과 사이
+                float height = RowHeight(rows[i]);
+                float gap = page.Count > 0 ? spacing : 0f;
+                // 묶음 제목이면 첫 주문까지 같이 들어갈 높이
+                float keep = rows[i].Entry == null && i + 1 < rows.Count ? spacing + RowHeight(rows[i + 1]) : 0f;
+                if (page.Count > 0 && used + gap + height + keep > PracticeHeight(_practicePages.Count))
+                {
+                    _practicePages.Add(page);
+                    page = new List<PracticeRow>();
+                    used = 0f;
+                    gap = 0f;
+                }
+                page.Add(rows[i]);
+                used += gap + height;
+            }
+            _practicePages.Add(page);
+            if (_practicePages.Count % 2 == 1) _practicePages.Add(new List<PracticeRow>());
+        }
+        #endregion
+
+        #region AddSection - 연습 목록 묶음 하나: 제목 + 주문 (주문이 없으면 안 넣음)
+        /// <param name="rows">넣을 목록 줄</param>
+        /// <param name="runeCount">다중 룬 마법 룬 수 (룬 주문이면 0)</param>
+        /// <param name="entries">묶음 주문</param>
+        static void AddSection(List<PracticeRow> rows, int runeCount, IEnumerable<PageEntry> entries)
+        {
+            // 묶음 주문
+            List<PageEntry> list = entries.ToList();
+            if (list.Count == 0) return;
+            rows.Add(new PracticeRow { RuneCount = runeCount });
+            foreach (PageEntry entry in list) rows.Add(new PracticeRow { Entry = entry, RuneCount = runeCount });
+        }
+        #endregion
+
+        #region RowHeight - 목록 줄 높이 (항목·묶음 제목 프리팹의 LayoutElement 높이, 없으면 칸 높이)
+        /// <param name="row">목록 줄</param>
+        float RowHeight(PracticeRow row)
+        {
+            // 그 줄 프리팹
+            TutorialListItemView prefab = row.Entry == null ? _view.HeaderPrefab : _view.ItemPrefab;
+            return prefab.TryGetComponent(out LayoutElement layout) && layout.preferredHeight > 0f ? layout.preferredHeight : ((RectTransform)prefab.transform).rect.height;
+        }
+        #endregion
+
+        #region PracticeHeight - 그 장에 목록을 넣을 높이 (짝수 장 = 왼쪽 장 자리, 홀수 장 = 오른쪽 장 자리)
+        /// <param name="pageIndex">장 번호 (0부터)</param>
+        float PracticeHeight(int pageIndex)
+        {
+            // 그 장 자리
+            RectTransform area = pageIndex % 2 == 0 ? _view.PracticeLeft : _view.PracticeRight;
+            // 자리 위아래 여백 (레이아웃)
+            float padding = area.TryGetComponent(out VerticalLayoutGroup layout) ? layout.padding.vertical : 0f;
+            return area.rect.height - padding;
+        }
+        #endregion
+
+        #region ShowPracticeSpread - 지금 펼침의 주문 연습 목록을 왼쪽·오른쪽 장 자리에 채우고 넘김 띠를 맞춤 (묶음 제목은 눌러도 아무 일 없음, 주문은 PickPractice)
+        void ShowPracticeSpread()
         {
             ClearItems(_listItems);
-            // 익힌 룬 주문 (룬 순서)
-            List<PageEntry> runes = _runePages.Where(page => page != null).ToList();
-            AddSection(Table, RunesCategoryKey, 0, runes);
-            for (int n = 1; n <= MaxRuneCount; n++)
-                AddSection(Table, MagicCategoryKey, n, _magicPages.Where(page => page != null && page.RuneCount == n).ToList());
+            FillPractice(_view.PracticeLeft, _practicePages[2 * _spread]);
+            FillPractice(_view.PracticeRight, _practicePages[2 * _spread + 1]);
+            RefreshSpreadControls();
         }
         #endregion
 
-        #region AddSection - 연습 목록 묶음 하나: 제목 + 항목 (항목이 없으면 안 만듦)
-        /// <param name="table">제목 문구 테이블</param>
-        /// <param name="titleKey">제목 키</param>
-        /// <param name="runeCount">다중 룬 마법 룬 수 (룬 주문이면 0, 제목 자리 값)</param>
-        /// <param name="entries">묶음 항목</param>
-        void AddSection(TableReference table, string titleKey, int runeCount, List<PageEntry> entries)
+        #region FillPractice - 장 자리 하나에 목록 줄을 만듦
+        /// <param name="area">장 자리</param>
+        /// <param name="rows">그 장 줄</param>
+        void FillPractice(RectTransform area, List<PracticeRow> rows)
         {
-            if (entries.Count == 0) return;
-            // 묶음 제목 (누르면 처음 화면)
-            TutorialListItemView header = CreateItem(_view.HeaderPrefab, _view.List, _listItems, () => SelectPractice(null));
-            if (runeCount > 0) SetText(header.Title, table, titleKey, runeCount);
-            else SetText(header.Title, table, titleKey);
-            foreach (PageEntry entry in entries)
+            foreach (PracticeRow row in rows)
             {
-                // 누를 때 쓸 항목 (반복 변수를 붙잡지 않게)
-                PageEntry picked = entry;
-                // 이 항목
-                TutorialListItemView item = CreateItem(_view.ItemPrefab, _view.List, _listItems, () => SelectPractice(picked));
-                if (entry.Rune != null) SetText(item.Title, Table, RuneSpellKey, entry.Rune.Name.GetLocalizedString());
-                else SetText(item.Title, entry.Spell.Name);
+                if (row.Entry == null)
+                {
+                    // 묶음 제목
+                    TutorialListItemView header = CreateItem(_view.HeaderPrefab, area, _listItems, () => { });
+                    if (row.RuneCount > 0) SetText(header.Title, Table, MagicCategoryKey, row.RuneCount);
+                    else SetText(header.Title, Table, RunesCategoryKey);
+                    continue;
+                }
+                // 누를 때 쓸 주문 (반복 변수를 붙잡지 않게)
+                PageEntry picked = row.Entry;
+                // 이 주문 항목
+                TutorialListItemView item = CreateItem(_view.ItemPrefab, area, _listItems, () => PickPractice(picked));
+                if (picked.Rune != null) SetText(item.Title, Table, RuneSpellKey, picked.Rune.Name.GetLocalizedString());
+                else SetText(item.Title, picked.Spell.Name);
             }
         }
         #endregion
 
-        #region SelectPractice - 주문 연습 오른쪽: 항목이면 제목을 넣고 그 마법진을 패드에 받음 (반투명 안내), 없으면 제목을 숨기고 장식만 + 주문 선택 안내
-        /// <param name="entry">그릴 항목 (처음 화면이면 null)</param>
-        void SelectPractice(PageEntry entry)
+        #region PickPractice - 주문 연습의 주문을 누름 (펼쳐 있고 연출·양피지·현장 시전 막기 중이 아닐 때): 메모라이즈를 켰으면 메모라이즈 알림, 마법 발동이면 마법 발동 알림 (상태가 덮고 시전), 아니면 펼친 채 화면 양피지에 연습
+        /// <param name="entry">누른 주문</param>
+        void PickPractice(PageEntry entry)
         {
-            _view.PracticeTitle.gameObject.SetActive(entry != null);
-            if (entry == null)
+            if (!_bookOpen || _busy || _drawing || _castBlocked) return;
+            if (_memorizing)
             {
-                _view.Draw.ShowEmpty();
+                MemorizePicked?.Invoke(entry.Spell, entry.Rune);
                 return;
             }
-            if (entry.Rune != null) SetText(_view.PracticeTitle, Table, RuneSpellKey, entry.Rune.Name.GetLocalizedString());
-            else SetText(_view.PracticeTitle, entry.Spell.Name);
-            _view.Draw.Begin(RunesOf(entry), NameOf(entry), () => OnPracticeDone(entry), CanStartDraw);
+            if (_canCast)
+            {
+                MagicCast?.Invoke(entry.Spell, entry.Rune);
+                return;
+            }
+            StartDraw(entry, () => OnPracticeDone(entry));
         }
         #endregion
 
-        #region OnPracticeDone - 주문 연습 완성 뒤: '마법 발동' 모드이고 쓸 수 있으면 시전을 알리고(상태가 현장 시전에 넘김), '메모라이즈' 모드면 메모라이즈 완성을 알리고(상태가 칸에 넣음), 아니면 연습 완성을 알림 (상태가 소리·튜토리얼. 그려서는 등록 안 됨)
-        /// <param name="entry">완성한 항목</param>
+        #region OnPracticeDone - 연습 완성 뒤: 완성을 알리고 (상태가 소리·튜토리얼. 그려서는 등록 안 됨) 잠깐 뒤 양피지를 닫고 코덱스로
+        /// <param name="entry">완성한 주문</param>
         void OnPracticeDone(PageEntry entry)
         {
-            if (_mode == PracticeMode.Cast && _canCast) MagicCast?.Invoke(entry.Spell, entry.Rune);
-            else if (_mode == PracticeMode.Memorize) MemorizeDrawn?.Invoke(entry.Spell, entry.Rune);
-            else PracticeCompleted?.Invoke(entry.Spell, entry.Rune);
+            PracticeCompleted?.Invoke(entry.Spell, entry.Rune);
+            _routine = StartCoroutine(DrawDoneRoutine(null));
+        }
+        #endregion
+
+        #region StartDraw - 화면 양피지를 연습으로 띄워 그 주문을 바로 그림 (그동안 코덱스 클릭은 막음). 양피지가 다른 데 쓰이거나 갈무리 중이면 false
+        /// <param name="entry">그릴 주문</param>
+        /// <param name="onCompleted">완성 뒤 할 일</param>
+        bool StartDraw(PageEntry entry, Action onCompleted)
+        {
+            if (_pad == null || _pad.IsActive || _pad.IsLocked) return false;
+            _drawing = true;
+            RefreshInput();
+            _pad.BeginNow(RunesOf(entry), NameOf(entry), onCompleted, true);
+            return true;
+        }
+        #endregion
+
+        #region DrawDoneRoutine - 다 그린 뒤: 완성 그림·글을 잠깐 보인 다음(그동안 입력을 막음. 바로 닫으면 양피지가 포인터를 못 되돌림) 양피지를 닫고 할 일
+        /// <param name="then">양피지를 닫은 뒤 할 일 (없으면 null)</param>
+        IEnumerator DrawDoneRoutine(Action then)
+        {
+            _busy = true;
+            yield return new WaitForSecondsRealtime(DrawDoneSeconds);
+            _busy = false;
+            _routine = null;
+            EndDraw();
+            then?.Invoke();
+        }
+        #endregion
+
+        #region EndDraw - 코덱스가 띄운 양피지를 닫고 코덱스 클릭을 되돌림 (안 띄웠으면 무시. 다른 데서 쓰는 양피지는 안 건드림)
+        void EndDraw()
+        {
+            if (!_drawing) return;
+            _drawing = false;
+            if (_pad != null) _pad.Close();
+            RefreshInput();
+        }
+        #endregion
+
+        #region OnPadCanceled - 양피지가 취소를 알림 (우클릭·Esc): 코덱스가 띄운 것이면 따라 그리기를 그만두고 양피지를 닫음
+        void OnPadCanceled()
+        {
+            if (!_drawing) return;
+            _tracing = false;
+            EndDraw();
         }
         #endregion
 
@@ -784,7 +972,7 @@ namespace Mage
                 foreach (SpellSO spell in group) _magicPages.Add(new PageEntry { Spell = spell, RuneCount = n });
             }
             PadPages(_magicPages);
-            if (_spread >= CurrentPages().Count / 2) _spread = 0;
+            if (IsPageTab && _spread >= CurrentPages().Count / 2) _spread = 0;
         }
         #endregion
 
@@ -807,7 +995,7 @@ namespace Mage
             // 만든 항목
             TutorialListItemView item = Instantiate(prefab, parent);
             item.Button.onClick.AddListener(() => onClick());
-            item.Button.navigation = new UnityEngine.UI.Navigation { mode = UnityEngine.UI.Navigation.Mode.None };
+            item.Button.navigation = new Navigation { mode = Navigation.Mode.None };
             items.Add(item);
             return item;
         }

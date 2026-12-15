@@ -59,19 +59,19 @@ namespace Mage.Tests
         {
             _mana = MakeRune("mana", RuneCategory.Element, 1, 0, 13, "M-.65,-.9L0,.9L.65,-.9M-.4,-.2L.4,-.2");
             _earth = MakeRune("earth", RuneCategory.Element, 2, 1, 3, "M0,.8L.85,-.65L-.85,-.65ZM-.9,.05L.9,.05");
-            _water = MakeRune("water", RuneCategory.Element, 2, 2, 21, "M-.2,.9L-.2,-.9L.3,-.5M-.2,-.45L.3,-.05");
+            _water = MakeRune("water", RuneCategory.Element, 2, 2, 21, "M-.45,.9L-.45,-.9L.45,-.3M-.45,-.1L.45,.5");
             _fire = MakeRune("fire", RuneCategory.Element, 2, 4, 16, "M-.7,-.85L0,0L-.7,.85M0,-.9L0,.9M.7,-.85L0,0L.7,.85");
             _velocity = MakeRune("velocity", RuneCategory.Physics, 1, 10, 10, "M-.35,.9L-.35,-.9L.35,-.45L-.35,0L.4,.9");
-            _density = MakeRune("density", RuneCategory.Physics, 2, 11, 8, "M-.3,-.9L-.3,.9M-.3,-.45L.35,0L-.3,.45");
+            _density = MakeRune("density", RuneCategory.Physics, 2, 11, 8, "M-.5,-.9L-.5,.9M-.5,-.7L.5,0L-.5,.7");
             _circle = MakeRune("circle", RuneCategory.Shape, 2, 17, 2, "M0,-.85L.85,0L0,.85L-.85,0Z");
             _sphere = MakeRune("sphere", RuneCategory.Shape, 3, 19, -1, string.Empty, _circle, _density);
             // 필드 재료 (좌표, 확산)
-            RuneSO coordinate = MakeRune("coordinate", RuneCategory.Target, 2, 21, 17, "M-.75,-.85L0,.45L.75,-.85M-.5,.8L.5,.8");
+            RuneSO coordinate = MakeRune("coordinate", RuneCategory.Target, 2, 21, 17, "M-.75,-.9L0,.2L.75,-.9M-.6,.85L.6,.85");
             RuneSO spread = MakeRune("spread", RuneCategory.Operation, 3, 29, 12, "M-.45,-.5L-.95,0L-.45,.5M-.95,0L.95,0M.45,-.5L.95,0L.45,.5");
             _field = MakeRune("field", RuneCategory.Shape, 4, 20, -1, string.Empty, coordinate, spread);
-            _self = MakeRune("self", RuneCategory.Target, 1, 22, 6, "M-.45,.9L-.45,-.9L.45,.25M.45,.9L.45,-.9L-.45,.25");
+            _self = MakeRune("self", RuneCategory.Target, 1, 22, 6, "M-.75,.9L-.75,-.9L.75,.35M.75,.9L.75,-.9L-.75,.35");
             _target = MakeRune("target", RuneCategory.Target, 2, 23, 0, "M0,.9L0,-.9M-.5,-.35L0,-.9L.5,-.35");
-            _decrease = MakeRune("decrease", RuneCategory.Operation, 2, 27, 14, "M-.9,-.67L0,.23L.9,-.67M-.9,-.23L0,.67L.9,-.23");
+            _decrease = MakeRune("decrease", RuneCategory.Operation, 2, 27, 14, "M-.7,-.9L0,-.2L.7,-.9M-.7,.2L0,.9L.7,.2");
         }
         #endregion
 
@@ -105,7 +105,7 @@ namespace Mage.Tests
         }
         #endregion
 
-        #region SingleRuneIsLargeInTheCore - 룬 주문은 가운데에 크게 (그림 배율 30 × 1.55 × 0.8, 틀 = 가운데 겹원 43 × 1.55), 바탕은 가운데 겹원 둘뿐
+        #region SingleRuneIsLargeInTheCore - 룬 주문은 가운데에 크게 (그림 배율 45 × 1.55 × 0.8, 틀 = 가운데 겹원 63 × 1.55), 바탕은 가운데 겹원 둘뿐
         [Test]
         public void SingleRuneIsLargeInTheCore()
         {
@@ -116,15 +116,15 @@ namespace Mage.Tests
             MagicCircleSlotSpec slot = spec.Slots[0];
             Assert.That(slot.Rune, Is.SameAs(_fire));
             Assert.That(slot.Center.magnitude, Is.LessThan(Tolerance));
-            Assert.That(slot.Scale, Is.EqualTo(37.2f).Within(Tolerance));
+            Assert.That(slot.Scale, Is.EqualTo(55.8f).Within(Tolerance));
             Assert.That(slot.FrameInner, Is.EqualTo(0f));
-            Assert.That(slot.FrameOuter, Is.EqualTo(66.65f).Within(Tolerance));
+            Assert.That(slot.FrameOuter, Is.EqualTo(97.65f).Within(Tolerance));
             Assert.That(slot.Template.Count, Is.EqualTo(_fire.Strokes.Count));
             Assert.That(spec.Frame.Count, Is.EqualTo(2));
         }
         #endregion
 
-        #region FlameBoltPutsFireInTheCoreAndVelocityOnTop - 화염탄: 순서와 상관없이 불이 가운데, 속도가 맨 위 확장 띠 (틀은 안쪽 원 65 ~ 장식 안쪽 원 142)
+        #region FlameBoltPutsFireInTheCoreAndVelocityOnTop - 화염탄: 순서와 상관없이 불이 가운데, 속도가 맨 위 확장 띠 (틀은 안쪽 원 79 ~ 장식 안쪽 원 160)
         [Test]
         public void FlameBoltPutsFireInTheCoreAndVelocityOnTop()
         {
@@ -133,13 +133,13 @@ namespace Mage.Tests
             Assert.That(spec.Slots.Count, Is.EqualTo(2));
             Assert.That(spec.Slots[0].Rune, Is.SameAs(_fire));
             Assert.That(spec.Slots[1].Rune, Is.SameAs(_velocity));
-            Assert.That(Vector2.Distance(spec.Slots[1].Center, new Vector2(0f, 102f)), Is.LessThan(Tolerance));
-            Assert.That(spec.Slots[1].FrameInner, Is.EqualTo(65f));
-            Assert.That(spec.Slots[1].FrameOuter, Is.EqualTo(142f));
+            Assert.That(Vector2.Distance(spec.Slots[1].Center, new Vector2(0f, 117f)), Is.LessThan(Tolerance));
+            Assert.That(spec.Slots[1].FrameInner, Is.EqualTo(79f));
+            Assert.That(spec.Slots[1].FrameOuter, Is.EqualTo(160f));
         }
         #endregion
 
-        #region CombinedRuneMembersTouch - 화염구의 구(원 + 밀도): 재료마다 칸, 재료 원(반지름 20)이 맞붙음, 틀은 자기 원
+        #region CombinedRuneMembersTouch - 화염구의 구(원 + 밀도): 재료마다 칸, 재료 원(반지름 30)이 맞붙음, 틀은 자기 원
         [Test]
         public void CombinedRuneMembersTouch()
         {
@@ -150,8 +150,8 @@ namespace Mage.Tests
             MagicCircleSlotSpec circle = spec.Slots[2], density = spec.Slots[3];
             Assert.That(circle.Rune, Is.SameAs(_circle));
             Assert.That(density.Rune, Is.SameAs(_density));
-            Assert.That(Vector2.Distance(circle.Center, density.Center), Is.EqualTo(40f).Within(Tolerance));
-            Assert.That(circle.FrameOuter, Is.EqualTo(20f));
+            Assert.That(Vector2.Distance(circle.Center, density.Center), Is.EqualTo(60f).Within(Tolerance));
+            Assert.That(circle.FrameOuter, Is.EqualTo(30f));
             Assert.That(Vector2.Distance(circle.FrameCenter, circle.Center), Is.LessThan(Tolerance));
         }
         #endregion

@@ -32,9 +32,12 @@ namespace Mage
         Ally,
     }
 
-    /// <summary>주문 룬으로 조준 단계를 정함 (static): 특정 물체 → 목표, 좌표 → 자리, 범위 → 범위 자리 차례 (둘이면 물체를 먼저 고르고 자리), 대상 룬이 없으면 방향, 대상 룬이 자신뿐이면 조준 없음 (바로 나감). 주문 룬 목록만 봄 (결합 룬 재료 안의 대상 룬은 안 셈: 필드 = 좌표 + 확산이어도 자리 조준 아님)</summary>
+    /// <summary>주문 룬으로 조준 단계를 정함 (static): 특정 물체 → 목표, 좌표 → 자리, 범위 → 범위 자리 차례 (둘이면 물체를 먼저 고르고 자리), 대상 룬이 없으면 방향, 대상 룬이 자신뿐이면 조준 없음 (바로 나감). 탄을 손으로 던지는지도 정함 (원소가 있고 대상·속도 룬이 없음, 기획 '날아가는 법'). 주문 룬 목록만 봄 (결합 룬 재료 안의 대상 룬은 안 셈: 필드 = 좌표 + 확산이어도 자리 조준 아님)</summary>
     public static class SpellAimCalculator
     {
+        /// <summary>속도 룬 id</summary>
+        const string VelocityId = "velocity";
+
         /// <summary>자신 룬 id</summary>
         const string SelfId = "self";
 
@@ -59,6 +62,23 @@ namespace Mage
             if (Has(runes, AreaId)) steps.Add(SpellAimStep.Area);
             if (steps.Count == 0 && !Has(runes, SelfId)) steps.Add(SpellAimStep.Direction);
             return steps;
+        }
+        #endregion
+
+        #region IsThrown - 탄을 손으로 던지는지 (중력을 받음): 원소 룬이 있고 대상 룬(자신·특정 물체·좌표·범위)·속도 룬이 다 없음. 아니면 마법으로 곧게 날림
+        /// <param name="runes">주문 룬 (룬 주문이면 그 룬 하나)</param>
+        public static bool IsThrown(IReadOnlyList<RuneSO> runes)
+        {
+            if (runes == null) throw new ArgumentNullException(nameof(runes));
+            // 원소 룬이 있는지
+            bool element = false;
+            foreach (RuneSO rune in runes)
+            {
+                if (rune == null) continue;
+                if (rune.Category == RuneCategory.Target || string.Equals(rune.Id, VelocityId, StringComparison.Ordinal)) return false;
+                if (rune.Category == RuneCategory.Element) element = true;
+            }
+            return element;
         }
         #endregion
 

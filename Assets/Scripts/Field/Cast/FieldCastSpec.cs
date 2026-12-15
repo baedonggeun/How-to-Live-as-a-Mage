@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>현장에서 시전할 주문 하나 (완성한 마법을 받을 때 만듦): 효과·마나·위력·범위·시간·상태 이상·색, 이름(지금 언어), 룬 수(갈무리 초), 성공 사운드·효과 프리팹</summary>
+    /// <summary>현장에서 시전할 주문 하나 (완성한 마법을 받을 때 만듦): 효과·마나·위력·범위·시간·상태 이상·색, 이름(지금 언어), 룬 수(갈무리 초), 성공 사운드·효과 프리팹, 탄을 손으로 던지는지</summary>
     public readonly struct FieldCastSpec
     {
         /// <summary>현장 효과</summary>
@@ -38,6 +38,9 @@ namespace Mage
         /// <summary>효과 프리팹 (없으면 null. 투사체·불벽·방호막에 입힘)</summary>
         public GameObject EffectPrefab { get; }
 
+        /// <summary>탄을 손으로 던지는지 (중력, 원소가 있고 대상·속도 룬이 없음). 아니면 곧게 날림</summary>
+        public bool Thrown { get; }
+
         #region FieldCastSpec - 값을 받아 만듦
         /// <param name="effect">현장 효과</param>
         /// <param name="manaCost">마나</param>
@@ -50,7 +53,8 @@ namespace Mage
         /// <param name="tier">마법의 룬 수</param>
         /// <param name="sound">성공 사운드</param>
         /// <param name="effectPrefab">효과 프리팹</param>
-        public FieldCastSpec(SpellFieldEffect effect, int manaCost, float power, float area, float duration, FieldStatus status, Color color, string name, int tier, SoundDataSO sound, GameObject effectPrefab)
+        /// <param name="thrown">탄을 손으로 던지는지</param>
+        public FieldCastSpec(SpellFieldEffect effect, int manaCost, float power, float area, float duration, FieldStatus status, Color color, string name, int tier, SoundDataSO sound, GameObject effectPrefab, bool thrown)
         {
             Effect = effect;
             ManaCost = manaCost;
@@ -63,6 +67,7 @@ namespace Mage
             Tier = tier;
             Sound = sound;
             EffectPrefab = effectPrefab;
+            Thrown = thrown;
         }
         #endregion
 
@@ -71,15 +76,15 @@ namespace Mage
         /// <param name="name">이름 (지금 언어)</param>
         /// <param name="tier">마법의 룬 수</param>
         public static FieldCastSpec FromSpell(SpellSO spell, string name, int tier) =>
-            new(spell.FieldEffect, spell.ManaCost, spell.Power, spell.Area, spell.Duration, spell.Status, spell.Color, name, tier, spell.SuccessSound, spell.EffectPrefab);
+            new(spell.FieldEffect, spell.ManaCost, spell.Power, spell.Area, spell.Duration, spell.Status, spell.Color, name, tier, spell.SuccessSound, spell.EffectPrefab, SpellAimCalculator.IsThrown(spell.Runes));
         #endregion
 
-        #region FromRune - 룬 하나를 혼자 던질 때 값으로 만듦 (지속·상태 이상 없음, 효과 기본색)
+        #region FromRune - 룬 하나를 혼자 던질 때 값으로 만듦 (지속·상태 이상 없음, 효과 기본색. 원소 룬이면 손으로 던짐)
         /// <param name="rune">룬</param>
         /// <param name="name">이름 (지금 언어)</param>
         /// <param name="tier">마법의 룬 수 (룬 주문은 1)</param>
         public static FieldCastSpec FromRune(RuneSO rune, string name, int tier) =>
-            new(rune.SoloEffect, rune.SoloManaCost, rune.SoloPower, rune.SoloArea, 0f, FieldStatus.None, Color.clear, name, tier, rune.SuccessSound, rune.EffectPrefab);
+            new(rune.SoloEffect, rune.SoloManaCost, rune.SoloPower, rune.SoloArea, 0f, FieldStatus.None, Color.clear, name, tier, rune.SuccessSound, rune.EffectPrefab, SpellAimCalculator.IsThrown(new[] { rune }));
         #endregion
     }
 }

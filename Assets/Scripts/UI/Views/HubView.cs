@@ -97,6 +97,9 @@ namespace Mage
         /// <summary>여관 방 (Interiors/RoomInterior. 이 아래 지점에 서면 방 안이라 손을 비움. 인스펙터에서만 연결)</summary>
         [SerializeField] Transform _room;
 
+        /// <summary>화면 양피지 (Parchment 프리팹, Canvas/Parchment. 인스펙터에서만 연결)</summary>
+        [SerializeField] SpellDrawController _draw;
+
         /// <summary>파티 수 글자</summary>
         public LocalizeStringEvent PartyText => _partyText;
 
@@ -186,5 +189,8 @@ namespace Mage
 
         /// <summary>여관 방</summary>
         public Transform Room => _room;
+
+        /// <summary>화면 양피지</summary>
+        public SpellDrawController Draw => _draw;
     }
 }

@@ -45,7 +45,7 @@ MonoBehaviour:
   _tier: 2
   _order: 2
   _band: 21
-  _glyph: M-.2,.9L-.2,-.9L.3,-.5M-.2,-.45L.3,-.05
+  _glyph: M-.45,.9L-.45,-.9L.45,-.3M-.45,-.1L.45,.5
   _materials: []
   _soloEffect: 3
   _soloManaCost: 4

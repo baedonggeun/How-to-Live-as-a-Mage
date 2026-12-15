@@ -35,8 +35,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 58137935875
-    m_Localized: Practice drawing what you know. New spells are learned by studying
-      other mages' codices.
+    m_Localized: Click a spell you know to draw it (outside the outpost, it's cast).
+      Turn on Memorize and click to put it in a hotkey slot. New spells are learned
+      by studying other mages' codices.
     m_Metadata:
       m_Items: []
   - m_Id: 58137935876
@@ -178,8 +179,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7898878905581570
-    m_Localized: "Draw a spell to put it in a slot \xB7 Drag to move a slot, right-click
-      to empty it"
+    m_Localized: "Click a spell to put it in the first empty slot \xB7 Drag to move
+      a slot, right-click to empty it"
     m_Metadata:
       m_Items: []
   - m_Id: 7898878905581571
@@ -213,6 +214,10 @@ MonoBehaviour:
   - m_Id: 8008707972169730
     m_Localized: You've learned everything in this codex. Find what you learned on
       the Rune Spells and Multi-Rune Magic tabs.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8174946300362752
+    m_Localized: Memorize ({0})
     m_Metadata:
       m_Items: []
   references:

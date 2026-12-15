@@ -89,8 +89,7 @@ MonoBehaviour:
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
         m_CommentText: "\uADF8\uB9AC\uAE30 \uCDE8\uC18C (\uC120\uC744 \uAE0B\uAE30
-          \uC804 \uC6B0\uD074\uB9AD, \uC5F0\uC2B5\xB7\uBA54\uBAA8\uB77C\uC774\uC988\uC758
-          Esc)"
+          \uC804 \uC6B0\uD074\uB9AD, \uC5F0\uC2B5\uC758 \uC6B0\uD074\uB9AD\xB7Esc)"
     - rid: 2778220093525459026
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:

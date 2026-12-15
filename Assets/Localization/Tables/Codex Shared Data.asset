@@ -250,6 +250,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2247095330117255249
+  - m_Id: 8174946300362752
+    m_Key: codex.memorize.button
+    m_Metadata:
+      m_Items:
+      - rid: 2247095330117255341
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -348,8 +353,8 @@ MonoBehaviour:
     - rid: 2247095321854738596
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: "\uCE78 \uC904 \uC704 \uAE00: \uBA54\uBAA8\uB77C\uC774\uC988
-          \uBAA8\uB4DC\uB85C \uD3BC\uCE68 (\uAE30\uD68C\uB97C \uC4F0\uAE30 \uC804)"
+        m_CommentText: "\uCE78 \uC904 \uC704 \uAE00: \uBA54\uBAA8\uB77C\uC774\uC988\uB97C
+          \uCF2C (\uAE30\uD68C\uB97C \uC4F0\uAE30 \uC804)"
     - rid: 2247095321854738597
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
@@ -375,8 +380,8 @@ MonoBehaviour:
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
         m_CommentText: "\uD1A0\uC2A4\uD2B8: \uC624\uB298 \uAE30\uD68C\uAC00 \uC5C6\uC74C
-          (\uD3BC\uCE5C \uC0AC\uC774 \uB0A0\uC774 \uBC14\uB01C). {0} \uC8FC\uBB38
-          \uC774\uB984"
+          (\uBA54\uBAA8\uB77C\uC774\uC988 \uBC84\uD2BC\xB7N\uC744 \uB20C\uB800\uAC70\uB098
+          \uD3BC\uCE5C \uC0AC\uC774 \uB0A0\uC774 \uBC14\uB01C)"
     - rid: 2247095330117255246
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
@@ -399,6 +404,12 @@ MonoBehaviour:
       data:
         m_CommentText: "\uC5F0\uAD6C \uC77D\uAE30 \uC7A5: \uD3BC\uCE5C \uCF54\uB371\uC2A4\uC5D0\uC11C
           \uBC30\uC6B8 \uAC83\uC744 \uB2E4 \uC775\uD798"
+    - rid: 2247095330117255341
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC8FC\uBB38 \uC5F0\uC2B5 \uD0ED \uB9E8 \uC704 \uBA54\uBAA8\uB77C\uC774\uC988
+          \uBC84\uD2BC (\uCF1C\uACE0 \uC8FC\uBB38\uC744 \uB204\uB974\uBA74 \uB2E8\uCD95\uD0A4
+          \uCE78\uC5D0 \uB123\uC74C). {0} \uD0A4 \uC774\uB984"
     - rid: 2778220093525459027
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:

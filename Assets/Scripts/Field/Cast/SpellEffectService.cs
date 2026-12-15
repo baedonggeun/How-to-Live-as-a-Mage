@@ -5,7 +5,7 @@ using Object = UnityEngine.Object;
 
 namespace Mage
 {
-    /// <summary>현장 시전 효과 (MonoBehaviour 아님. FieldCastController가 만들어 씀): 탄·폭발 탄·물탄·부채꼴 세 발·화염 벽, 목표에 바로·자리 둘레 범위에 바로(피해 + 상태 이상), 무기 강화·돌 피부를 냄 (방호막·마나 회복은 시전자 몫이라 안 함). 탄 방향은 조준해서 고른 목표·자리, 없으면 조준 보정(시선 60m 안·가로 3.5m 안 적). 벽·범위는 고른 자리·목표, 없으면 시선이 닿은 곳. 조준 보정 대상(적·무기 든 몸·아군)·시선이 닿은 땅 자리도 알려 줌 (조준 표시). 색은 주문 색, 없으면 효과 기본색. 효과 프리팹이 있으면 입힘</summary>
+    /// <summary>현장 시전 효과 (MonoBehaviour 아님. FieldCastController가 만들어 씀): 탄·폭발 탄·물탄·부채꼴 세 발·화염 벽, 목표에 바로·자리 둘레 범위에 바로(피해 + 상태 이상), 무기 강화·돌 피부를 냄 (방호막·마나 회복은 시전자 몫이라 안 함). 탄 방향은 조준해서 고른 목표·자리, 없으면 조준 보정(시선 60m 안·가로 3.5m 안 적). 던지는 탄(원소가 있고 대상·속도 룬이 없음)은 손 세기로 던져 중력을 받고, 나머지 탄은 곧게 날다 던진 탄이 45°로 가장 멀리 가는 거리의 2배에서 사라짐. 벽·범위는 고른 자리·목표, 없으면 시선이 닿은 곳. 조준 보정 대상(적·무기 든 몸·아군)·시선이 닿은 땅 자리도 알려 줌 (조준 표시). 색은 주문 색, 없으면 효과 기본색. 효과 프리팹이 있으면 입힘</summary>
     public sealed class SpellEffectService
     {
         /// <summary>조준 보정: 앞쪽 최대 거리 (m, v1)</summary>
@@ -14,11 +14,14 @@ namespace Mage
         /// <summary>조준 보정: 시선에서 최대 가로 거리 (m, v1)</summary>
         const float AimMaxOffset = 3.5f;
 
-        /// <summary>주문 탄 속도 (m/s, v1)</summary>
+        /// <summary>곧게 가는 주문 탄 속도 (m/s, v1)</summary>
         const float ProjectileSpeed = 34f;
 
-        /// <summary>주문 탄 최대 비행 시간 (초, v1)</summary>
-        const float ProjectileLife = 1.9f;
+        /// <summary>던지는 탄 세기 (m/s, 임시)</summary>
+        const float ThrowSpeed = 12f;
+
+        /// <summary>던지는 탄 최대 비행 시간 (초, 임시. 땅·몸에 안 닿고 떨어지기만 할 때 사라짐)</summary>
+        const float ThrowLife = 4f;
 
         /// <summary>탄이 눈 앞 이만큼에서 나감 (m, v1)</summary>
         const float MuzzleOffset = 0.7f;
@@ -210,7 +213,7 @@ namespace Mage
         }
         #endregion
 
-        #region Shoot - 눈 앞에서 탄 한 발을 쏨 (적 편을 노림, 맞으면 주문 상태 이상). 효과 프리팹이 있으면 날아가는 모습으로 입힘
+        #region Shoot - 눈 앞에서 탄 한 발을 쏨 (적 편을 노림, 맞으면 주문 상태 이상): 던지는 탄이면 손 세기·중력, 아니면 곧게 사거리까지. 효과 프리팹이 있으면 날아가는 모습으로 입힘
         /// <param name="direction">방향</param>
         /// <param name="damage">피해</param>
         /// <param name="splash">폭발 반지름 (m)</param>
@@ -221,9 +224,14 @@ namespace Mage
         {
             // 탄이 나갈 곳
             Vector3 from = _eye.position + direction * MuzzleOffset;
+            // 중력 세기 (m/s²)
+            float gravity = Physics.gravity.magnitude;
+            // 곧게 가는 탄이 사라지는 거리 (던진 탄 45° 최대 거리 = 세기² / 중력의 2배, m)
+            float range = 2f * ThrowSpeed * ThrowSpeed / gravity;
             // 쏜 탄
             SpellProjectileController shot = Object.Instantiate(_projectilePrefab, from, Quaternion.LookRotation(direction));
-            shot.Launch(direction, ProjectileSpeed, ProjectileLife, damage, splash, push, FieldTeam.Enemy, _caster, _field, color, cast.EffectPrefab, cast.Status);
+            if (cast.Thrown) shot.Launch(direction, ThrowSpeed, ThrowLife, damage, splash, push, FieldTeam.Enemy, _caster, _field, color, cast.EffectPrefab, cast.Status, gravity);
+            else shot.Launch(direction, ProjectileSpeed, range / ProjectileSpeed, damage, splash, push, FieldTeam.Enemy, _caster, _field, color, cast.EffectPrefab, cast.Status);
         }
         #endregion
 

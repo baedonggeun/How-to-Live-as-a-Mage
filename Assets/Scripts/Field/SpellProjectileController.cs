@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>날아가는 주문·화살 하나: 매 프레임 구 모양으로 앞을 훑어 처음 닿은 것에서 터짐. 노리는 편의 살아 있는 몸이면 피해(+물이면 밀쳐냄, 상태 이상이 있으면 검), 몸이 아닌 것(땅·나무·바위)이면 그냥 터짐. 같은 편·죽은 몸·쏜 몸은 지나감. 폭발 범위가 있으면 둘레 몸에 절반 피해(+상태 이상). 시간이 다 되면 터지지 않고 사라짐 (v1). 날지 않고 터짐만 보이기도 함 (바로 걸리는 주문·범위 주문)</summary>
+    /// <summary>날아가는 주문·화살 하나: 매 프레임 구 모양으로 앞을 훑어 처음 닿은 것에서 터짐. 중력을 받으면 아래로 꺾이며 포물선 (손으로 던진 주문), 아니면 곧게. 노리는 편의 살아 있는 몸이면 피해(+물이면 밀쳐냄, 상태 이상이 있으면 검), 몸이 아닌 것(땅·나무·바위)이면 그냥 터짐. 같은 편·죽은 몸·쏜 몸은 지나감. 폭발 범위가 있으면 둘레 몸에 절반 피해(+상태 이상). 시간이 다 되면 터지지 않고 사라짐 (v1). 날지 않고 터짐만 보이기도 함 (바로 걸리는 주문·범위 주문)</summary>
     public sealed class SpellProjectileController : MonoBehaviour
     {
         /// <summary>터짐이 보이는 시간 (초, v1)</summary>
@@ -42,6 +42,9 @@ namespace Mage
         /// <summary>속도 (m/s)</summary>
         float _speed;
 
+        /// <summary>아래로 끄는 중력 가속도 (m/s², 0이면 곧게)</summary>
+        float _gravity;
+
         /// <summary>남은 비행 시간 (초)</summary>
         float _life;
 
@@ -75,7 +78,7 @@ namespace Mage
         /// <summary>날아가는 모습으로 입힌 효과 프리팹 (없으면 null)</summary>
         GameObject _custom;
 
-        #region Launch - 쏨: 방향·속도·비행 시간·피해·폭발·밀쳐내기·노리는 편·쏜 몸·현장 규칙·색·상태 이상을 받음
+        #region Launch - 쏨: 방향·속도·비행 시간·피해·폭발·밀쳐내기·노리는 편·쏜 몸·현장 규칙·색·상태 이상·중력을 받음
         /// <param name="direction">방향 (0이면 지금 앞)</param>
         /// <param name="speed">속도 (m/s)</param>
         /// <param name="lifeSeconds">최대 비행 시간 (초)</param>
@@ -88,12 +91,14 @@ namespace Mage
         /// <param name="color">색</param>
         /// <param name="visualPrefab">날아가는 모습으로 입힐 효과 프리팹 (없으면 임시 도형)</param>
         /// <param name="status">맞은 몸에 거는 상태 이상 (없으면 None)</param>
+        /// <param name="gravity">중력 가속도 (m/s², 0이면 곧게. 손으로 던진 주문)</param>
         public void Launch(Vector3 direction, float speed, float lifeSeconds, float damage, float splashRadius, float push,
-            FieldTeam targetTeam, FieldUnitController source, FieldService service, Color color, GameObject visualPrefab = null, FieldStatus status = FieldStatus.None)
+            FieldTeam targetTeam, FieldUnitController source, FieldService service, Color color, GameObject visualPrefab = null, FieldStatus status = FieldStatus.None, float gravity = 0f)
         {
             _service = service ?? throw new System.ArgumentNullException(nameof(service));
             _direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : transform.forward;
             _speed = Mathf.Max(0f, speed);
+            _gravity = Mathf.Max(0f, gravity);
             _life = Mathf.Max(0f, lifeSeconds);
             _damage = damage;
             _splashRadius = Mathf.Max(0f, splashRadius);
@@ -144,7 +149,7 @@ namespace Mage
         }
         #endregion
 
-        #region Update - 멈췄으면 안 함. 터진 뒤엔 터짐을 잠깐 보이고 지움. 날아가는 중엔 이번 거리만큼 훑어 닿으면 터지고, 아니면 나아가다 시간이 다 되면 사라짐
+        #region Update - 멈췄으면 안 함. 터진 뒤엔 터짐을 잠깐 보이고 지움. 날아가는 중엔 (중력이 있으면 먼저 아래로 꺾고) 이번 거리만큼 훑어 닿으면 터지고, 아니면 나아가다 시간이 다 되면 사라짐
         void Update()
         {
             // 이번 프레임 시간 (초)
@@ -157,6 +162,7 @@ namespace Mage
                 return;
             }
             if (_service == null) return;
+            if (_gravity > 0f) Fall(dt);
             // 이번 프레임 날아갈 거리
             float step = _speed * dt;
             if (TryHit(step, out Vector3 point, out FieldUnitController unit))
@@ -167,6 +173,19 @@ namespace Mage
             transform.position += _direction * step;
             _life -= dt;
             if (_life <= 0f) Finish(false);
+        }
+        #endregion
+
+        #region Fall - 중력만큼 속도를 아래로 꺾고 방향·속력·모습 방향을 맞춤 (손으로 던진 주문)
+        /// <param name="dt">이번 프레임 시간 (초)</param>
+        void Fall(float dt)
+        {
+            // 꺾은 속도 (m/s)
+            Vector3 velocity = _direction * _speed + Vector3.down * (_gravity * dt);
+            _speed = velocity.magnitude;
+            if (_speed <= 0.0001f) return;
+            _direction = velocity / _speed;
+            transform.rotation = Quaternion.LookRotation(_direction);
         }
         #endregion
 

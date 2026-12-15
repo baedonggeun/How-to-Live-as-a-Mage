@@ -83,6 +83,9 @@ namespace Mage
         /// <summary>메모라이즈 칸 줄 (MemorizeBar 프리팹, 화면 가운데 아래. 인스펙터에서만 연결)</summary>
         [SerializeField] MemorizeBarController _memorizeBar;
 
+        /// <summary>화면 양피지 (Parchment 프리팹, Canvas/Hud/Parchment. 인스펙터에서만 연결)</summary>
+        [SerializeField] SpellDrawController _draw;
+
         /// <summary>1인칭 조작</summary>
         public PlayerController Player => _player;
 
@@ -160,5 +163,8 @@ namespace Mage
 
         /// <summary>메모라이즈 칸 줄</summary>
         public MemorizeBarController MemorizeBar => _memorizeBar;
+
+        /// <summary>화면 양피지</summary>
+        public SpellDrawController Draw => _draw;
     }
 }
