@@ -26,8 +26,8 @@
 | **Window** | 에디터 전용 도구 창 (`EditorWindow`, `Assets/Editor`, 빌드에 안 들어감). 디버그 패널 조작(켜기·끄기·숫자·값 줄·버튼)은 기능마다 `#if UNITY_EDITOR` partial(`{기능}.Debug.cs`)에 선언, 창은 모아 보이기만 | DebugWindow |
 | **Attribute** | C# 어트리뷰트 (`System.Attribute` 상속, 표시만, 로직 없음) | DebugControlAttribute |
 
-### 인프라 13종 허용 리스트
-- **Manager** (MonoSingleton, Service 컴포지션) / **Service** (비즈니스 로직, MonoBehaviour 미상속) / **State** (FSM 노드, Enter/Update/Exit) / **SO** (ScriptableObject 데이터)
+### 인프라 14종 허용 리스트
+- **Manager** (MonoSingleton, Service 컴포지션) / **Service** (비즈니스 로직, MonoBehaviour 미상속) / **State** (FSM 노드, Enter/Update/Exit) / **SubState** (씬 상태의 한 부분: 장소·동작 하나를 맡음. 여럿이 같이 켜짐, FSM 노드 아님. 씬 상태가 캡슐을 만든 뒤 생성자로 넘겨 만들고, 다른 곳에 영향 가는 결과는 이벤트로 씬 상태에 알림. 파일은 `Flow/{씬}/`) / **SO** (ScriptableObject 데이터)
 - **Effect** (Apply/Emit/Describe 3종 효과 1책임) / **Entry** (POCO 데이터) / **Pool** (데이터 추첨) / **Spawner** (풀 + 큐 + 코루틴 호스트)
 - **Handler** (EventSystem 또는 Domain Action) / **Spec** (런타임 산출 materialized 컨테이너 — struct) / **Calculator** (static pure function 모음) / **단발 패턴**: Director / Core / Base / Filter / Detector / Router
 
@@ -39,11 +39,12 @@
 새로 만드는 기능·고치는 기능 모두. 어긋나면 나눈 뒤 진행
 1. **자기 데이터는 자기가**: 그 기능만 쓰는 판 데이터는 `{기능}Entry` 하나로 묶어 그 캡슐만 만짐 (RunEntry에 낱개 필드로 흩지 않음)
 2. **좁은 진입점 + 이벤트**: 공개 메서드는 몇 개만, 결과·변화는 이벤트로 알림. 안쪽 상태·목록을 밖에 내주지 않음
-3. **캡슐끼리 직접 안 부름**: 연결은 상태(State)가 하되, 양쪽을 다 품은 가장 가까운 단계가 함 (전초기지·숲 둘 다에 나오는 연결 = 플레이 공통 `PlayStateBase`, 한 씬 안 = 그 씬 상태). 캡슐 이벤트를 그 단계가 받아 다른 캡슐을 부르고, 토스트·금화 같은 바깥 일도 상태가 함. 한 기능 안의 부품끼리는 직접 불러도 됨 (전투 단위끼리 피해, 적을 만든 캡슐이 그 적을 초기화, 코덱스·시전이 그리기 패드를 씀, 책상·손이 코덱스를 엶). 바로 답이 필요한 물음·사용(마나 잔량 확인·마나 쓰기 등)은 상태가 Init으로 넘긴 캡슐을 직접 불러도 됨. 다른 기능을 움직이는 반응(알림 → 다음 진행)만 상태가 연결
+3. **캡슐끼리 직접 안 부름**: 연결은 상태(State)가 하되, 양쪽을 다 품은 가장 가까운 단계가 함 (전초기지·숲 둘 다에 나오는 연결 = 플레이 공통 `PlayStateBase`, 한 씬 안 = 그 씬 상태, 한 장소·동작 안 = 그 하위 상태 `SubState`. 하위 상태끼리는 직접 안 부르고 씬 상태가 이음). 캡슐 이벤트를 그 단계가 받아 다른 캡슐을 부르고, 토스트·금화 같은 바깥 일도 상태가 함. 한 기능 안의 부품끼리는 직접 불러도 됨 (전투 단위끼리 피해, 적을 만든 캡슐이 그 적을 초기화, 코덱스·시전이 그리기 패드를 씀, 책상·손이 코덱스를 엶). 바로 답이 필요한 물음·사용(마나 잔량 확인·마나 쓰기 등)은 상태가 Init으로 넘긴 캡슐을 직접 불러도 됨. 다른 기능을 움직이는 반응(알림 → 다음 진행)만 상태가 연결
 4. **받아서 단독 실행**: 필요한 씬 참조(View)·서비스·데이터를 생성자(MonoBehaviour는 Init)로 받음. 캡슐 안에서 `XxxManager.Instance`·`Game.Run`·`Find*` 안 씀
 - 캡슐 = View(씬 참조) + Entry(데이터) + Service/Handler/Controller(로직). 필요 없는 칸은 생략. 새 캡슐은 기능 폴더에 모음 (예: `Field/Dungeon/`)
 - 한 파일 = 한 주제, 새 주제는 partial 파일로: 한 클래스가 여러 주제(장소·동작 묶음)를 맡으면 주제마다 `{클래스}.{주제}.cs`로 나눔 (예: `HubState.Inn.cs`, `CodexController.Research.cs`). 클래스 이름 그대로인 본 파일엔 공용 필드·`[SerializeField]`·시작·끝(Awake·Init·OnSceneReady·Exit 등). 동작 하나마다 클래스 하나로 잘게 쪼개진 않음
-- 상태(State)·Manager는 연결 쪽이라 3·4번 예외
+- 하위 상태로 옮기기: 씬 상태의 장소·동작 partial(`HubState.Guild.cs` 등)을 고칠 일이 생기면, 먼저 그 부분을 하위 상태(`SubState`)로 옮긴 뒤 고침. 옮기기(동작 그대로)와 고치기는 커밋을 나눔. 목표·디버그·플레이 공통 hook partial은 씬 상태에 남음
+- 상태(State·SubState)·Manager는 연결 쪽이라 3·4번 예외
 - 디버그 패널 진입점(`{기능}.Debug.cs`, `#if UNITY_EDITOR` partial)도 같은 규칙: 캡슐 조작(`[DebugControl]`)은 자기 데이터와 받은 것만 씀. 여러 캡슐에 걸치는 상황(죽기·나갔다 오기·시계 → 의뢰 기한)은 상태 Debug partial이 캡슐 진입점을 불러 만들고 판 데이터를 직접 안 고침. 새 캡슐은 상태 `DebugTargets`에 한 줄
 
 ## 다국어 (PaulowniaSky Localization Kit)
