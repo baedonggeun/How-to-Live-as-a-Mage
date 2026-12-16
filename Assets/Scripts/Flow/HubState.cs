@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Components;
 using UnityEngine.Localization.Tables;
@@ -20,14 +19,11 @@ namespace Mage
         FromDeath,
     }
 
-    /// <summary>전초기지. 첫 도착이면 역마차 연출부터. 1인칭으로 돌아다니며 상호작용 키(F)로 여관(방값 7일치·식량)·여관 방 책상(코덱스: 룬 주문·다중 룬 마법·주문 연습·연구. 방 밖에선 왼손에 든 코덱스를 C로 펼침. 주문 연습은 코덱스를 편 채 화면 양피지에 그림, 메모라이즈 N은 방에선 책상으로 가서 펼침)·여관 방 침대(자면 다음 날 아침, 마나가 가득 차고 그날 메모라이즈 기회)·길드(영입·게시판·의뢰 보고)·정문(경비병)을 씀 → 숲. 숲에서 죽어 깨어나면 마나가 가득. 들어올 때와 잠 깰 때 주가 바뀌었으면 새 영입 후보·게시판 의뢰가 옴 (여러 주가 지나도 한 번). 시계·여관·원정·영입·의뢰·연구·임무 일지·코덱스·책상·마나·메모라이즈는 캡슐이 맡고, 여기선 캡슐을 만들어 이음 (대화 선택지·금화·보상·토스트·목표·화면 글자·메모라이즈 칸 줄·화면 전환·잠 연출·주문 연습 소리). 단축키 칸은 보이기만 하고 시전은 안 됨</summary>
-    public sealed partial class HubState : FlowStateBase
+    /// <summary>전초기지. 첫 도착이면 역마차 연출부터. 1인칭으로 돌아다니며 상호작용 키(F)로 여관(방값 7일치·식량)·여관 방 책상(코덱스: 룬 주문·다중 룬 마법·주문 연습·연구. 방 밖에선 왼손에 든 코덱스를 C로 펼침. 주문 연습은 코덱스를 편 채 화면 양피지에 그림, 메모라이즈 N은 방에선 책상으로 가서 펼침)·여관 방 침대(자면 다음 날 아침, 마나가 가득 차고 그날 메모라이즈 기회)·길드(영입·게시판·의뢰 보고)·정문(경비병)을 씀 → 숲. 숲에서 죽어 깨어나면 마나가 가득. 들어올 때와 잠 깰 때 주가 바뀌었으면 새 영입 후보·게시판 의뢰가 옴 (여러 주가 지나도 한 번). 시계·여관·원정·영입·의뢰·연구·임무 일지·코덱스·책상·마나·메모라이즈는 캡슐이 맡고, 여기선 캡슐을 만들어 이음 (대화 선택지·금화·보상·토스트·목표·화면 글자·메모라이즈 칸 줄·화면 전환·잠 연출·주문 연습 소리). 손에 든 코덱스·메모라이즈 칸 줄·연구 다 배움·목표 알림·상호작용 안내 글처럼 숲과 같은 연결은 부모 PlayStateBase(플레이 공통)에 있음. 단축키 칸은 보이기만 하고 시전은 안 됨</summary>
+    public sealed partial class HubState : PlayStateBase
     {
         /// <summary>이 상태의 씬 이름</summary>
         public const string Scene = "Outpost";
-
-        /// <summary>메모라이즈 입력 액션 경로 (전역 액션, N)</summary>
-        const string MemorizeModeActionPath = "Player/MemorizeMode";
 
         /// <summary>여관 주인 지점 id</summary>
         const string InnkeeperId = "innkeeper";
@@ -86,9 +82,6 @@ namespace Mage
         /// <summary>달리기 튜토리얼 id</summary>
         const string SprintTutorialId = "sprint";
 
-        /// <summary>상호작용 튜토리얼 id (12시 안내 없음, 처음 상호작용 키를 쓰면 배움)</summary>
-        const string InteractTutorialId = "interact";
-
         /// <summary>전초기지 문구 테이블</summary>
         static readonly TableReference Table = "Hub";
 
@@ -100,6 +93,15 @@ namespace Mage
 
         /// <summary>Esc로 일시정지 메뉴를 열 수 있음 (플레이 씬)</summary>
         public override bool UsesPauseMenu => true;
+
+        /// <summary>씬이 내려갔는지 (뷰가 없으면 true)</summary>
+        protected override bool IsSceneGone => _view == null;
+
+        /// <summary>화면 글자가 지워졌는지 (Play를 끌 때처럼 씬이 내려가는 중이면 true)</summary>
+        protected override bool IsHudGone => _view == null || _view.Hud == null;
+
+        /// <summary>상호작용 안내 글 (화면 글자 묶음 안. 씬이 내려가는 중이면 null)</summary>
+        protected override LocalizeStringEvent InteractPrompt => _view != null ? _view.InteractPrompt : null;
 
         /// <summary>이 씬의 화면 참조</summary>
         HubView _view;
@@ -119,26 +121,8 @@ namespace Mage
         /// <summary>의뢰 캡슐 (전초기지 쪽)</summary>
         QuestService _quest;
 
-        /// <summary>연구 캡슐 (가진 남의 코덱스·하루 한 번 공부)</summary>
-        ResearchService _research;
-
         /// <summary>책상 캡슐</summary>
         DeskService _desk;
-
-        /// <summary>코덱스 캡슐 (판정·이름·등록. 책상 코덱스·메뉴 주문 도감에 넘김)</summary>
-        CodexService _codex;
-
-        /// <summary>마나 캡슐 (자고 일어나거나 죽었다 깨어나면 가득. 메모라이즈 칸 줄에 넘김)</summary>
-        ManaService _mana;
-
-        /// <summary>메모라이즈 캡슐 (단축키 칸·기회. 메모라이즈 칸 줄에 넘김)</summary>
-        MemorizeService _memorize;
-
-        /// <summary>임무 일지 캡슐 (지금 목표)</summary>
-        JournalService _journal;
-
-        /// <summary>메모라이즈 입력 (N. 조작을 시작할 때 구독)</summary>
-        InputAction _memorizeModeKey;
 
         /// <summary>플레이어가 여관 방 안에 있는지 (손이 비고 N은 책상으로)</summary>
         bool _inRoom;
@@ -163,7 +147,7 @@ namespace Mage
         public HubState(HubArrival arrival = HubArrival.Normal) => _arrival = arrival;
         #endregion
 
-        #region OnSceneReady - 캡슐(시계·여관·원정·영입·의뢰·임무 일지·코덱스·연구·책상·마나·메모라이즈)을 만들어 잇고 (연구 다 배움 → 코덱스·토스트, 책상·손에 든 코덱스의 연습·따라 그리기 판정 → 소리·튜토리얼, 메모라이즈로 누른 주문 → 칸·토스트, 메모라이즈 켬 → 칸 줄, 기회 없음 → 토스트, 메뉴 임무 일지·주문 도감에 출처), 게시판을 오늘에 맞추고 주가 바뀌었으면 새 후보·의뢰를 받음. 첫 도착이면 플레이어를 하차 지점에 두고 숨김·화면 글자 숨김(연출 뒤 켬), 숲에서 죽었으면 마나를 가득 채우고 여관 방 침대(방값 기간이 아니면 정문 안쪽), 숲에서 돌아왔으면 정문 밖, 아니면 시작 위치. 파티 수·금화·날짜 표시, 안내 글 숨김, 메모라이즈 칸 줄(첫 도착이면 연출 뒤 켬), 코덱스 표지(이름·마법진)·화면 양피지 마법진 장식, 스태미나 막대
+        #region OnSceneReady - 캡슐(시계·여관·원정·영입·의뢰·임무 일지·코덱스·연구·책상·마나·메모라이즈)을 만들어 잇고 (연구 다 배움 → 코덱스·토스트, 책상·손에 든 코덱스의 연습·따라 그리기 판정 → 소리·튜토리얼, 메모라이즈로 누른 주문 → 칸·토스트, 메모라이즈 켬 → 칸 줄, 기회 없음 → 토스트, 메뉴 임무 일지·주문 도감에 출처. 손에 든 코덱스·연구·칸 줄은 BindPlay), 게시판을 오늘에 맞추고 주가 바뀌었으면 새 후보·의뢰를 받음. 첫 도착이면 플레이어를 하차 지점에 두고 숨김·화면 글자 숨김(연출 뒤 켬), 숲에서 죽었으면 마나를 가득 채우고 여관 방 침대(방값 기간이 아니면 정문 안쪽), 숲에서 돌아왔으면 정문 밖, 아니면 시작 위치. 파티 수·금화·날짜 표시, 안내 글 숨김, 메모라이즈 칸 줄(첫 도착이면 연출 뒤 켬), 코덱스 표지(이름·마법진)·화면 양피지 마법진 장식, 스태미나 막대
         protected override void OnSceneReady()
         {
             _view = FindView<HubView>();
@@ -178,8 +162,6 @@ namespace Mage
             _journal = new JournalService(run.Journal);
             _codex = new CodexService(run.Codex, DataManager.Instance.Spells, DataManager.Instance.Runes);
             _research = new ResearchService(run.Research, DataManager.Instance.Runes, DataManager.Instance.Codices, () => _clock.Day);
-            _research.RuneLearned += OnRuneLearned;
-            _research.SpellLearned += OnSpellLearned;
             _mana = new ManaService(run.Mana);
             _memorize = new MemorizeService(run.Memorize, () => _clock.Day);
             _view.Codex.PracticeCompleted += OnPracticeCompleted;
@@ -188,13 +170,7 @@ namespace Mage
             _view.Codex.MemorizeNoChance += OnMemorizeNoChance;
             _desk = new DeskService(_view.DeskSequence, _view.Codex, _view.Draw, _view.Player.Head, _view.DeskSeat);
             _desk.Left += OnDeskLeft;
-            _view.Hands.Init(_codex, _research, _view.Draw, run.PlayerName, DataManager.Instance.Runes, false, () => _memorize.CanEdit);
-            _view.Hands.PracticeCompleted += OnPracticeCompleted;
-            _view.Hands.MemorizePicked += OnMemorizePicked;
-            _view.Hands.MemorizeModeChanged += OnMemorizeModeChanged;
-            _view.Hands.MemorizeNoChance += OnMemorizeNoChance;
-            _view.Hands.ReadingChanged += OnReadingChanged;
-            _view.MemorizeBar.Bind(_memorize, _mana);
+            BindPlay(_view.Hands, _view.MemorizeBar, _view.Detector, _view.Draw, false);
             _arriving = !run.HasArrived;
             _respawning = !_arriving && _arrival == HubArrival.FromDeath;
             if (_respawning) _mana.Refill();
@@ -273,9 +249,7 @@ namespace Mage
         {
             _view.Detector.TargetChanged += OnTargetChanged;
             _view.Detector.Interacted += OnInteracted;
-            _memorizeModeKey = InputSystem.actions.FindAction(MemorizeModeActionPath);
-            if (_memorizeModeKey != null) _memorizeModeKey.performed += OnMemorizeModeKey;
-            else Debug.LogError($"[Hub] {MemorizeModeActionPath} 액션 없음. N으로 메모라이즈를 못 켬");
+            ListenMemorizeModeKey();
             SetControl(true);
             // 안 배운 조작 안내만 차례로 12시에 (배운 건 TutorialManager가 거름)
             TutorialManager.Instance.Notify(MoveTutorialId);
@@ -295,7 +269,7 @@ namespace Mage
         }
         #endregion
 
-        #region Exit - 연출(첫 도착·잠) 중이면 알림 없이 멈춤, 알림·메모라이즈 키 구독 해제, 책상이면 코덱스를 바로 덮고 머리를 바로 되돌림(책상 캡슐), 조작·지점 찾기 끔, 메모라이즈 칸 줄을 놓음, 커서 풀기, 조작 안내·자막 정리, 메뉴 임무 일지·주문 도감 출처를 놓음
+        #region Exit - 연출(첫 도착·잠) 중이면 알림 없이 멈춤, 알림·메모라이즈 키 구독 해제, 책상이면 코덱스를 바로 덮고 머리를 바로 되돌림(책상 캡슐), 조작·지점 찾기 끔, 메모라이즈 칸 줄을 놓음 (손 알림·메모라이즈 키·칸 줄·연구 알림은 조작을 끈 뒤 UnbindPlay), 커서 풀기, 조작 안내·자막 정리, 메뉴 임무 일지·주문 도감 출처를 놓음
         public override void Exit()
         {
             if (_view != null)
@@ -315,43 +289,13 @@ namespace Mage
                     _desk.ForceStop();
                 }
                 SetControl(false);
-                _view.Hands.PracticeCompleted -= OnPracticeCompleted;
-                _view.Hands.MemorizePicked -= OnMemorizePicked;
-                _view.Hands.MemorizeModeChanged -= OnMemorizeModeChanged;
-                _view.Hands.MemorizeNoChance -= OnMemorizeNoChance;
-                _view.Hands.ReadingChanged -= OnReadingChanged;
-                _view.MemorizeBar.Unbind();
             }
-            if (_memorizeModeKey != null) _memorizeModeKey.performed -= OnMemorizeModeKey;
-            _memorizeModeKey = null;
-            if (_research != null)
-            {
-                _research.RuneLearned -= OnRuneLearned;
-                _research.SpellLearned -= OnSpellLearned;
-            }
+            UnbindPlay();
             TutorialManager.Instance.Clear();
             UIManager.Instance.HideSubtitle();
             UIManager.Instance.ClearJournalSource();
             UIManager.Instance.ClearCodexSource();
             Cursor.lockState = CursorLockMode.None;
-        }
-        #endregion
-
-        #region OnTargetChanged - 바라보는 지점이 있으면 "[키] 이름", 없으면 숨김 (Play를 끌 때처럼 안내 글이 먼저 지워졌으면 무시)
-        /// <param name="target">바라보는 지점 (없으면 null)</param>
-        void OnTargetChanged(InteractPointView target)
-        {
-            // 안내 글 (씬이 내려가는 중이면 없음)
-            var prompt = _view != null ? _view.InteractPrompt : null;
-            if (prompt == null) return;
-            if (target == null)
-            {
-                prompt.gameObject.SetActive(false);
-                return;
-            }
-            prompt.StringReference.Arguments = new object[] { _view.Detector.KeyName, target.Label.GetLocalizedString() };
-            prompt.gameObject.SetActive(true);
-            prompt.RefreshString();
         }
         #endregion
 

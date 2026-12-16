@@ -5,9 +5,6 @@ namespace Mage
     // 숲 상호작용 (F): 정문 귀환, 떨어진 금화 줍기, 던전 드나들기, 보관함 챙기기
     public sealed partial class FieldState
     {
-        /// <summary>상호작용 튜토리얼 id (12시 안내 없음, 처음 F를 쓰면 배움)</summary>
-        const string InteractTutorialId = "interact";
-
         /// <summary>정문 지점 id (귀환. 숲 가운데 닫힌 정문)</summary>
         const string ExitId = "forest_exit";
 

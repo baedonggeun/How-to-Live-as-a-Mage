@@ -1,26 +1,8 @@
-using UnityEngine.Localization.Tables;
-
 namespace Mage
 {
-    // 목표: 캡슐 상태로 지금 목표를 정해 임무 일지에 넣고 알림, 메뉴 임무 일지 탭에 보일 것
+    // 목표: 캡슐 상태로 지금 목표를 정해 임무 일지에 넣고 알림 (알림 토스트는 부모 PlayStateBase), 메뉴 임무 일지 탭에 보일 것
     public sealed partial class HubState
     {
-        /// <summary>목표가 바뀌었을 때 토스트 키 ({0} 목표 이름, Menu 테이블)</summary>
-        const string ObjectiveUpdatedKey = "menu.journal.updated";
-
-        /// <summary>메뉴 창 문구 테이블</summary>
-        static readonly TableReference MenuTable = "Menu";
-
-        #region NotifyObjective - 지금 목표가 있으면 "임무 일지 갱신: 이름" 토스트
-        void NotifyObjective()
-        {
-            // 지금 목표 (임무 일지 캡슐)
-            ObjectiveSO objective = _journal.Current;
-            if (objective == null) return;
-            UIManager.Instance.ShowToast(MenuTable, ObjectiveUpdatedKey, objective.Title.GetLocalizedString());
-        }
-        #endregion
-
         #region NextObjective - 캡슐 상태로 지금 목표를 정함: (받은 의뢰를 끝냈거나 기간이 지났으면) 보고 → 방 → (의뢰를 받고 나간 뒤) 그 의뢰의 소탕 → 길드(파티·의뢰) → 정문 → 없음
         ObjectiveSO NextObjective()
         {
