@@ -32,10 +32,10 @@ namespace Mage
                 return;
             }
             _view.Root.SetActive(true);
-            // 토스트 글자의 String Reference (테이블·키를 부를 때마다 넣음)
+            // 토스트 글자의 String Reference (테이블·키를 부를 때마다 넣음. 자리 값 먼저: 키를 바꾸는 순간 바로 다시 쓰므로, 앞 글의 자리 값이 모자라면 에러)
             var text = _view.Text.StringReference;
-            text.SetReference(table, key);
             text.Arguments = args;
+            text.SetReference(table, key);
             _view.Text.RefreshString();
             _left = ShowSeconds;
         }

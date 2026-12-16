@@ -638,10 +638,10 @@ namespace Mage
             if (key == _aimShownKey && target == _aimShownTarget) return;
             _aimShownKey = key;
             _aimShownTarget = target;
-            // 조준 글의 String Reference
+            // 조준 글의 String Reference (자리 값 먼저: 키를 바꾸는 순간 바로 다시 쓰므로, 앞 글의 자리 값이 모자라면 에러)
             var text = _hud.AimText.StringReference;
-            text.SetReference(Table, key);
             text.Arguments = target != null ? new object[] { _cast.Name, TargetName(target) } : new object[] { _cast.Name };
+            text.SetReference(Table, key);
             _hud.AimText.gameObject.SetActive(true);
             _hud.AimText.RefreshString();
         }
