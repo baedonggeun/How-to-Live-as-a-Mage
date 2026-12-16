@@ -42,6 +42,7 @@
 3. **캡슐끼리 직접 안 부름**: 연결은 상태(State)만. 캡슐 이벤트를 상태가 받아 다른 캡슐을 부르고, 토스트·금화 같은 바깥 일도 상태가 함. 한 기능 안의 부품끼리는 직접 불러도 됨 (전투 단위끼리 피해, 적을 만든 캡슐이 그 적을 초기화, 코덱스·시전이 그리기 패드를 씀). 다른 기능끼리만 상태가 연결
 4. **받아서 단독 실행**: 필요한 씬 참조(View)·서비스·데이터를 생성자(MonoBehaviour는 Init)로 받음. 캡슐 안에서 `XxxManager.Instance`·`Game.Run`·`Find*` 안 씀
 - 캡슐 = View(씬 참조) + Entry(데이터) + Service/Handler/Controller(로직). 필요 없는 칸은 생략. 새 캡슐은 기능 폴더에 모음 (예: `Field/Dungeon/`)
+- 한 파일 = 한 주제, 새 주제는 partial 파일로: 한 클래스가 여러 주제(장소·동작 묶음)를 맡으면 주제마다 `{클래스}.{주제}.cs`로 나눔 (예: `HubState.Inn.cs`, `CodexController.Research.cs`). 클래스 이름 그대로인 본 파일엔 공용 필드·`[SerializeField]`·시작·끝(Awake·Init·OnSceneReady·Exit 등). 동작 하나마다 클래스 하나로 잘게 쪼개진 않음
 - 상태(State)·Manager는 연결 쪽이라 3·4번 예외
 - 디버그 패널 진입점(`{기능}.Debug.cs`, `#if UNITY_EDITOR` partial)도 같은 규칙: 캡슐 조작(`[DebugControl]`)은 자기 데이터와 받은 것만 씀. 여러 캡슐에 걸치는 상황(죽기·나갔다 오기·시계 → 의뢰 기한)은 상태 Debug partial이 캡슐 진입점을 불러 만들고 판 데이터를 직접 안 고침. 새 캡슐은 상태 `DebugTargets`에 한 줄
 
