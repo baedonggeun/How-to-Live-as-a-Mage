@@ -86,3 +86,7 @@ Thumbs.db
 /[Aa]ssets/vFolders.meta
 /[Aa]ssets/vTabs/
 /[Aa]ssets/vTabs.meta
+
+# 섬 만들기 창이 재 보려고 까는 씬 (다 재면 지움, 레포에 안 올림)
+/[Aa]ssets/Scenes/IslandTest/
+/[Aa]ssets/Scenes/IslandTest.meta
