@@ -62,6 +62,8 @@ namespace Mage
         {
             t = Mathf.Clamp01(t);
             _posture = Vector3.zero;
+            _turn = 0f;
+            foreach (LimbSequence limb in _limbs) limb.Follow(EnemyPose.Stand, 1f);
             SetGirth(Vector2.one);
             _visual.localRotation = Quaternion.Slerp(Quaternion.Euler(0f, 0f, 90f), Quaternion.identity, t);
             _visual.localPosition = Vector3.up * (_unit.Radius * CorpseLift * (1f - t));

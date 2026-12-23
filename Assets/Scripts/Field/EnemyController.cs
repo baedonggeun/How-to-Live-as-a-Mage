@@ -209,6 +209,7 @@ namespace Mage
             SpawnKey = spawnKey ?? string.Empty;
             Pack = pack;
             _gimmicks = GetComponents<EnemyGimmick>();
+            _limbs = GetComponentsInChildren<LimbSequence>(true);
             // 이 적의 몸 반지름·높이 (m)
             float radius = BaseRadius * monster.Size;
             float height = BaseHeight * monster.Size;

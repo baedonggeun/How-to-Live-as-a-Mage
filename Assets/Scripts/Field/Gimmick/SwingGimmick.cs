@@ -31,6 +31,15 @@ namespace Mage
         /// <summary>치켜드는 시간 (초, 준비)</summary>
         [SerializeField, Min(0f)] float _windSeconds = 0.5f;
 
+        /// <summary>치켜드는 자세 (준비. 와이번은 몸을 틀고 꼬리를 듦)</summary>
+        [SerializeField] EnemyPose _windPose = EnemyPose.Raise;
+
+        /// <summary>휘두르는 자세 (때리기. 와이번은 꼬리를 뻗고 휘돎)</summary>
+        [SerializeField] EnemyPose _strikePose = EnemyPose.Swing;
+
+        /// <summary>맞는 순간보다 이만큼 먼저 휘두르는 자세를 지음 (초, 준비 시간 안에서). 와이번은 꼬리가 앞을 지날 때 맞음</summary>
+        [SerializeField, Min(0f)] float _strikeLead;
+
         /// <summary>한 번에 이어서 휘두르는 수</summary>
         [SerializeField, Min(1)] int _swings = 1;
 
@@ -85,7 +94,7 @@ namespace Mage
         {
             _victim = Body.Noticed;
             _swingsLeft = _swings;
-            Begin(SwingStep.Wind, EnemyPose.Raise, _windSeconds);
+            Begin(SwingStep.Wind, _windPose, _windSeconds);
         }
         #endregion
 
@@ -105,6 +114,8 @@ namespace Mage
         /// <param name="dt">프레임 시간 (초)</param>
         public override bool Tick(float dt)
         {
+            // 이번 프레임 전에 남아 있던 시간
+            float before = _left;
             _left -= dt * Body.Unit.AttackRate;
             if (_step == SwingStep.Recover)
             {
@@ -117,9 +128,10 @@ namespace Mage
                 return true;
             }
             Press(dt);
+            if (_step == SwingStep.Wind && before > _strikeLead && _left <= _strikeLead) Body.BeginStep(_strikePose);
             if (_left > 0f) return true;
             if (_step != SwingStep.Strike) Strike();
-            else if (_swingsLeft > 0) Begin(SwingStep.Lift, EnemyPose.Raise, _liftSeconds);
+            else if (_swingsLeft > 0) Begin(SwingStep.Lift, _windPose, _liftSeconds);
             else Begin(SwingStep.Recover, EnemyPose.Spent, _recoverSeconds);
             return true;
         }
@@ -143,7 +155,7 @@ namespace Mage
             _swingsLeft--;
             if (_frontAngle > 0f) HitFront();
             else Hit(_victim);
-            Begin(SwingStep.Strike, EnemyPose.Swing, StrikeSeconds);
+            Begin(SwingStep.Strike, _strikePose, StrikeSeconds);
         }
         #endregion
 

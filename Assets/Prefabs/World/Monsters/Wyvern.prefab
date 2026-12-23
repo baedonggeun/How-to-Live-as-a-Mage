@@ -483,6 +483,59 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &3317536090230878233
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5153071708321802181}
+  - component: {fileID: 6367891512665327549}
+  m_Layer: 0
+  m_Name: TailBase
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5153071708321802181
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3317536090230878233}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.76, z: -0.46}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 851307163598083624}
+  - {fileID: 5903738055546201684}
+  m_Father: {fileID: 4731912645164569186}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6367891512665327549
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3317536090230878233}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36cb64b5f8c56c0449b1aebd47d143f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.LimbSequence
+  _angles:
+  - Pose: 24
+    Angles: {x: 48, y: 0, z: 0}
+  - Pose: 25
+    Angles: {x: 0, y: -12, z: 0}
+  - Pose: 13
+    Angles: {x: -42, y: 0, z: 0}
 --- !u!1 &3425348509362374233
 GameObject:
   m_ObjectHideFlags: 0
@@ -509,12 +562,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3425348509362374233}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.75470954, y: 0, z: 0, w: 0.656059}
-  m_LocalPosition: {x: 0, y: 0.64, z: -1.5}
-  m_LocalScale: {x: 0.12, y: 0.4, z: 0.12}
+  m_LocalRotation: {x: 0.75470954, y: -0, z: -0, w: 0.656059}
+  m_LocalPosition: {x: 0, y: -0.040000007, z: -0.27999997}
+  m_LocalScale: {x: 0.12, y: 0.4, z: 0.120000005}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4731912645164569186}
+  m_Father: {fileID: 5903738055546201684}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &5139595636883214909
 MeshFilter:
@@ -637,6 +690,59 @@ Transform:
   - {fileID: 78634031209559584}
   m_Father: {fileID: 4731912645164569186}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &4638988474627634294
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5903738055546201684}
+  - component: {fileID: 2924401461787325122}
+  m_Layer: 0
+  m_Name: TailEnd
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5903738055546201684
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4638988474627634294}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0.08, z: -0.76}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3514207237905945797}
+  - {fileID: 8970964427961474948}
+  m_Father: {fileID: 5153071708321802181}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2924401461787325122
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4638988474627634294}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36cb64b5f8c56c0449b1aebd47d143f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.LimbSequence
+  _angles:
+  - Pose: 24
+    Angles: {x: 42, y: 0, z: 0}
+  - Pose: 25
+    Angles: {x: 0, y: -18, z: 0}
+  - Pose: 13
+    Angles: {x: -8, y: 0, z: 0}
 --- !u!1 &4828702102619574045
 GameObject:
   m_ObjectHideFlags: 0
@@ -663,12 +769,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4828702102619574045}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0.38268346, z: 0, w: 0.9238795}
-  m_LocalPosition: {x: 0, y: 0.6, z: -1.9}
-  m_LocalScale: {x: 0.24, y: 0.05, z: 0.24}
+  m_LocalRotation: {x: -0, y: 0.38268346, z: -0, w: 0.9238795}
+  m_LocalPosition: {x: 0, y: -0.07999997, z: -0.67999995}
+  m_LocalScale: {x: 0.23999998, y: 0.05, z: 0.23999998}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4731912645164569186}
+  m_Father: {fileID: 5903738055546201684}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2445132413429793662
 MeshFilter:
@@ -933,12 +1039,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8422349900602247961}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.74314487, y: 0, z: 0, w: 0.66913056}
-  m_LocalPosition: {x: 0, y: 0.72, z: -0.86}
-  m_LocalScale: {x: 0.24, y: 0.42, z: 0.24}
+  m_LocalRotation: {x: 0.74314487, y: -0, z: -0, w: 0.66913056}
+  m_LocalPosition: {x: 0, y: -0.03999996, z: -0.4}
+  m_LocalScale: {x: 0.24, y: 0.42000002, z: 0.24000001}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4731912645164569186}
+  m_Father: {fileID: 5153071708321802181}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4328497205344965790
 MeshFilter:
@@ -1467,15 +1573,6 @@ PrefabInstance:
       addedObject: {fileID: 2019904195054637938}
     - targetCorrespondingSourceObject: {fileID: 4186391008715532914, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 851307163598083624}
-    - targetCorrespondingSourceObject: {fileID: 4186391008715532914, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 3514207237905945797}
-    - targetCorrespondingSourceObject: {fileID: 4186391008715532914, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 8970964427961474948}
-    - targetCorrespondingSourceObject: {fileID: 4186391008715532914, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 1649839306149486136}
     - targetCorrespondingSourceObject: {fileID: 4186391008715532914, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
       insertIndex: -1
@@ -1486,6 +1583,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4186391008715532914, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1490041098440132151}
+    - targetCorrespondingSourceObject: {fileID: 4186391008715532914, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5153071708321802181}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 6988504071054112116, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
       insertIndex: -1
@@ -1577,6 +1677,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Mage::Mage.SwingGimmick
   _windSeconds: 0.7
+  _windPose: 24
+  _strikePose: 25
+  _strikeLead: 0.18
   _swings: 1
   _liftSeconds: 0.15
   _recoverSeconds: 1

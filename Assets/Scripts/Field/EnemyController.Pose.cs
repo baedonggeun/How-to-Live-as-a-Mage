@@ -76,6 +76,12 @@ namespace Mage
 
         /// <summary>날개 접음: 머리를 아래로 두고 몸을 모음 (내리꽂기 바로 전)</summary>
         Fold,
+
+        /// <summary>틂: 고개를 낮추고 몸을 옆으로 틂 (꼬리를 치켜들고 후려치기 바로 전)</summary>
+        Coil,
+
+        /// <summary>휘돎: 몸째 빙 돎 (꼬리로 둘레 후려치기). 자세가 바뀌어도 돌던 바퀴는 마저 돎</summary>
+        Whirl,
     }
 
     // 자세: 기믹 단계와 때리기 준비를 도형의 기울기·높이·들썩임·몸집으로 보임. 모델이 생기면 여기만 애니메이션으로 바꿈
@@ -89,6 +95,15 @@ namespace Mage
 
         /// <summary>자세가 다 잡힌 것으로 칠 차이 제곱</summary>
         const float PoseSettled = 0.0001f;
+
+        /// <summary>'틂' 자세에서 몸을 튼 각도 (도, 왼쪽이 -)</summary>
+        const float CoilTurn = -40f;
+
+        /// <summary>몸을 틀거나 되돌리는 빠르기 (도/초)</summary>
+        const float CoilSpeed = 160f;
+
+        /// <summary>'휘돎' 자세에서 도는 빠르기 (도/초)</summary>
+        const float WhirlSpeed = 1200f;
 
         /// <summary>자세마다 숙인 각도 (도, 고개를 들면 -)·높이·앞으로 내민 거리·앞뒤로 들썩이는 폭·위아래로 구르는 높이 (m, 크기 1 기준)·옆과 위로 부푼 배율. EnemyPose 차례</summary>
         static readonly (float pitch, float lift, float forward, float shake, float stomp, float wide, float tall)[] Poses =
@@ -117,6 +132,8 @@ namespace Mage
             (-30f, 0.25f, 0f, 0.07f, 0f, 1.12f, 1.15f),
             (38f, -0.1f, -0.25f, 0.02f, 0f, 1.02f, 0.85f),
             (42f, 0.2f, 0f, 0.03f, 0f, 0.8f, 1f),
+            (12f, 0f, 0f, 0.02f, 0f, 1f, 1f),
+            (0f, 0f, 0f, 0f, 0f, 1f, 1f),
         };
 
         /// <summary>지을 자세 (기믹 단계가 정함)</summary>
@@ -128,30 +145,54 @@ namespace Mage
         /// <summary>지금 몸집 (옆으로 부푼 배율, 위로 부푼 배율)</summary>
         Vector2 _girth = Vector2.one;
 
+        /// <summary>몸을 튼 각도 (도. 휘도는 동안은 0~360)</summary>
+        float _turn;
+
+        /// <summary>몸에서 따로 움직이는 부분 (꼬리. 없으면 빈 배열)</summary>
+        LimbSequence[] _limbs;
+
         /// <summary>들썩임 시간 (초)</summary>
         float _shakeTime;
 
-        #region UpdatePose - 지금 단계의 자세로 부드럽게 바꿈 (기본 행동으로 때릴 준비 중이면 준비 자세, 숨어 있으면 엎드린 자세). 상태 이상 공격 빠르기로 흘러서 빙결이면 그대로 굳음
+        #region UpdatePose - 지금 단계의 자세로 부드럽게 바꿈 (기본 행동으로 때릴 준비 중이면 준비 자세, 숨어 있으면 엎드린 자세). 따로 움직이는 부분도 같이 맞춤. 상태 이상 공격 빠르기로 흘러서 빙결이면 그대로 굳음
         /// <param name="dt">프레임 시간 (초)</param>
         void UpdatePose(float dt)
         {
             dt *= _unit.AttackRate;
-            // 지을 자세
-            var goal = Poses[(int)(_wind > 0f ? EnemyPose.Ready : IsLurking ? EnemyPose.Low : _pose)];
+            // 지을 자세와 그 모양
+            EnemyPose pose = _wind > 0f ? EnemyPose.Ready : IsLurking ? EnemyPose.Low : _pose;
+            var goal = Poses[(int)pose];
+            // 이번 프레임에 줄어드는 남은 차이의 비율
+            float closing = 1f - Mathf.Exp(-PoseSpeed * dt);
+            foreach (LimbSequence limb in _limbs) limb.Follow(pose, closing);
+            // 몸을 튼 각도가 바뀌었는지
+            bool turned = TurnBody(pose, dt);
             // 지을 몸
             Vector3 to = new(goal.pitch, goal.lift, goal.forward);
             // 될 몸집
             Vector2 girth = new(goal.wide, goal.tall);
-            if (goal.shake <= 0f && goal.stomp <= 0f && (to - _posture).sqrMagnitude < PoseSettled && (girth - _girth).sqrMagnitude < PoseSettled) return;
-            // 이번 프레임에 줄어드는 남은 차이의 비율
-            float closing = 1f - Mathf.Exp(-PoseSpeed * dt);
+            if (!turned && goal.shake <= 0f && goal.stomp <= 0f && (to - _posture).sqrMagnitude < PoseSettled && (girth - _girth).sqrMagnitude < PoseSettled) return;
             _posture = Vector3.Lerp(_posture, to, closing);
             SetGirth(Vector2.Lerp(_girth, girth, closing));
             _shakeTime += dt;
             // 앞뒤로 들썩인 거리, 위로 구른 높이
             float shake = Mathf.Sin(_shakeTime * ShakeSpeed) * goal.shake;
             float stomp = Mathf.Abs(Mathf.Sin(_shakeTime * ShakeSpeed * 0.5f)) * goal.stomp;
-            _visual.SetLocalPositionAndRotation(new Vector3(0f, _posture.y + stomp, _posture.z + shake) * Monster.Size, Quaternion.Euler(_posture.x, 0f, 0f));
+            _visual.SetLocalPositionAndRotation(new Vector3(0f, _posture.y + stomp, _posture.z + shake) * Monster.Size, Quaternion.Euler(_posture.x, _turn, 0f));
+        }
+        #endregion
+
+        #region TurnBody - 도형을 튼 각도를 맞춤: 휘도는 자세면 계속 돌고(돌던 바퀴는 자세가 바뀌어도 마저 돎), 트는 자세면 옆으로 틀고, 아니면 앞을 보게 되돌림. 각도가 바뀌었으면 true
+        /// <param name="pose">지을 자세</param>
+        /// <param name="dt">흐를 시간 (초, 상태 이상 공격 빠르기를 곱한 것)</param>
+        bool TurnBody(EnemyPose pose, float dt)
+        {
+            // 지난 각도
+            float before = _turn;
+            if (pose == EnemyPose.Whirl || _turn > 0f) _turn += WhirlSpeed * dt;
+            else _turn = Mathf.MoveTowards(_turn, pose == EnemyPose.Coil ? CoilTurn : 0f, CoilSpeed * dt);
+            if (_turn >= 360f) _turn = 0f;
+            return _turn != before;
         }
         #endregion
 
