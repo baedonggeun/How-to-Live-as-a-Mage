@@ -5,7 +5,7 @@ using UnityEngine.AI;
 
 namespace Mage
 {
-    /// <summary>숲 한 판의 현장 규칙 (MonoBehaviour 아님. FieldState가 만들어 Controller들에 넘김): 몸 목록, 가까운 상대·조준 보정 대상·범위 안 몸 찾기, 빈자리 확인, 무리 깨우기·무리의 지금 모습, 전투 상황, 마법사가 마지막으로 때린 적, 주문이 떨어진 자리 알림, 놓을 자리를 NavMesh에 붙이기</summary>
+    /// <summary>숲 한 판의 현장 규칙 (MonoBehaviour 아님. FieldState가 만들어 Controller들에 넘김): 몸 목록, 가까운 상대·조준 보정 대상·범위 안 몸 찾기, 빈자리 확인, 무리 깨우기·무리의 지금 모습, 전투 상황, 마법사가 마지막으로 때린 적, 주문이 떨어진 자리 알림, 놓을 자리를 NavMesh에 붙이기. 날씨에 따른 배율과 번지는 전기는 FieldService.Weather.cs</summary>
     public sealed partial class FieldService
     {
         /// <summary>같은 층으로 치는 높이 차이 (m). 던전(숲 지하 60m)과 숲은 같은 x·z라도 다른 층이라 서로 못 알아채고 못 때림</summary>

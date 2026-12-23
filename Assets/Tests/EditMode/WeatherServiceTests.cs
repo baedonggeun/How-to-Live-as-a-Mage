@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Mage.Tests
 {
-    /// <summary>날씨 확인: 추첨 확률(맑음이 가장 많음), 같은 날엔 다시 안 뽑고 다음 날엔 뽑음, 비에 불은 약해지고 전기는 둘레의 적에게 번짐, 안개에 알아채는 거리가 짧아짐</summary>
+    /// <summary>날씨 확인: 추첨 확률(맑음이 가장 많음), 같은 날엔 다시 안 뽑고 다음 날엔 뽑음, 비에 불은 약해지고 전기는 둘레의 적에게 번짐, 안개에 알아채는 거리가 짧아져 진짜 적이 늦게 알아챔</summary>
     public sealed class WeatherServiceTests
     {
         /// <summary>피해 비교 허용 오차</summary>
@@ -94,6 +94,32 @@ namespace Mage.Tests
             Assert.That(WeatherCalculator.NoticeScale(Weather.Fog), Is.LessThan(1f).And.GreaterThan(0f));
             Assert.That(WeatherCalculator.NoticeScale(Weather.Clear), Is.EqualTo(1f));
             Assert.That(WeatherCalculator.NoticeScale(Weather.Rain), Is.EqualTo(1f));
+        }
+        #endregion
+
+        #region EnemyNoticesLateInFog - 진짜 고블린: 맑으면 알아채는 거리의 0.75배에서 알아채고, 안개면 못 알아채다가 0.4배까지 가야 알아챔
+        /// <param name="weather">날씨</param>
+        /// <param name="away">사람까지 거리 (알아채는 거리의 몇 배)</param>
+        /// <param name="notices">알아채야 하는지</param>
+        [TestCase(Weather.Clear, 0.75f, true)]
+        [TestCase(Weather.Rain, 0.75f, true)]
+        [TestCase(Weather.Fog, 0.75f, false)]
+        [TestCase(Weather.Fog, 0.4f, true)]
+        public void EnemyNoticesLateInFog(Weather weather, float away, bool notices)
+        {
+            // 고블린 데이터
+            MonsterSO goblin = AssetDatabase.LoadAssetAtPath<MonsterSO>("Assets/Data/Monsters/Goblin.asset");
+            // 고블린 앞에 선 사람
+            FieldUnitController person = Unit(FieldTeam.Party, Vector3.forward * (goblin.AggroRange * away));
+            // 그 날씨의 현장
+            var service = new FieldService(person) { WeatherNow = () => weather };
+            // 원점에 놓은 고블린
+            EnemyController enemy = Object.Instantiate(AssetDatabase.LoadAssetAtPath<EnemyController>("Assets/Prefabs/World/Enemy.prefab"));
+            _made.Add(enemy.gameObject);
+            enemy.Init(goblin, service, string.Empty, 1);
+            // 둘레를 살피는 간격(0.2초)보다 긴 한 프레임
+            enemy.DebugTick(0.3f);
+            Assert.That(enemy.Target == person, Is.EqualTo(notices));
         }
         #endregion
 
