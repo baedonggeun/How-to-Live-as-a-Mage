@@ -27,6 +27,7 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-it
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2446c88ad7f736c4981f8db4b5eb2b01
     m_Address: Codex_it
@@ -61,6 +62,7 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-it
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4798368c1ad9aa8408dcaa94ab0fa1e8
     m_Address: Menu_it
@@ -74,6 +76,7 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-it
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 69c468b79daf8514b8f78a74ad4a3d99
     m_Address: Spell_it
@@ -87,6 +90,7 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-it
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 998728b5d1bc70243baf68d1088e35a4
     m_Address: Tutorial_it
@@ -100,24 +104,28 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-it
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b9f4c4751c3e4cf43aed6575a6aa1a96
     m_Address: Monster_it
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-it
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c17c466d6641dca43b68ef36d6b975a3
     m_Address: UI_it
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-it
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d8bbd44bfe7adb7448e81b1f560980b7
     m_Address: Rune_it
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-it
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: df435407b16fab84f8ae9aebf30da59f
     m_Address: Cast_it

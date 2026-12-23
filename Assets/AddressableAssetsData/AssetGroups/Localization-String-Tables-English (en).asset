@@ -20,6 +20,7 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-en
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 06843b39e9134c84c9e31dd0a6887c52
     m_Address: Objective_en
@@ -40,24 +41,28 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-en
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4b28ed4e974c46d4ca092d825ea93721
     m_Address: Field_en
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-en
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 565faf99f2378464991bb4638f3ac546
     m_Address: UI_en
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-en
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 59ed51ce9396a5b44b25a5537d16c541
     m_Address: Monster_en
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-en
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6a366c9f4fa0cfb4cb86e89e707c5109
     m_Address: Spell_en
@@ -92,6 +97,7 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-en
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9a181a68960f0fa41a37f32ffb5453be
     m_Address: Job_en
@@ -105,6 +111,7 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-en
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: be0a04cfdc86e9b46b9e9ebbfd86fb0b
     m_Address: Quest_en
@@ -125,6 +132,7 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-en
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e78ee5251ed4fd84e826a2b7e27c1cc7
     m_Address: Tutorial_en

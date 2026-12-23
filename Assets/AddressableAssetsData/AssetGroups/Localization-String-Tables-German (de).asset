@@ -20,12 +20,14 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-de
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 122cdb8029c362e42b78d6be143d4183
     m_Address: Opening_de
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-de
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 333483dc69a909549a49ea1fbb779b0b
     m_Address: Menu_de
@@ -53,12 +55,14 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-de
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5f5c8729caababf4ca6f5ef66361d6f6
     m_Address: Monster_de
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-de
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 79889490bd5fb3b4481f0cfef6fd51d3
     m_Address: Job_de
@@ -107,24 +111,28 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-de
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d96d8a67ed390d24189d446b2aaa677b
     m_Address: Hub_de
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-de
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: dae218fd49ec1f84aadf51a2a2e06a49
     m_Address: Field_de
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-de
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e74092bb0f9abc74caadd6a441eb997a
     m_Address: Rune_de
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-de
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f5b51a3bdb6fda44d9aa8eafcff2dfed
     m_Address: Codex_de

@@ -34,6 +34,7 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-ja
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 14bfd4e6b82fb184c8b0391b782a23a2
     m_Address: Codex_ja
@@ -47,12 +48,14 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-ja
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2089d28449d11d840a53584e6a49cd49
     m_Address: Monster_ja
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-ja
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 448d2cb15419e234ba61c89369191850
     m_Address: Quest_ja
@@ -66,6 +69,7 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-ja
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5712acb5b4d42cd47bcb409eb661cf5d
     m_Address: Name_ja
@@ -93,18 +97,21 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-ja
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a54b0294c05d9e141b7d52ab4246a9f1
     m_Address: Creation_ja
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-ja
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b7f9a8650d45bf7418b44fd420a3f91b
     m_Address: Tip_ja
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-ja
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bbc6295ae9512f244994301471c8326b
     m_Address: Menu_ja
@@ -118,6 +125,7 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-ja
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c7c047a222119714d8a4eb9bc914ceff
     m_Address: Objective_ja
