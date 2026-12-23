@@ -47,7 +47,7 @@ namespace PaulowniaSky.LocalizationKit
         }
         #endregion
 
-        #region ImportAll - 메뉴: CSV를 테이블 전부에 가져오기
+        #region ImportAll - 메뉴: CSV를 테이블 전부에 가져오고, 꺼져 있는 미리 읽기 켜기
         [MenuItem("Tools/PaulowniaSky/Localization Kit/Import Tables from CSV")]
         public static void ImportAll()
         {
@@ -67,10 +67,17 @@ namespace PaulowniaSky.LocalizationKit
                     Csv.ImportInto(reader, collection, CreateColumns(), true);
                 count++;
             }
+
+            // 미리 읽기를 켠 테이블 기록 (새 테이블은 꺼진 채로 생기고, 글자를 넣으려면 이 메뉴를 거치니까 여기서도 켬)
+            var log = new StringBuilder();
+            LocalizationSetupDirector.EnsurePreloadTables(log);
             AssetDatabase.SaveAssets();
-            Debug.Log(count == 0
+
+            // 콘솔에 보일 결과
+            var result = count == 0
                 ? $"[Localization Kit] 가져올 CSV 없음: {folder}/{{테이블 이름}}.csv"
-                : $"[Localization Kit] CSV 가져오기: {count}개 ← {folder}");
+                : $"[Localization Kit] CSV 가져오기: {count}개 ← {folder}";
+            Debug.Log(log.Length == 0 ? result : $"{result}\n{log}");
         }
         #endregion
 

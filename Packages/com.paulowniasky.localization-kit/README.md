@@ -16,9 +16,9 @@ Unity Localization(`com.unity.localization`) 위에 얹는 다국어 키트.
 ## 메뉴 (Tools > PaulowniaSky > Localization Kit)
 | 메뉴 | 하는 일 |
 |---|---|
-| Setup Project | 설정·언어·테이블·폰트 에셋·TMP 설정·텍스트 프리팹 생성. 다시 실행해도 없는 것만 만듦 |
+| Setup Project | 설정·언어·테이블·폰트 에셋·TMP 설정·텍스트 프리팹 생성, String Table 전부 미리 읽기 켬. 다시 실행해도 없는 것만 만듦 |
 | Export Tables to CSV | String Table 전부를 `{출력 폴더}/CSV/{테이블 이름}.csv`로 내보냄 |
-| Import Tables from CSV | 같은 경로의 CSV를 테이블에 가져옴 |
+| Import Tables from CSV | 같은 경로의 CSV를 테이블에 가져옴. 미리 읽기가 꺼진 테이블은 켬 |
 | Check Missing Translations | 언어마다 값이 없거나 빈 키를 콘솔에 보고 |
 | Check Missing Glyphs | 언어마다 번역문 글자가 그 언어 폰트·폴백 폰트에 있는지 보고 (없으면 화면에 □) |
 

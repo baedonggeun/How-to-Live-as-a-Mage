@@ -79,10 +79,12 @@ namespace PaulowniaSky.LocalizationKit
             // 활성 Localization 설정
             var settings = EnsureSettings(setup, log);
             EnsureFallbackEnabled(settings, log);
+            EnsurePreloadBehavior(settings, log);
             // 셋업 목록 순서의 Locale
             var locales = EnsureLocales(setup, log);
             EnsureSelectors(settings, setup, log);
             EnsureStringTable(setup, locales, log);
+            EnsurePreloadTables(log);
             // 원본 폰트 → TMP 폰트 에셋
             var fontAssets = EnsureFontAssets(setup, log);
             // 본문 폰트 세트
@@ -191,6 +193,25 @@ namespace PaulowniaSky.LocalizationKit
             assetDatabase.UseFallback = true;
             EditorUtility.SetDirty(settings);
             log.AppendLine("폴백 켬: 번역이 없으면 Locale 폴백 순서대로 찾음");
+        }
+        #endregion
+
+        #region EnsurePreloadBehavior - 미리 읽을 언어를 고른 언어 + 폴백 언어로 넓히기
+        /// <summary>기본값은 고른 언어만 미리 읽어서, 번역이 빈 글자는 폴백 언어 테이블을 읽는 동안 임시 글자로 보임. 이미 더 넓으면 그대로 둠</summary>
+        /// <param name="settings">활성 Localization 설정</param>
+        /// <param name="log">실행 기록</param>
+        public static void EnsurePreloadBehavior(LocalizationSettings settings, StringBuilder log)
+        {
+            // 설정 편집용 (정적 속성 LocalizationSettings.PreloadBehavior는 활성 에셋이 아닌 인스턴스를 고칠 수 있어서 안 씀)
+            var serialized = new SerializedObject(settings);
+            // 미리 읽을 언어 범위 (PreloadBehavior, 값이 클수록 넓음)
+            var behavior = serialized.FindProperty("m_PreloadBehavior");
+            if (behavior.intValue >= (int)PreloadBehavior.PreloadSelectedLocaleAndFallbacks)
+                return;
+
+            behavior.intValue = (int)PreloadBehavior.PreloadSelectedLocaleAndFallbacks;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            log.AppendLine("미리 읽을 언어: 고른 언어 + 폴백 언어");
         }
         #endregion
 
@@ -393,6 +414,24 @@ namespace PaulowniaSky.LocalizationKit
                     continue;
                 collection.AddNewTable(locale.Identifier);
                 log.AppendLine($"String Table 언어 추가: {setup.StringTableName}_{locale.Identifier.Code}");
+            }
+        }
+        #endregion
+
+        #region EnsurePreloadTables - 프로젝트의 String Table 전부 미리 읽기(Preload) 켜기
+        /// <summary>
+        /// 켜면 게임을 시작할 때(Localization 초기화) 읽어 둠. 새 테이블은 꺼진 채로 생기고,
+        /// 꺼져 있으면 글자가 처음 필요할 때 읽기 시작해서 그동안 텍스트 프리팹의 임시 글자가 보임. CSV 가져오기도 부름
+        /// </summary>
+        /// <param name="log">실행 기록</param>
+        internal static void EnsurePreloadTables(StringBuilder log)
+        {
+            foreach (var collection in LocalizationEditorSettings.GetStringTableCollections())
+            {
+                if (collection.IsPreloadTableFlagSet())
+                    continue;
+                collection.SetPreloadTableFlag(true);
+                log.AppendLine($"미리 읽기 켬: {collection.TableCollectionName}");
             }
         }
         #endregion
