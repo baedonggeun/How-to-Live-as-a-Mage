@@ -21,6 +21,12 @@ namespace Mage
         /// <summary>흩어질 때 저마다 비트는 각도의 끝 (도)</summary>
         const float ScatterAngle = 50f;
 
+        /// <summary>날아서 달아날 때의 높이 (m)</summary>
+        const float FlyHeight = 14f;
+
+        /// <summary>날아서 달아날 때 한 번에 내다보는 거리 (m)</summary>
+        const float FlyAhead = 15f;
+
         /// <summary>무리가 절반으로 줄면 달아나는지</summary>
         [SerializeField] bool _whenHalved;
 
@@ -91,6 +97,12 @@ namespace Mage
                 Body.Slip(_goal, Body.Monster.Speed, dt);
                 return true;
             }
+            if (Body.IsAloft)
+            {
+                if (Body.Sensing) _goal = PickGoal();
+                Body.Fly(_goal, Body.Monster.Speed, dt);
+                return true;
+            }
             if (Body.WalkDue) _goal = PickGoal();
             Body.Walk(_goal, Body.Monster.Speed);
             return true;
@@ -120,6 +132,8 @@ namespace Mage
         {
             // 피할 사람 자리
             Vector3 threat = Body.Noticed.transform.position;
+            // 하늘에서는 막히는 것이 없어서 곧게 멀어짐
+            if (Body.IsAloft) return FieldService.Below(Body.transform.position) + Vector3.up * FlyHeight + Vector3.ProjectOnPlane(Body.transform.position - threat, Vector3.up).normalized * FlyAhead;
             // 무리의 지금 모습
             PackSpec pack = Field.PackOf(Body);
             return Body.Escape(threat, _whenLeadersDown && pack.LostLeaders ? Quaternion.AngleAxis(_scatter, Vector3.up) * (Body.transform.position - threat) : pack.Center - threat);

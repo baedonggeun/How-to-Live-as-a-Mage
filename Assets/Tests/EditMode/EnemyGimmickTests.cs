@@ -440,14 +440,17 @@ namespace Mage.Tests
         static void Kill(EnemyController enemy) => enemy.Unit.TakeDamage(float.MaxValue, null);
         #endregion
 
-        #region Run - 불러낸 적을 다 그 시간만큼 돌림
+        #region Run - 불러낸 적을 다 그 시간만큼 돌림. 잡힌 사람은 잡은 몸을 따라감 (게임에서는 사람이 스스로 따라감)
         /// <param name="seconds">시간 (초)</param>
         void Run(float seconds)
         {
             // 돌릴 프레임 수
             int frames = Mathf.RoundToInt(seconds / Frame);
             for (int i = 0; i < frames; i++)
+            {
                 foreach (EnemyController enemy in _enemies) enemy.DebugTick(Frame);
+                if (_person.IsHeld) _person.transform.position = _person.Seat.position;
+            }
         }
         #endregion
 

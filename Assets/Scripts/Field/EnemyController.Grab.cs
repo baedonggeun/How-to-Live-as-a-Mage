@@ -9,7 +9,7 @@ namespace Mage
         const float WoundedRatio = 1f / 3f;
 
         /// <summary>잡은 사람이 자리에서 이보다 멀면 다른 데로 옮겨진 것 (m. 순간이동, 파티 옮기기)</summary>
-        const float LostDistance = 2f;
+        const float LostDistance = 4f;
 
         /// <summary>놓을 때 몸 앞에 띄우는 거리 (m, 두 몸 반지름 밖)</summary>
         const float SetDownGap = 0.3f;
@@ -26,9 +26,10 @@ namespace Mage
         #region Grab - 그 사람을 잡아 몸의 그 자리에 붙임 (이미 잡고 있거나 그 사람이 벌써 잡혀 있으면 안 잡음). 잡았으면 true
         /// <param name="person">잡을 사람</param>
         /// <param name="seat">붙일 자리 (이 몸의 한 곳)</param>
-        public bool Grab(FieldUnitController person, Transform seat)
+        /// <param name="inside">몸속에 가두는지 (삼키기). 아니면 발에 매달고 감</param>
+        public bool Grab(FieldUnitController person, Transform seat, bool inside = true)
         {
-            if (Held != null || person == null || !person.Hold(_unit, seat)) return false;
+            if (Held != null || person == null || !person.Hold(_unit, seat, inside)) return false;
             Held = person;
             _hpWhenGrabbed = _unit.Hp;
             return true;
@@ -51,14 +52,14 @@ namespace Mage
         }
         #endregion
 
-        #region LetGo - 잡고 있던 사람을 몸 앞 걸을 수 있는 땅에 내려놓음 (안 잡고 있거나 그 사람이 다른 데로 옮겨졌으면 안 건드림)
+        #region LetGo - 잡고 있던 사람을 몸 앞 걸을 수 있는 땅에 내려놓음. 하늘에 떠 있으면 매달린 자리에서 놓쳐서 거기서 떨어짐 (안 잡고 있거나 그 사람이 다른 데로 옮겨졌으면 안 건드림)
         public void LetGo()
         {
             if (!StillHolds()) return;
             // 놓을 사람
             FieldUnitController person = Held;
             Held = null;
-            person.Free(FieldService.Sample(transform.position + transform.forward * (_unit.Radius + person.Radius + SetDownGap)));
+            person.Free(IsAloft ? person.transform.position : FieldService.Sample(transform.position + transform.forward * (_unit.Radius + person.Radius + SetDownGap)));
         }
         #endregion
     }

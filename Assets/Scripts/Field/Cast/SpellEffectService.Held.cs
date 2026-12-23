@@ -4,6 +4,6 @@ namespace Mage
     public sealed partial class SpellEffectService
     {
         /// <summary>시전자가 몬스터 몸속에 갇혀 있는지</summary>
-        bool IsInside => _caster.IsHeld;
+        bool IsInside => _caster.IsSwallowed;
     }
 }

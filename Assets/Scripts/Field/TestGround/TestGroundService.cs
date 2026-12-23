@@ -109,6 +109,7 @@ namespace Mage
             _ground = ground.transform;
             foreach (HideoutView hideout in ground.GetComponentsInChildren<HideoutView>()) _field.RegisterHideout(hideout);
             OpenSpread();
+            OpenTrees();
             _field.EnemyRegistered += OnEnemyRegistered;
             return _ground;
         }

@@ -87,6 +87,8 @@ namespace Mage
                 Vector3 at = unit.transform.position;
                 Vector3 moved = at - _last[i];
                 _last[i] = at;
+                // 몬스터에게 잡혀 있으면 땅을 안 밟고 있음
+                if (unit.IsHeld) continue;
                 // 선 바닥
                 GroundKind kind = KindAt(at);
                 unit.ApplyStatus(StatusOf(kind), null);

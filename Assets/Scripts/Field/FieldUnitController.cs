@@ -275,7 +275,7 @@ namespace Mage
             Hp = 0f;
             ClearTimed();
             // 잡힌 채 쓰러지면 발밑 땅에 놓임
-            Free(IsHeld ? FieldService.Sample(transform.position) : transform.position);
+            Free(IsHeld ? FieldService.Sample(FieldService.Below(transform.position)) : transform.position);
             Died?.Invoke(this);
         }
         #endregion

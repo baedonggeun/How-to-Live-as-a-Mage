@@ -10,9 +10,12 @@ namespace Mage
 
         /// <summary>불 주문으로 둘레가 밝아져 눈이 부심 (아울베어)</summary>
         Firelight,
+
+        /// <summary>하늘에서 감전됨 (와이번·하피). 땅까지 떨어진 다음 누움</summary>
+        ShockInAir,
     }
 
-    /// <summary>기믹 '경직' (고블린 전투병·아울베어): 크게 맞거나 눈이 부시면(종마다 다름) 하던 것을 그만두고 잠깐 아무것도 못 함. 전투병은 나동그라지고, 아울베어는 선 채로 멈칫함. 그러는 동안 또 걸려도 처음부터 다시 하지는 않음</summary>
+    /// <summary>기믹 '경직' (고블린 전투병·아울베어·와이번·하피): 크게 맞거나 눈이 부시거나 하늘에서 감전되면(종마다 다름) 하던 것을 그만두고 잠깐 아무것도 못 함. 전투병은 나동그라지고, 아울베어는 선 채로 멈칫함. 그러는 동안 또 걸려도 처음부터 다시 하지는 않음</summary>
     public sealed partial class StaggerGimmick : EnemyGimmick
     {
         /// <summary>단계</summary>
@@ -66,8 +69,12 @@ namespace Mage
             Unlisten();
             base.Bind(body, field);
             _struck = false;
-            if (_cause == StaggerCause.HardHit) body.Unit.Damaged += OnDamaged;
-            else field.SpellLanded += OnSpellLanded;
+            switch (_cause)
+            {
+                case StaggerCause.HardHit: body.Unit.Damaged += OnDamaged; break;
+                case StaggerCause.Firelight: field.SpellLanded += OnSpellLanded; break;
+                default: body.Unit.StatusChanged += OnStatusChanged; break;
+            }
         }
         #endregion
 
@@ -91,10 +98,11 @@ namespace Mage
         }
         #endregion
 
-        #region Tick - 제자리에서 나동그라지기 → 누워 있기 → 일어나기. 상태 이상 공격 빠르기로 흐름 (빙결이면 누운 채로 굳음). 다 일어났으면 끝
+        #region Tick - 하늘에 있었으면 먼저 땅까지 떨어짐. 그다음 제자리에서 나동그라지기 → 누워 있기 → 일어나기. 상태 이상 공격 빠르기로 흐름 (빙결이면 누운 채로 굳음). 다 일어났으면 끝
         /// <param name="dt">프레임 시간 (초)</param>
         public override bool Tick(float dt)
         {
+            if (!Body.Drop(dt)) return true;
             Body.Halt();
             _left -= dt * Body.Unit.AttackRate;
             if (_left > 0f) return true;
@@ -137,6 +145,14 @@ namespace Mage
         }
         #endregion
 
+        #region OnStatusChanged - 하늘에서 감전됐으면 떨어짐
+        /// <param name="unit">이 몸</param>
+        void OnStatusChanged(FieldUnitController unit)
+        {
+            if (Body.IsAloft && unit.HasStatus(FieldStatus.Shock)) Strike();
+        }
+        #endregion
+
         #region Strike - 걸림: 다음 프레임에 바로 시작하게 함
         void Strike()
         {
@@ -148,7 +164,11 @@ namespace Mage
         #region Unlisten - 듣기를 그만둠 (안 듣고 있으면 아무 일 없음)
         void Unlisten()
         {
-            if (Body != null) Body.Unit.Damaged -= OnDamaged;
+            if (Body != null)
+            {
+                Body.Unit.Damaged -= OnDamaged;
+                Body.Unit.StatusChanged -= OnStatusChanged;
+            }
             if (Field != null) Field.SpellLanded -= OnSpellLanded;
         }
         #endregion

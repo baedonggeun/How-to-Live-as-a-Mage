@@ -273,7 +273,13 @@ namespace Mage
         /// <param name="dt">프레임 시간 (초)</param>
         void Tick(float dt)
         {
-            if (_service == null || _state == EnemyState.Dead || dt <= 0f) return;
+            if (_service == null || dt <= 0f) return;
+            if (_state == EnemyState.Dead)
+            {
+                if (IsAloft) Drop(dt);
+                return;
+            }
+            if (!IsAloft) GroundedSeconds += dt;
             _cooldown -= dt * _unit.AttackRate;
             _repath -= dt;
             _senseLeft -= dt;

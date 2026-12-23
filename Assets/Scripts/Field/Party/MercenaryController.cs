@@ -178,10 +178,21 @@ namespace Mage
             // 이번 프레임 시간 (초)
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
+            if (_falling)
+            {
+                UpdateFall(dt);
+                return;
+            }
             _cooldown -= dt * _unit.AttackRate;
             _repath -= dt;
             Slide(dt);
             UpdateTorch(dt);
+            if (_unit.IsCharmed)
+            {
+                WalkCharmed(dt);
+                return;
+            }
+            if (!_agent.enabled && (_foe != null || _ledgeOut == Vector3.zero)) StandUp();
             // 마법사가 걷는 중인지
             bool leaderWalks = LeaderWalks(dt);
             if (_fleeTarget != null)
@@ -196,7 +207,7 @@ namespace Mage
                 _foe = PickFoe();
             }
             if (_foe != null) Fight();
-            else Follow(leaderWalks);
+            else if (!JumpDown(dt)) Follow(leaderWalks);
         }
         #endregion
 
@@ -336,6 +347,7 @@ namespace Mage
         {
             if (_dead) return;
             _unit.Free(position);
+            StandUp();
             _agent.Warp(position);
             _push = Vector3.zero;
             _foe = null;

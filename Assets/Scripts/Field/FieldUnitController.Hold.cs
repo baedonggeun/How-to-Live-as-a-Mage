@@ -15,19 +15,24 @@ namespace Mage
         /// <summary>잡혀 있는지</summary>
         public bool IsHeld => Seat != null;
 
+        /// <summary>잡은 몬스터의 몸속에 있는지 (슬라임이 삼킴. 발에 매달렸거나 거미줄에 감긴 것은 아님)</summary>
+        public bool IsSwallowed { get; private set; }
+
         /// <summary>잡히거나 풀려남 (이 몸)</summary>
         public event Action<FieldUnitController> HeldChanged;
 
         #region Hold - 살아 있고 안 잡혀 있으면 잡힘: 몸속에 숨기고 알린 다음 그 자리로 옮김 (알림을 받은 쪽이 길찾기나 몸통 충돌을 끈 뒤라야 옮겨짐). 잡혔으면 true
         /// <param name="holder">잡은 몸</param>
         /// <param name="seat">따라다닐 자리 (잡은 몸의 한 곳)</param>
-        public bool Hold(FieldUnitController holder, Transform seat)
+        /// <param name="inside">몸속인지 (삼켜짐). 아니면 매달려 가는 것</param>
+        public bool Hold(FieldUnitController holder, Transform seat, bool inside = true)
         {
             if (holder == null) throw new ArgumentNullException(nameof(holder));
             if (seat == null) throw new ArgumentNullException(nameof(seat));
             if (!IsAlive || IsHeld) return false;
             Holder = holder;
             Seat = seat;
+            IsSwallowed = inside;
             Cover = FieldCover.Inside;
             HeldChanged?.Invoke(this);
             transform.position = seat.position;
@@ -43,6 +48,7 @@ namespace Mage
             transform.position = at;
             Holder = null;
             Seat = null;
+            IsSwallowed = false;
             Cover = FieldCover.Open;
             HeldChanged?.Invoke(this);
         }

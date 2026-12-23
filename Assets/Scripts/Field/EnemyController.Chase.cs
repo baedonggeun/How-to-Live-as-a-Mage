@@ -115,7 +115,7 @@ namespace Mage
         }
         #endregion
 
-        #region GiveUp - 쫓기나 피하기를 그만두고 그 자리를 집으로 삼아 쉼 (번짐에 사는 몬스터는 원래 집으로 돌아감)
+        #region GiveUp - 쫓기나 피하기를 그만두고 그 자리를 집으로 삼아 쉼 (번짐에 사는 몬스터와 하늘에 뜬 몬스터는 원래 집으로 돌아감)
         public void GiveUp()
         {
             _state = EnemyState.Idle;
@@ -123,7 +123,7 @@ namespace Mage
             _target = null;
             _wind = 0f;
             _provoked = false;
-            if (!_livesInSpread) _home = transform.position;
+            if (!_livesInSpread && !IsAloft) _home = transform.position;
             _wanderWait = Random.Range(WanderWaitMin, WanderWaitMax);
             if (_agent.isOnNavMesh)
             {
