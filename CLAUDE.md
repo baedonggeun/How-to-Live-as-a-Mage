@@ -26,10 +26,11 @@
 | **Window** | 에디터 전용 도구 창 (`EditorWindow`, `Assets/Editor`, 빌드에 안 들어감). 디버그 패널 조작(켜기·끄기·숫자·값 줄·버튼)은 기능마다 `#if UNITY_EDITOR` partial(`{기능}.Debug.cs`)에 선언, 창은 모아 보이기만 | DebugWindow |
 | **Attribute** | C# 어트리뷰트 (`System.Attribute` 상속, 표시만, 로직 없음) | DebugControlAttribute |
 
-### 인프라 14종 허용 리스트
+### 인프라 15종 허용 리스트
 - **Manager** (MonoSingleton, Service 컴포지션) / **Service** (비즈니스 로직, MonoBehaviour 미상속) / **State** (FSM 노드, Enter/Update/Exit) / **SubState** (씬 상태의 한 부분: 장소·동작 하나를 맡음. 여럿이 같이 켜짐, FSM 노드 아님. 씬 상태가 캡슐을 만든 뒤 생성자로 넘겨 만들고, 다른 곳에 영향 가는 결과는 이벤트로 씬 상태에 알림. 파일은 `Flow/{씬}/`) / **SO** (ScriptableObject 데이터)
 - **Effect** (Apply/Emit/Describe 3종 효과 1책임) / **Entry** (POCO 데이터) / **Pool** (데이터 추첨) / **Spawner** (풀 + 큐 + 코루틴 호스트)
 - **Handler** (EventSystem 또는 Domain Action) / **Spec** (런타임 산출 materialized 컨테이너 — struct) / **Calculator** (static pure function 모음) / **단발 패턴**: Director / Core / Base / Filter / Detector / Router
+- **Gimmick** (적이 하는 특별한 행동 하나. `EnemyGimmick` 상속, 적 프리팹에 붙인 차례가 고르는 차례. 안은 단계가 있는 작은 FSM이고 `Update`·코루틴 없이 몸 `EnemyController`가 부를 때만 돎. 여러 종이 같이 쓰고 종마다 다른 조건·수치는 인스펙터. 파일은 `Field/Gimmick/`)
 
 ### 룰
 - **자가 점검**: 새 클래스 작성/리네이밍 시 위 표 자가 점검. 위배 시 명명/책임 재배치 후 진행

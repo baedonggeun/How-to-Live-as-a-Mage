@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>현장 규칙 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 쫓는 적 값 줄(마법사 층·다른 층), 등록된 적 목록(다른 캡슐 디버그 진입점이 읽음), 근처 적 깨우기, 금화 든 적 쓰러뜨리기</summary>
+    /// <summary>현장 규칙 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 쫓는 적 값 줄(마법사 층·다른 층), 등록된 적 목록(다른 캡슐 디버그 진입점이 읽음), 치운 적 빼기, 근처 적 깨우기, 금화 든 적 쓰러뜨리기</summary>
     public sealed partial class FieldService
     {
         /// <summary>한 번에 깨울 적 수</summary>
@@ -13,6 +13,16 @@ namespace Mage
 
         /// <summary>등록된 적 (죽은 적 포함, 등록 순서. 디버그 진입점만 읽음)</summary>
         public IReadOnlyList<EnemyController> DebugEnemies => _enemies;
+
+        #region DebugForget - 치울 적을 등록에서 뺌 (시험용 평지에서 불러낸 적. 쫓는 중이면 먼저 쓰러뜨려야 전투 상황이 맞음)
+        /// <param name="enemy">치울 적</param>
+        public void DebugForget(EnemyController enemy)
+        {
+            if (enemy == null) return;
+            _enemies.Remove(enemy);
+            _units.Remove(enemy.Unit);
+        }
+        #endregion
 
         #region DebugChasing - 쫓는 중인 살아 있는 적 수 (마법사와 같은 층 / 다른 층)
         [DebugControl("숲", "쫓는 적")]
