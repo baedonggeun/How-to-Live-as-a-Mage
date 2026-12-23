@@ -146,7 +146,7 @@ namespace Mage
         #region GroundPoint - 시선이 40m 안에서 닿은 곳 (몸이면 그 발밑, 없으면 앞 40m 마법사 발 높이). 좌표·범위 조준 자리, 고른 자리가 없을 때 기본 자리
         public Vector3 GroundPoint()
         {
-            if (!TryLook(_eye.position, out RaycastHit hit))
+            if (!TryLook(out RaycastHit hit))
                 return _caster.transform.position + Vector3.ProjectOnPlane(_eye.forward, Vector3.up).normalized * GroundMaxDistance;
             // 닿은 몸 (몸이 아니면 null)
             FieldUnitController unit = UnitOf(hit);
@@ -159,8 +159,7 @@ namespace Mage
         public bool TryStandPoint(out Vector3 point)
         {
             point = default;
-            if (!TryLook(_eye.position, out RaycastHit hit)) return false;
-            if (UnitOf(hit) == _caster && !TryLook(hit.point + _eye.forward * SelfSkip, out hit)) return false;
+            if (!TryLook(out RaycastHit hit)) return false;
             if (UnitOf(hit) != null || !NavMesh.SamplePosition(hit.point + hit.normal * StandOffset, out NavMeshHit ground, StandDistance, NavMesh.AllAreas)) return false;
             point = ground.position;
             return !_field.IsOccupied(point, _caster) && CanWalkTo(point);
@@ -173,10 +172,17 @@ namespace Mage
             NavMesh.CalculatePath(FieldService.Sample(_caster.transform.position), point, NavMesh.AllAreas, _path) && _path.status == NavMeshPathStatus.PathComplete;
         #endregion
 
-        #region TryLook - 보는 쪽으로 40m 안에서 처음 닿은 곳. 닿은 것이 없으면 false
-        /// <param name="from">시작점 (눈, 내 몸을 지나칠 때는 내 몸 안)</param>
+        #region TryLook - 보는 쪽으로 40m 안에서 처음 닿은 곳. 내 몸은 지나침 (서서 가까운 땅을 보면 내 몸에 먼저 닿아서). 닿은 것이 없으면 false
         /// <param name="hit">닿은 곳</param>
-        bool TryLook(Vector3 from, out RaycastHit hit) => Physics.Raycast(from, _eye.forward, out hit, GroundMaxDistance, ~0, QueryTriggerInteraction.Ignore);
+        bool TryLook(out RaycastHit hit)
+        {
+            // 눈에서 보는 쪽 시선
+            var look = new Ray(_eye.position, _eye.forward);
+            if (!Physics.Raycast(look, out hit, GroundMaxDistance, ~0, QueryTriggerInteraction.Ignore)) return false;
+            if (UnitOf(hit) != _caster) return true;
+            look.origin = hit.point + look.direction * SelfSkip;
+            return Physics.Raycast(look, out hit, GroundMaxDistance, ~0, QueryTriggerInteraction.Ignore);
+        }
         #endregion
 
         #region UnitOf - 시선이 닿은 몸. 몸이 아니면 null
