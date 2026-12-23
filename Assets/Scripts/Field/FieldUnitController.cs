@@ -33,6 +33,9 @@ namespace Mage
 
         /// <summary>구속: 3초 동안 못 움직임 (때리기는 됨)</summary>
         Root,
+
+        /// <summary>식음: 5초 동안 이동·공격 40% 느려짐 (불의 몸이 물에 맞거나 번짐 밖에 있을 때만 걸림)</summary>
+        Chill,
     }
 
     /// <summary>몸이 숨은 정도 (적의 기믹이 정함)</summary>
@@ -48,7 +51,7 @@ namespace Mage
         Inside,
     }
 
-    /// <summary>현장에서 맞고 죽는 몸 하나 (마법사·용병·적 공통): 편, 체력, 받는 피해 배율, 무기를 들었는지, 숨은 정도, 상태 이상(지속 피해·이동·공격 빠르기), 무기 강화(때리는 피해 배율)·돌 피부(받는 피해 배율) 남은 시간, 맞음·주문에 맞음(원소)·밀려남·죽음·상태 이상 바뀜 알림. 북의 효과(이동·공격 빠르기)는 FieldUnitController.Drum.cs. 움직임은 같은 오브젝트의 다른 Controller가 함</summary>
+    /// <summary>현장에서 맞고 죽는 몸 하나 (마법사·용병·적 공통): 편, 체력, 받는 피해 배율, 무기를 들었는지, 숨은 정도, 상태 이상(지속 피해·이동·공격 빠르기), 무기 강화(때리는 피해 배율)·돌 피부(받는 피해 배율) 남은 시간, 맞음·주문에 맞음(원소)·밀려남·죽음·상태 이상 바뀜 알림. 북의 효과(이동·공격 빠르기)는 FieldUnitController.Drum.cs, 몬스터에게 잡히는 것은 Hold.cs, 발소리는 Footstep.cs, 불의 몸은 Fiery.cs. 움직임은 같은 오브젝트의 다른 Controller가 함</summary>
     public sealed partial class FieldUnitController : MonoBehaviour
     {
         /// <summary>사람이 밀려날 때 미끄러지는 속도 (m/s, 임시). 적은 안 미끄러지고 바로 옮겨짐</summary>
@@ -149,14 +152,20 @@ namespace Mage
             }
         }
 
+        /// <summary>몸이 납작해지거나 부푼 배율 (겨눌 높이에 곱함. 보통 1)</summary>
+        public float Height { get; set; } = 1f;
+
         /// <summary>겨눌 점 (월드)</summary>
-        public Vector3 AimPoint => transform.position + Vector3.up * _aimHeight;
+        public Vector3 AimPoint => transform.position + Vector3.up * (_aimHeight * Height);
 
         /// <summary>맞음 (맞은 몸, 실제 피해, 때린 몸. 때린 몸이 없으면 null)</summary>
         public event Action<FieldUnitController, float, FieldUnitController> Damaged;
 
         /// <summary>주문에 맞음 (맞은 몸, 주문 원소, 쓴 몸). 피해가 없는 주문·터짐 둘레·필드 안(0.5초마다)도 알림. 원소가 여럿이면 다 켜짐, 원소 룬이 없는 주문(구속·서리)은 None. 이 주문으로 죽었으면 안 알림 (죽음 알림만)</summary>
         public event Action<FieldUnitController, SpellElement, FieldUnitController> SpellHit;
+
+        /// <summary>칼에 베임 (이 몸). 벤 피해로 죽었으면 안 알림</summary>
+        public event Action<FieldUnitController> Cut;
 
         /// <summary>밀려남 (밀 거리·방향, 월드). 움직임을 맡은 Controller가 그만큼 옮김</summary>
         public event Action<Vector3> Pushed;
@@ -243,7 +252,7 @@ namespace Mage
         }
         #endregion
 
-        #region TakeDamage - 살아 있으면 때린 몸의 무기 강화·받는 피해 배율·돌 피부를 곱해 체력을 깎고 맞음 알림. 0이 되면 상태 이상을 풀고 죽음 알림
+        #region TakeDamage - 살아 있으면 때린 몸의 무기 강화·받는 피해 배율·돌 피부를 곱해 체력을 깎고 맞음 알림. 0이 되면 상태 이상을 풀고, 잡혀 있었으면 풀려나고, 죽음 알림
         /// <param name="amount">피해 (0 이하면 무시)</param>
         /// <param name="source">때린 몸 (없으면 null)</param>
         public void TakeDamage(float amount, FieldUnitController source)
@@ -262,11 +271,23 @@ namespace Mage
             if (Hp > 0f) return;
             Hp = 0f;
             ClearTimed();
+            Free(transform.position);
             Died?.Invoke(this);
         }
         #endregion
 
-        #region TakeSpell - 살아 있으면 주문에 맞음: 피해 → 상태 이상 → (아직 살아 있으면) 맞은 원소 알림
+        #region TakeCut - 칼에 베임: 피해를 받고, 아직 살아 있으면 베임 알림 (모험가가 붙어서 때릴 때)
+        /// <param name="amount">피해</param>
+        /// <param name="source">벤 몸</param>
+        public void TakeCut(float amount, FieldUnitController source)
+        {
+            if (!IsAlive) return;
+            TakeDamage(amount, source);
+            if (IsAlive) Cut?.Invoke(this);
+        }
+        #endregion
+
+        #region TakeSpell - 살아 있으면 주문에 맞음: 피해 → 상태 이상 → (아직 살아 있으면) 맞은 원소 알림. 불의 몸이면 피해와 상태 이상이 달라짐
         /// <param name="damage">피해 (0이면 상태 이상만)</param>
         /// <param name="status">거는 상태 이상 (없으면 None)</param>
         /// <param name="element">주문 원소 (원소 룬이 없으면 None)</param>
@@ -274,6 +295,7 @@ namespace Mage
         public void TakeSpell(float damage, FieldStatus status, SpellElement element, FieldUnitController source)
         {
             if (!IsAlive) return;
+            Temper(element, ref damage, ref status);
             TakeDamage(damage, source);
             ApplyStatus(status, source);
             if (IsAlive) SpellHit?.Invoke(this, element, source);
@@ -292,11 +314,12 @@ namespace Mage
         void Update() => Step(Time.deltaTime);
         #endregion
 
-        #region Step - 멈췄으면 안 함. 무기 강화·돌 피부·북의 효과 시간을 줄이고, 상태 이상마다 지속 피해(1초마다)·남은 시간. 풀린 상태 이상이나 북의 효과가 있으면 알림
+        #region Step - 멈췄으면 안 함. 발소리를 재고, 무기 강화·돌 피부·북의 효과 시간을 줄이고, 상태 이상마다 지속 피해(1초마다)·남은 시간. 풀린 상태 이상이나 북의 효과가 있으면 알림
         /// <param name="dt">흐를 시간 (초)</param>
         void Step(float dt)
         {
             if (dt <= 0f || !IsAlive) return;
+            if (_team == FieldTeam.Party) UpdateFootstep(dt);
             if (_enhanceLeft > 0f) _enhanceLeft -= dt;
             if (_guardLeft > 0f) _guardLeft -= dt;
             // 이번 프레임에 풀린 것이 있는지
@@ -356,6 +379,7 @@ namespace Mage
             FieldStatus.Mud => 5f,
             FieldStatus.Freeze => 2f,
             FieldStatus.Root => 3f,
+            FieldStatus.Chill => 5f,
             _ => 0f,
         };
         #endregion
@@ -370,7 +394,7 @@ namespace Mage
         };
         #endregion
 
-        #region StatusMoveScale - 상태 이상 이동 빠르기 배율 (임시. 감전 0.7, 진흙 0.5, 빙결·구속 0)
+        #region StatusMoveScale - 상태 이상 이동 빠르기 배율 (임시. 감전 0.7, 진흙 0.5, 식음 0.6, 빙결·구속 0)
         /// <param name="status">상태 이상</param>
         static float StatusMoveScale(FieldStatus status) => status switch
         {
@@ -378,17 +402,19 @@ namespace Mage
             FieldStatus.Mud => 0.5f,
             FieldStatus.Freeze => 0f,
             FieldStatus.Root => 0f,
+            FieldStatus.Chill => 0.6f,
             _ => 1f,
         };
         #endregion
 
-        #region StatusAttackRate - 상태 이상 공격 빠르기 배율 (임시. 감전 0.7, 진흙 0.5, 빙결 0, 구속은 그대로)
+        #region StatusAttackRate - 상태 이상 공격 빠르기 배율 (임시. 감전 0.7, 진흙 0.5, 식음 0.6, 빙결 0, 구속은 그대로)
         /// <param name="status">상태 이상</param>
         static float StatusAttackRate(FieldStatus status) => status switch
         {
             FieldStatus.Shock => 0.7f,
             FieldStatus.Mud => 0.5f,
             FieldStatus.Freeze => 0f,
+            FieldStatus.Chill => 0.6f,
             _ => 1f,
         };
         #endregion

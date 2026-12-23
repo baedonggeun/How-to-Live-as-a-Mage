@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>땅에 남은 주문 필드 하나 (필드 룬, 기획 '필드'): 가운데가 세고 멀어질수록 거리의 제곱에 반비례해 약해짐 (경계 없음). 0.5초마다 안에 있는 몸(만든 몸의 상대 편)에게 그 자리 세기만큼 피해(+주문 상태 이상)를 줌. 나가면 안 닿고, 만든 쪽은 안 받음. 지속 시간이 끝나면 사라짐</summary>
+    /// <summary>땅에 남은 주문 필드 하나 (필드 룬, 기획 '필드'): 가운데가 세고 멀어질수록 거리의 제곱에 반비례해 약해짐 (경계 없음). 0.5초마다 안에 있는 몸(만든 몸의 상대 편)에게 그 자리 세기만큼 피해(+주문 상태 이상)를 줌. 나가면 안 닿고, 만든 쪽은 안 받음. 지속 시간이 끝나면 사라짐. 불 필드는 보이는 자리 안에 물 주문이 떨어지면 꺼짐</summary>
     public sealed class SpellFieldController : MonoBehaviour
     {
         /// <summary>피해 간격 (초)</summary>
@@ -77,6 +77,7 @@ namespace Mage
             _element = element;
             _left = seconds;
             _tick = 0f;
+            if ((element & SpellElement.Fire) != 0) service.SpellLanded += OnSpellLanded;
             if (visualPrefab != null) AttachVisual(visualPrefab);
             else ShowVisual(color);
         }
@@ -107,6 +108,23 @@ namespace Mage
             custom.transform.localRotation = Quaternion.identity;
             foreach (Collider collider in custom.GetComponentsInChildren<Collider>()) collider.enabled = false;
             if (_visual != null) _visual.enabled = false;
+        }
+        #endregion
+
+        #region OnSpellLanded - 불 필드의 보이는 자리(세기가 절반인 거리) 안에 물 주문이 떨어지면 꺼짐
+        /// <param name="position">떨어진 자리</param>
+        /// <param name="element">주문 원소</param>
+        void OnSpellLanded(Vector3 position, SpellElement element)
+        {
+            if ((element & SpellElement.Water) == 0 || !FieldService.SameLevel(position, transform.position)) return;
+            if (Vector3.ProjectOnPlane(position - transform.position, Vector3.up).magnitude <= _half) Destroy(gameObject);
+        }
+        #endregion
+
+        #region OnDestroy - 주문이 떨어지는지 듣기를 그만둠
+        void OnDestroy()
+        {
+            if (_service != null) _service.SpellLanded -= OnSpellLanded;
         }
         #endregion
 

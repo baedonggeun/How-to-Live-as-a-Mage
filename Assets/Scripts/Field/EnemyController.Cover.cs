@@ -26,10 +26,17 @@ namespace Mage
         /// <param name="dt">프레임 시간 (초)</param>
         public bool Slip(Vector3 point, float speed, float dt)
         {
-            if (_agent.enabled) _agent.enabled = false;
+            Leave();
             Face(Vector3.ProjectOnPlane(point - transform.position, Vector3.up));
             transform.position = Vector3.MoveTowards(transform.position, point, speed * _unit.MoveScale * dt);
             return (transform.position - point).sqrMagnitude <= SlipArrived;
+        }
+        #endregion
+
+        #region Leave - 길찾기 바닥을 떠남 (굴 속, 물속, 땅속): 걸어서는 못 움직이고, 다른 몸이 비켜 가지도 않음
+        public void Leave()
+        {
+            if (_agent.enabled) _agent.enabled = false;
         }
         #endregion
 

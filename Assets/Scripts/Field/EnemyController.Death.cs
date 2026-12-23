@@ -8,13 +8,14 @@ namespace Mage
         /// <summary>시체가 누운 높이 (몸 반지름 대비)</summary>
         const float CorpseLift = 0.5f;
 
-        #region OnDamaged - 마법사가 때렸으면 대상 체력 막대에 알림. 쉬고 있었으면 때린 몸을 쫓게 무리를 깨움
+        #region OnDamaged - 마법사가 때렸으면 대상 체력 막대에 알림. 번짐에 사는 몬스터를 번짐 밖에서 때렸으면 밖까지 쫓음. 쉬고 있었으면 때린 몸을 쫓게 무리를 깨움
         /// <param name="unit">맞은 몸 (이 적)</param>
         /// <param name="amount">실제 피해</param>
         /// <param name="source">때린 몸 (없으면 null)</param>
         void OnDamaged(FieldUnitController unit, float amount, FieldUnitController source)
         {
             if (source != null && source == _service.Player) _service.ReportHit(_unit);
+            if (_livesInSpread && source != null && !_service.InSpread(source.transform.position)) _provoked = true;
             if (_state != EnemyState.Chase && _state != EnemyState.Dead && source != null && source.IsAlive) Spot(source);
         }
         #endregion
@@ -54,12 +55,13 @@ namespace Mage
         void LieDown() => SetRise(0f);
         #endregion
 
-        #region SetRise - 누움(0) ~ 섬(1) 사이 모습 (리셋 연출이 일어나는 동안 부름). 짓던 자세는 지움
+        #region SetRise - 누움(0) ~ 섬(1) 사이 모습 (리셋 연출이 일어나는 동안 부름). 짓던 자세와 바뀐 몸집은 지움
         /// <param name="t">일어난 비율 (0~1)</param>
         public void SetRise(float t)
         {
             t = Mathf.Clamp01(t);
             _posture = Vector3.zero;
+            SetGirth(Vector2.one);
             _visual.localRotation = Quaternion.Slerp(Quaternion.Euler(0f, 0f, 90f), Quaternion.identity, t);
             _visual.localPosition = Vector3.up * (_unit.Radius * CorpseLift * (1f - t));
         }

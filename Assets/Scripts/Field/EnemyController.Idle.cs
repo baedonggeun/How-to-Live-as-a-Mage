@@ -47,8 +47,8 @@ namespace Mage
         bool TryNotice()
         {
             if (!Sensing) return false;
-            // 알아챈 파티 몸 (알아채는 거리 안 가장 가까운 것. 안개면 그 거리가 짧아짐)
-            FieldUnitController seen = _service.Nearest(FieldTeam.Party, transform.position, Monster.AggroRange * _service.NoticeScale);
+            // 알아챈 파티 몸 (알아채는 거리 안 가장 가까운 것. 안개면 그 거리가 짧아짐. 번짐에 사는 몬스터는 번짐 안에서만)
+            FieldUnitController seen = _service.Nearest(FieldTeam.Party, transform.position, Monster.AggroRange * _service.NoticeScale, OnlyInSpread);
             if (seen == null) return false;
             Spot(seen);
             return true;

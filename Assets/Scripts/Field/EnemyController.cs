@@ -40,7 +40,7 @@ namespace Mage
         /// <summary>회색 도형 색 셰이더 속성 (URP)</summary>
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
-        /// <summary>상태 이상마다 섞을 색 (앞이 먼저 보임: 빙결 > 구속 > 진흙 > 감전 > 화상)</summary>
+        /// <summary>상태 이상마다 섞을 색 (앞이 먼저 보임: 빙결 > 구속 > 진흙 > 감전 > 화상 > 식음)</summary>
         static readonly (FieldStatus status, Color color)[] StatusTints =
         {
             (FieldStatus.Freeze, new Color(0.6f, 0.85f, 1f)),
@@ -48,6 +48,7 @@ namespace Mage
             (FieldStatus.Mud, new Color(0.45f, 0.32f, 0.2f)),
             (FieldStatus.Shock, new Color(1f, 0.95f, 0.3f)),
             (FieldStatus.Burn, new Color(1f, 0.35f, 0.1f)),
+            (FieldStatus.Chill, new Color(0.28f, 0.33f, 0.42f)),
         };
 
         /// <summary>적 상태</summary>
@@ -225,7 +226,7 @@ namespace Mage
         }
         #endregion
 
-        #region Paint - 도형에 몬스터 색을 칠함 (상태 이상이면 그 색을 섞음: 빙결 > 구속 > 진흙 > 감전 > 화상 중 하나). 제 재질 색을 쓰는 프리팹은 섞을 색이 없으면 안 칠함 (칠하면 URP가 묶어서 못 그림)
+        #region Paint - 도형에 몬스터 색을 칠함 (상태 이상이면 그 색을 섞음: 빙결 > 구속 > 진흙 > 감전 > 화상 > 식음 중 하나). 제 재질 색을 쓰는 프리팹은 섞을 색이 없으면 안 칠함 (칠하면 URP가 묶어서 못 그림)
         void Paint()
         {
             if (Monster == null) return;
@@ -277,7 +278,11 @@ namespace Mage
             _repath -= dt;
             _senseLeft -= dt;
             Sensing = _senseLeft <= 0f;
-            if (Sensing) _senseLeft = SenseSeconds;
+            if (Sensing)
+            {
+                _senseLeft = SenseSeconds;
+                FeelSpread();
+            }
             if (_gimmicks.Length > 0)
             {
                 UpdatePose(dt);
@@ -323,10 +328,11 @@ namespace Mage
         }
         #endregion
 
-        #region OnDestroy - 몸 알림 구독 해제
+        #region OnDestroy - 잡고 있던 사람을 놓고 몸 알림 구독 해제
         void OnDestroy()
         {
             if (_unit == null) return;
+            LetGo();
             _unit.Damaged -= OnDamaged;
             _unit.Died -= OnUnitDied;
             _unit.StatusChanged -= OnStatusChanged;
