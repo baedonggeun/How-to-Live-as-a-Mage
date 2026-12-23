@@ -57,10 +57,10 @@ namespace Mage
         /// <summary>땅속으로 달아나는지</summary>
         bool Digs => _digSeconds > 0f;
 
-        #region CanStart - 파티를 알아챘고, 북의 효과가 없고, 체력이 줄었거나 무리가 절반으로 줄었거나 어른이 다 쓰러졌는지 (이 종이 보는 것만)
+        #region CanStart - 파티를 알아챘고, 북의 효과가 없고, 나무 위에 숨어 있지 않고, 체력이 줄었거나 무리가 절반으로 줄었거나 어른이 다 쓰러졌는지 (이 종이 보는 것만)
         public override bool CanStart()
         {
-            if (Body.Noticed == null || Body.Unit.HearsDrum) return false;
+            if (Body.Noticed == null || Body.Unit.HearsDrum || Body.IsPerched) return false;
             if (Body.Unit.Hp <= Body.Unit.MaxHp * _whenHpBelow) return true;
             // 무리의 지금 모습
             PackSpec pack = Field.PackOf(Body);

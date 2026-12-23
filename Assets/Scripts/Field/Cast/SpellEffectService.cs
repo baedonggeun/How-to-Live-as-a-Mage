@@ -89,6 +89,7 @@ namespace Mage
         /// <param name="aim">조준해서 고른 목표·자리 (방향 조준·조준 없음이면 둘 다 없음)</param>
         public void Apply(FieldCastSpec cast, FieldAimSpec aim)
         {
+            BurnWeb(cast);
             // 이 주문 색
             Color color = ColorOf(cast);
             switch (cast.Effect.Work)

@@ -156,13 +156,13 @@ namespace Mage
         }
         #endregion
 
-        #region OnCastTeleported - 순간이동 주문을 냄 (현장 시전 알림): 잡혀 있었으면 빠져나오고, 플레이어를 그 자리로 옮김 (씬이 내려갔으면 무시)
+        #region OnCastTeleported - 순간이동 주문을 냄 (현장 시전 알림): 플레이어를 그 자리로 옮기고, 잡혀 있었으면 빠져나옴 (거미줄에 감겼으면 감긴 채로. 씬이 내려갔으면 무시)
         /// <param name="position">옮겨 갈 땅 자리</param>
         void OnCastTeleported(Vector3 position)
         {
             if (_player == null) return;
-            _body.Free(position);
             _player.MoveTo(position);
+            _body.Free(position);
         }
         #endregion
 

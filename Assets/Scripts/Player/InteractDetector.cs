@@ -31,6 +31,9 @@ namespace Mage
         /// <summary>막혔는지</summary>
         bool _blocked;
 
+        /// <summary>어디를 보든 바라보는 것으로 칠 지점 (없으면 null)</summary>
+        InteractPointView _forced;
+
         /// <summary>막혔는지 (몬스터에게 잡힌 동안). 막히면 바라보던 지점을 비우고, 풀릴 때까지 아무 지점도 안 찾음</summary>
         public bool Blocked
         {
@@ -38,7 +41,18 @@ namespace Mage
             set
             {
                 _blocked = value;
-                if (value) SetTarget(null);
+                if (value) SetTarget(_forced);
+            }
+        }
+
+        /// <summary>정해 두면 어디를 보든, 막혀 있어도 이 지점을 바라보는 것으로 침 (내 몸에 감긴 거미줄. 없으면 null)</summary>
+        public InteractPointView Forced
+        {
+            get => _forced;
+            set
+            {
+                _forced = value;
+                if (enabled) SetTarget(value);
             }
         }
 
@@ -84,7 +98,8 @@ namespace Mage
         #region Update - 눈 앞으로 레이를 쏴서 맞은 것 중 자기 몸(플레이어 아래 콜라이더)을 뺀 가장 가까운 콜라이더(트리거 포함)의 지점 표지를 대상으로. 아래를 볼 때 자기 CharacterController에 먼저 맞아서
         void Update()
         {
-            if (_eye == null || _blocked) return;
+            if (_forced != null) SetTarget(_forced);
+            if (_eye == null || _blocked || _forced != null) return;
             // 레이에 맞은 수
             int count = Physics.RaycastNonAlloc(_eye.position, _eye.forward, _hits, _range, _mask, QueryTriggerInteraction.Collide);
             // 자기 몸을 뺀 가장 가까운 콜라이더와 거리

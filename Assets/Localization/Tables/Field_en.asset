@@ -186,6 +186,22 @@ MonoBehaviour:
     m_Localized: You have no torches left
     m_Metadata:
       m_Items: []
+  - m_Id: 10970513309073408
+    m_Localized: Tear Off Web
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10970513334239232
+    m_Localized: Tearing Off Web ({0}s)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10970513334239233
+    m_Localized: Burn Web with Torch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10970513334239234
+    m_Localized: No companion is holding a lit torch
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

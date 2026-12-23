@@ -78,7 +78,7 @@ namespace Mage
         }
         #endregion
 
-        #region WarpTo - 살아 있는 용병을 자리 뒤 양옆에 순간이동
+        #region WarpTo - 살아 있는 용병을 자리 뒤 양옆에 순간이동 (거미줄에 감긴 채 남은 용병은 두고 감)
         /// <param name="point">옮길 자리</param>
         public void WarpTo(Transform point)
         {
@@ -86,7 +86,7 @@ namespace Mage
             {
                 // 이 용병
                 MercenaryController merc = _mercs[i];
-                if (merc == null || !merc.Unit.IsAlive) continue;
+                if (merc == null || !merc.Unit.IsAlive || merc.Unit.IsWebbed) continue;
                 merc.WarpTo(BehindSide(point, i));
             }
         }

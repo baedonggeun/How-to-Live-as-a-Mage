@@ -46,6 +46,9 @@ namespace Mage
         /// <summary>플레이어 조작 (던전 드나들 때 옮김)</summary>
         readonly PlayerController _player;
 
+        /// <summary>마법사의 몸 (거미줄에 감겼는지)</summary>
+        readonly FieldUnitController _body;
+
         /// <summary>던전 씬 참조 (안 시작 자리·입구 밖)</summary>
         readonly DungeonView _dungeonView;
 
@@ -73,16 +76,18 @@ namespace Mage
         #region InteractSubState - 지점 찾기·플레이어 조작·던전 씬 참조, 용병·던전·떨어진 금화·횃불 캡슐, 죽어 가는 중인지 묻는 함수를 받음
         /// <param name="detector">바라본 지점 찾기</param>
         /// <param name="player">플레이어 조작</param>
+        /// <param name="body">마법사의 몸</param>
         /// <param name="dungeonView">던전 씬 참조</param>
         /// <param name="party">용병 파티 캡슐 (숲 쪽)</param>
         /// <param name="dungeon">고블린 던전 캡슐</param>
         /// <param name="loot">떨어진 금화 캡슐</param>
         /// <param name="torch">횃불 캡슐</param>
         /// <param name="isDying">죽어서 마을로 가는 중인지 묻는 함수</param>
-        public InteractSubState(InteractDetector detector, PlayerController player, DungeonView dungeonView, FieldPartyService party, DungeonService dungeon, FieldLootHandler loot, TorchHandler torch, Func<bool> isDying)
+        public InteractSubState(InteractDetector detector, PlayerController player, FieldUnitController body, DungeonView dungeonView, FieldPartyService party, DungeonService dungeon, FieldLootHandler loot, TorchHandler torch, Func<bool> isDying)
         {
             _detector = detector != null ? detector : throw new ArgumentNullException(nameof(detector));
             _player = player != null ? player : throw new ArgumentNullException(nameof(player));
+            _body = body != null ? body : throw new ArgumentNullException(nameof(body));
             _dungeonView = dungeonView != null ? dungeonView : throw new ArgumentNullException(nameof(dungeonView));
             _party = party ?? throw new ArgumentNullException(nameof(party));
             _dungeon = dungeon ?? throw new ArgumentNullException(nameof(dungeon));
@@ -97,6 +102,7 @@ namespace Mage
         {
             UpdateTorchLabels();
             _torch.OwnedChanged += UpdateTorchLabels;
+            ListenWeb();
             _detector.Interacted += OnInteracted;
         }
         #endregion
@@ -105,6 +111,7 @@ namespace Mage
         public void Unbind()
         {
             _torch.OwnedChanged -= UpdateTorchLabels;
+            UnbindWeb();
             _detector.Interacted -= OnInteracted;
         }
         #endregion
@@ -119,7 +126,7 @@ namespace Mage
         }
         #endregion
 
-        #region OnInteracted - 처음 쓰면 상호작용 배움. 정문이면 귀환, 떨어진 금화면 줍기, 던전 입구·나가는 문이면 드나들기, 보관함이면 챙기기, 용병이면 횃불 건네기·돌려받기, 떨어진 횃불이면 줍기. 모르는 id는 경고
+        #region OnInteracted - 처음 쓰면 상호작용 배움. 정문이면 귀환, 떨어진 금화면 줍기, 던전 입구·나가는 문이면 드나들기, 보관함이면 챙기기, 용병이면 횃불 건네기·돌려받기, 떨어진 횃불이면 줍기, 몸에 감긴 거미줄이면 풀기, 거미줄이면 태우게 하기. 모르는 id는 경고
         /// <param name="target">상호작용 키를 누를 때 바라본 지점</param>
         void OnInteracted(InteractPointView target)
         {
@@ -133,6 +140,8 @@ namespace Mage
                 case StashId: TakeStash(); break;
                 case MercenaryId: HandTorch(target.GetComponent<MercenaryController>()); break;
                 case TorchId: _torch.Return(target.GetComponent<TorchView>()); break;
+                case CocoonId: Unravel(target.GetComponent<CocoonController>()); break;
+                case WebId: BurnWeb(target.GetComponent<WebController>()); break;
                 default: Debug.LogWarning($"[Field] 모르는 지점 id: {target.Id} ({target.name})"); break;
             }
         }
@@ -157,11 +166,12 @@ namespace Mage
         }
         #endregion
 
-        #region PlaceParty - 마법사를 그 자리에, 살아 있는 용병을 그 뒤 양옆에 순간이동 (용병 캡슐. 씬이 내려갔으면 무시)
+        #region PlaceParty - 마법사를 그 자리에(거미줄에 감겨 있었으면 풀고), 살아 있는 용병을 그 뒤 양옆에 순간이동 (용병 캡슐. 씬이 내려갔으면 무시)
         /// <param name="point">옮길 자리</param>
         void PlaceParty(Transform point)
         {
             if (_player == null) return;
+            if (_body.IsWebbed) _body.Cocoon.Unwrap();
             _player.PlaceAt(point);
             _party.WarpTo(point);
         }

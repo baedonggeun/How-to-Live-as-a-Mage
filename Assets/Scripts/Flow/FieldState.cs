@@ -170,7 +170,7 @@ namespace Mage
             _view.Draw.SetDecoration(MagicCircleLayoutCalculator.Decoration(DataManager.Instance.Runes));
             BindPlay(_view.Hands, _view.MemorizeBar, _view.Detector, _view.Draw, true);
             _castSubState = new CastSubState(_view.Cast, _view.Hands, _view.MemorizeBar, _view.Detector, _view.PlayerUnit, _view.Player, _memorize, () => _dying);
-            _interactSubState = new InteractSubState(_view.Detector, _view.Player, _view.Dungeon, _party, _dungeon, _loot, _torch, () => _dying);
+            _interactSubState = new InteractSubState(_view.Detector, _view.Player, _view.PlayerUnit, _view.Dungeon, _party, _dungeon, _loot, _torch, () => _dying);
             _interactSubState.Returned += OnReturned;
             _interactSubState.ControlChanged += SetControl;
             _worldSubState = new WorldSubState(_view.Player, _view.PlayerUnit, _view.Clock, _forest, _quest, _party, _dungeon, _portals, _torch, _ground);
