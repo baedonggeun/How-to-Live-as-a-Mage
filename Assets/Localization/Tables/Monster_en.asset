@@ -106,6 +106,22 @@ MonoBehaviour:
     m_Localized: Orc Shaman
     m_Metadata:
       m_Items: []
+  - m_Id: 10946532824743936
+    m_Localized: Slime
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10946532875075584
+    m_Localized: Small Slime
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10946532875075585
+    m_Localized: Crystal Worm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10946532875075586
+    m_Localized: Salamander
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

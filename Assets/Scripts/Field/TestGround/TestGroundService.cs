@@ -99,7 +99,7 @@ namespace Mage
         }
         #endregion
 
-        #region Open - 평지를 꺼내고 숨는 곳을 현장 규칙에 등록함 (이미 꺼냈으면 그대로). 파티를 놓을 자리(평지 가운데)
+        #region Open - 평지를 꺼내고 숨는 곳과 번짐을 현장 규칙에 등록함 (이미 꺼냈으면 그대로). 파티를 놓을 자리(평지 가운데)
         public Transform Open()
         {
             if (_ground != null) return _ground;
@@ -108,6 +108,8 @@ namespace Mage
             SceneManager.MoveGameObjectToScene(ground, _scene);
             _ground = ground.transform;
             foreach (HideoutView hideout in ground.GetComponentsInChildren<HideoutView>()) _field.RegisterHideout(hideout);
+            OpenSpread();
+            _field.EnemyRegistered += OnEnemyRegistered;
             return _ground;
         }
         #endregion
@@ -279,7 +281,7 @@ namespace Mage
         }
         #endregion
 
-        #region Spawn - 몬스터 하나를 그 둘레에 놓고 시작시킴
+        #region Spawn - 몬스터 하나를 그 둘레에 놓고 시작시킴 (시작하면서 현장 규칙에 등록되면 불러낸 것으로 셈)
         /// <param name="kind">종 (이름, 프리팹, 데이터)</param>
         /// <param name="center">무리가 설 곳</param>
         /// <param name="pack">무리 번호</param>
@@ -293,7 +295,6 @@ namespace Mage
                 OnGround(center + new Vector3(offset.x, 0f, offset.y)), Quaternion.Euler(0f, Random.Range(0f, 360f), 0f), _ground);
             enemy.name = kind.name;
             enemy.Init(Load<MonsterSO>(DataFolder + kind.data + ".asset"), _field, string.Empty, pack);
-            _spawned.Add(enemy);
         }
         #endregion
 

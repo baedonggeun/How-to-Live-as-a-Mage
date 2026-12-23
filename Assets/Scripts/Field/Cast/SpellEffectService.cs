@@ -6,7 +6,7 @@ using Object = UnityEngine.Object;
 
 namespace Mage
 {
-    /// <summary>현장 시전 효과 (MonoBehaviour 아님. 플레이어의 현장 시전(FieldCastController)과 룬을 그리는 몬스터의 기믹(RuneCastGimmick)이 저마다 만들어 씀. 아래에서 적은 시전자의 상대 편): 룬 조합이 정한 효과(SpellEffectSpec)대로 적을 맞히거나, 필드를 놓거나, 무기 강화·돌 피부를 입힘 (방호막·마나 회복·순간이동은 시전자 몫이라 안 함). 날아가는 법마다 탄은 SpellEffectService.Shot.cs, 그 자리에 바로 생기는 것은 SpellEffectService.Place.cs, 날씨가 바꾸는 것은 SpellEffectService.Weather.cs, 몬스터가 걷는 사람을 겨누는 법은 SpellEffectService.Lead.cs. 조준 보정 대상(적·무기 든 몸·아군)·시선이 닿은 땅 자리·마법사가 설 수 있는 자리도 알려 줌 (조준 표시). 색은 주문 색, 없으면 원소 기본색. 효과 프리팹이 있으면 입힘</summary>
+    /// <summary>현장 시전 효과 (MonoBehaviour 아님. 플레이어의 현장 시전(FieldCastController)과 룬을 그리는 몬스터의 기믹(RuneCastGimmick)이 저마다 만들어 씀. 아래에서 적은 시전자의 상대 편): 룬 조합이 정한 효과(SpellEffectSpec)대로 적을 맞히거나, 필드를 놓거나, 무기 강화·돌 피부를 입힘 (방호막·마나 회복·순간이동은 시전자 몫이라 안 함). 날아가는 법마다 탄은 SpellEffectService.Shot.cs, 그 자리에 바로 생기는 것은 SpellEffectService.Place.cs, 날씨가 바꾸는 것은 SpellEffectService.Weather.cs, 몬스터 몸속에서 쓰는 것은 SpellEffectService.Held.cs, 몬스터가 걷는 사람을 겨누는 법은 SpellEffectService.Lead.cs. 조준 보정 대상(적·무기 든 몸·아군)·시선이 닿은 땅 자리·마법사가 설 수 있는 자리도 알려 줌 (조준 표시). 색은 주문 색, 없으면 원소 기본색. 효과 프리팹이 있으면 입힘</summary>
     public sealed partial class SpellEffectService
     {
         /// <summary>조준 보정: 앞쪽 최대 거리 (m, v1)</summary>
@@ -93,6 +93,9 @@ namespace Mage
             Color color = ColorOf(cast);
             switch (cast.Effect.Work)
             {
+                case SpellWork.Hit when IsInside:
+                    Strike(InWeather(cast), _caster.Holder, color);
+                    break;
                 case SpellWork.Hit:
                     Hit(InWeather(cast), aim, color);
                     break;
@@ -143,14 +146,15 @@ namespace Mage
         }
         #endregion
 
-        #region AssistTarget - 조준 보정 대상: 시선 60m 안·가로 3.5m 안 겨눌 수 있는 산 몸(기본 적) 중 시선에 가장 가까운 것 (v1). 없으면 null
+        #region AssistTarget - 조준 보정 대상: 시선 60m 안·가로 3.5m 안 겨눌 수 있는 산 몸(기본 적) 중 시선에 가장 가까운 것 (v1). 없으면 null. 몬스터 몸속에서는 어디를 보든 그 몬스터가 적
         /// <param name="kind">겨눌 수 있는 몸 (적·무기 든 몸·아군)</param>
-        public FieldUnitController AssistTarget(SpellTargetKind kind = SpellTargetKind.Enemy) => _field.AimTarget(new Ray(_eye.position, _eye.forward), AimMaxDistance, AimMaxOffset, kind);
+        public FieldUnitController AssistTarget(SpellTargetKind kind = SpellTargetKind.Enemy) => IsInside && kind == SpellTargetKind.Enemy ? _caster.Holder : _field.AimTarget(new Ray(_eye.position, _eye.forward), AimMaxDistance, AimMaxOffset, kind);
         #endregion
 
-        #region GroundPoint - 시선이 40m 안에서 닿은 곳 (몸이면 그 발밑, 없으면 앞 40m 마법사 발 높이). 좌표·범위 조준 자리, 고른 자리가 없을 때 기본 자리
+        #region GroundPoint - 시선이 40m 안에서 닿은 곳 (몸이면 그 발밑, 없으면 앞 40m 마법사 발 높이). 좌표·범위 조준 자리, 고른 자리가 없을 때 기본 자리. 몬스터 몸속에서는 그 몬스터의 발밑
         public Vector3 GroundPoint()
         {
+            if (IsInside) return _caster.Holder.transform.position;
             if (!TryLook(out RaycastHit hit))
                 return _caster.transform.position + Vector3.ProjectOnPlane(_eye.forward, Vector3.up).normalized * GroundMaxDistance;
             // 닿은 몸 (몸이 아니면 null)

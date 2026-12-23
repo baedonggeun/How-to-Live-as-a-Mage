@@ -38,22 +38,27 @@ namespace Mage
         #region StillHolds - 아직 그 사람을 잡고 있는지. 그 사람이 쓰러졌거나 다른 데로 옮겨졌으면 놓고 false
         public bool StillHolds()
         {
-            if (Held == null) return false;
-            if (Held.Holder == _unit && (Held.transform.position - Held.Seat.position).sqrMagnitude <= LostDistance * LostDistance) return true;
-            if (Held.Holder == _unit) Held.Free(Held.transform.position);
+            // 잡고 있던 사람 (치워졌으면 null)
+            FieldUnitController person = Held;
+            if (person != null && person.Holder == _unit)
+            {
+                if (person.IsHeld && (person.transform.position - person.Seat.position).sqrMagnitude <= LostDistance * LostDistance) return true;
+                Held = null;
+                person.Free(person.transform.position);
+            }
             Held = null;
             return false;
         }
         #endregion
 
-        #region LetGo - 잡고 있던 사람을 몸 앞 걸을 수 있는 땅에 내려놓음 (안 잡고 있으면 아무 일 없음)
+        #region LetGo - 잡고 있던 사람을 몸 앞 걸을 수 있는 땅에 내려놓음 (안 잡고 있거나 그 사람이 다른 데로 옮겨졌으면 안 건드림)
         public void LetGo()
         {
+            if (!StillHolds()) return;
             // 놓을 사람
             FieldUnitController person = Held;
             Held = null;
-            if (person != null && person.Holder == _unit)
-                person.Free(FieldService.Sample(transform.position + transform.forward * (_unit.Radius + person.Radius + SetDownGap)));
+            person.Free(FieldService.Sample(transform.position + transform.forward * (_unit.Radius + person.Radius + SetDownGap)));
         }
         #endregion
     }

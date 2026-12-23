@@ -30,9 +30,6 @@ namespace Mage
         /// <summary>덮치기 시작해서 이만큼 지나도 못 닿으면 놓친 것 (초)</summary>
         const float GulpSeconds = 0.4f;
 
-        /// <summary>사람과 이만큼 겹치면 삼킨 것 (m)</summary>
-        const float GulpDistance = 0.3f;
-
         /// <summary>가둔 사람이 체력을 잃는 간격 (초)</summary>
         const float DrainSeconds = 6f;
 
@@ -148,13 +145,13 @@ namespace Mage
         }
         #endregion
 
-        #region Gulp - 그 사람 위로 덮침. 겹치면 몸속에 가두고, 시간 안에 못 닿으면 놓침
+        #region Gulp - 그 사람 위로 덮침. 두 몸이 닿으면 몸속에 가두고 (몸통끼리 부딪혀 더는 안 겹침), 시간 안에 못 닿으면 놓침
         /// <param name="dt">프레임 시간 (초)</param>
         void Gulp(float dt)
         {
             Body.Slip(FieldService.Sample(_prey.transform.position), GulpSpeed, dt);
             _left -= dt;
-            if (Body.DistanceTo(_prey.transform.position) <= GulpDistance && Body.Grab(_prey, _seat))
+            if (Body.DistanceTo(_prey.transform.position) <= Body.Unit.Radius + _prey.Radius && Body.Grab(_prey, _seat))
             {
                 Body.Land();
                 Begin(SwallowStep.Keep, EnemyPose.Full, DrainSeconds);

@@ -246,6 +246,15 @@ namespace Mage
         }
         #endregion
 
+        #region Cancel - 하던 시전을 그만둠 (몬스터에게 잡힘). 마나와 갈무리는 우클릭으로 취소한 것과 같고, 붙잡던 마나 회복은 풀림
+        public void Cancel()
+        {
+            if (_state == CastState.Drawing) _draw.CancelRecover();
+            else if (_state == CastState.Aiming) CancelAim();
+            else if (_state == CastState.Channeling) BreakChannel();
+        }
+        #endregion
+
         #region SetReading - 손에 든 코덱스를 펼쳤는지 (펼친 동안 조준점을 숨김. 조준 원은 그대로)
         /// <param name="reading">펼쳤는지</param>
         public void SetReading(bool reading)

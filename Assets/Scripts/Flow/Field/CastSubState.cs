@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 
 namespace Mage
 {
-    /// <summary>현장 시전 하위 상태 (MonoBehaviour·FSM 노드 아님. FieldState가 캡슐을 다 만든 뒤 만듦): 현장 시전·두 손·메모라이즈 칸 줄·지점 찾기·마법사 몸·플레이어 조작·메모라이즈 캡슐과 죽어 가는 중인지 묻는 함수를 받아, 시전 알림(받아들인 주문 소리·끝·조작과 상호작용 잠금·방호막·순간이동)을 손·칸 줄·감지기·몸·플레이어에 잇고 단축키·손에 든 코덱스에서 누른 주문을 시전으로 넘김. 알림 구독과 해제는 스스로 함 (시전·손 알림은 만들 때, 단축키는 조작을 시작할 때 ListenKey, 해제는 나갈 때 Unbind). 캡슐 만들기와 현장 시전을 켜고 끄는 건 FieldState가 함</summary>
+    /// <summary>현장 시전 하위 상태 (MonoBehaviour·FSM 노드 아님. FieldState가 캡슐을 다 만든 뒤 만듦): 현장 시전·두 손·메모라이즈 칸 줄·지점 찾기·마법사 몸·플레이어 조작·메모라이즈 캡슐과 죽어 가는 중인지 묻는 함수를 받아, 시전 알림(받아들인 주문 소리·끝·조작과 상호작용 잠금·방호막·순간이동)을 손·칸 줄·감지기·몸·플레이어에 잇고 단축키·손에 든 코덱스에서 누른 주문을 시전으로 넘김. 마법사가 몬스터에게 잡히면 하던 시전을 취소하고 움직임과 상호작용을 막음. 알림 구독과 해제는 스스로 함 (시전·손 알림은 만들 때, 단축키는 조작을 시작할 때 ListenKey, 해제는 나갈 때 Unbind). 캡슐 만들기와 현장 시전을 켜고 끄는 건 FieldState가 함</summary>
     public sealed class CastSubState
     {
         /// <summary>단축키 입력 액션 경로 (전역 액션, ` 1~9 0. 칸 번호 = 바인딩 순서)</summary>
@@ -25,10 +25,10 @@ namespace Mage
         /// <summary>바라본 지점 찾기 (시전하는 동안 상호작용을 막음)</summary>
         readonly InteractDetector _detector;
 
-        /// <summary>마법사 몸 (방호막이 받는 피해 배율을 바꿈)</summary>
+        /// <summary>마법사 몸 (방호막이 받는 피해 배율을 바꿈, 몬스터에게 잡히고 풀려나는 것을 알림)</summary>
         readonly FieldUnitController _body;
 
-        /// <summary>플레이어 조작 (순간이동하면 옮김)</summary>
+        /// <summary>플레이어 조작 (순간이동하면 옮기고, 잡히면 그 자리를 따라다니게 함)</summary>
         readonly PlayerController _player;
 
         /// <summary>메모라이즈 캡슐 (단축키 칸에 든 주문)</summary>
@@ -40,7 +40,7 @@ namespace Mage
         /// <summary>단축키 입력 (ListenKey가 구독, Unbind가 해제)</summary>
         InputAction _memorizeKey;
 
-        #region CastSubState - 현장 시전·손·칸 줄·지점 찾기·마법사 몸·플레이어 조작·메모라이즈 캡슐과 죽어 가는 중인지 묻는 함수를 받아 시전·손 알림을 구독
+        #region CastSubState - 현장 시전·손·칸 줄·지점 찾기·마법사 몸·플레이어 조작·메모라이즈 캡슐과 죽어 가는 중인지 묻는 함수를 받아 시전·손·잡힘 알림을 구독
         /// <param name="cast">현장 시전</param>
         /// <param name="hands">두 손 (왼손 코덱스)</param>
         /// <param name="memorizeBar">메모라이즈 칸 줄</param>
@@ -66,6 +66,7 @@ namespace Mage
             _cast.ShieldChanged += OnCastShieldChanged;
             _cast.Teleported += OnCastTeleported;
             _hands.MagicCast += OnMagicCast;
+            _body.HeldChanged += OnHeldChanged;
         }
         #endregion
 
@@ -78,7 +79,7 @@ namespace Mage
         }
         #endregion
 
-        #region Unbind - 시전·손 알림과 단축키 구독 해제 (FieldState가 Exit에서 조작을 끈 뒤 부름: 시전을 끌 때 나오는 잠금 풀기·끝 알림까지 받음)
+        #region Unbind - 시전·손·잡힘 알림과 단축키 구독 해제 (FieldState가 Exit에서 조작을 끈 뒤 부름: 시전을 끌 때 나오는 잠금 풀기·끝 알림까지 받음)
         public void Unbind()
         {
             _cast.CastAccepted -= OnCastAccepted;
@@ -88,6 +89,7 @@ namespace Mage
             _cast.ShieldChanged -= OnCastShieldChanged;
             _cast.Teleported -= OnCastTeleported;
             _hands.MagicCast -= OnMagicCast;
+            _body.HeldChanged -= OnHeldChanged;
             if (_memorizeKey != null) _memorizeKey.performed -= OnMemorizeKey;
             _memorizeKey = null;
         }
@@ -154,12 +156,24 @@ namespace Mage
         }
         #endregion
 
-        #region OnCastTeleported - 순간이동 주문을 냄 (현장 시전 알림): 플레이어를 그 자리로 옮김 (씬이 내려갔으면 무시)
+        #region OnCastTeleported - 순간이동 주문을 냄 (현장 시전 알림): 잡혀 있었으면 빠져나오고, 플레이어를 그 자리로 옮김 (씬이 내려갔으면 무시)
         /// <param name="position">옮겨 갈 땅 자리</param>
         void OnCastTeleported(Vector3 position)
         {
             if (_player == null) return;
+            _body.Free(position);
             _player.MoveTo(position);
+        }
+        #endregion
+
+        #region OnHeldChanged - 마법사가 몬스터에게 잡히거나 풀려남 (몸 알림): 잡히면 하던 시전을 취소하고 그 몬스터를 따라다니며 상호작용을 못 하게, 풀려나면 되돌림 (단축키·코덱스·시점은 잡힌 동안에도 됨. 씬이 내려갔으면 무시)
+        /// <param name="body">마법사 몸</param>
+        void OnHeldChanged(FieldUnitController body)
+        {
+            if (_player == null || _cast == null || _detector == null) return;
+            if (body.IsHeld) _cast.Cancel();
+            _player.Ride(body.Seat);
+            _detector.Blocked = body.IsHeld;
         }
         #endregion
 

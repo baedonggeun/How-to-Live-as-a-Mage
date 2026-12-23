@@ -21,3 +21,7 @@
 "monster.orc_berserker.name","몬스터 이름","오크 광전사","Orc Berserker","","","","","","","","","","",""
 "monster.orc_boar_rider.name","몬스터 이름","오크 멧돼지 기수","Orc Boar Rider","","","","","","","","","","",""
 "monster.orc_shaman.name","몬스터 이름","오크 주술사","Orc Shaman","","","","","","","","","","",""
+"monster.slime.name","몬스터 이름","슬라임","Slime","","","","","","","","","","",""
+"monster.small_slime.name","몬스터 이름 (슬라임이 둘로 나뉜 것)","작은 슬라임","Small Slime","","","","","","","","","","",""
+"monster.crystal_worm.name","몬스터 이름","크리스탈 웜","Crystal Worm","","","","","","","","","","",""
+"monster.salamander.name","몬스터 이름","샐러맨더","Salamander","","","","","","","","","","",""

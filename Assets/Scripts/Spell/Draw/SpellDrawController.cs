@@ -256,12 +256,9 @@ namespace Mage
         }
         #endregion
 
-        #region OnCancelPressed - 우클릭: 그리는 중이면 취소 (시전에서 선을 그었으면 갈무리)
+        #region OnCancelPressed - 우클릭: 그리는 중이면 취소
         /// <param name="context">입력 정보 (안 씀)</param>
-        void OnCancelPressed(InputAction.CallbackContext context)
-        {
-            if (_casting) CancelRecover();
-        }
+        void OnCancelPressed(InputAction.CallbackContext context) => CancelRecover();
         #endregion
 
         #region StartCast - 그리기 시작: 앞 결과·선·켜진 룬을 지우고 펜 점을 켬(펜은 받은 자리), 커서를 잠금
@@ -302,9 +299,10 @@ namespace Mage
         }
         #endregion
 
-        #region CancelRecover - 우클릭 취소: 그리기를 끝내고 선·켜진 룬을 비움. 시전에서 선을 그었으면 주문 룬 수 × 1초 갈무리, 아니면 "취소". 취소 알림
-        void CancelRecover()
+        #region CancelRecover - 그리는 중이면 취소 (우클릭, 몬스터에게 잡힘): 그리기를 끝내고 선·켜진 룬을 비움. 시전에서 선을 그었으면 주문 룬 수 × 1초 갈무리, 아니면 "취소". 취소 알림
+        public void CancelRecover()
         {
+            if (!_casting) return;
             // 선을 그었는지 (끝난 획 또는 그리는 중인 획)
             bool drew = _drew || (_stroke != null && _stroke.Count >= 2);
             // 주문 룬 수

@@ -111,7 +111,7 @@ namespace Mage
                     Begin(BreathStep.Breathe, EnemyPose.Strike, _breatheSeconds);
                     return true;
                 case BreathStep.Breathe:
-                    Begin(BreathStep.Rest, EnemyPose.Spent, _restSeconds);
+                    Begin(BreathStep.Rest, EnemyPose.Recover, _restSeconds);
                     return true;
                 default:
                     return false;

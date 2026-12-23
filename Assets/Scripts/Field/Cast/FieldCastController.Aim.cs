@@ -75,11 +75,17 @@ namespace Mage
         }
         #endregion
 
-        #region OnCancelPressed - 우클릭: 조준 중이면 조준을 취소 (완성했으니 마나를 쓰고) 그 마법의 룬 수 × 1초 갈무리
+        #region OnCancelPressed - 우클릭: 조준 중이면 조준을 취소
         /// <param name="context">입력 정보 (안 씀)</param>
         void OnCancelPressed(InputAction.CallbackContext context)
         {
-            if (_state != CastState.Aiming) return;
+            if (_state == CastState.Aiming) CancelAim();
+        }
+        #endregion
+
+        #region CancelAim - 조준을 취소 (완성했으니 마나를 쓰고) 그 마법의 룬 수 × 1초 갈무리
+        void CancelAim()
+        {
             // 취소한 주문
             FieldCastSpec cast = _cast;
             HideAim();

@@ -40,6 +40,9 @@ namespace Mage
         /// <summary>솟는 시간 (초)</summary>
         const float EruptSeconds = 0.3f;
 
+        /// <summary>솟은 자리에서 이만큼 안이면 한가운데 선 것 (m)</summary>
+        const float CenterDistance = 0.1f;
+
         /// <summary>땅속으로 가는 속도 (m/s)</summary>
         [SerializeField, Min(0.1f)] float _speed = 9f;
 
@@ -104,6 +107,7 @@ namespace Mage
         {
             Unlisten();
             base.Bind(body, field);
+            _step = BurrowStep.Dig;
             _heard = false;
             _walker = null;
             _dirt.Hide();
@@ -116,10 +120,11 @@ namespace Mage
         public override bool CanStart() => _heard && Time.time - _heardTime <= FreshSeconds;
         #endregion
 
-        #region Enter - 땅속에서 쫓아가기부터
+        #region Enter - 땅속에서 쫓아가기부터 (걷는 쪽은 처음부터 다시 잼)
         public override void Enter()
         {
             _silence = 0f;
+            if (_walker != null) _walk.Begin(_walker);
             Body.SetCover(FieldCover.Inside);
             Begin(BurrowStep.Crawl, EnemyPose.Sunk, 0f);
         }
@@ -203,7 +208,7 @@ namespace Mage
         }
         #endregion
 
-        #region Quake - 솟을 자리를 점점 세게 흔들며 땅속으로 그 밑에 감. 다 흔들었으면 솟아서 둘레의 사람을 모두 물고 바깥으로 밀어냄
+        #region Quake - 솟을 자리를 점점 세게 흔들며 땅속으로 그 밑에 감. 다 흔들었으면 솟아서 둘레의 사람을 모두 물고 바깥으로 밀어냄 (한가운데 선 사람은 웜이 오던 쪽 앞으로)
         /// <param name="dt">프레임 시간 (초)</param>
         void Quake(float dt)
         {
@@ -218,15 +223,19 @@ namespace Mage
             Field.FindInRadius(FieldTeam.Party, _spot, _biteRadius, _bitten);
             foreach (FieldUnitController person in _bitten)
             {
+                // 솟은 자리에서 그 사람 쪽
+                Vector3 away = Vector3.ProjectOnPlane(person.transform.position - _spot, Vector3.up);
+                if (away.sqrMagnitude < CenterDistance * CenterDistance) away = Body.transform.forward;
                 person.TakeDamage(Body.Monster.Damage, Body.Unit);
-                person.Push(Vector3.ProjectOnPlane(person.transform.position - _spot, Vector3.up).normalized * _pushDistance);
+                person.Push(away.normalized * _pushDistance);
             }
         }
         #endregion
 
-        #region Exit - 흙 연출을 감춤. 땅속에서 쓰러졌으면(남은 지속 피해) 시체가 드러남
+        #region Exit - 쫓아가기를 끝내고 흙 연출을 감춤. 땅속에서 쓰러졌으면(남은 지속 피해) 시체가 드러남
         public override void Exit()
         {
+            _step = BurrowStep.Dig;
             _dirt.Hide();
             if (!Body.Unit.IsAlive) Body.SetCover(FieldCover.Open);
         }
@@ -243,7 +252,7 @@ namespace Mage
             if (gap > distance) return;
             // 앞서 들은 소리가 아직 남아 있는지
             bool fresh = Time.time - _heardTime <= FreshSeconds;
-            if (_walker == null && _heard && fresh) return;
+            if (_walker == null && (_step == BurrowStep.Crawl || (_heard && fresh))) return;
             if (_walker != null && _walker != walker && fresh && _silence <= WalkingSeconds && Body.DistanceTo(_heardAt) < gap) return;
             Hear(walker, walker.transform.position);
             if (Body.Noticed == null) Body.Spot(walker);
