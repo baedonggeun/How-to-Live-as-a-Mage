@@ -92,6 +92,75 @@ namespace Mage.Tests
         }
         #endregion
 
+        #region WalkingUnderTheTreeIsCaught - 나무 밑을 걸어서 지나가면 옆으로 얼마나 비켜 지나가든 감김. 떨어질 때 멈춰 서도 감김
+        /// <param name="lane">나무에서 옆으로 떨어진 거리 (m)</param>
+        /// <param name="after">떨어지기 시작한 뒤의 빠르기 (m/s)</param>
+        [TestCase(0f, 5.6f)]
+        [TestCase(1f, 5.6f)]
+        [TestCase(-2f, 5.6f)]
+        [TestCase(1f, 0f)]
+        [TestCase(-2f, 3f)]
+        public void WalkingUnderTheTreeIsCaught(float lane, float after) => Assert.That(Cross(new Vector3(lane, 0f, 3.5f), Vector3.back * 5.6f, Vector3.back * after), Is.True);
+        #endregion
+
+        #region RunningUnderTheTreeIsMissed - 곧장 뛰어서 지나가거나, 걷다가 떨어질 때 옆으로 뛰면 헛침
+        /// <param name="lane">나무에서 옆으로 떨어진 거리 (m)</param>
+        /// <param name="before">떨어지기 전의 빠르기 (m/s)</param>
+        /// <param name="sideways">떨어질 때 옆으로 뛰는지</param>
+        [TestCase(0f, 8.2f, false)]
+        [TestCase(1f, 8.2f, false)]
+        [TestCase(-2f, 8.2f, false)]
+        [TestCase(1f, 5.6f, true)]
+        [TestCase(0f, 0.5f, true)]
+        public void RunningUnderTheTreeIsMissed(float lane, float before, bool sideways) =>
+            Assert.That(Cross(new Vector3(lane, 0f, 3.5f), Vector3.back * before, (sideways ? Vector3.right : Vector3.back) * 8.2f), Is.False);
+        #endregion
+
+        #region RunnerIsNotChasedThroughTheAir - 나무 곁을 가로질러 뛰는 사람은 하늘로 따라가지 않고, 뛰어내릴 때 있던 자리에 떨어짐
+        [Test]
+        public void RunnerIsNotChasedThroughTheAir()
+        {
+            Assert.That(Cross(new Vector3(-6f, 0f, 2.5f), Vector3.right * 8.2f, Vector3.right * 8.2f), Is.False);
+            Assert.That(_person.transform.position.x, Is.LessThan(9f), "따라가면 12m쯤에서야 내려섬");
+        }
+        #endregion
+
+        #region FallingSpiderDoesNotPush - 떨어지는 동안은 콜라이더를 꺼서 걷는 사람을 밀어내지 않고, 땅에 서면 다시 켬
+        [Test]
+        public void FallingSpiderDoesNotPush()
+        {
+            EnemyController spider = PerchedSpider();
+            // 거미의 콜라이더
+            Collider body = spider.GetComponent<Collider>();
+            _person.transform.position = Vector3.right;
+            RunUntil(spider, "끌고 가기 · 나무 위에서 떨어지기", 0.7f);
+            Run(Frame);
+            Assert.That(body.enabled, Is.False);
+            RunUntil(spider, "끌고 가기 · 거미줄로 감기", 1f);
+            Assert.That(body.enabled, Is.True);
+        }
+        #endregion
+
+        #region Cross - 사람이 나무(가운데) 밑이나 곁을 지나감. 감기면 true, 거미가 헛치면 false
+        /// <param name="from">걷기 시작하는 자리</param>
+        /// <param name="before">거미가 떨어지기 전의 걸음 (m/s)</param>
+        /// <param name="after">떨어지기 시작한 뒤의 걸음 (m/s)</param>
+        bool Cross(Vector3 from, Vector3 before, Vector3 after)
+        {
+            EnemyController spider = PerchedSpider();
+            _person.transform.position = from;
+            for (float t = 0f; t < 6f; t += Frame)
+            {
+                _person.transform.position += (spider.DebugDoing.EndsWith("나무 위에서 떨어지기", StringComparison.Ordinal) ? after : before) * Frame;
+                Run(Frame);
+                if (_person.IsWebbed) return true;
+                if (spider.DebugDoing.EndsWith("멈칫하기", StringComparison.Ordinal)) return false;
+            }
+            Assert.Fail("안 떨어짐: " + spider.DebugDoing);
+            return false;
+        }
+        #endregion
+
         #region HitSpiderFallsFromTheTree - 나무 위의 거미가 맞으면 떨어져서 쫓음
         [Test]
         public void HitSpiderFallsFromTheTree()

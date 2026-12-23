@@ -32,6 +32,17 @@ namespace Mage
         }
         #endregion
 
+        #region Pounce - 그 사람 위로 덮침 (땅에 설 때는 Drop을 씀). 가는 동안은 콜라이더를 꺼서, 걷는 사람을 앞으로 밀어내지 않음. 닿았으면 true
+        /// <param name="point">덮칠 곳</param>
+        /// <param name="speed">속도 (m/s)</param>
+        /// <param name="dt">이번 프레임 시간 (초)</param>
+        public bool Pounce(Vector3 point, float speed, float dt)
+        {
+            _collider.enabled = false;
+            return Fly(point, speed, dt);
+        }
+        #endregion
+
         #region Drop - 바로 아래 땅까지 떨어짐. 땅에 섰으면 true (떠 있지 않으면 바로 true). 떨어지는 동안은 콜라이더를 꺼서, 같이 떨어지는 사람을 밀어내지 않음
         /// <param name="dt">이번 프레임 시간 (초)</param>
         public bool Drop(float dt)

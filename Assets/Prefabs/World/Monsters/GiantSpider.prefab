@@ -2156,6 +2156,7 @@ MonoBehaviour:
   _reach: 3
   _readySeconds: 0.3
   _fallSpeed: 9
+  _leadSpeed: 7
   _grabRadius: 1.3
   _wrapSeconds: 0.7
   _haulSpeed: 3.4
