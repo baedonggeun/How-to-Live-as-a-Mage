@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>땅에 남은 주문 필드 하나 (필드 룬, 기획 '필드'): 가운데가 세고 멀어질수록 거리의 제곱에 반비례해 약해짐 (경계 없음). 0.5초마다 안에 있는 적에게 그 자리 세기만큼 피해(+주문 상태 이상)를 줌. 나가면 안 닿고, 만든 쪽은 안 받음. 지속 시간이 끝나면 사라짐</summary>
+    /// <summary>땅에 남은 주문 필드 하나 (필드 룬, 기획 '필드'): 가운데가 세고 멀어질수록 거리의 제곱에 반비례해 약해짐 (경계 없음). 0.5초마다 안에 있는 몸(만든 몸의 상대 편)에게 그 자리 세기만큼 피해(+주문 상태 이상)를 줌. 나가면 안 닿고, 만든 쪽은 안 받음. 지속 시간이 끝나면 사라짐</summary>
     public sealed class SpellFieldController : MonoBehaviour
     {
         /// <summary>피해 간격 (초)</summary>
@@ -15,7 +15,7 @@ namespace Mage
         /// <summary>임시 도형 높이 (m)</summary>
         const float VisualHeight = 0.6f;
 
-        /// <summary>임시 도형 불투명도 (안에 있는 적이 비쳐 보이게)</summary>
+        /// <summary>임시 도형 불투명도 (안에 있는 몸이 비쳐 보이게)</summary>
         const float VisualAlpha = 0.45f;
 
         /// <summary>색 셰이더 속성 (URP)</summary>
@@ -32,6 +32,9 @@ namespace Mage
 
         /// <summary>필드를 만든 몸 (피해 출처)</summary>
         FieldUnitController _source;
+
+        /// <summary>맞힐 편 (만든 몸의 상대 편)</summary>
+        FieldTeam _foes;
 
         /// <summary>세기가 절반이 되는 거리 (m)</summary>
         float _half;
@@ -66,7 +69,8 @@ namespace Mage
         {
             if (half <= 0f) throw new System.ArgumentOutOfRangeException(nameof(half), half, "세기가 절반이 되는 거리는 0보다 커야 함");
             _service = service ?? throw new System.ArgumentNullException(nameof(service));
-            _source = source;
+            _source = source != null ? source : throw new System.ArgumentNullException(nameof(source));
+            _foes = source.Team == FieldTeam.Party ? FieldTeam.Enemy : FieldTeam.Party;
             _half = half;
             _damagePerTick = damagePerSecond * TickSeconds;
             _status = status;
@@ -110,7 +114,7 @@ namespace Mage
         void Update() => Step(Time.deltaTime);
         #endregion
 
-        #region Step - 멈췄으면 안 함. 틱마다 안에 있는 적에게 피해, 시간이 다 되면 지움
+        #region Step - 멈췄으면 안 함. 틱마다 안에 있는 몸에게 피해, 시간이 다 되면 지움
         /// <param name="dt">흐를 시간 (초)</param>
         void Step(float dt)
         {
@@ -126,10 +130,10 @@ namespace Mage
         }
         #endregion
 
-        #region HitInside - 닿는 거리 안 적마다 그 자리 세기만큼 피해(+상태 이상). 비 오는 날 전기면 필드 밖 가까운 적에게 가장자리 세기에서 번짐
+        #region HitInside - 닿는 거리 안 상대 편 몸마다 그 자리 세기만큼 피해(+상태 이상). 비 오는 날 전기면 필드 밖 가까운 몸에게 가장자리 세기에서 번짐
         void HitInside()
         {
-            _service.FindInRadius(FieldTeam.Enemy, transform.position, _half * ReachScale, _found);
+            _service.FindInRadius(_foes, transform.position, _half * ReachScale, _found);
             foreach (FieldUnitController unit in _found)
             {
                 // 가운데에서 평면 거리 (m)

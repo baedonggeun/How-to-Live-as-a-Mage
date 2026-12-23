@@ -3,7 +3,7 @@ using UnityEngine.AI;
 
 namespace Mage
 {
-    /// <summary>현장 적 하나 (v1 규칙): 프리팹에 기믹(EnemyGimmick)이 붙어 있으면 위에서부터 보고 지금 할 수 있는 첫 기믹을 하고, 할 기믹이 없으면 기본 행동을 함. 기본 행동은 집 둘레를 돌다가 알아채는 거리 안에 파티가 오면 무리째 깨어 쫓아옴 → 닿으면 0.26초 준비 뒤 때림. 대상이 46m 넘게 떨어지면 포기하고 그 자리를 집으로. 죽으면 누운 시체. 상태 이상이면 이동·공격이 느려지거나 멈추고 그 색이 섞임. 수치는 MonsterSO, 편·체력·상태 이상은 같은 오브젝트의 FieldUnitController</summary>
+    /// <summary>현장 적 하나 (v1 규칙): 프리팹에 기믹(EnemyGimmick)이 붙어 있으면 위에서부터 보고 지금 할 수 있는 첫 기믹을 하고, 할 기믹이 없으면 기본 행동을 함. 기본 행동은 집 둘레를 돌다가 알아채는 거리 안에 파티가 오면 무리째 깨어 쫓아옴 → 닿으면 0.26초 준비 뒤 때림. 대상이 46m 넘게 떨어지면 포기하고 그 자리를 집으로. 죽으면 누운 시체. 상태 이상이면 이동·공격이 느려지거나 멈추고 그 색이 섞임. 북의 효과가 남은 동안은 빨라지고 표시를 켬. 수치는 MonsterSO, 편·체력·상태 이상은 같은 오브젝트의 FieldUnitController</summary>
     [RequireComponent(typeof(NavMeshAgent))]
     public sealed partial class EnemyController : MonoBehaviour
     {
@@ -247,11 +247,12 @@ namespace Mage
         }
         #endregion
 
-        #region OnStatusChanged - 상태 이상이 걸리거나 풀림 (몸 알림): 색을 다시 칠하고, 못 움직이면 멈추고 아니면 걷는 속도를 맞춘 뒤 길을 다시 구함
+        #region OnStatusChanged - 상태 이상이나 북의 효과가 걸리거나 풀림 (몸 알림): 색을 다시 칠하고 북의 효과 표시를 맞춘 뒤, 못 움직이면 멈추고 아니면 걷는 속도를 맞추고 길을 다시 구함
         /// <param name="unit">이 적의 몸</param>
         void OnStatusChanged(FieldUnitController unit)
         {
             Paint();
+            ShowDrum();
             if (_state == EnemyState.Dead || !_agent.isOnNavMesh) return;
             if (_unit.MoveScale <= 0f)
             {

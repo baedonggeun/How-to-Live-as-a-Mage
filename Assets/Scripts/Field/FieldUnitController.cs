@@ -48,7 +48,7 @@ namespace Mage
         Inside,
     }
 
-    /// <summary>현장에서 맞고 죽는 몸 하나 (마법사·용병·적 공통): 편, 체력, 받는 피해 배율, 무기를 들었는지, 숨은 정도, 상태 이상(지속 피해·이동·공격 빠르기), 무기 강화(때리는 피해 배율)·돌 피부(받는 피해 배율) 남은 시간, 맞음·주문에 맞음(원소)·밀려남·죽음·상태 이상 바뀜 알림. 움직임은 같은 오브젝트의 다른 Controller가 함</summary>
+    /// <summary>현장에서 맞고 죽는 몸 하나 (마법사·용병·적 공통): 편, 체력, 받는 피해 배율, 무기를 들었는지, 숨은 정도, 상태 이상(지속 피해·이동·공격 빠르기), 무기 강화(때리는 피해 배율)·돌 피부(받는 피해 배율) 남은 시간, 맞음·주문에 맞음(원소)·밀려남·죽음·상태 이상 바뀜 알림. 북의 효과(이동·공격 빠르기)는 FieldUnitController.Drum.cs. 움직임은 같은 오브젝트의 다른 Controller가 함</summary>
     public sealed partial class FieldUnitController : MonoBehaviour
     {
         /// <summary>사람이 밀려날 때 미끄러지는 속도 (m/s, 임시). 적은 안 미끄러지고 바로 옮겨짐</summary>
@@ -123,7 +123,7 @@ namespace Mage
         /// <summary>때리는 피해 배율 (무기 강화 중이면 1보다 큼)</summary>
         public float AttackScale => _enhanceLeft > 0f ? _enhanceScale : 1f;
 
-        /// <summary>이동 빠르기 배율 (상태 이상 중 가장 느린 것. 0이면 못 움직임)</summary>
+        /// <summary>이동 빠르기 배율 (상태 이상 중 가장 느린 것에 북의 효과를 곱함. 0이면 못 움직임)</summary>
         public float MoveScale
         {
             get
@@ -132,11 +132,11 @@ namespace Mage
                 float scale = 1f;
                 for (int i = 1; i < StatusCount; i++)
                     if (_statusLeft[i] > 0f) scale = Mathf.Min(scale, StatusMoveScale((FieldStatus)i));
-                return scale;
+                return scale * DrumScale;
             }
         }
 
-        /// <summary>공격 빠르기 배율 (상태 이상 중 가장 느린 것. 0이면 못 때림. 공격 간격·준비가 이 배율로 흐름)</summary>
+        /// <summary>공격 빠르기 배율 (상태 이상 중 가장 느린 것에 북의 효과를 곱함. 0이면 못 때림. 공격 간격·준비가 이 배율로 흐름)</summary>
         public float AttackRate
         {
             get
@@ -145,7 +145,7 @@ namespace Mage
                 float rate = 1f;
                 for (int i = 1; i < StatusCount; i++)
                     if (_statusLeft[i] > 0f) rate = Mathf.Min(rate, StatusAttackRate((FieldStatus)i));
-                return rate;
+                return rate * DrumScale;
             }
         }
 
@@ -164,10 +164,10 @@ namespace Mage
         /// <summary>죽음 (죽은 몸)</summary>
         public event Action<FieldUnitController> Died;
 
-        /// <summary>상태 이상이 걸리거나 풀림 (이 몸). 움직임을 맡은 Controller가 속도·색을 맞춤</summary>
+        /// <summary>상태 이상이나 북의 효과가 걸리거나 풀림 (이 몸). 움직임을 맡은 Controller가 속도·색을 맞춤</summary>
         public event Action<FieldUnitController> StatusChanged;
 
-        #region Init - 체력을 다 채우고 피해 배율·상태 이상·무기 강화·돌 피부를 되돌림
+        #region Init - 체력을 다 채우고 피해 배율·상태 이상·무기 강화·돌 피부·북의 효과를 되돌림
         /// <param name="maxHp">최대 체력 (0보다 큼)</param>
         public void Init(float maxHp)
         {
@@ -203,7 +203,7 @@ namespace Mage
         public bool HasStatus(FieldStatus status) => status != FieldStatus.None && _statusLeft[(int)status] > 0f;
         #endregion
 
-        #region ApplyStatus - 살아 있으면 상태 이상을 검 (걸려 있으면 시간만 처음부터, 지속 피해 간격은 그대로). 새로 걸렸으면 알림
+        #region ApplyStatus - 살아 있으면 상태 이상을 검 (걸려 있으면 시간만 처음부터, 지속 피해 간격은 그대로). 새로 걸렸으면 알림. 빙결이면 북의 효과도 풀림
         /// <param name="status">상태 이상 (None이면 무시)</param>
         /// <param name="source">건 몸 (지속 피해 출처, 없으면 null)</param>
         public void ApplyStatus(FieldStatus status, FieldUnitController source)
@@ -216,6 +216,7 @@ namespace Mage
             _statusLeft[index] = StatusSeconds(status);
             if (!had) _tickLeft[index] = TickSeconds;
             _statusSource = source;
+            if (status == FieldStatus.Freeze) _drumLeft = 0f;
             if (!had) StatusChanged?.Invoke(this);
         }
         #endregion
@@ -287,16 +288,20 @@ namespace Mage
         }
         #endregion
 
-        #region Update - 멈췄으면 안 함. 무기 강화·돌 피부 시간을 줄이고, 상태 이상마다 지속 피해(1초마다)·남은 시간. 풀린 게 있으면 알림
-        void Update()
+        #region Update - 이번 프레임 시간만큼 흐름
+        void Update() => Step(Time.deltaTime);
+        #endregion
+
+        #region Step - 멈췄으면 안 함. 무기 강화·돌 피부·북의 효과 시간을 줄이고, 상태 이상마다 지속 피해(1초마다)·남은 시간. 풀린 상태 이상이나 북의 효과가 있으면 알림
+        /// <param name="dt">흐를 시간 (초)</param>
+        void Step(float dt)
         {
-            // 이번 프레임 시간 (초)
-            float dt = Time.deltaTime;
             if (dt <= 0f || !IsAlive) return;
             if (_enhanceLeft > 0f) _enhanceLeft -= dt;
             if (_guardLeft > 0f) _guardLeft -= dt;
-            // 이번 프레임에 풀린 상태 이상이 있는지
-            bool ended = false;
+            // 이번 프레임에 풀린 것이 있는지
+            bool ended = HearsDrum && _drumLeft <= dt;
+            _drumLeft = Mathf.Max(0f, _drumLeft - dt);
             for (int i = 1; i < StatusCount; i++)
             {
                 if (_statusLeft[i] <= 0f) continue;
@@ -321,11 +326,11 @@ namespace Mage
         }
         #endregion
 
-        #region ClearTimed - 상태 이상·무기 강화·돌 피부를 다 풂 (걸린 게 있었으면 알림)
+        #region ClearTimed - 상태 이상·무기 강화·돌 피부·북의 효과를 다 풂 (걸린 상태 이상이나 북의 효과가 있었으면 알림)
         void ClearTimed()
         {
-            // 걸린 상태 이상이 있었는지
-            bool had = false;
+            // 걸린 것이 있었는지
+            bool had = HearsDrum;
             for (int i = 0; i < StatusCount; i++)
             {
                 if (_statusLeft[i] > 0f) had = true;
@@ -337,6 +342,7 @@ namespace Mage
             _enhanceScale = 1f;
             _guardLeft = 0f;
             _guardScale = 1f;
+            _drumLeft = 0f;
             if (had) StatusChanged?.Invoke(this);
         }
         #endregion

@@ -86,6 +86,26 @@ MonoBehaviour:
     m_Localized: "\uACE0\uBE14\uB9B0 \uC8FC\uC220\uC0AC"
     m_Metadata:
       m_Items: []
+  - m_Id: 10872240661495808
+    m_Localized: "\uC624\uD06C \uC804\uC0AC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10872240703438848
+    m_Localized: "\uC624\uD06C \uC0AC\uB0E5\uAFBC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10872240703438849
+    m_Localized: "\uC624\uD06C \uAD11\uC804\uC0AC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10872240707633152
+    m_Localized: "\uC624\uD06C \uBA67\uB3FC\uC9C0 \uAE30\uC218"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10872240707633153
+    m_Localized: "\uC624\uD06C \uC8FC\uC220\uC0AC"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

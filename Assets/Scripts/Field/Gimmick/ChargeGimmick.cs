@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>기믹 '돌진' (어른 멧돼지): 파티를 알아채거나 맞으면 서서 땅을 긁고(준비), 그때 보던 쪽으로 곧게 달려 스친 사람을 들이받은(때리기) 다음, 지나쳐 멈추거나 나무·바위·벽에 박히고(후딜) 돌아서서 다시 땅을 긁음. 달리기 시작하면 방향을 못 바꾸고 다른 기믹으로도 못 넘어감. 닿지 못할 만큼 멀거나 사이가 막혀 있으면 안 함 (그동안은 기본 행동으로 쫓아감)</summary>
+    /// <summary>기믹 '돌진' (어른 멧돼지·오크 멧돼지 기수): 파티를 알아채거나 맞으면 서서 땅을 긁고(준비), 그때 보던 쪽으로 곧게 달려 스친 사람을 들이받은(때리기) 다음, 지나쳐 멈추거나 나무·바위·벽에 박히고(후딜) 돌아서서 다시 땅을 긁음. 멧돼지는 그 사람이 있는 쪽을 보고, 기수는 그대로 걸어갈 곳을 앞질러 봄. 달리기 시작하면 방향을 못 바꾸고 다른 기믹으로도 못 넘어감. 닿지 못할 만큼 멀거나 사이가 막혀 있으면 안 함 (그동안은 기본 행동으로 쫓아감)</summary>
     public sealed partial class ChargeGimmick : EnemyGimmick
     {
         /// <summary>단계</summary>
@@ -49,11 +49,17 @@ namespace Mage
         /// <summary>두 몸 반지름에 더해 이만큼 가까이 스쳐도 받힘 (m)</summary>
         [SerializeField, Min(0f)] float _hitMargin = 0.2f;
 
+        /// <summary>걷는 사람이 그대로 걸어갈 곳을 앞질러 겨누는지. 끄면 지금 있는 쪽으로 달림</summary>
+        [SerializeField] bool _leads;
+
         /// <summary>스친 사람을 담는 목록 (다시 씀)</summary>
         readonly List<FieldUnitController> _near = new();
 
         /// <summary>이번에 달리면서 이미 받은 사람 (한 번만 맞음)</summary>
         readonly List<FieldUnitController> _hit = new();
+
+        /// <summary>받을 사람이 걷는 속도 재기</summary>
+        readonly WalkDetector _walk = new();
 
         /// <summary>지금 단계</summary>
         ChargeStep _step;
@@ -80,8 +86,12 @@ namespace Mage
         }
         #endregion
 
-        #region Enter - 땅 긁기부터
-        public override void Enter() => Begin(ChargeStep.Scrape, EnemyPose.Ready, _windSeconds);
+        #region Enter - 땅 긁기부터 (걷는 속도는 다음에 살필 때부터 잼)
+        public override void Enter()
+        {
+            _walk.Begin(Body.Noticed);
+            Begin(ChargeStep.Scrape, EnemyPose.Ready, _windSeconds);
+        }
         #endregion
 
         #region Begin - 단계를 시작함
@@ -113,7 +123,7 @@ namespace Mage
             {
                 case ChargeStep.Scrape:
                     if (noticed == null) return false;
-                    Body.Turn(noticed.transform.position - Body.transform.position, AimSpeed, dt);
+                    Aim(noticed, dt);
                     if (_left > 0f) return true;
                     if (Body.Unit.MoveScale <= 0f) return false;
                     BeginRun();
@@ -124,6 +134,25 @@ namespace Mage
                     if (_left <= 0f) Begin(ChargeStep.Turn, EnemyPose.Stand, 0f);
                     return true;
             }
+        }
+        #endregion
+
+        #region Aim - 받을 사람 쪽으로 돎. 앞질러 겨누는 종이면 그 사람이 그대로 걸어가다 받힐 곳으로 (한 번에 달려서 못 닿으면 지금 있는 쪽으로)
+        /// <param name="person">받을 사람</param>
+        /// <param name="dt">프레임 시간 (초)</param>
+        void Aim(FieldUnitController person, float dt)
+        {
+            // 받을 사람까지
+            Vector3 to = person.transform.position - Body.transform.position;
+            if (_leads)
+            {
+                _walk.Look(person, Body.Sensing, dt);
+                // 지금 달리는 빠르기 (m/s), 지금 달리면 받히는 때 (초)
+                float speed = _runSpeed * Body.Unit.MoveScale;
+                float seconds = GimmickCalculator.MeetSeconds(to, _walk.Velocity, speed, Body.Unit.Radius + person.Radius);
+                if (seconds * speed <= _runDistance) to += _walk.Velocity * seconds;
+            }
+            Body.Turn(to, AimSpeed, dt);
         }
         #endregion
 

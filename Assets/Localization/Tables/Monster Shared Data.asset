@@ -100,6 +100,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2247095527820492982
+  - m_Id: 10872240661495808
+    m_Key: monster.orc_warrior.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095536655794304
+  - m_Id: 10872240703438848
+    m_Key: monster.orc_hunter.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095536655794305
+  - m_Id: 10872240703438849
+    m_Key: monster.orc_berserker.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095536655794306
+  - m_Id: 10872240707633152
+    m_Key: monster.orc_boar_rider.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095536655794307
+  - m_Id: 10872240707633153
+    m_Key: monster.orc_shaman.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095536655794308
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -144,6 +169,26 @@ MonoBehaviour:
       data:
         m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984 (\uC12C\uC758 \uBCF4\uD1B5
           \uC8FC\uC220\uC0AC. \uB358\uC804 \uBCF4\uC2A4\uB294 monster.goblin_shaman.name)"
+    - rid: 2247095536655794304
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
+    - rid: 2247095536655794305
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
+    - rid: 2247095536655794306
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
+    - rid: 2247095536655794307
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
+    - rid: 2247095536655794308
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
     - rid: 2778220126650499150
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:

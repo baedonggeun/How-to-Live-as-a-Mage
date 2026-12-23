@@ -319,7 +319,7 @@ namespace Mage
         /// <param name="rune">풀 룬</param>
         /// <param name="parts">그리는 룬을 넣을 목록</param>
         /// <param name="depth">지금 깊이</param>
-        static void Flatten(RuneSO rune, List<RuneSO> parts, int depth)
+        public static void Flatten(RuneSO rune, List<RuneSO> parts, int depth)
         {
             if (rune.Materials.Count == 0 || depth >= MaxDepth)
             {
@@ -328,8 +328,8 @@ namespace Mage
             }
             // 풀기 전 수 (재료가 다 비었으면 자기를 넣으려고)
             int before = parts.Count;
-            foreach (RuneSO material in rune.Materials)
-                if (material != null) Flatten(material, parts, depth + 1);
+            for (int i = 0; i < rune.Materials.Count; i++)
+                if (rune.Materials[i] != null) Flatten(rune.Materials[i], parts, depth + 1);
             if (parts.Count == before) parts.Add(rune);
         }
         #endregion

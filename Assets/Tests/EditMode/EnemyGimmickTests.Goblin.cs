@@ -363,7 +363,7 @@ namespace Mage.Tests
             AddBody(_person);
             // 그 주문만 아는 주술사
             EnemyController shaman = SpawnGoblin("GoblinShaman", Vector3.forward * 6f);
-            KeepOnly(shaman, kind);
+            KeepOnly(shaman, kind, 11);
             RunUntil(shaman, "룬 그려 주문 쓰기 · 허공에 룬 그리기", Notice);
             for (float time = 0f; time < 3.5f && shaman.DebugDoing != "룬 그려 주문 쓰기 · 주문 쓰기"; time += Frame)
             {
@@ -512,13 +512,14 @@ namespace Mage.Tests
         #region KeepOnly - 주술사가 쓸 줄 아는 주문을 프리팹에 적힌 것 가운데 하나로 줄임
         /// <param name="shaman">주술사</param>
         /// <param name="kind">프리팹에 적힌 차례 (룬 주문부터)</param>
-        void KeepOnly(EnemyController shaman, int kind)
+        /// <param name="count">프리팹에 적혀 있어야 하는 주문 수</param>
+        void KeepOnly(EnemyController shaman, int kind, int count)
         {
             // 프리팹에 적힌 룬 주문과 다중 룬 마법
             var gimmick = new SerializedObject(shaman.GetComponent<RuneCastGimmick>());
             SerializedProperty runes = gimmick.FindProperty("_runes");
             SerializedProperty spells = gimmick.FindProperty("_spells");
-            Assert.That(runes.arraySize + spells.arraySize, Is.EqualTo(11));
+            Assert.That(runes.arraySize + spells.arraySize, Is.EqualTo(count));
             if (kind < runes.arraySize) SetKnown(shaman, (RuneSO)runes.GetArrayElementAtIndex(kind).objectReferenceValue, null);
             else SetKnown(shaman, null, (SpellSO)spells.GetArrayElementAtIndex(kind - runes.arraySize).objectReferenceValue);
         }

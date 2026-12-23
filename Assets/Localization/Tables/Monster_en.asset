@@ -86,6 +86,26 @@ MonoBehaviour:
     m_Localized: Goblin Shaman
     m_Metadata:
       m_Items: []
+  - m_Id: 10872240661495808
+    m_Localized: Orc Warrior
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10872240703438848
+    m_Localized: Orc Hunter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10872240703438849
+    m_Localized: Orc Berserker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10872240707633152
+    m_Localized: Orc Boar Rider
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10872240707633153
+    m_Localized: Orc Shaman
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

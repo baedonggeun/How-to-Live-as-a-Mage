@@ -11,8 +11,8 @@ namespace Mage
         public override string DebugStep => _step switch
         {
             ShootStep.Aim => "겨누기",
-            ShootStep.Shoot => "한 발 쏘기",
-            _ => "새 화살 메기기",
+            ShootStep.Shoot => _held != null ? "창 던지기" : "한 발 쏘기",
+            _ => _held != null ? "새 창 꺼내기" : "새 화살 메기기",
         };
     }
 }

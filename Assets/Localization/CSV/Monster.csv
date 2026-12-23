@@ -16,3 +16,8 @@
 "monster.goblin_archer.name","몬스터 이름","고블린 사수","Goblin Archer","","","","","","","","","","",""
 "monster.hobgoblin.name","몬스터 이름","홉고블린","Hobgoblin","","","","","","","","","","",""
 "monster.island_goblin_shaman.name","몬스터 이름 (섬의 보통 주술사. 던전 보스는 monster.goblin_shaman.name)","고블린 주술사","Goblin Shaman","","","","","","","","","","",""
+"monster.orc_warrior.name","몬스터 이름","오크 전사","Orc Warrior","","","","","","","","","","",""
+"monster.orc_hunter.name","몬스터 이름","오크 사냥꾼","Orc Hunter","","","","","","","","","","",""
+"monster.orc_berserker.name","몬스터 이름","오크 광전사","Orc Berserker","","","","","","","","","","",""
+"monster.orc_boar_rider.name","몬스터 이름","오크 멧돼지 기수","Orc Boar Rider","","","","","","","","","","",""
+"monster.orc_shaman.name","몬스터 이름","오크 주술사","Orc Shaman","","","","","","","","","","",""

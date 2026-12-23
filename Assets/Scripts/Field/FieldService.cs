@@ -223,6 +223,25 @@ namespace Mage
         }
         #endregion
 
+        #region FindPack - 그 적과 같은 무리의 산 적 중 같은 층에서 반지름 안에 선 것을 result에 채움 (그 적도 넣음. 평면 거리)
+        /// <param name="member">무리의 적</param>
+        /// <param name="radius">반지름 (m)</param>
+        /// <param name="result">채울 목록 (먼저 비움)</param>
+        public void FindPack(EnemyController member, float radius, List<EnemyController> result)
+        {
+            if (member == null) throw new ArgumentNullException(nameof(member));
+            if (result == null) throw new ArgumentNullException(nameof(result));
+            result.Clear();
+            // 가운데 (그 적 자리)
+            Vector3 center = member.transform.position;
+            foreach (EnemyController enemy in _enemies)
+            {
+                if (enemy.Pack != member.Pack || enemy == null || !enemy.Unit.IsAlive || !SameLevel(enemy.transform.position, center)) continue;
+                if (enemy.FlatDistance(center) <= radius) result.Add(enemy);
+            }
+        }
+        #endregion
+
         #region SetEngaged - 적 하나가 쫓기 시작하거나 그만둠. 전투 상황이 바뀌면 알림
         /// <param name="engaged">쫓기 시작했는지</param>
         public void SetEngaged(bool engaged)

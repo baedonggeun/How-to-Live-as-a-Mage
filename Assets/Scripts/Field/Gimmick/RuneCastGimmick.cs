@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>기믹 '룬 그려 주문 쓰기' (고블린 주술사): 알아챈 사람이 주문이 닿는 거리에 보이면, 쓸 줄 아는 주문 중 아무거나 하나를 골라 허공에 룬을 하나씩 그리고(준비) → 주문을 쓰고(때리기) → 손을 내림(후딜). 룬이 많은 주문일수록 오래 그림. 걷는 사람은 그대로 걸어갈 곳을 앞질러 겨눔. 다 그렸을 때 그 사람이 멀어졌거나 바위에 가려졌으면 룬만 사라지고 주문은 안 나감. 그리는 중에 쓰러지거나 달아나기로 넘어가도 룬이 사라짐</summary>
+    /// <summary>기믹 '룬 그려 주문 쓰기' (고블린 주술사·오크 주술사): 알아챈 사람이 주문이 닿는 거리에 보이면, 쓸 줄 아는 주문 중 아무거나 하나를 골라 허공에 룬을 하나씩 그리고(준비) → 주문을 쓰고(때리기) → 손을 내림(후딜). 룬이 많은 주문일수록 오래 그림. 걷는 사람은 그대로 걸어갈 곳을 앞질러 겨눔. 다 그렸을 때 그 사람이 멀어졌거나 바위에 가려졌으면 룬만 사라지고 주문은 안 나감. 그리는 중에 쓰러지거나 달아나기로 넘어가도 룬이 사라짐</summary>
     public sealed partial class RuneCastGimmick : EnemyGimmick
     {
         /// <summary>단계</summary>
@@ -31,7 +31,7 @@ namespace Mage
         /// <summary>쓸 줄 아는 룬 주문 (혼자 던지는 룬)</summary>
         [SerializeField] RuneSO[] _runes;
 
-        /// <summary>쓸 줄 아는 다중 룬 마법 (그 자리에 남는 필드 주문은 아직 못 씀: SpellFieldController가 적 편만 맞힘)</summary>
+        /// <summary>쓸 줄 아는 다중 룬 마법 (그 자리에 남는 필드 주문이면 노리는 사람 발밑에 놓음)</summary>
         [SerializeField] SpellSO[] _spells;
 
         /// <summary>주문 탄 프리팹 (SpellProjectile.prefab. 인스펙터에서만 연결)</summary>
@@ -58,6 +58,9 @@ namespace Mage
         /// <summary>쓸 줄 아는 주문 (그릴 룬, 현장 값)</summary>
         readonly List<(IReadOnlyList<RuneSO> runes, FieldCastSpec cast)> _known = new();
 
+        /// <summary>노리는 사람이 걷는 속도 재기</summary>
+        readonly WalkDetector _walk = new();
+
         /// <summary>주문 효과 (맞히기)</summary>
         SpellEffectService _effects;
 
@@ -72,15 +75,6 @@ namespace Mage
 
         /// <summary>노리는 사람</summary>
         FieldUnitController _mark;
-
-        /// <summary>노리는 사람이 걷는 속도 (m/s, 방향 포함. 살필 때마다 그사이 간 거리로 잼)</summary>
-        Vector3 _walk;
-
-        /// <summary>지난번 살필 때 노리는 사람이 있던 자리</summary>
-        Vector3 _markAt;
-
-        /// <summary>지난번 살핀 다음 흐른 시간 (초)</summary>
-        float _sinceLook;
 
         /// <summary>고른 주문을 다 그리는 시간 (초)</summary>
         float DrawSeconds => _known[_chosen].runes.Count * _secondsPerRune;
@@ -135,9 +129,7 @@ namespace Mage
         void Mark(FieldUnitController person)
         {
             _mark = person;
-            _markAt = person.transform.position;
-            _walk = Vector3.zero;
-            _sinceLook = 0f;
+            _walk.Begin(person);
         }
         #endregion
 
@@ -169,25 +161,11 @@ namespace Mage
                 if (Body.Noticed == null) return false;
                 Mark(Body.Noticed);
             }
-            Look(dt);
+            _walk.Look(_mark, Body.Sensing, dt);
             Body.Turn(_mark.transform.position - Body.transform.position, TurnSpeed, dt);
             _drawing.SetProgress(1f - _left / DrawSeconds);
             if (_left <= 0f) Cast();
             return true;
-        }
-        #endregion
-
-        #region Look - 살필 차례면 노리는 사람이 걷는 속도를 잼
-        /// <param name="dt">프레임 시간 (초)</param>
-        void Look(float dt)
-        {
-            _sinceLook += dt;
-            if (!Body.Sensing) return;
-            // 지금 그 사람 자리
-            Vector3 at = _mark.transform.position;
-            _walk = Vector3.ProjectOnPlane(at - _markAt, Vector3.up) / _sinceLook;
-            _markAt = at;
-            _sinceLook = 0f;
         }
         #endregion
 
@@ -197,7 +175,7 @@ namespace Mage
             _drawing.Hide();
             // 쓸 주문
             FieldCastSpec cast = _known[_chosen].cast;
-            if (Reaches(_mark, _range + LostMargin)) _effects.Apply(cast, _effects.AimAt(cast, _mark, _walk));
+            if (Reaches(_mark, _range + LostMargin)) _effects.Apply(cast, _effects.AimAt(cast, _mark, _walk.Velocity));
             Begin(CastStep.Cast, EnemyPose.Strike, CastSeconds);
         }
         #endregion

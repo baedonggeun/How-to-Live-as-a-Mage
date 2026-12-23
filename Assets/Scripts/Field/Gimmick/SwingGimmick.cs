@@ -1,8 +1,9 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>기믹 '후려치기' (고블린 전투병·홉고블린): 닿는 거리에 있는 한 사람에게 치켜들기(준비) → 휘두르기(때리기) → 후딜. 몇 번 휘두르는지, 따라붙는지, 밀어내는지는 종마다 다름 (전투병은 따라붙으며 여러 번, 홉고블린은 제자리에서 한 번 크게 휘둘러 뒤로 밀어냄). 휘두르는 순간 그 사람이 멀어졌으면 헛침</summary>
+    /// <summary>기믹 '후려치기' (고블린 전투병·홉고블린·오크 전사): 닿는 거리에 있는 한 사람에게 치켜들기(준비) → 휘두르기(때리기) → 후딜. 몇 번 휘두르는지, 따라붙는지, 누구까지 맞는지, 밀어내는지는 종마다 다름 (전투병은 따라붙으며 여러 번, 홉고블린은 제자리에서 한 번 크게 휘둘러 뒤로 밀어냄, 오크 전사는 앞에 선 사람을 한꺼번에 밀어냄). 휘두르는 순간 멀어진 사람은 안 맞음</summary>
     public sealed partial class SwingGimmick : EnemyGimmick
     {
         /// <summary>단계</summary>
@@ -42,11 +43,17 @@ namespace Mage
         /// <summary>치켜들고 휘두르는 동안 그 사람이 물러나면 따라붙는지. 끄면 제자리에서 휘두름</summary>
         [SerializeField] bool _follows;
 
+        /// <summary>앞에 선 사람을 다 때리는 너비 (도, 양쪽을 합친 것). 0이면 노린 한 사람만 맞음</summary>
+        [SerializeField, Range(0f, 360f)] float _frontAngle;
+
         /// <summary>맞은 사람을 뒤로 밀어내는 거리 (m, 0이면 안 밀어냄)</summary>
         [SerializeField, Min(0f)] float _pushDistance;
 
         /// <summary>휘두를 때 닿는 거리보다 이만큼 더 멀어도 맞음 (m). 그보다 멀면 헛침</summary>
         [SerializeField, Min(0f)] float _missMargin = 0.8f;
+
+        /// <summary>앞에 선 사람을 담는 목록 (다시 씀)</summary>
+        readonly List<FieldUnitController> _front = new();
 
         /// <summary>지금 단계</summary>
         SwingStep _step;
@@ -121,18 +128,36 @@ namespace Mage
         }
         #endregion
 
-        #region Strike - 한 번 휘두름: 그 사람이 아직 닿으면 때리고, 밀어내는 종이면 뒤로 밀어냄
+        #region Strike - 한 번 휘두름: 노린 사람만, 또는 앞에 선 사람을 다 (종마다)
         void Strike()
         {
             _swingsLeft--;
-            // 그 사람까지
-            Vector3 to = Vector3.ProjectOnPlane(_victim.transform.position - Body.transform.position, Vector3.up);
-            if (to.magnitude <= Body.Reach(_victim) + _missMargin)
-            {
-                _victim.TakeDamage(Body.Monster.Damage, Body.Unit);
-                if (_pushDistance > 0f) _victim.Push(to.normalized * _pushDistance);
-            }
+            if (_frontAngle > 0f) HitFront();
+            else Hit(_victim);
             Begin(SwingStep.Strike, EnemyPose.Swing, StrikeSeconds);
+        }
+        #endregion
+
+        #region HitFront - 몸 앞 정한 너비 안에 선 사람을 다 때림
+        void HitFront()
+        {
+            // 몸 자리
+            Vector3 from = Body.transform.position;
+            Field.FindInRadius(FieldTeam.Party, from, Body.Monster.AttackRange + Body.Unit.Radius + _missMargin, _front);
+            foreach (FieldUnitController person in _front)
+                if (GimmickCalculator.IsWithin(from, Body.transform.forward, person.transform.position, _frontAngle)) Hit(person);
+        }
+        #endregion
+
+        #region Hit - 그 사람이 아직 닿으면 때리고, 밀어내는 종이면 뒤로 밀어냄
+        /// <param name="person">맞을 사람</param>
+        void Hit(FieldUnitController person)
+        {
+            // 그 사람까지
+            Vector3 to = Vector3.ProjectOnPlane(person.transform.position - Body.transform.position, Vector3.up);
+            if (to.magnitude > Body.Reach(person) + _missMargin) return;
+            person.TakeDamage(Body.Monster.Damage, Body.Unit);
+            if (_pushDistance > 0f) person.Push(to.normalized * _pushDistance);
         }
         #endregion
     }

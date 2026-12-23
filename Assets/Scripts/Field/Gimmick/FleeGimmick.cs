@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>기믹 '달아나기' (늑대·멧돼지 새끼·표범·고블린): 무리가 절반으로 줄거나, 어른이 다 쓰러지거나, 자기 체력이 정한 비율까지 줄면, 알아챈 사람에게서 돌아서서 달아남. 수만 줄었으면 무리가 한쪽으로 같이 가고, 어른이 다 쓰러졌으면 저마다 흩어짐. 46m 벌어지면 몸이 쫓기를 그만둬서 끝남 (그 둘레를 돌아다니다가 파티를 다시 알아채면 또 달아남)</summary>
+    /// <summary>기믹 '달아나기' (늑대·멧돼지 새끼·표범·고블린·오크): 무리가 절반으로 줄거나, 어른이 다 쓰러지거나, 자기 체력이 정한 비율까지 줄면, 알아챈 사람에게서 돌아서서 달아남. 수만 줄었으면 무리가 한쪽으로 같이 가고, 어른이 다 쓰러졌으면 저마다 흩어짐. 46m 벌어지면 몸이 쫓기를 그만둬서 끝남 (그 둘레를 돌아다니다가 파티를 다시 알아채면 또 달아남). 북의 효과가 남은 동안은 안 달아나고, 달아나던 중에 북소리를 들어도 돌아서서 다시 싸움</summary>
     public sealed partial class FleeGimmick : EnemyGimmick
     {
         /// <summary>단계</summary>
@@ -42,10 +42,10 @@ namespace Mage
         /// <summary>싸우지 않음 (전투 상황과 노리는 적에 안 셈)</summary>
         public override bool Fights => false;
 
-        #region CanStart - 파티를 알아챘고, 체력이 줄었거나 무리가 절반으로 줄었거나 어른이 다 쓰러졌는지 (이 종이 보는 것만)
+        #region CanStart - 파티를 알아챘고, 북의 효과가 없고, 체력이 줄었거나 무리가 절반으로 줄었거나 어른이 다 쓰러졌는지 (이 종이 보는 것만)
         public override bool CanStart()
         {
-            if (Body.Noticed == null) return false;
+            if (Body.Noticed == null || Body.Unit.HearsDrum) return false;
             if (Body.Unit.Hp <= Body.Unit.MaxHp * _whenHpBelow) return true;
             // 무리의 지금 모습
             PackSpec pack = Field.PackOf(Body);
@@ -63,11 +63,11 @@ namespace Mage
         }
         #endregion
 
-        #region Tick - 제자리에서 돌아선 다음, 갈 곳을 다시 정해 가며 달아남. 피할 사람이 없으면(46m 벌어짐) 끝
+        #region Tick - 제자리에서 돌아선 다음, 갈 곳을 다시 정해 가며 달아남. 피할 사람이 없거나(46m 벌어짐) 북소리를 들으면 끝
         /// <param name="dt">프레임 시간 (초)</param>
         public override bool Tick(float dt)
         {
-            if (Body.Noticed == null) return false;
+            if (Body.Noticed == null || Body.Unit.HearsDrum) return false;
             if (_step == FleeStep.Turn)
             {
                 Body.Halt();
