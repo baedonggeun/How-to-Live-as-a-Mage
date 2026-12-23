@@ -101,7 +101,7 @@ namespace Mage
         /// <summary>들어올 때 목표가 바뀌었는지 (Reveal에서 알림)</summary>
         bool _objectiveChanged;
 
-        #region OnSceneReady - 현장 규칙(보관 장소 = 던전 입구 밖)·숲 지역·안개 지도(둥근 숲 안만 진행도)와 캡슐(날씨·의뢰·임무 일지·원정·숲 리셋·차원문·숲 적·용병·던전·떨어진 금화·횃불·코덱스·연구)과 현장 시전·상호작용 하위 상태를 만들어 잇고(숲 적 → 의뢰 소탕 대상·리셋 시체, 놓은 적·시체 → 하늘의 밤 윤곽, 용병이 쓰러지며 놓은 횃불 → 그 자리에 떨어짐, 차원문 발견 → 토스트, 몬스터가 보관한 금화 → 던전, 손에 든 코덱스 판정 → 소리·튜토리얼, 메모라이즈로 누른 주문 → 칸·토스트, 메모라이즈 켬 → 칸 줄, 기회 없음 → 토스트, 연구 다 배움 → 코덱스·토스트, 메뉴 임무 일지·주문 도감·지도에 출처. 손에 든 코덱스·연구·칸 줄은 BindPlay), 차원문을 놓고, 마법사를 입구에, 용병·숲 적·던전·떨어진 금화를 놓고, 시전·안개·시계·하늘·HUD·지도(발견한 차원문 포함)를 연결, 목표를 정함 (덮개 밑)
+        #region OnSceneReady - 현장 규칙(보관 장소 = 던전 입구 밖)·숲 지역·안개 지도(둥근 숲 안만 진행도)와 캡슐(날씨·의뢰·임무 일지·원정·숲 리셋·차원문·숲 적·용병·던전·떨어진 금화·횃불·코덱스·연구)과 현장 시전·상호작용 하위 상태를 만들어 잇고(숲 적 → 의뢰 소탕 대상·리셋 시체, 놓은 적·시체 → 하늘의 밤 윤곽, 용병 → 해를 볼 때 앞면을 비추는 빛, 화면 밝기 → 횃불 빛, 용병이 쓰러지며 놓은 횃불 → 그 자리에 떨어짐, 차원문 발견 → 토스트, 몬스터가 보관한 금화 → 던전, 손에 든 코덱스 판정 → 소리·튜토리얼, 메모라이즈로 누른 주문 → 칸·토스트, 메모라이즈 켬 → 칸 줄, 기회 없음 → 토스트, 연구 다 배움 → 코덱스·토스트, 메뉴 임무 일지·주문 도감·지도에 출처. 손에 든 코덱스·연구·칸 줄은 BindPlay), 차원문을 놓고, 마법사를 입구에, 용병·숲 적·던전·떨어진 금화를 놓고, 시전·안개·시계·하늘·HUD·지도(발견한 차원문 포함)를 연결, 목표를 정함 (덮개 밑)
         protected override void OnSceneReady()
         {
             _view = FindView<FieldView>();
@@ -156,8 +156,10 @@ namespace Mage
             _interactSubState.ControlChanged += SetControl;
             _view.FogReveal.Init(_fog);
             _view.Clock.Init(run.Clock);
+            _view.Sky.ExposureChanged += _torch.SetExposure;
             _view.Sky.Init(_view.Player.Head, () => _view.Clock.TimeOfDay, () => _weather.Now, IsUnderground);
-            _view.Sky.SetTorches(_torch.Flames);
+            _view.Sky.SetTorches(_torch.Lit);
+            foreach (MercenaryController mercenary in _party.Mercenaries) _view.Sky.AddFill(mercenary);
             _view.HudBinder.Bind(_view.PlayerUnit, _view.Player, _view.Cast, _party.Mercenaries, _service, _fog, RegionAt, () => _view.Clock.Day);
             _view.Hud.Minimap.Bind(_fog, _view.Player.transform, ObjectivePosition, _view.Entry.position, _portals.CopyFound);
             UIManager.Instance.SetMapSource(_fog, _view.Player.transform, ObjectivePosition, _view.Entry.position, _portals.CopyFound);
@@ -269,6 +271,7 @@ namespace Mage
                 _party.Lost -= OnMercenaryLost;
                 if (_torch != null) _party.TorchDropped -= _torch.Drop;
             }
+            if (_view != null && _torch != null) _view.Sky.ExposureChanged -= _torch.SetExposure;
             if (_dungeon != null)
             {
                 _dungeon.Cleared -= OnDungeonCleared;

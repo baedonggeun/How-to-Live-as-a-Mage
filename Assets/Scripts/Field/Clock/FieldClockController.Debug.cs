@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>숲 시계 캡슐 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 판 시계·때 값 줄, 날짜 넣기, 시계만 빨리 흐르게 하는 배속 (적·용병 속도는 그대로), 다음 날 직전으로 옮기기, 그날 안에서 때로 바로 가기 (자기 시계 데이터만 씀)</summary>
+    /// <summary>숲 시계 캡슐 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 판 시계·때 값 줄, 날짜 넣기, 그날 시각 넣기, 시계만 빨리 흐르게 하는 배속 (적·용병 속도는 그대로), 다음 날 직전으로 옮기기, 그날 안에서 때로 바로 가기 (자기 시계 데이터만 씀)</summary>
     public sealed partial class FieldClockController
     {
         /// <summary>다음 날까지 남길 판 시간 (초)</summary>
@@ -36,6 +36,19 @@ namespace Mage
             {
                 if (_data == null) return;
                 _data.PlaySeconds = (Mathf.Max(1, value) - 1) * ClockEntry.DaySeconds;
+            }
+        }
+        #endregion
+
+        #region DebugTimeOfDay - 그날 흐른 시간 (초, 0~599. 날짜는 그대로. 300 저녁, 360 밤, 540 새벽)
+        [DebugControl("시계", "그날 시각 (초)")]
+        int DebugTimeOfDay
+        {
+            get => _data != null ? (int)TimeOfDay : 0;
+            set
+            {
+                if (_data == null) return;
+                _data.PlaySeconds = (_data.Day - 1) * ClockEntry.DaySeconds + Mathf.Clamp(value, 0, (int)ClockEntry.DaySeconds - 1);
             }
         }
         #endregion

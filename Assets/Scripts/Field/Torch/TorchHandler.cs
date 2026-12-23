@@ -5,7 +5,7 @@ using Object = UnityEngine.Object;
 
 namespace Mage
 {
-    /// <summary>횃불 캡슐 (MonoBehaviour 아님. FieldState가 만들고 이음): 횃불 판 데이터·프리팹을 받아, 가진 횃불을 켜서 내주고 돌려받음. 든 용병이 쓰러지면 그 자리에 떨어뜨리고, 바닥의 횃불을 주우면 가진 횃불로 돌아옴. 켜진 불꽃 목록은 밤에 둘레를 제 색으로 보일 때 씀. 횃불은 닳지 않고, 바닥에 두고 숲을 나가면 잃음 (임시)</summary>
+    /// <summary>횃불 캡슐 (MonoBehaviour 아님. FieldState가 만들고 이음): 횃불 판 데이터·프리팹을 받아, 가진 횃불을 켜서 내주고 돌려받음. 든 용병이 쓰러지면 그 자리에 떨어뜨리고, 바닥의 횃불을 주우면 가진 횃불로 돌아옴. 켜진 횃불 목록은 밤에 둘레를 제 색으로 보일 때 쓰고, 빛의 세기는 받은 화면 밝기를 따라감. 횃불은 닳지 않고, 바닥에 두고 숲을 나가면 잃음 (임시)</summary>
     public sealed partial class TorchHandler
     {
         /// <summary>바닥에 떨어진 횃불이 기운 각도 (도. 땅에 비스듬히 꽂힘)</summary>
@@ -17,14 +17,17 @@ namespace Mage
         /// <summary>횃불 프리팹 (Torch.prefab)</summary>
         readonly TorchView _prefab;
 
-        /// <summary>켜진 횃불의 불꽃 (용병이 들고 있는 것, 바닥에 떨어진 것)</summary>
-        readonly List<Transform> _flames = new();
+        /// <summary>켜진 횃불 (용병이 들고 있는 것, 바닥에 떨어진 것)</summary>
+        readonly List<TorchView> _lit = new();
+
+        /// <summary>횃불 빛에 곱하는 화면 밝기 (1 = 프리팹에 적힌 세기)</summary>
+        float _exposure = 1f;
 
         /// <summary>가진 횃불 수 (들고 있거나 바닥에 떨어진 것은 빼고)</summary>
         public int Owned => _data.Owned;
 
-        /// <summary>켜진 횃불의 불꽃 (목록이 바뀌면 그대로 따라감)</summary>
-        public IReadOnlyList<Transform> Flames => _flames;
+        /// <summary>켜진 횃불 (목록이 바뀌면 그대로 따라감)</summary>
+        public IReadOnlyList<TorchView> Lit => _lit;
 
         /// <summary>가진 횃불 수가 바뀜</summary>
         public event Action OwnedChanged;
@@ -45,7 +48,8 @@ namespace Mage
             if (_data.Owned <= 0) return null;
             // 켠 횃불
             TorchView torch = Object.Instantiate(_prefab);
-            _flames.Add(torch.Flame);
+            _lit.Add(torch);
+            Shine(torch);
             SetOwned(_data.Owned - 1);
             return torch;
         }
@@ -56,7 +60,7 @@ namespace Mage
         public void Return(TorchView torch)
         {
             if (torch == null) throw new ArgumentNullException(nameof(torch));
-            _flames.Remove(torch.Flame);
+            _lit.Remove(torch);
             Object.Destroy(torch.gameObject);
             SetOwned(_data.Owned + 1);
         }
@@ -71,6 +75,20 @@ namespace Mage
             torch.transform.SetPositionAndRotation(FieldService.Sample(at), Quaternion.Euler(0f, 0f, GroundTilt));
             torch.Collider.enabled = true;
         }
+        #endregion
+
+        #region SetExposure - 화면 밝기가 바뀜: 켜진 횃불 빛을 거기에 맞춤 (어두워서 눈이 익으면 횃불도 그만큼 밝게 보임)
+        /// <param name="exposure">화면 밝기 배율</param>
+        public void SetExposure(float exposure)
+        {
+            _exposure = exposure;
+            foreach (TorchView torch in _lit) Shine(torch);
+        }
+        #endregion
+
+        #region Shine - 횃불 하나의 빛을 지금 화면 밝기에 맞춤
+        /// <param name="torch">켜진 횃불</param>
+        void Shine(TorchView torch) => torch.Light.intensity = _prefab.Light.intensity * _exposure;
         #endregion
 
         #region SetOwned - 가진 횃불 수를 바꾸고 알림

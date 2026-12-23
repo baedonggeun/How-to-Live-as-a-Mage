@@ -33,18 +33,19 @@ namespace Mage
         /// <summary>횃불 자리 (매 프레임 다시 씀)</summary>
         readonly Vector4[] _torchPoints = new Vector4[MaxTorches];
 
-        /// <summary>켜진 횃불 불꽃 (횃불 캡슐의 목록. 안 받았으면 null)</summary>
-        IReadOnlyList<Transform> _flames;
+        /// <summary>켜진 횃불 (횃불 캡슐의 목록. 안 받았으면 null)</summary>
+        IReadOnlyList<TorchView> _torches;
 
-        #region SetTorches - 켜진 횃불 불꽃 목록을 받음 (목록이 바뀌면 그대로 따라감)
-        /// <param name="flames">켜진 횃불 불꽃</param>
-        public void SetTorches(IReadOnlyList<Transform> flames) => _flames = flames;
+        #region SetTorches - 켜진 횃불 목록을 받음 (목록이 바뀌면 그대로 따라감)
+        /// <param name="torches">켜진 횃불</param>
+        public void SetTorches(IReadOnlyList<TorchView> torches) => _torches = torches;
         #endregion
 
-        #region AddSilhouette - 밤에 검은 윤곽으로 보일 적으로 등록: 도형만 Silhouette 레이어로 옮김 (파티클·콜라이더 자리는 그대로)
+        #region AddSilhouette - 밤에 검은 윤곽으로 보일 적으로 등록: 도형만 Silhouette 레이어로 옮김 (파티클·콜라이더 자리는 그대로). 해를 볼 때는 앞면을 비춤
         /// <param name="enemy">적 (시체도)</param>
         public void AddSilhouette(EnemyController enemy)
         {
+            AddFill(enemy);
             // 옮길 레이어 번호
             int layer = LayerMask.NameToLayer(SilhouetteLayer);
             foreach (Renderer shape in enemy.GetComponentsInChildren<Renderer>(true))
@@ -58,8 +59,8 @@ namespace Mage
         {
             // 켜진 횃불 수
             int count = 0;
-            for (int i = 0; _flames != null && i < _flames.Count && count < MaxTorches; i++)
-                if (_flames[i] != null) _torchPoints[count++] = _flames[i].position;
+            for (int i = 0; _torches != null && i < _torches.Count && count < MaxTorches; i++)
+                if (_torches[i] != null) _torchPoints[count++] = _torches[i].Flame.position;
             Shader.SetGlobalFloat(SilhouetteAmountId, amount);
             Shader.SetGlobalInteger(SilhouetteTorchCountId, count);
             Shader.SetGlobalVector(SilhouetteTorchRangeId, new Vector4(_torchRange, _torchFade));

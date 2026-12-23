@@ -4,52 +4,37 @@ using UnityEngine.Rendering;
 
 namespace Mage
 {
-    /// <summary>하늘 캡슐 (Sky 프리팹 루트. 새 씬에는 프리팹을 놓고 화면 참조에 이으면 됨): 그날 시각과 날씨를 물어 하늘 모습을 정하고, 해·달 빛·주변광·하늘 반사·하늘 덮개·안개·빗줄기에 입힘 (맑은 낮은 씬의 원래 모습 그대로). 땅속이면 시각·날씨와 상관없이 맑은 낮의 밝기. 밤의 검은 윤곽은 SkyController.Silhouette.cs</summary>
+    /// <summary>하늘 캡슐 (Sky 프리팹 루트. 새 씬에는 프리팹을 놓고 화면 참조에 이으면 됨): 그날 시각과 날씨를 물어 하늘과 빛을 셈하고(SkyCalculator), 해·달 빛과 그림자, 주변광, 하늘 반사, 빗줄기에 입힘. 땅속이면 시각·날씨와 상관없이 프리팹에 적힌 조명과 씬의 원래 주변광 그대로. 셰이더에 넣는 값은 SkyController.Screen.cs, 빛줄기는 SkyController.Shafts.cs, 해를 볼 때 앞면을 비추는 빛은 SkyController.Fill.cs, 밤의 검은 윤곽은 SkyController.Silhouette.cs</summary>
     public sealed partial class SkyController : MonoBehaviour
     {
-        /// <summary>하늘 덮개 셰이더 속성: 위쪽 색</summary>
-        static readonly int TopId = Shader.PropertyToID("_Top");
+        /// <summary>물건에 비치는 하늘의 세기 = 하늘빛 밝기 × 이 값 (씬의 하늘 반사는 낮 하늘이라 어두울수록 줄임)</summary>
+        const float ReflectionScale = 1.5f;
 
-        /// <summary>하늘 덮개 셰이더 속성: 지평선 색</summary>
-        static readonly int HorizonId = Shader.PropertyToID("_Horizon");
+        /// <summary>빗줄기 밝기 = 흐린 하늘 밝기 × 이 값</summary>
+        const float RainLevel = 1.5f;
 
-        /// <summary>하늘 덮개 셰이더 속성: 덮는 정도</summary>
-        static readonly int CoverId = Shader.PropertyToID("_Cover");
-
-        /// <summary>해·달 빛 (방향 조명. 높이만 바꾸고 있는 쪽은 프리팹 그대로. 인스펙터에서만 연결)</summary>
+        /// <summary>해·달 빛 (방향 조명. 그림자는 바깥에서만 켬. 프리팹에 적힌 방향·색·세기는 땅속의 빛. 인스펙터에서만 연결)</summary>
         [SerializeField] Light _light;
-
-        /// <summary>하늘 덮개 (SkyCover 재질을 입힌 구. 인스펙터에서만 연결)</summary>
-        [SerializeField] Renderer _cover;
 
         /// <summary>빗줄기 (초당 개수는 비가 다 올 때 값. 인스펙터에서만 연결)</summary>
         [SerializeField] ParticleSystem _rain;
 
-        /// <summary>눈을 따라다니는 묶음 (하늘 덮개·빗줄기. 인스펙터에서만 연결)</summary>
+        /// <summary>눈을 따라다니는 묶음 (빗줄기. 인스펙터에서만 연결)</summary>
         [SerializeField] Transform _follow;
 
-        /// <summary>낮 모습 (씬의 원래 모습과 같게)</summary>
-        [SerializeField] SkySpec _day;
+        /// <summary>하늘 재질 (Sky 셰이더. 들어올 때 씬의 하늘로 씀)</summary>
+        [SerializeField] Material _skybox;
 
-        /// <summary>저녁 한가운데 모습</summary>
-        [SerializeField] SkySpec _evening;
+        /// <summary>해를 볼 때 남기는 눈부심 (기획 시작값. 1 = 안 줄임)</summary>
+        [SerializeField, Range(0f, 1f)] float _glare = 0.15f;
 
-        /// <summary>밤 모습</summary>
-        [SerializeField] SkySpec _night;
-
-        /// <summary>새벽 한가운데 모습</summary>
-        [SerializeField] SkySpec _dawn;
-
-        /// <summary>비가 겹치는 것</summary>
-        [SerializeField] SkyWeatherEntry _rainy;
-
-        /// <summary>안개가 겹치는 것</summary>
-        [SerializeField] SkyWeatherEntry _foggy;
+        /// <summary>밤의 밝기에 곱하는 배율 (1 = 정한 밝기)</summary>
+        [SerializeField, Min(0f)] float _nightPower = 1f;
 
         /// <summary>날씨가 바뀔 때 다 바뀌기까지 (초)</summary>
         [SerializeField, Min(0.1f)] float _weatherSeconds = 20f;
 
-        /// <summary>플레이어 눈 (빗줄기가 따라다님)</summary>
+        /// <summary>플레이어 눈 (빗줄기가 따라다니고, 보는 쪽으로 눈부심을 줄임)</summary>
         Transform _eye;
 
         /// <summary>그날 흐른 시간(초)을 묻는 함수 (Init 전엔 null: 아무것도 안 함)</summary>
@@ -61,11 +46,20 @@ namespace Mage
         /// <summary>눈이 땅속(던전 안)인지 묻는 함수</summary>
         Func<bool> _isUnderground;
 
-        /// <summary>씬의 원래 주변광</summary>
-        SphericalHarmonicsL2 _ambient;
+        /// <summary>땅속의 주변광 (씬의 원래 주변광)</summary>
+        SphericalHarmonicsL2 _caveAmbient;
 
-        /// <summary>해·달이 있는 쪽 (도, 프리팹의 조명 방향)</summary>
-        float _yaw;
+        /// <summary>땅속에서 물건에 비치는 하늘의 세기 (씬의 원래 값)</summary>
+        float _caveReflection;
+
+        /// <summary>땅속의 빛 방향 (프리팹에 적힌 값)</summary>
+        Quaternion _caveTurn;
+
+        /// <summary>땅속의 빛 색 (프리팹에 적힌 값)</summary>
+        Color _caveColor;
+
+        /// <summary>땅속의 빛 세기 (프리팹에 적힌 값)</summary>
+        float _cavePower;
 
         /// <summary>비가 겹친 정도 (0~1)</summary>
         float _rainWeight;
@@ -76,10 +70,13 @@ namespace Mage
         /// <summary>비가 다 올 때 빗줄기 초당 개수</summary>
         float _rainRate;
 
-        /// <summary>하늘 덮개 색 칠하기</summary>
-        MaterialPropertyBlock _block;
+        /// <summary>마지막으로 알린 화면 밝기</summary>
+        float _exposure;
 
-        #region Init - 눈, 시각·날씨·땅속인지 묻는 함수를 받고 지금 모습을 바로 입힘 (들어올 때는 천천히 안 바뀜)
+        /// <summary>화면 밝기 배율이 바뀜 (땅속이면 1. 횃불처럼 바깥에서 켜는 빛에 곱함. Init에서 처음 알림)</summary>
+        public event Action<float> ExposureChanged;
+
+        #region Init - 눈, 시각·날씨·땅속인지 묻는 함수를 받고 지금 하늘을 바로 입힘 (들어올 때는 천천히 안 바뀜)
         /// <param name="eye">플레이어 눈</param>
         /// <param name="timeOfDay">그날 흐른 시간(초)을 묻는 함수</param>
         /// <param name="weather">오늘 날씨를 묻는 함수</param>
@@ -90,19 +87,23 @@ namespace Mage
             _timeOfDay = timeOfDay ?? throw new ArgumentNullException(nameof(timeOfDay));
             _weather = weather ?? throw new ArgumentNullException(nameof(weather));
             _isUnderground = isUnderground ?? throw new ArgumentNullException(nameof(isUnderground));
-            _yaw = _light.transform.eulerAngles.y;
-            _ambient = RenderSettings.ambientProbe;
+            _caveAmbient = RenderSettings.ambientProbe;
+            _caveReflection = RenderSettings.reflectionIntensity;
+            _caveTurn = _light.transform.rotation;
+            _caveColor = _light.color;
+            _cavePower = _light.intensity;
             RenderSettings.ambientMode = AmbientMode.Custom;
-            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.skybox = _skybox;
+            RenderSettings.sun = _light;
             _rainRate = _rain.emission.rateOverTimeMultiplier;
-            _block = new MaterialPropertyBlock();
+            InitShafts();
             _rainWeight = Target(Weather.Rain);
             _fogWeight = Target(Weather.Fog);
-            Apply(Look());
+            Apply();
         }
         #endregion
 
-        #region LateUpdate - 날씨를 천천히 바꾸고 지금 모습을 입힘 (멈췄으면 그대로)
+        #region LateUpdate - 날씨를 천천히 바꾸고 지금 하늘을 입힘 (멈췄으면 그대로)
         void LateUpdate()
         {
             if (_timeOfDay == null) return;
@@ -110,12 +111,16 @@ namespace Mage
             float step = Time.deltaTime / _weatherSeconds;
             _rainWeight = Mathf.MoveTowards(_rainWeight, Target(Weather.Rain), step);
             _fogWeight = Mathf.MoveTowards(_fogWeight, Target(Weather.Fog), step);
-            Apply(Look());
+            Apply();
         }
         #endregion
 
-        #region OnDisable - 씬을 넘어 남는 전역 값(밤의 윤곽)을 비움. 주변광·안개는 씬마다 따로라 안 되돌림
-        void OnDisable() => ClearSilhouette();
+        #region OnDisable - 씬을 넘어 남는 셰이더 값(화면 마무리·밤의 윤곽)을 비움. 주변광·하늘은 씬마다 따로라 안 되돌림
+        void OnDisable()
+        {
+            ClearScreen();
+            ClearSilhouette();
+        }
         #endregion
 
         #region Target - 오늘 날씨가 그 날씨면 1, 아니면 0
@@ -123,65 +128,91 @@ namespace Mage
         float Target(Weather weather) => _weather() == weather ? 1f : 0f;
         #endregion
 
-        #region Look - 지금 하늘 모습: 땅속이면 낮 그대로, 아니면 시각의 하늘에 비·안개를 겹침
-        SkySpec Look()
+        #region Apply - 땅속이면 땅속의 빛, 아니면 지금 시각·날씨의 하늘을 입힘
+        void Apply()
         {
-            if (_isUnderground()) return _day;
-            // 맑을 때 모습
-            SkySpec look = SkyCalculator.At(_timeOfDay(), _day, _evening, _night, _dawn);
-            look = SkyCalculator.Over(look, _rainy, _rainWeight);
-            return SkyCalculator.Over(look, _foggy, _fogWeight);
+            _follow.position = _eye.position;
+            if (_isUnderground()) ApplyUnderground();
+            else ApplySky(SkyCalculator.At(_timeOfDay(), _rainWeight, _fogWeight, _nightPower));
         }
         #endregion
 
-        #region Apply - 하늘 모습을 빛·주변광·하늘 반사·하늘 덮개·안개·빗줄기·밤의 윤곽에 입힘
-        /// <param name="look">하늘 모습</param>
-        void Apply(in SkySpec look)
+        #region ApplySky - 바깥 하늘을 해·달 빛과 그림자, 주변광, 하늘 반사, 빗줄기, 셰이더, 빛줄기, 밤의 윤곽에 입힘
+        /// <param name="look">하늘과 빛</param>
+        void ApplySky(in SkySpec look)
         {
-            _follow.position = _eye.position;
-            _light.transform.rotation = Quaternion.Euler(look.LightHeight, _yaw, 0f);
-            _light.color = look.LightColor;
-            _light.intensity = look.LightPower;
-            RenderSettings.ambientProbe = Tint(_ambient, look.Ambient);
-            RenderSettings.reflectionIntensity = look.Reflection;
-            RenderSettings.fog = look.Fog > 0f;
-            RenderSettings.fogDensity = look.Fog;
-            RenderSettings.fogColor = look.Horizon;
-            _cover.enabled = look.Cover > 0f;
-            _block.SetColor(TopId, look.Top);
-            _block.SetColor(HorizonId, look.Horizon);
-            _block.SetFloat(CoverId, look.Cover);
-            _cover.SetPropertyBlock(_block);
-            ApplyRain(look);
+            // 해를 볼 때 그늘진 앞면에 비출 노을빛
+            Color fill = SkyCalculator.Fill(look, _eye.forward, _glare);
+            _light.transform.rotation = Quaternion.LookRotation(-look.LightFrom);
+            _light.shadows = LightShadows.Soft;
+            Paint(_light, look.Light * look.Direct);
+            RenderSettings.ambientProbe = SkyCalculator.Probe(look.Above + fill * FillAmbient, look.Below + fill * FillAmbient);
+            RenderSettings.reflectionIntensity = Mathf.Clamp01(look.SkyLevel * ReflectionScale);
+            ApplyFill(fill);
+            ApplyRain(look.Rain, SkyCalculator.Tone(look.SkyLevel * RainLevel));
+            ApplyScreen(look);
+            ApplyShafts(look);
             ApplySilhouette(look.Night);
+            SetExposure(look.Exposure);
+        }
+        #endregion
+
+        #region ApplyUnderground - 땅속: 프리팹에 적힌 조명과 씬의 원래 주변광으로 되돌리고, 바깥 하늘에서 오는 것은 다 끔
+        void ApplyUnderground()
+        {
+            _light.transform.rotation = _caveTurn;
+            _light.shadows = LightShadows.None;
+            _light.color = _caveColor;
+            _light.intensity = _cavePower;
+            RenderSettings.ambientProbe = _caveAmbient;
+            RenderSettings.reflectionIntensity = _caveReflection;
+            ApplyFill(Color.clear);
+            ApplyRain(0f, 0f);
+            ClearScreen();
+            ClearShafts();
+            ApplySilhouette(0f);
+            SetExposure(1f);
+        }
+        #endregion
+
+        #region SetExposure - 화면 밝기가 바뀌었으면 알림
+        /// <param name="exposure">화면 밝기 배율</param>
+        void SetExposure(float exposure)
+        {
+            if (Mathf.Approximately(_exposure, exposure)) return;
+            _exposure = exposure;
+            ExposureChanged?.Invoke(exposure);
         }
         #endregion
 
         #region ApplyRain - 비가 오면 빗줄기를 켜고 개수와 밝기를 맞춤, 안 오면 끔
-        /// <param name="look">하늘 모습</param>
-        void ApplyRain(in SkySpec look)
+        /// <param name="rain">비 (0~1)</param>
+        /// <param name="level">빗줄기 밝기 (선형)</param>
+        void ApplyRain(float rain, float level)
         {
             // 비가 오는지
-            bool raining = look.Rain > 0f;
+            bool raining = rain > 0f;
             if (_rain.gameObject.activeSelf != raining) _rain.gameObject.SetActive(raining);
             if (!raining) return;
             // 초당 개수
             ParticleSystem.EmissionModule emission = _rain.emission;
-            emission.rateOverTimeMultiplier = _rainRate * look.Rain;
+            emission.rateOverTimeMultiplier = _rainRate * rain;
             // 새 빗줄기 색 (어두울수록 어둡게, 투명도는 프리팹 그대로)
             ParticleSystem.MainModule main = _rain.main;
-            main.startColor = new Color(look.Brightness, look.Brightness, look.Brightness, main.startColor.color.a);
+            float shade = Mathf.LinearToGammaSpace(level);
+            main.startColor = new Color(shade, shade, shade, main.startColor.color.a);
         }
         #endregion
 
-        #region Tint - 주변광에 색을 곱함
-        /// <param name="probe">원래 주변광</param>
-        /// <param name="tint">곱할 색 (값을 그대로 곱함)</param>
-        static SphericalHarmonicsL2 Tint(SphericalHarmonicsL2 probe, Color tint)
+        #region Paint - 조명에 선형 색을 넣음 (세기 = 가장 밝은 색, 조명 색은 그 비율)
+        /// <param name="light">조명</param>
+        /// <param name="color">빛의 색과 세기 (선형)</param>
+        static void Paint(Light light, Color color)
         {
-            for (int channel = 0; channel < 3; channel++)
-                for (int i = 0; i < 9; i++) probe[channel, i] *= tint[channel];
-            return probe;
+            // 빛의 세기
+            float power = color.maxColorComponent;
+            light.intensity = power;
+            if (power > 0f) light.color = new Color(color.r / power, color.g / power, color.b / power).gamma;
         }
         #endregion
     }

@@ -7,8 +7,8 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: SkyCover
-  m_Shader: {fileID: 4800000, guid: b4b56db4395a7dc4ca36b3dbc0e9d385, type: 3}
+  m_Name: FlameHalo
+  m_Shader: {fileID: 4800000, guid: a9a9a3f400d66c04eb75a94091a4b9c8, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -25,9 +25,9 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _Cover: 0
+    - _Core: 0.09
+    - _Spread: 0.35
     m_Colors:
-    - _Horizon: {r: 0, g: 0, b: 0, a: 1}
-    - _Top: {r: 0, g: 0, b: 0, a: 1}
+    - _BaseColor: {r: 1, g: 0.683, b: 0.35099998, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -1,46 +1,62 @@
-using System;
 using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>하늘 모습 하나: 해·달 빛, 주변광, 하늘 반사, 기본 하늘을 덮는 색, 안개, 빗줄기, 밤의 윤곽. 때마다 하나씩 Sky 프리팹에 적어 두고, SkyCalculator가 시각과 날씨에 맞춰 섞음</summary>
-    [Serializable]
+    /// <summary>한 순간의 하늘과 빛: SkyCalculator가 그날 시각과 날씨로 셈하고, SkyController가 빛·주변광·셰이더에 입힘 (저장 안 함). 색은 모두 선형 값이고 화면 밝기 배율(Exposure)을 이미 곱해 둠</summary>
     public struct SkySpec
     {
-        /// <summary>해·달의 높이 (도, 0 = 지평선, 90 = 머리 위)</summary>
-        [Range(0f, 90f)] public float LightHeight;
+        /// <summary>해가 있는 쪽 (x 동쪽, y 위, z 북쪽). 달은 정확히 반대편</summary>
+        public Vector3 Sun;
 
-        /// <summary>해·달 빛의 색</summary>
-        public Color LightColor;
+        /// <summary>해 높이 (도, 0 = 지평선, 음수 = 짐)</summary>
+        public float SunHeight;
 
-        /// <summary>해·달 빛의 세기</summary>
-        [Min(0f)] public float LightPower;
+        /// <summary>해가 하늘을 돈 각도 (도). 별 하늘도 같이 돎</summary>
+        public float Turn;
 
-        /// <summary>주변광에 곱하는 색 (값을 그대로 곱함. 흰색 = 씬 그대로)</summary>
-        public Color Ambient;
+        /// <summary>땅을 비추는 빛(해 또는 달)이 있는 쪽</summary>
+        public Vector3 LightFrom;
 
-        /// <summary>물건에 비치는 하늘의 세기 (1 = 씬 그대로)</summary>
-        [Range(0f, 1f)] public float Reflection;
+        /// <summary>해·달빛 (비구름·안개에 가리기 전)</summary>
+        public Color Light;
 
-        /// <summary>덮는 하늘의 위쪽 색</summary>
-        public Color Top;
+        /// <summary>해·달빛이 비구름·안개를 뚫고 땅에 닿는 비율 (0~1)</summary>
+        public float Direct;
 
-        /// <summary>덮는 하늘의 지평선 색 (안개도 이 색)</summary>
-        public Color Horizon;
+        /// <summary>하늘에서 내려오는 빛 (맑을 때. 구름이 받는 빛)</summary>
+        public Color Sky;
 
-        /// <summary>기본 하늘을 덮는 정도 (0 = 기본 하늘 그대로, 1 = 다 덮음)</summary>
-        [Range(0f, 1f)] public float Cover;
+        /// <summary>하늘에서 내려오는 빛의 밝기 (흐린 하늘·안개·빗줄기의 회색이 이만큼 밝음)</summary>
+        public float SkyLevel;
 
-        /// <summary>흐린 하늘·안개·빗줄기 색에 곱하는 밝기 (낮 1)</summary>
-        [Range(0f, 1f)] public float Brightness;
+        /// <summary>위를 보는 면에 닿는 주변광</summary>
+        public Color Above;
 
-        /// <summary>안개 진하기 (0 = 없음)</summary>
-        [Min(0f)] public float Fog;
+        /// <summary>아래를 보는 면에 닿는 주변광 (땅에서 튀어 오르는 빛)</summary>
+        public Color Below;
 
-        /// <summary>빗줄기 (0 = 안 옴, 1 = 다 옴)</summary>
-        [Range(0f, 1f)] public float Rain;
+        /// <summary>공기가 흩뿌리는 빛의 세기 (하늘색 계산에 곱함)</summary>
+        public float Scatter;
 
-        /// <summary>적이 검은 윤곽으로 보이는 정도 (0 = 제 색, 1 = 새까맘). 0보다 크면 떠 있는 것이 달</summary>
-        [Range(0f, 1f)] public float Night;
+        /// <summary>공기 중 먼지 배율 (1 = 맑음. 비·안개면 뿌예짐)</summary>
+        public float Dust;
+
+        /// <summary>해·달이 없어도 남는 밤하늘 빛</summary>
+        public Color Glow;
+
+        /// <summary>화면 밝기 배율 (어두워지면 눈이 익는 것처럼 밝혀 줌. 다른 색에 이미 곱해 둠)</summary>
+        public float Exposure;
+
+        /// <summary>밤이 된 정도 (0 = 낮, 1 = 밤). 적이 검은 윤곽으로 보이는 정도도 이만큼</summary>
+        public float Night;
+
+        /// <summary>비 (0~1)</summary>
+        public float Rain;
+
+        /// <summary>안개 (0~1)</summary>
+        public float Fog;
+
+        /// <summary>빛줄기 진하기 (0 = 없음)</summary>
+        public float Shafts;
     }
 }
