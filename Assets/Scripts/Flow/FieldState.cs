@@ -5,7 +5,7 @@ using UnityEngine.Localization.Tables;
 
 namespace Mage
 {
-    /// <summary>숲. 전초기지를 둘러싼 원형 3지역 회색 숲에 마법사·용병·적(쓰러뜨린 적은 쓰러진 자리에 시체), 지역마다 차원문(24m 안에 가면 발견), 1지역 고블린 던전(지하, 보스)을 두고 현장 시전·안개 지도·시계·12시 안내(전투 중엔 숨김)를 켬. 숲이 70% 넘게 빈 채 나갔으면 들어올 때 가장 가까운 차원문의 리셋 연출 뒤 시체가 일어남. 숲 가운데 전초기지 정문에서 F로 귀환, 소탕 대상을 다 쓰러뜨리면 의뢰 목표 달성 (기간은 접수원 보고 때 따짐). 하루가 지날 때마다 원정 식량을 인원만큼 먹고 모자라면 굶음. 왼손에 든 코덱스를 C로 펼쳐 연구를 공부하고 메모라이즈 모드로 그린 주문을 단축키 칸에 넣음 (시간은 계속 흐름). 단축키(` 1~9 0)를 누르면 그 칸 주문을 HUD 양피지에 띄워 시전 (펼친 코덱스는 덮음). 죽으면 금화를 떨구고 덮개 밑에서 용병 도망을 빠르게 돌린 뒤 여관 방 침대(방값 기간이 아니면 정문)에서 부활. 숲 적·의뢰·원정·용병·던전·숲 리셋·차원문·떨어진 금화·임무 일지·코덱스·연구·마나·메모라이즈는 캡슐이 맡고, 여기선 캡슐을 만들어 이음 (토스트·금화·목표·튜토리얼·화면 전환·시전 소리·벌칙·조작 잠금). 손에 든 코덱스·메모라이즈 칸 줄·연구 다 배움·목표 알림·상호작용 안내 글처럼 전초기지와 같은 연결은 부모 PlayStateBase(플레이 공통)에 있음</summary>
+    /// <summary>숲. 전초기지를 둘러싼 원형 3지역 회색 숲에 마법사·용병·적(쓰러뜨린 적은 쓰러진 자리에 시체), 지역마다 차원문(24m 안에 가면 발견), 1지역 고블린 던전(지하, 보스)을 두고 현장 시전·안개 지도·시계·12시 안내(전투 중엔 숨김)를 켬. 숲이 70% 넘게 빈 채 나갔으면 들어올 때 가장 가까운 차원문의 리셋 연출 뒤 시체가 일어남. 숲 가운데 전초기지 정문에서 F로 귀환, 소탕 대상을 다 쓰러뜨리면 의뢰 목표 달성 (기간은 접수원 보고 때 따짐). 하루가 지날 때마다 원정 식량을 인원만큼 먹고 모자라면 굶음. 왼손에 든 코덱스를 C로 펼쳐 연구를 공부하고 메모라이즈 모드로 그린 주문을 단축키 칸에 넣음 (시간은 계속 흐름). 단축키(` 1~9 0)를 누르면 그 칸 주문을 HUD 양피지에 띄워 시전 (펼친 코덱스는 덮음). 죽으면 금화를 떨구고 덮개 밑에서 용병 도망을 빠르게 돌린 뒤 여관 방 침대(방값 기간이 아니면 정문)에서 부활. 숲 적·의뢰·원정·용병·던전·숲 리셋·차원문·떨어진 금화·임무 일지·코덱스·연구·마나·메모라이즈는 캡슐이 맡고, 여기선 캡슐을 만들어 이음 (토스트·금화·목표·튜토리얼·화면 전환). 손에 든 코덱스·메모라이즈 칸 줄·연구 다 배움·목표 알림·상호작용 안내 글처럼 전초기지와 같은 연결은 부모 PlayStateBase(플레이 공통)에, 현장 시전 연결(시전 소리·조작 잠금·방호막·단축키·코덱스에서 누른 주문)은 하위 상태 CastSubState에 있음</summary>
     public sealed partial class FieldState : PlayStateBase
     {
         /// <summary>이 상태의 씬 이름 (지역이 늘면 의뢰 데이터에서 받음)</summary>
@@ -13,9 +13,6 @@ namespace Mage
 
         /// <summary>지도 탭 입력 액션 경로 (전역 액션, M. 누르면 지도 튜토리얼 배움)</summary>
         const string MapActionPath = "UI/Map";
-
-        /// <summary>단축키 입력 액션 경로 (전역 액션, ` 1~9 0. 칸 번호 = 바인딩 순서)</summary>
-        const string MemorizeActionPath = "Player/Memorize";
 
         /// <summary>지도 튜토리얼 id</summary>
         const string MapTutorialId = "map";
@@ -77,11 +74,11 @@ namespace Mage
         /// <summary>원정 캡슐 (식량, 하루마다 먹음)</summary>
         ExpeditionService _expedition;
 
+        /// <summary>현장 시전 하위 상태 (시전 알림·단축키·코덱스에서 누른 주문)</summary>
+        CastSubState _castSubState;
+
         /// <summary>지도 탭 입력 (Exit에서 구독 해제)</summary>
         InputAction _map;
-
-        /// <summary>단축키 입력 (Exit에서 구독 해제)</summary>
-        InputAction _memorizeKey;
 
         /// <summary>죽은 뒤 도망 시뮬 코루틴 (GameManager가 돌림. 없으면 null)</summary>
         Coroutine _death;
@@ -95,7 +92,7 @@ namespace Mage
         /// <summary>들어올 때 목표가 바뀌었는지 (Reveal에서 알림)</summary>
         bool _objectiveChanged;
 
-        #region OnSceneReady - 현장 규칙(보관 장소 = 던전 입구 밖)·숲 지역·안개 지도(둥근 숲 안만 진행도)와 캡슐(의뢰·임무 일지·원정·숲 리셋·차원문·숲 적·용병·던전·떨어진 금화·코덱스·연구)을 만들어 잇고(숲 적 → 의뢰 소탕 대상·리셋 시체, 차원문 발견 → 토스트, 몬스터가 보관한 금화 → 던전, 시전 성공·실패 → 소리·벌칙, 시전 조작 잠금·방호막 → 플레이어·몸·감지기, 손에 든 코덱스 판정 → 소리·튜토리얼, 손에 든 코덱스에서 누른 주문 → 덮고 현장 시전, 메모라이즈로 누른 주문 → 칸·토스트, 메모라이즈 켬 → 칸 줄, 기회 없음 → 토스트, 시전 끝 → 칸 테두리, 연구 다 배움 → 코덱스·토스트, 메뉴 임무 일지·주문 도감·지도에 출처. 손에 든 코덱스·연구·칸 줄은 BindPlay), 차원문을 놓고, 마법사를 입구에, 용병·숲 적·던전·떨어진 금화를 놓고, 시전·안개·시계·HUD·지도(발견한 차원문 포함)를 연결, 목표를 정함 (덮개 밑)
+        #region OnSceneReady - 현장 규칙(보관 장소 = 던전 입구 밖)·숲 지역·안개 지도(둥근 숲 안만 진행도)와 캡슐(의뢰·임무 일지·원정·숲 리셋·차원문·숲 적·용병·던전·떨어진 금화·코덱스·연구)과 현장 시전 하위 상태를 만들어 잇고(숲 적 → 의뢰 소탕 대상·리셋 시체, 차원문 발견 → 토스트, 몬스터가 보관한 금화 → 던전, 손에 든 코덱스 판정 → 소리·튜토리얼, 메모라이즈로 누른 주문 → 칸·토스트, 메모라이즈 켬 → 칸 줄, 기회 없음 → 토스트, 연구 다 배움 → 코덱스·토스트, 메뉴 임무 일지·주문 도감·지도에 출처. 손에 든 코덱스·연구·칸 줄은 BindPlay), 차원문을 놓고, 마법사를 입구에, 용병·숲 적·던전·떨어진 금화를 놓고, 시전·안개·시계·HUD·지도(발견한 차원문 포함)를 연결, 목표를 정함 (덮개 밑)
         protected override void OnSceneReady()
         {
             _view = FindView<FieldView>();
@@ -134,16 +131,11 @@ namespace Mage
             _codex = new CodexService(run.Codex, DataManager.Instance.Spells, DataManager.Instance.Runes);
             _mana = new ManaService(run.Mana);
             _view.Cast.Init(_service, _view.PlayerUnit, _mana);
-            _view.Cast.CastAccepted += OnCastAccepted;
-            _view.Cast.CastEnded += OnCastEnded;
-            _view.Cast.ControlLockChanged += OnCastControlLock;
-            _view.Cast.InteractLockChanged += OnCastInteractLock;
-            _view.Cast.ShieldChanged += OnCastShieldChanged;
             _research = new ResearchService(run.Research, DataManager.Instance.Runes, DataManager.Instance.Codices, () => _view.Clock.Day);
             _memorize = new MemorizeService(run.Memorize, () => _view.Clock.Day);
             _view.Draw.SetDecoration(MagicCircleLayoutCalculator.Decoration(DataManager.Instance.Runes));
             BindPlay(_view.Hands, _view.MemorizeBar, _view.Detector, _view.Draw, true);
-            _view.Hands.MagicCast += OnMagicCast;
+            _castSubState = new CastSubState(_view.Cast, _view.Hands, _view.MemorizeBar, _view.Detector, _view.PlayerUnit, _memorize, () => _dying);
             _view.FogReveal.Init(_fog);
             _view.Clock.Init(run.Clock);
             _view.HudBinder.Bind(_view.PlayerUnit, _view.Player, _view.Cast, _party.Mercenaries, _service, _fog, RegionAt, () => _view.Clock.Day);
@@ -170,9 +162,7 @@ namespace Mage
             _map = InputSystem.actions.FindAction(MapActionPath);
             if (_map != null) _map.performed += OnMapPressed;
             else Debug.LogError($"[Field] {MapActionPath} 액션 없음. 지도 튜토리얼을 못 배움");
-            _memorizeKey = InputSystem.actions.FindAction(MemorizeActionPath);
-            if (_memorizeKey != null) _memorizeKey.performed += OnMemorizeKey;
-            else Debug.LogError($"[Field] {MemorizeActionPath} 액션 없음. 단축키 시전을 못 함");
+            _castSubState.ListenKey();
             ListenMemorizeModeKey();
             _portalCheck = Game.StartCoroutine(PortalCheckRoutine());
             if (_reset.IsResetting)
@@ -225,7 +215,6 @@ namespace Mage
             Unwire();
             UnbindPlay();
             if (_map != null) _map.performed -= OnMapPressed;
-            if (_memorizeKey != null) _memorizeKey.performed -= OnMemorizeKey;
             UIManager.Instance.ClearMapSource();
             UIManager.Instance.ClearJournalSource();
             UIManager.Instance.ClearCodexSource();
@@ -236,7 +225,7 @@ namespace Mage
         }
         #endregion
 
-        #region Unwire - OnSceneReady에서 이은 캡슐 연결을 끊음 (안 만든 캡슐은 건너뜀. BindPlay로 이은 손에 든 코덱스·연구는 UnbindPlay)
+        #region Unwire - OnSceneReady에서 이은 캡슐 연결을 끊음 (안 만든 캡슐은 건너뜀. 시전 알림·단축키는 현장 시전 하위 상태가 스스로 끊음. BindPlay로 이은 손에 든 코덱스·연구는 UnbindPlay)
         void Unwire()
         {
             if (_quest != null) _quest.Cleared -= OnQuestCleared;
@@ -257,15 +246,7 @@ namespace Mage
                 _dungeon.Cleared -= OnDungeonCleared;
                 if (_service != null) _service.LootStored -= _dungeon.AddStash;
             }
-            if (_view != null)
-            {
-                _view.Cast.CastAccepted -= OnCastAccepted;
-                _view.Cast.CastEnded -= OnCastEnded;
-                _view.Cast.ControlLockChanged -= OnCastControlLock;
-                _view.Cast.InteractLockChanged -= OnCastInteractLock;
-                _view.Cast.ShieldChanged -= OnCastShieldChanged;
-                _view.Hands.MagicCast -= OnMagicCast;
-            }
+            _castSubState?.Unbind();
         }
         #endregion
 
