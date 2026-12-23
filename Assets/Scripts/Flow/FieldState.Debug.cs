@@ -1,7 +1,9 @@
 #if UNITY_EDITOR
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 
 namespace Mage
@@ -12,11 +14,17 @@ namespace Mage
         /// <summary>보스방 앞에서 보스까지 거리 (m)</summary>
         const float DebugBossFrontGap = 12f;
 
-        /// <summary>'고블린 1마리만 남기고'에서 남길 소탕 대상 수</summary>
+        /// <summary>'의뢰 무리 1마리만 남기기'에서 남길 소탕 대상 수</summary>
         const int DebugKeepTargets = 1;
 
-        /// <summary>안 찾은 차원문에서 띄워 세울 거리 (m, 발견 24m 밖)</summary>
-        const float DebugPortalGap = 30f;
+        /// <summary>차원문이나 무리를 보러 갈 때 띄워 세울 거리 (m, 발견 36m 밖)</summary>
+        const float DebugLookGap = 50f;
+
+        /// <summary>띄워 세울 쪽을 찾아볼 수</summary>
+        const int DebugLookTurns = 8;
+
+        /// <summary>띄워 세울 데 둘레에서 걸을 수 있는 곳을 찾는 거리 (m)</summary>
+        const float DebugLookSample = 20f;
 
         /// <summary>임시 옮길 자리 (보스방 앞·방A 위. 숲 씬에 두어 씬과 같이 지워짐)</summary>
         Transform _debugPoint;
@@ -27,10 +35,10 @@ namespace Mage
         /// <summary>시험용 평지 (숲마다 하나)</summary>
         TestGroundService DebugGround => _testGround ??= new TestGroundService(_service, _view.gameObject.scene);
 
-        /// <summary>조작을 막을지 (씬 준비 전·죽는 중·리셋 연출 중)</summary>
-        public override bool DebugBusy => _view == null || _dying || _reset == null || _reset.IsResetting;
+        /// <summary>조작을 막을지 (씬 준비 전·죽는 중)</summary>
+        public override bool DebugBusy => _view == null || _dying;
 
-        #region DebugTargets - 조작을 붙일 곳: 기본(이 상태·튜토리얼 담당), 현장 규칙, 시계, 날씨·하늘·횃불·밟은 땅, 의뢰·숲 적·숲 리셋·차원문·떨어진 금화·던전·코덱스·연구 캡슐, 현장 시전, 메모라이즈·마나 캡슐, 시험용 평지 (씬 준비 전엔 기본만)
+        #region DebugTargets - 조작을 붙일 곳: 기본(이 상태·튜토리얼 담당), 현장 규칙, 시계, 날씨·하늘·횃불·밟은 땅, 의뢰·숲 적·차원문·떨어진 금화·던전·코덱스·연구 캡슐, 현장 시전, 메모라이즈·마나 캡슐, 시험용 평지 (씬 준비 전엔 기본만)
         public override IEnumerable<object> DebugTargets()
         {
             foreach (object target in base.DebugTargets()) yield return target;
@@ -43,7 +51,6 @@ namespace Mage
             yield return _ground;
             yield return _quest;
             yield return _forest;
-            yield return _reset;
             yield return _portals;
             yield return _loot;
             yield return _dungeon;
@@ -79,10 +86,10 @@ namespace Mage
         }
         #endregion
 
-        #region DebugWhere - 마법사가 있는 곳 ("숲 N지역", "시험용 평지", "던전 안")
+        #region DebugWhere - 마법사가 있는 곳 ("N지역 땅 이름", "시험용 평지", "던전 안")
         [DebugControl("숲", "위치")]
-        string DebugWhere => FieldService.SameLevel(_view.Player.transform.position, _view.Entry.position)
-            ? string.Format(CultureInfo.InvariantCulture, "숲 {0}지역", RegionAt())
+        string DebugWhere => FieldService.IsOutside(_view.Player.transform.position)
+            ? string.Format(CultureInfo.InvariantCulture, "{0}지역 {1}", RegionAt(), _land.DebugNameAt(_view.Player.transform.position))
             : DebugGround.Contains(_view.Player.transform.position) ? "시험용 평지" : "던전 안";
         #endregion
 
@@ -111,20 +118,7 @@ namespace Mage
             get => _forest.DeadCount;
             set
             {
-                if (value > _forest.DeadCount) DebugKillForest(Mathf.Min(value, _forest.Total), false);
-            }
-        }
-        #endregion
-
-        #region DebugResetStatus - 다음 진입에 리셋하려면 더 쓰러뜨릴 수 (리셋 캡슐 기준 / 숲 적 캡슐 수)
-        [DebugControl("숲", "리셋까지")]
-        string DebugResetStatus
-        {
-            get
-            {
-                // 리셋에 필요한 쓰러뜨린 수
-                int need = ForestResetService.DebugNeed(_forest.Total);
-                return string.Format(CultureInfo.InvariantCulture, "{0}마리 더 ({1} / {2})", Mathf.Max(0, need - _forest.DeadCount), need, _forest.Total);
+                if (value > _forest.DeadCount) DebugKillForest(Mathf.Min(value, _forest.Total));
             }
         }
         #endregion
@@ -146,66 +140,53 @@ namespace Mage
             if (DebugBusy) return "지금은 안 됨";
             _worldSubState.MarkLeaving();
             Game.ChangeState(new FieldState());
-            return "숲을 나갔다 다시 들어옴 (로딩창 넘기기). 클리어했으면 새 던전, 리셋 기준을 넘었으면 리셋 연출";
+            return "나갔다 다시 들어옴 (로딩창 넘기기). 클리어했으면 새 던전, 날이 된 무리는 다시 생김";
         }
         #endregion
 
-        #region DebugMoveAboveRoomA - 마법사·용병을 던전 첫 무리 자리(방A) 바로 위 숲으로
-        [DebugControl("숲", "방A 위 숲으로")]
-        string DebugMoveAboveRoomA()
-        {
-            if (DebugBusy) return "지금은 안 됨";
-            // 던전 적 무리 자리
-            SpawnPointView[] points = _view.Dungeon.SpawnPoints;
-            if (points == null || points.Length == 0 || points[0] == null) return "던전 적 자리 없음";
-            // 방A 자리
-            Vector3 room = points[0].transform.position;
-            return DebugMove(DebugPointAt(new Vector3(room.x, _view.Entry.position.y, room.z), _view.Entry.forward), "방A 바로 위 숲으로");
-        }
-        #endregion
-
-        #region DebugMoveNearPortal - 마법사·용병을 가장 가까운 안 찾은 차원문의 전초기지 쪽 30m 앞으로 (덮개 페이드, 차원문을 봄. 걸어가면 발견)
+        #region DebugMoveNearPortal - 마법사·용병을 가장 가까운 안 찾은 차원문의 앞쪽 50m로 (덮개 페이드, 차원문을 봄. 걸어가면 발견)
         [DebugControl("숲", "안 찾은 차원문 근처로")]
         string DebugMoveNearPortal()
         {
             if (DebugBusy) return "지금은 안 됨";
-            // 가장 가까운 안 찾은 차원문 자리
-            Vector3? hidden = _portals.DebugNearestHidden(_view.Player.transform.position);
-            if (hidden == null) return "다 발견함";
-            // 차원문 → 지역 가운데 평면 방향
-            Vector3 toCenter = Vector3.ProjectOnPlane(_view.RegionCenter - hidden.Value, Vector3.up).normalized;
-            return DebugMove(DebugPointAt(hidden.Value + toCenter * DebugPortalGap, -toCenter), "안 찾은 차원문 30m 앞으로 (걸어가면 발견)");
+            // 가장 가까운 안 찾은 차원문
+            Transform hidden = _portals.DebugNearestHidden(_view.Player.transform.position);
+            return hidden == null ? "다 발견함" : DebugMoveNear(hidden.position, hidden.forward, "안 찾은 차원문 50m 앞으로 (걸어가면 발견)");
         }
         #endregion
 
-        #region DebugKillForReset - 숲 적을 리셋 기준까지 쓰러뜨림, 소탕 대상이 아닌 적부터
-        [DebugControl("숲", "숲 적 70% 쓰러뜨리기")]
-        string DebugKillForReset()
+        #region DebugMoveNextPack - 마법사·용병을 다음 무리 자리 50m 앞으로 (누를 때마다 다음 자리. 섬을 한 바퀴 둘러봄)
+        [DebugControl("숲", "다음 무리 근처로")]
+        string DebugMoveNextPack()
         {
             if (DebugBusy) return "지금은 안 됨";
-            return DebugKillResult(DebugKillForest(ForestResetService.DebugNeed(_forest.Total), false));
+            // 다음 무리 자리
+            SpawnPointView point = _forest.DebugNextPack();
+            return point == null ? "무리 자리 없음" : DebugMoveNear(point.transform.position, point.transform.forward, point.Id + " 무리 50m 앞으로");
         }
         #endregion
 
-        #region DebugKillBeforeReset - 숲 적을 리셋 기준 한 마리 전까지 쓰러뜨림, 소탕 대상이 아닌 적부터
-        [DebugControl("숲", "리셋 한 마리 전까지")]
-        string DebugKillBeforeReset()
+        #region DebugMoveQuestPack - 마법사·용병을 받은 의뢰의 첫 무리 자리 50m 앞으로
+        [DebugControl("의뢰", "의뢰 무리 근처로")]
+        string DebugMoveQuestPack()
         {
             if (DebugBusy) return "지금은 안 됨";
-            // 리셋에 필요한 쓰러뜨린 수
-            int need = ForestResetService.DebugNeed(_forest.Total);
-            if (_forest.DeadCount >= need) return "이미 리셋 기준을 넘음 (나갔다 오면 리셋)";
-            return DebugKillResult(DebugKillForest(need - 1, false));
+            // 의뢰에 적힌 첫 무리 자리
+            SpawnPointView point = _quest.HasQuest && _quest.Current.Packs.Length > 0 ? _forest.DebugPoint(_quest.Current.Packs[0]) : null;
+            return point == null ? "받은 의뢰에 적힌 무리 없음" : DebugMoveNear(point.transform.position, point.transform.forward, point.Id + " 무리 50m 앞으로");
         }
         #endregion
 
-        #region DebugKillLeavingOneTarget - 진행 중인 의뢰의 소탕 대상을 1마리만 남기고 쓰러뜨린 뒤, 리셋 기준까지 대상 아닌 적을 쓰러뜨림
-        [DebugControl("숲", "고블린 1마리만 남기고 70%")]
+        #region DebugKillLeavingOneTarget - 진행 중인 의뢰의 소탕 대상을 1마리만 남기고 쓰러뜨림
+        [DebugControl("의뢰", "의뢰 무리 1마리만 남기기")]
         string DebugKillLeavingOneTarget()
         {
             if (DebugBusy) return "지금은 안 됨";
             if (!_quest.HasQuest || _quest.IsCleared) return "진행 중인 의뢰 없음 (의뢰를 못 끝낸 채로)";
-            return DebugKillResult(DebugKillForest(ForestResetService.DebugNeed(_forest.Total), true));
+            // 남길 수를 뺀 소탕 대상
+            IReadOnlyList<EnemyController> targets = _quest.DebugTargets();
+            for (int i = targets.Count - 1; i >= DebugKeepTargets; i--) targets[i].Unit.TakeDamage(float.MaxValue, null);
+            return string.Format(CultureInfo.InvariantCulture, "{0}마리를 쓰러뜨리고 {1}마리 남김", Mathf.Max(0, targets.Count - DebugKeepTargets), Mathf.Min(targets.Count, DebugKeepTargets));
         }
         #endregion
 
@@ -308,49 +289,40 @@ namespace Mage
         }
         #endregion
 
-        #region DebugKillForest - 살아 있는 숲 적을 쓰러뜨림 (때린 몸 없음 → 무리를 안 깨움, 숲 적·의뢰 캡슐 쓰러짐 경로 그대로): targetsFirst면 먼저 소탕 대상을 1마리만 남기고, 그다음 쓰러뜨린 숲 적이 goal이 될 때까지 대상 아닌 적. 진행 중인 의뢰의 소탕 대상은 늘 남김 (목표가 안 끝나게). 쓰러뜨린 수
-        /// <param name="goal">쓰러뜨린 숲 적이 이만큼 될 때까지</param>
-        /// <param name="targetsFirst">먼저 소탕 대상을 1마리만 남기고 쓰러뜨릴지</param>
-        int DebugKillForest(int goal, bool targetsFirst)
+        #region DebugMoveNear - 마법사·용병을 그 자리에서 50m 떨어진 걸을 수 있는 곳으로 (앞쪽부터 여덟 쪽을 보고, 그 자리를 보게 섬)
+        /// <param name="at">볼 자리</param>
+        /// <param name="forward">먼저 볼 쪽</param>
+        /// <param name="where">옮긴 곳 글</param>
+        string DebugMoveNear(Vector3 at, Vector3 forward, string where)
         {
-            // 소탕 대상 몬스터 (진행 중인 의뢰가 없으면 null)
-            MonsterSO target = _quest.HasQuest && !_quest.IsCleared ? _quest.Current.Target : null;
-            // 살아 있는 숲 적
-            var alive = new List<EnemyController>();
-            _forest.DebugAlive(alive);
-            // 쓰러뜨린 수
-            int killed = 0;
-            if (targetsFirst && target != null)
+            for (int i = 0; i < DebugLookTurns; i++)
             {
-                // 살아 있는 소탕 대상 수
-                int targets = 0;
-                foreach (EnemyController enemy in alive)
-                    if (enemy.Monster == target) targets++;
-                foreach (EnemyController enemy in alive)
-                {
-                    if (targets <= DebugKeepTargets) break;
-                    if (enemy.Monster != target) continue;
-                    enemy.Unit.TakeDamage(float.MaxValue, null);
-                    targets--;
-                    killed++;
-                }
+                // 자리 → 설 데 쪽
+                Vector3 toward = Quaternion.Euler(0f, 360f / DebugLookTurns * i, 0f) * Vector3.ProjectOnPlane(forward, Vector3.up).normalized;
+                if (!NavMesh.SamplePosition(at + toward * DebugLookGap, out NavMeshHit hit, DebugLookSample, NavMesh.AllAreas)) continue;
+                return DebugMove(DebugPointAt(hit.position, Vector3.ProjectOnPlane(at - hit.position, Vector3.up)), where);
             }
-            foreach (EnemyController enemy in alive)
-            {
-                if (_forest.DeadCount >= goal) break;
-                if (!enemy.Unit.IsAlive || (target != null && enemy.Monster == target)) continue;
-                enemy.Unit.TakeDamage(float.MaxValue, null);
-                killed++;
-            }
-            return killed;
+            return "둘레에 설 데가 없음";
         }
         #endregion
 
-        #region DebugKillResult - 쓰러뜨린 수와 지금 숲 적·리셋 기준 글
-        /// <param name="killed">쓰러뜨린 수</param>
-        string DebugKillResult(int killed) => string.Format(CultureInfo.InvariantCulture, "숲 적 {0}마리를 쓰러뜨림 → 쓰러뜨림 {1} / {2} (리셋 {3}). 이제 [나갔다 다시 들어오기]",
-            killed, _forest.DeadCount, _forest.Total, ForestResetService.DebugNeed(_forest.Total));
+        #region DebugKillForest - 살아 있는 적을 쓰러져 있는 수가 goal이 될 때까지 쓰러뜨림 (때린 몸 없음 → 무리를 안 깨움, 진행 중인 의뢰의 소탕 대상은 남김)
+        /// <param name="goal">쓰러져 있는 적 수</param>
+        void DebugKillForest(int goal)
+        {
+            // 살아 있는 적
+            var alive = new List<EnemyController>();
+            _forest.DebugAlive(alive);
+            // 남길 소탕 대상
+            IReadOnlyList<EnemyController> targets = _quest.DebugTargets();
+            foreach (EnemyController enemy in alive)
+            {
+                if (_forest.DeadCount >= goal) return;
+                if (!targets.Contains(enemy)) enemy.Unit.TakeDamage(float.MaxValue, null);
+            }
+        }
         #endregion
+
     }
 }
 #endif

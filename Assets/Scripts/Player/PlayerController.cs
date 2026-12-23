@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 namespace Mage
 {
-    /// <summary>1인칭 조작: 이동·달리기(뒤로는 못 달림, 스태미나)·점프·앉기(누르는 동안)·마우스 시점·중력·밀려남. 비탈에서 미끄러지기와 떨어진 높이 알림은 PlayerController.Slope.cs. 처음엔 꺼져 있고 켜고 끄는 건 상태가 함. 현장 시전이 이동·시점을 잠금 (잠겨도 밀려나기는 함)</summary>
+    /// <summary>1인칭 조작: 이동·달리기(뒤로는 못 달림, 스태미나)·점프·앉기(누르는 동안)·마우스 시점·중력·밀려남. 비탈에서 미끄러지기와 떨어진 높이 알림은 PlayerController.Slope.cs, 깊은 물 앞에서 멈추기는 PlayerController.Shore.cs. 처음엔 꺼져 있고 켜고 끄는 건 상태가 함. 현장 시전이 이동·시점을 잠금 (잠겨도 밀려나기는 함)</summary>
     [RequireComponent(typeof(CharacterController))]
     public sealed partial class PlayerController : MonoBehaviour
     {
@@ -265,8 +265,9 @@ namespace Mage
             UpdateStamina(dt);
             // 지금 속도
             float speed = (IsSprinting ? _sprintSpeed : _walkSpeed * (IsCrouching ? _crouchSpeedScale : 1f)) * scale;
-            // 걷는 속도 (몸 기준 평면)
+            // 걷는 속도 (몸 기준 평면. 걸어서 못 들어가는 물 쪽은 뺌)
             Vector3 walk = (transform.right * input.x + transform.forward * input.y) * speed;
+            walk = KeepOut(transform.position, walk * dt, ShoreSource) / dt;
             if (grounded && _fallSpeed < 0f) _fallSpeed = GroundedFallSpeed;
             if (grounded && free && !IsCrouching && _jump != null && _jump.WasPressedThisFrame()) _fallSpeed = _jumpSpeed;
             else if (!grounded) _fallSpeed += _gravity * dt;

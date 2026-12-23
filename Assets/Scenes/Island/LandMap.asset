@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a77bca4b6a8301a449d93a37459f37d6, type: 3}
+  m_Name: LandMap
+  m_EditorClassIdentifier: Mage::Mage.LandMapSO
+  _cells: {fileID: 4900000, guid: d952b996f71c7ca4c85fd379493c58c9, type: 3}
+  _cellSize: 4
+  _area:
+    serializedVersion: 2
+    x: -4672
+    y: -704
+    width: 9216
+    height: 6144
+  _regions: 010000000100000001000000020000000200000002000000020000000200000002000000030000000300000003000000
+  _mountain: 10
+  _names:
+  - "\uC11C\uCABD \uC232"
+  - "\uAC00\uC6B4\uB370 \uC232"
+  - "\uB3D9\uCABD \uC232"
+  - "\uC628\uCC9C \uAE30\uC2AD"
+  - "\uB4DC\uB77C\uC774\uC5B4\uB4DC \uC232"
+  - "\uC5B8\uB355 \uB4E4"
+  - "\uBCBC\uB791\uAE38"
+  - "\uACE8\uC9DC\uAE30"
+  - "\uAC08\uB300 \uB2AA"
+  - "\uD654\uC0B0"
+  - "\uD558\uB298\uC12C \uC0B0"
+  - "\uD070 \uB2AA"

@@ -196,8 +196,8 @@ namespace Mage
         }
         #endregion
 
-        #region DebugWipedStatus - 숲에 하나도 안 남은 몬스터 (의뢰 캡슐. 이 몬스터의 의뢰는 게시판에 안 붙음)
-        [DebugControl("의뢰", "숲에 안 남은 몬스터")]
+        #region DebugWipedStatus - 하나도 안 남은 무리 (의뢰 캡슐. 다시 생기기 전에는 이 무리를 잡는 의뢰가 게시판에 안 붙음)
+        [DebugControl("의뢰", "안 남은 무리")]
         string DebugWipedStatus => _quest.DebugWiped;
         #endregion
 

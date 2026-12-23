@@ -90,9 +90,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1103304004894724
-    m_Localized: Walk to reveal the forest map. Revealed areas stay revealed. The
-      minimap at the top right shows your surroundings; press M to see the whole
-      forest.
+    m_Localized: Walk to reveal the map. Revealed areas stay revealed. The minimap
+      at the top right shows your surroundings; press M to see the whole island.
     m_Metadata:
       m_Items: []
   - m_Id: 1321611895144448

@@ -32,11 +32,11 @@ MonoBehaviour:
     m_WaitForCompletion: 0
     m_LocalVariables: []
   _days: 5
-  _target: {fileID: 11400000, guid: 203355fbedbaea8469c85edf9daf8201, type: 2}
+  _packs:
+  - mutant_crystal_cave
   _periodDays: 7
   _objective: {fileID: 11400000, guid: d90dfb28d5da613438f7b0d5c3e23264, type: 2}
   _rewardGold: 120
-  _magicReward: 1
   references:
     version: 2
     RefIds: []

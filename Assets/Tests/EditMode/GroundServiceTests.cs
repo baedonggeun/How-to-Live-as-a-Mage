@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Mage.Tests
 {
-    /// <summary>밟은 땅 확인: 진흙이면 느려지고 뜨거운 땅이면 화상, 단단한 땅이면 아무 일 없음. 산에서만 오르막이 느려짐. 깊은 물 바닥에 닿으면 서 있던 땅을 알리고, 물 위로 지나가기만 하면 안 알림. 던전 안에서는 바깥 바닥을 안 봄</summary>
+    /// <summary>밟은 땅 확인: 진흙이면 느려지고 뜨거운 땅이면 화상, 단단한 땅이면 아무 일 없음. 산에서만 오르막이 느려짐. 깊은 물 바닥에 닿으면 서 있던 땅을 알리고, 물 위로 지나가기만 하면 안 알림. 물가에서 이어진 깊은 물은 걸어서 못 들어가고, 벼랑 아래 물이면 됨. 던전 안에서는 바깥 바닥을 안 봄</summary>
     public sealed class GroundServiceTests
     {
         /// <summary>비교 허용 오차</summary>
@@ -101,6 +101,23 @@ namespace Mage.Tests
             _player.transform.position = new Vector3(5010f, height, 5000f);
             ground.Check();
             Assert.That(back, Is.EqualTo(sinks ? new Vector3(5000f, 0f, 5000f) : (Vector3?)null));
+        }
+        #endregion
+
+        #region DeepWaterStopsWalkingFromTheShore - 바닥이 1.3m 아래인 깊은 물은 걸어서 못 들어가고, 8m 벼랑 아래면 뛰어내릴 수 있음. 얕은 물은 걸어 들어감
+        /// <param name="kind">바닥</param>
+        /// <param name="drop">발에서 물 바닥까지 (m)</param>
+        /// <param name="shore">걸어서 못 들어가는 물인지</param>
+        [TestCase(GroundKind.DeepWater, 1.3f, true)]
+        [TestCase(GroundKind.DeepWater, 8f, false)]
+        [TestCase(GroundKind.ShallowWater, 1.3f, false)]
+        public void DeepWaterStopsWalkingFromTheShore(GroundKind kind, float drop, bool shore)
+        {
+            // 물 바닥 (다른 씬 물건과 안 겹치게 멀리)
+            _bed = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            _bed.transform.position = new Vector3(5010f, -0.5f, 5000f);
+            Physics.SyncTransforms();
+            Assert.That(Ground(kind, false).IsShore(new Vector3(5010f, drop, 5000f)), Is.EqualTo(shore));
         }
         #endregion
 

@@ -31,7 +31,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 33362182145
-    m_Localized: Going into the forest alone would be dangerous. Hire {0} mercenaries
+    m_Localized: Going out the gate alone would be dangerous. Hire {0} mercenaries
       at the guild first.
     m_Metadata:
       m_Items: []

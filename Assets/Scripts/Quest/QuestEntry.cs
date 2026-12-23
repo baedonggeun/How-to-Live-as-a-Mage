@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace Mage
@@ -20,8 +21,8 @@ namespace Mage
         /// <summary>보고해서 끝낸 의뢰 수 (실패는 안 셈)</summary>
         public int CompletedCount { get; set; }
 
-        /// <summary>숲에 하나도 안 남은 몬스터 (숲을 나갈 때 적음. 다음에 숲이 리셋될 차례면 되살아나니 빔). 이 몬스터의 의뢰는 게시판에 안 붙음</summary>
-        public HashSet<MonsterSO> Wiped { get; } = new();
+        /// <summary>하나도 안 남은 무리 (현장을 나갈 때 적음): 적 자리 id → 다시 생기기 시작하는 날. 그날 전에는 이 무리를 잡는 의뢰가 게시판에 안 붙음</summary>
+        public Dictionary<string, int> Wiped { get; } = new(StringComparer.Ordinal);
 
         /// <summary>받은 의뢰 (없으면 null)</summary>
         public QuestSO Current => Held?.Quest;

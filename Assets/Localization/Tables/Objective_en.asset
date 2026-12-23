@@ -51,8 +51,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1103287215095808
-    m_Localized: Defeat every goblin in Region 1. You can return at the gate even
-      if you haven't finished.
+    m_Localized: Defeat every goblin in the pack marked on the map. You can return
+      at the gate even if you haven't finished.
     m_Metadata:
       m_Items: []
   - m_Id: 1103287231873024
@@ -69,8 +69,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4555203068723200
-    m_Localized: Defeat every target of the quest you took from the board. The quest
-      line in your journal shows what to hunt.
+    m_Localized: Defeat every target of the quest you took from the board. The map
+      marks where they are, and the quest line in your journal shows what to hunt.
     m_Metadata:
       m_Items: []
   - m_Id: 4555203068723201
@@ -78,7 +78,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4555203068723202
-    m_Localized: Back from the forest? Report the quest result to the guild clerk.
+    m_Localized: Back through the gate? Report the quest result to the guild clerk.
       A finished quest pays a reward; a late one fails.
     m_Metadata:
       m_Items: []

@@ -29,6 +29,9 @@ namespace Mage
         /// <summary>발밑에 땅이 닿아 있는지 볼 때 위아래로 보는 거리 (m)</summary>
         const float TouchDistance = 0.5f;
 
+        /// <summary>바닥이 발밑에서 이만큼 안에 있는 깊은 물은 물가에서 이어진 물 (m). 더 낮으면 벼랑 아래 물이라 뛰어내릴 수 있음</summary>
+        const float ShoreDepth = 2f;
+
         /// <summary>서 있던 땅을 기억할 때 걸을 수 있는 땅을 찾는 거리 (m)</summary>
         const float StandDistance = 1f;
 
@@ -96,6 +99,11 @@ namespace Mage
         #region IsWater - 떨어져도 안 다치는 깊은 물인지
         /// <param name="at">자리</param>
         public bool IsWater(Vector3 at) => KindAt(at) == GroundKind.DeepWater;
+        #endregion
+
+        #region IsShore - 걸어서는 못 들어가는, 물가에서 이어진 깊은 물인지 (벼랑 아래 물이면 아님)
+        /// <param name="at">걸어갈 자리 (지금 발 높이)</param>
+        public bool IsShore(Vector3 at) => IsWater(at) && Physics.Raycast(at + Vector3.up * TouchDistance, Vector3.down, TouchDistance + ShoreDepth, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
         #endregion
 
         #region CheckSink - 마법사 발이 깊은 물이나 용암 바닥에 닿았으면 알림 (위로 지나가기만 하면 아님). 다른 땅이면 서 있던 땅으로 기억함 (걸을 수 있는 땅만. 미끄러지던 벼랑으로 안 돌아가게)

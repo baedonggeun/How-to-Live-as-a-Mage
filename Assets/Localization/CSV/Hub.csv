@@ -2,7 +2,7 @@
 "hub.party_count","전초기지 파티 인원. {0} 지금 인원, {1} 필요한 인원","파티 {0}/{1}","Party {0}/{1}","","","","","","","","","","",""
 "hub.recruit","영입 창 제목","용병 영입","Hire Mercenaries","","","","","","","","","","",""
 "hub.depart","경비병 대화 선택지: 숲으로 나감","출발","Depart","","","","","","","","","","",""
-"hub.party_required","경비병: 첫 출발 때 용병이 모자랄 때. {0} 필요한 인원","혼자 숲에 들어간다면 위험할 텐데. 길드에서 용병 {0}명부터 구해 와","Going into the forest alone would be dangerous. Hire {0} mercenaries at the guild first.","","","","","","","","","","",""
+"hub.party_required","경비병: 첫 출발 때 용병이 모자랄 때. {0} 필요한 인원","혼자 정문 밖으로 나가면 위험할 텐데. 길드에서 용병 {0}명부터 구해 와","Going out the gate alone would be dangerous. Hire {0} mercenaries at the guild first.","","","","","","","","","","",""
 "hub.board","길드 임무 게시판 이름","게시판","Quest Board","","","","","","","","","","",""
 "hub.quest_taken","게시판에서 의뢰를 받았을 때 토스트. {0} 의뢰 이름","의뢰를 받았어: {0}","Quest accepted: {0}","","","","","","","","","","",""
 "hub.quest_required","경비병: 첫 출발 때 의뢰가 없을 때","일거리도 없이 나가려고? 길드 게시판에서 의뢰부터 받아","Heading out without a job? Take a quest from the guild board first.","","","","","","","","","","",""
