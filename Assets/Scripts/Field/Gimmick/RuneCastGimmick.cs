@@ -99,7 +99,7 @@ namespace Mage
         #region Reaches - 그 사람이 그 거리 안에 있고 바위·나무에 안 가려졌는지
         /// <param name="person">볼 사람</param>
         /// <param name="range">거리 (m)</param>
-        bool Reaches(FieldUnitController person, float range) => Body.FlatDistance(person.transform.position) <= range && !Field.IsBlocked(_hand.position, person.AimPoint);
+        bool Reaches(FieldUnitController person, float range) => Body.DistanceTo(person.transform.position) <= range && !Field.IsBlocked(_hand.position, person.AimPoint);
         #endregion
 
         #region Enter - 쓸 주문을 아무거나 고르고 룬 그리기부터

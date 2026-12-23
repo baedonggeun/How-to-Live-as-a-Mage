@@ -28,7 +28,7 @@ namespace Mage
                 _state = EnemyState.Idle;
                 return;
             }
-            if (FlatDistance(loot.position) <= PickupDistance)
+            if (DistanceTo(loot.position) <= PickupDistance)
             {
                 CarriedGold += _service.TakeLoot();
                 _state = CarriedGold > 0 && Stash != null ? EnemyState.Carry : EnemyState.Idle;
@@ -52,7 +52,7 @@ namespace Mage
                 _state = EnemyState.Idle;
                 return;
             }
-            if (FlatDistance(stash.position) <= StoreDistance)
+            if (DistanceTo(stash.position) <= StoreDistance)
             {
                 _service.StoreLoot(CarriedGold);
                 CarriedGold = 0;

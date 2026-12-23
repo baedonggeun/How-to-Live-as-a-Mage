@@ -26,7 +26,7 @@ namespace Mage
                 _repath = 0f;
                 return;
             }
-            if (Monster.PicksUpItems && Loot != null && FlatDistance(Loot.position) <= Monster.AggroRange)
+            if (Monster.PicksUpItems && Loot != null && DistanceTo(Loot.position) <= Monster.AggroRange)
             {
                 _state = EnemyState.Fetch;
                 _repath = 0f;

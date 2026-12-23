@@ -207,8 +207,8 @@ namespace Mage
         /// <param name="element">주문 원소 (안 가림)</param>
         void OnSpellLanded(Vector3 position, SpellElement element)
         {
-            if (!Body.Unit.IsAlive || Body.Noticed != null || !FieldService.SameLevel(position, Body.transform.position) || Body.FlatDistance(position) > _frightDistance) return;
-            if (Field.Player.IsAlive && Body.FlatDistance(Field.Player.transform.position) <= EnemyController.GiveUpDistance) Body.Spot(Field.Player);
+            if (!Body.Unit.IsAlive || Body.Noticed != null || !FieldService.SameLevel(position, Body.transform.position) || Body.DistanceTo(position) > _frightDistance) return;
+            if (Field.Player.IsAlive && Body.DistanceTo(Field.Player.transform.position) <= EnemyController.GiveUpDistance) Body.Spot(Field.Player);
         }
         #endregion
 

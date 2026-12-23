@@ -68,7 +68,7 @@ namespace Mage
         FieldUnitController _victim;
 
         #region CanStart - 알아챈 사람이 닿는 거리에 있는지
-        public override bool CanStart() => Body.Noticed != null && Body.FlatDistance(Body.Noticed.transform.position) <= Body.Reach(Body.Noticed);
+        public override bool CanStart() => Body.Noticed != null && Body.DistanceTo(Body.Noticed.transform.position) <= Body.Reach(Body.Noticed);
         #endregion
 
         #region Enter - 때릴 사람을 정하고 치켜들기부터
@@ -123,7 +123,7 @@ namespace Mage
             // 그 사람 자리
             Vector3 at = _victim.transform.position;
             Body.Turn(at - Body.transform.position, TurnSpeed, dt);
-            if (_follows && Body.FlatDistance(at) > Body.Reach(_victim)) Body.Walk(at, Body.Monster.Speed);
+            if (_follows && Body.DistanceTo(at) > Body.Reach(_victim)) Body.Walk(at, Body.Monster.Speed);
             else Body.Halt();
         }
         #endregion
@@ -153,11 +153,9 @@ namespace Mage
         /// <param name="person">맞을 사람</param>
         void Hit(FieldUnitController person)
         {
-            // 그 사람까지
-            Vector3 to = Vector3.ProjectOnPlane(person.transform.position - Body.transform.position, Vector3.up);
-            if (to.magnitude > Body.Reach(person) + _missMargin) return;
+            if (Body.DistanceTo(person.transform.position) > Body.Reach(person) + _missMargin) return;
             person.TakeDamage(Body.Monster.Damage, Body.Unit);
-            if (_pushDistance > 0f) person.Push(to.normalized * _pushDistance);
+            if (_pushDistance > 0f) person.Push(Vector3.ProjectOnPlane(person.transform.position - Body.transform.position, Vector3.up).normalized * _pushDistance);
         }
         #endregion
     }

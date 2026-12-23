@@ -82,7 +82,7 @@ namespace Mage
             foreach (FieldUnitController person in _units)
             {
                 if (person == null || !person.IsAlive || person.Team != FieldTeam.Party || !SameLevel(person.transform.position, from)) continue;
-                if (Flat(person.transform.position - from).sqrMagnitude > maxDistance * maxDistance) continue;
+                if (Distance(from, person.transform.position) > maxDistance) continue;
                 // 이 사람이 앞으로 나와 있는 거리
                 float ahead = Vector3.Dot(Flat(person.transform.position - center), forward);
                 if (ahead >= bestAhead) continue;

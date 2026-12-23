@@ -298,6 +298,11 @@ namespace Mage
         public float FlatDistance(Vector3 point) => Vector3.ProjectOnPlane(point - transform.position, Vector3.up).magnitude;
         #endregion
 
+        #region DistanceTo - 그 곳까지 거리 (사람 키를 넘는 높이 차이도 넣음). 때리고 알아채고 쫓고 줍는 거리는 이것으로 잼
+        /// <param name="point">곳</param>
+        public float DistanceTo(Vector3 point) => FieldService.Distance(transform.position, point);
+        #endregion
+
         #region MoveTo - NavMesh 위면 그 속도(상태 이상 이동 빠르기를 곱함)로 그 곳까지 길을 구함. 상태 이상으로 못 움직이면 멈춤
         /// <param name="point">갈 곳</param>
         /// <param name="speed">속도 (m/s, 상태 이상 배율 전)</param>
@@ -312,7 +317,7 @@ namespace Mage
             }
             _agent.speed = speed * _unit.MoveScale;
             _agent.isStopped = false;
-            _agent.SetDestination(point);
+            FieldService.SetGoal(_agent, point);
         }
         #endregion
 

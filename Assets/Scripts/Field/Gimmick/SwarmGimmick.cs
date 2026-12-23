@@ -111,7 +111,7 @@ namespace Mage
         /// <param name="element">주문 원소 (안 가림)</param>
         void OnSpellLanded(Vector3 position, SpellElement element)
         {
-            if (!Body.Unit.IsAlive || Body.Noticed != null || !FieldService.SameLevel(position, Body.transform.position) || Body.FlatDistance(position) > _hearDistance) return;
+            if (!Body.Unit.IsAlive || Body.Noticed != null || !FieldService.SameLevel(position, Body.transform.position) || Body.DistanceTo(position) > _hearDistance) return;
             _goal = position;
             _called = true;
             _calledTime = Time.time;

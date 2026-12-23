@@ -131,7 +131,7 @@ namespace Mage
             // 그 사람 자리
             Vector3 at = person.transform.position;
             Body.Turn(at - Body.transform.position, TurnSpeed, dt);
-            if (Body.FlatDistance(at) > Body.Reach(person)) Body.Walk(at, Body.Monster.Speed * Fury);
+            if (Body.DistanceTo(at) > Body.Reach(person)) Body.Walk(at, Body.Monster.Speed * Fury);
             else Body.Halt();
         }
         #endregion
