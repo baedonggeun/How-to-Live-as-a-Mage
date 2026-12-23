@@ -49,6 +49,12 @@ namespace Mage
         /// <summary>판 시계 (숲은 FieldClockController가 흘리고, 기지는 ClockService가 잠으로 넘김)</summary>
         public ClockEntry Clock { get; } = new();
 
+        /// <summary>오늘 날씨 (WeatherService만 만짐)</summary>
+        public WeatherEntry Weather { get; } = new();
+
+        /// <summary>가진 횃불 (TorchHandler만 만짐)</summary>
+        public TorchEntry Torch { get; } = new();
+
         /// <summary>숲 리셋 (ForestResetService만 만짐)</summary>
         public ForestResetEntry ForestReset { get; } = new();
 

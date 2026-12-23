@@ -3,9 +3,9 @@ using UnityEngine.AI;
 
 namespace Mage
 {
-    /// <summary>숲 용병 하나: 명령 없이 마법사 뒤 대형을 따라오다가, 자기 13m 안·마법사 22m 안의 적과 싸움 (v1 따라와 규칙). 마법사가 서면 등 뒤에 자리를 잡고 서서, 마법사가 멀어지거나 부딪칠 만큼 걸어올 때까지 안 움직임 (돌아보면 마주 봄). 레인저는 13m에서 활, 나머지는 붙어서. 체력 0이면 죽은 시체. 마법사가 죽으면 Flee로 숲 입구까지 도망 (닿으면 무사)</summary>
+    /// <summary>숲 용병 하나: 명령 없이 마법사 뒤 대형을 따라오다가, 자기 13m 안·마법사 22m 안의 적과 싸움 (v1 따라와 규칙). 마법사가 서면 등 뒤에 자리를 잡고 서서, 마법사가 멀어지거나 부딪칠 만큼 걸어올 때까지 안 움직임 (돌아보면 마주 봄). 레인저는 13m에서 활(횃불을 들면 붙어서), 나머지는 붙어서. 체력 0이면 죽은 시체. 마법사가 죽으면 Flee로 숲 입구까지 도망 (닿으면 무사)</summary>
     [RequireComponent(typeof(NavMeshAgent))]
-    public sealed class MercenaryController : MonoBehaviour
+    public sealed partial class MercenaryController : MonoBehaviour
     {
         /// <summary>자기에게서 이 안의 적과 싸움 (m, v1)</summary>
         const float FoeRange = 13f;
@@ -203,7 +203,7 @@ namespace Mage
         }
         #endregion
 
-        #region Fight - 닿으면 멈춰서 1초마다 공격 (레인저는 화살), 아니면 다가감
+        #region Fight - 닿으면 멈춰서 1초마다 공격 (활을 쏘면 화살), 아니면 다가감
         void Fight()
         {
             _settled = false;
@@ -211,7 +211,7 @@ namespace Mage
             Vector3 to = _foe.transform.position - transform.position;
             to.y = 0f;
             // 이 용병이 닿는 거리
-            float reach = Entry.Job.Ranged ? RangedReach : MeleeReach + _unit.Radius + _foe.Radius;
+            float reach = Shoots ? RangedReach : MeleeReach + _unit.Radius + _foe.Radius;
             if (to.magnitude > reach)
             {
                 MoveTo(_foe.transform.position, _walkSpeed);
@@ -223,7 +223,7 @@ namespace Mage
             _cooldown = AttackSeconds;
             // 한 번 공격 피해 (v1)
             float damage = DamageBase + Entry.Combat * DamagePerCombat;
-            if (Entry.Job.Ranged) Shoot(damage);
+            if (Shoots) Shoot(damage);
             else _foe.TakeDamage(damage, _unit);
         }
         #endregion

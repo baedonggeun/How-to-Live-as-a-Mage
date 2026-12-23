@@ -170,6 +170,22 @@ MonoBehaviour:
     m_Localized: Can't move there
     m_Metadata:
       m_Items: []
+  - m_Id: 10736363901714432
+    m_Localized: Dropped Torch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10736363939463168
+    m_Localized: Give Torch ({0} left)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10736363939463169
+    m_Localized: Take Back Torch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10736363939463170
+    m_Localized: You have no torches left
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

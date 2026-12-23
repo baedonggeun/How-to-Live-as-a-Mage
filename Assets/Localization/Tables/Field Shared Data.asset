@@ -205,6 +205,26 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2247095525783634002
+  - m_Id: 10736363901714432
+    m_Key: field.torch
+    m_Metadata:
+      m_Items:
+      - rid: 2247095525783634018
+  - m_Id: 10736363939463168
+    m_Key: field.torch_give
+    m_Metadata:
+      m_Items:
+      - rid: 2247095525783634019
+  - m_Id: 10736363939463169
+    m_Key: field.torch_take
+    m_Metadata:
+      m_Items:
+      - rid: 2247095525783634020
+  - m_Id: 10736363939463170
+    m_Key: field.torch_none
+    m_Metadata:
+      m_Items:
+      - rid: 2247095525783634021
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -279,6 +299,26 @@ MonoBehaviour:
       data:
         m_CommentText: "\uC21C\uAC04\uC774\uB3D9 \uC870\uC900\uC5D0\uC11C \uAC08
           \uC218 \uC5C6\uB294 \uC790\uB9AC\uB97C \uC88C\uD074\uB9AD"
+    - rid: 2247095525783634018
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uB5A8\uC5B4\uC9C4 \uD683\uBD88 \uC9C0\uC810 \uC774\uB984
+          (\uC90D\uAE30)"
+    - rid: 2247095525783634019
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC6A9\uBCD1 \uC55E \uC548\uB0B4: \uD683\uBD88\uC744 \uAC74\uB134.
+          {0} \uAC00\uC9C4 \uD683\uBD88 \uC218"
+    - rid: 2247095525783634020
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uD683\uBD88\uC744 \uB4E0 \uC6A9\uBCD1 \uC55E \uC548\uB0B4:
+          \uD683\uBD88\uC744 \uB3CC\uB824\uBC1B\uC74C"
+    - rid: 2247095525783634021
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uD1A0\uC2A4\uD2B8: \uC6A9\uBCD1\uC5D0\uAC8C \uAC74\uB12C
+          \uD683\uBD88\uC774 \uC5C6\uC74C"
     - rid: 2778220126650499149
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:

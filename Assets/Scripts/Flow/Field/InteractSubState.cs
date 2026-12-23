@@ -4,8 +4,8 @@ using UnityEngine.Localization.Tables;
 
 namespace Mage
 {
-    /// <summary>숲 상호작용(F) 하위 상태 (MonoBehaviour·FSM 노드 아님. FieldState가 캡슐을 다 만든 뒤 만들고 이음): 지점 찾기·플레이어 조작·던전 씬 참조와 용병·던전·떨어진 금화 캡슐, 죽어 가는 중인지 묻는 함수를 받아, F를 누른 지점 id로 나눔 (정문 귀환, 떨어진 금화 줍기, 던전 드나들기, 보관함 챙기기). 토스트·금화는 여기서 끝내고, 다른 곳에 영향 가는 결과(귀환, 옮기는 동안 조작 끄고 켜기)만 이벤트로 알림. 알림 구독과 해제는 스스로 함 (조작을 시작할 때 Listen, 나갈 때 Unbind)</summary>
-    public sealed class InteractSubState
+    /// <summary>숲 상호작용(F) 하위 상태 (MonoBehaviour·FSM 노드 아님. FieldState가 캡슐을 다 만든 뒤 만들고 이음): 지점 찾기·플레이어 조작·던전 씬 참조와 용병·던전·떨어진 금화·횃불 캡슐, 죽어 가는 중인지 묻는 함수를 받아, F를 누른 지점 id로 나눔 (정문 귀환, 떨어진 금화 줍기, 던전 드나들기, 보관함 챙기기, 용병에게 횃불 건네기·돌려받기, 떨어진 횃불 줍기). 토스트·금화는 여기서 끝내고, 다른 곳에 영향 가는 결과(귀환, 옮기는 동안 조작 끄고 켜기)만 이벤트로 알림. 알림 구독과 해제는 스스로 함 (조작을 시작할 때 Listen, 나갈 때 Unbind)</summary>
+    public sealed partial class InteractSubState
     {
         /// <summary>상호작용 튜토리얼 id (PlayStateBase와 같은 값)</summary>
         const string InteractTutorialId = "interact";
@@ -58,6 +58,9 @@ namespace Mage
         /// <summary>떨어진 금화 캡슐</summary>
         readonly FieldLootHandler _loot;
 
+        /// <summary>횃불 캡슐</summary>
+        readonly TorchHandler _torch;
+
         /// <summary>죽어서 마을로 가는 중인지 묻는 함수 (그동안 귀환·드나들기를 안 받음)</summary>
         readonly Func<bool> _isDying;
 
@@ -67,15 +70,16 @@ namespace Mage
         /// <summary>던전을 드나드는 동안 조작을 끄고(false) 다 옮기면 켬(true) (숲 상태가 손·조작·지점 찾기·현장 시전을 끄고 켬)</summary>
         public event Action<bool> ControlChanged;
 
-        #region InteractSubState - 지점 찾기·플레이어 조작·던전 씬 참조, 용병·던전·떨어진 금화 캡슐, 죽어 가는 중인지 묻는 함수를 받음
+        #region InteractSubState - 지점 찾기·플레이어 조작·던전 씬 참조, 용병·던전·떨어진 금화·횃불 캡슐, 죽어 가는 중인지 묻는 함수를 받음
         /// <param name="detector">바라본 지점 찾기</param>
         /// <param name="player">플레이어 조작</param>
         /// <param name="dungeonView">던전 씬 참조</param>
         /// <param name="party">용병 파티 캡슐 (숲 쪽)</param>
         /// <param name="dungeon">고블린 던전 캡슐</param>
         /// <param name="loot">떨어진 금화 캡슐</param>
+        /// <param name="torch">횃불 캡슐</param>
         /// <param name="isDying">죽어서 마을로 가는 중인지 묻는 함수</param>
-        public InteractSubState(InteractDetector detector, PlayerController player, DungeonView dungeonView, FieldPartyService party, DungeonService dungeon, FieldLootHandler loot, Func<bool> isDying)
+        public InteractSubState(InteractDetector detector, PlayerController player, DungeonView dungeonView, FieldPartyService party, DungeonService dungeon, FieldLootHandler loot, TorchHandler torch, Func<bool> isDying)
         {
             _detector = detector != null ? detector : throw new ArgumentNullException(nameof(detector));
             _player = player != null ? player : throw new ArgumentNullException(nameof(player));
@@ -83,16 +87,26 @@ namespace Mage
             _party = party ?? throw new ArgumentNullException(nameof(party));
             _dungeon = dungeon ?? throw new ArgumentNullException(nameof(dungeon));
             _loot = loot ?? throw new ArgumentNullException(nameof(loot));
+            _torch = torch ?? throw new ArgumentNullException(nameof(torch));
             _isDying = isDying ?? throw new ArgumentNullException(nameof(isDying));
         }
         #endregion
 
-        #region Listen - F를 누른 지점 알림 구독 (FieldState가 조작을 시작할 때 부름. 로딩창을 넘길 때 누른 키는 구독 전이라 안 들어감)
-        public void Listen() => _detector.Interacted += OnInteracted;
+        #region Listen - 용병 앞 안내 글을 정하고, F를 누른 지점·횃불 수 알림 구독 (FieldState가 조작을 시작할 때 부름. 로딩창을 넘길 때 누른 키는 구독 전이라 안 들어감)
+        public void Listen()
+        {
+            UpdateTorchLabels();
+            _torch.OwnedChanged += UpdateTorchLabels;
+            _detector.Interacted += OnInteracted;
+        }
         #endregion
 
-        #region Unbind - 지점 알림 구독 해제 (FieldState가 Exit에서 부름)
-        public void Unbind() => _detector.Interacted -= OnInteracted;
+        #region Unbind - F를 누른 지점·횃불 수 알림 구독 해제 (FieldState가 Exit에서 부름)
+        public void Unbind()
+        {
+            _torch.OwnedChanged -= UpdateTorchLabels;
+            _detector.Interacted -= OnInteracted;
+        }
         #endregion
 
         #region MoveParty - 화면이 덮인 사이 마법사·살아 있는 용병을 그 자리로 옮기고, 다 걷히면 조작을 돌려줌 (던전 드나들기. 디버그 패널의 파티 옮기기도 이 길)
@@ -105,7 +119,7 @@ namespace Mage
         }
         #endregion
 
-        #region OnInteracted - 처음 쓰면 상호작용 배움. 정문이면 귀환, 떨어진 금화면 줍기, 던전 입구·나가는 문이면 드나들기, 보관함이면 챙기기. 모르는 id는 경고
+        #region OnInteracted - 처음 쓰면 상호작용 배움. 정문이면 귀환, 떨어진 금화면 줍기, 던전 입구·나가는 문이면 드나들기, 보관함이면 챙기기, 용병이면 횃불 건네기·돌려받기, 떨어진 횃불이면 줍기. 모르는 id는 경고
         /// <param name="target">상호작용 키를 누를 때 바라본 지점</param>
         void OnInteracted(InteractPointView target)
         {
@@ -117,6 +131,8 @@ namespace Mage
                 case DungeonEnterId: MoveParty(_dungeonView.StartPoint); break;
                 case DungeonExitId: MoveParty(_dungeonView.Outside); break;
                 case StashId: TakeStash(); break;
+                case MercenaryId: HandTorch(target.GetComponent<MercenaryController>()); break;
+                case TorchId: _torch.Return(target.GetComponent<TorchView>()); break;
                 default: Debug.LogWarning($"[Field] 모르는 지점 id: {target.Id} ({target.name})"); break;
             }
         }

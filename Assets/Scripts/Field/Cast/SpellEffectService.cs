@@ -6,7 +6,7 @@ using Object = UnityEngine.Object;
 
 namespace Mage
 {
-    /// <summary>현장 시전 효과 (MonoBehaviour 아님. FieldCastController가 만들어 씀): 룬 조합이 정한 효과(SpellEffectSpec)대로 적을 맞히거나, 필드를 놓거나, 무기 강화·돌 피부를 입힘 (방호막·마나 회복·순간이동은 시전자 몫이라 안 함). 날아가는 법마다 탄은 SpellEffectService.Shot.cs, 그 자리에 바로 생기는 것은 SpellEffectService.Place.cs. 조준 보정 대상(적·무기 든 몸·아군)·시선이 닿은 땅 자리·마법사가 설 수 있는 자리도 알려 줌 (조준 표시). 색은 주문 색, 없으면 원소 기본색. 효과 프리팹이 있으면 입힘</summary>
+    /// <summary>현장 시전 효과 (MonoBehaviour 아님. FieldCastController가 만들어 씀): 룬 조합이 정한 효과(SpellEffectSpec)대로 적을 맞히거나, 필드를 놓거나, 무기 강화·돌 피부를 입힘 (방호막·마나 회복·순간이동은 시전자 몫이라 안 함). 날아가는 법마다 탄은 SpellEffectService.Shot.cs, 그 자리에 바로 생기는 것은 SpellEffectService.Place.cs, 날씨가 바꾸는 것은 SpellEffectService.Weather.cs. 조준 보정 대상(적·무기 든 몸·아군)·시선이 닿은 땅 자리·마법사가 설 수 있는 자리도 알려 줌 (조준 표시). 색은 주문 색, 없으면 원소 기본색. 효과 프리팹이 있으면 입힘</summary>
     public sealed partial class SpellEffectService
     {
         /// <summary>조준 보정: 앞쪽 최대 거리 (m, v1)</summary>
@@ -63,7 +63,7 @@ namespace Mage
         /// <summary>현장 규칙 (조준 보정·범위 찾기·탄·필드·떨어진 자리 알림이 씀)</summary>
         readonly FieldService _field;
 
-        #region SpellEffectService - 탄·필드 프리팹·눈·시전자 몸·현장 규칙을 받음
+        #region SpellEffectService - 탄·필드 프리팹·눈·시전자 몸·현장 규칙을 받고, 젖은 적에게 번진 전기 알림 구독 (현장 규칙과 같이 숲마다 새로 만들어짐)
         /// <param name="projectilePrefab">주문 탄 프리팹</param>
         /// <param name="fieldPrefab">주문 필드 프리팹</param>
         /// <param name="eye">겨누는 눈</param>
@@ -76,10 +76,11 @@ namespace Mage
             _eye = eye != null ? eye : throw new ArgumentNullException(nameof(eye));
             _caster = caster != null ? caster : throw new ArgumentNullException(nameof(caster));
             _field = field ?? throw new ArgumentNullException(nameof(field));
+            _field.ShockSpread += ShowShock;
         }
         #endregion
 
-        #region Apply - 룬 조합이 정한 일을 냄: 맞히기·필드·무기 강화·돌 피부 (방호막·마나 회복·순간이동·효과 없음은 무시)
+        #region Apply - 룬 조합이 정한 일을 냄: 맞히기·필드(둘은 지금 날씨에서의 위력으로)·무기 강화·돌 피부 (방호막·마나 회복·순간이동·효과 없음은 무시)
         /// <param name="cast">쓸 주문</param>
         /// <param name="aim">조준해서 고른 목표·자리 (방향 조준·조준 없음이면 둘 다 없음)</param>
         public void Apply(FieldCastSpec cast, FieldAimSpec aim)
@@ -89,10 +90,10 @@ namespace Mage
             switch (cast.Effect.Work)
             {
                 case SpellWork.Hit:
-                    Hit(cast, aim, color);
+                    Hit(InWeather(cast), aim, color);
                     break;
                 case SpellWork.Field:
-                    PlaceField(cast, Center(cast, aim), color);
+                    PlaceField(InWeather(cast), Center(cast, aim), color);
                     break;
                 case SpellWork.Enhance:
                     Buff(aim.Target, color, unit => unit.Enhance(cast.Power, cast.Duration));

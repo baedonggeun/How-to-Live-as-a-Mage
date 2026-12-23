@@ -59,6 +59,9 @@ namespace Mage
         /// <summary>몬스터가 금화를 던전에 보관함 (금화)</summary>
         public event Action<int> LootStored;
 
+        /// <summary>적을 등록함 (놓은 적, 부하, 다시 일어난 적)</summary>
+        public event Action<EnemyController> EnemyRegistered;
+
         #region FieldService - 마법사 몸을 받아 첫 몸으로 등록
         /// <param name="player">마법사 몸</param>
         public FieldService(FieldUnitController player)
@@ -84,6 +87,7 @@ namespace Mage
             if (enemy == null || _enemies.Contains(enemy)) return;
             _enemies.Add(enemy);
             Register(enemy.Unit);
+            EnemyRegistered?.Invoke(enemy);
         }
         #endregion
 

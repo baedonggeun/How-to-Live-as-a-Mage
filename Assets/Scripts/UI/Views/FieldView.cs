@@ -62,11 +62,17 @@ namespace Mage
         /// <summary>떨어진 금화 프리팹 (GoldPile.prefab, 지점 id gold. 인스펙터에서만 연결)</summary>
         [SerializeField] InteractPointView _goldPilePrefab;
 
+        /// <summary>횃불 프리팹 (Torch.prefab, 지점 id torch. 인스펙터에서만 연결)</summary>
+        [SerializeField] TorchView _torchPrefab;
+
         /// <summary>소탕을 끝낸 뒤 목표 (정문으로 돌아가기. 인스펙터에서만 연결)</summary>
         [SerializeField] ObjectiveSO _returnObjective;
 
         /// <summary>숲 시계 (Field 오브젝트. 인스펙터에서만 연결)</summary>
         [SerializeField] FieldClockController _clock;
+
+        /// <summary>하늘·빛·날씨 (Sky 프리팹. 인스펙터에서만 연결)</summary>
+        [SerializeField] SkyController _sky;
 
         /// <summary>숲 리셋 연출 (ResetSequence 오브젝트. 인스펙터에서만 연결)</summary>
         [SerializeField] ForestResetSequence _resetSequence;
@@ -143,11 +149,17 @@ namespace Mage
         /// <summary>떨어진 금화 프리팹</summary>
         public InteractPointView GoldPilePrefab => _goldPilePrefab;
 
+        /// <summary>횃불 프리팹</summary>
+        public TorchView TorchPrefab => _torchPrefab;
+
         /// <summary>소탕을 끝낸 뒤 목표</summary>
         public ObjectiveSO ReturnObjective => _returnObjective;
 
         /// <summary>숲 시계</summary>
         public FieldClockController Clock => _clock;
+
+        /// <summary>하늘·빛·날씨</summary>
+        public SkyController Sky => _sky;
 
         /// <summary>숲 리셋 연출</summary>
         public ForestResetSequence ResetSequence => _resetSequence;

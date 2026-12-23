@@ -126,7 +126,7 @@ namespace Mage
         }
         #endregion
 
-        #region HitInside - 닿는 거리 안 적마다 그 자리 세기만큼 피해(+상태 이상)
+        #region HitInside - 닿는 거리 안 적마다 그 자리 세기만큼 피해(+상태 이상). 비 오는 날 전기면 필드 밖 가까운 적에게 가장자리 세기에서 번짐
         void HitInside()
         {
             _service.FindInRadius(FieldTeam.Enemy, transform.position, _half * ReachScale, _found);
@@ -136,6 +136,7 @@ namespace Mage
                 float distance = Vector3.ProjectOnPlane(unit.transform.position - transform.position, Vector3.up).magnitude;
                 unit.TakeSpell(_damagePerTick * Strength(distance), _status, _element, _source);
             }
+            _service.SpreadShock(_found, _damagePerTick * Strength(_half * ReachScale), _element, _source);
         }
         #endregion
 

@@ -31,6 +31,9 @@ namespace Mage
             if (_view == null) yield break;
             yield return _service;
             yield return _view.Clock;
+            yield return _weather;
+            yield return _view.Sky;
+            yield return _torch;
             yield return _quest;
             yield return _forest;
             yield return _reset;

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    // 숲 세계: 리셋 연출 끝·차원문 발견·던전 보스 쓰러짐 알림, 정문 귀환, 숲을 나갈 때 기록 (리셋·던전·의뢰)
+    // 숲 세계: 리셋 연출 끝·차원문 발견·던전 보스 쓰러짐 알림, 정문 귀환, 숲을 나갈 때 기록 (리셋·던전·의뢰·횃불)
     public sealed partial class FieldState
     {
         /// <summary>차원문 발견을 확인하는 간격 (초, 게임 시간이라 일시정지·로딩창엔 멈춤)</summary>
@@ -60,12 +60,13 @@ namespace Mage
         }
         #endregion
 
-        #region MarkLeaving - 숲을 나갈 때(입구 귀환·죽음): 리셋 캡슐에 숲 적 자리 대비 쓰러뜨린 수를 넘기고(70% 이상이면 다음에 리셋), 던전 캡슐에 알림(클리어했으면 새 던전·보관 금화는 사라짐), 의뢰 캡슐에 하나도 안 남은 몬스터를 넘김(다음에 리셋될 차례면 없음. 게시판이 그 의뢰를 안 붙임)
+        #region MarkLeaving - 숲을 나갈 때(입구 귀환·죽음): 리셋 캡슐에 숲 적 자리 대비 쓰러뜨린 수를 넘기고(70% 이상이면 다음에 리셋), 던전 캡슐에 알림(클리어했으면 새 던전·보관 금화는 사라짐), 의뢰 캡슐에 하나도 안 남은 몬스터를 넘김(다음에 리셋될 차례면 없음. 게시판이 그 의뢰를 안 붙임), 용병이 들고 있던 횃불은 가진 횃불로 돌아감(바닥에 두고 나간 것은 잃음)
         void MarkLeaving()
         {
             _reset.MarkLeaving(_forest.DeadCount, _forest.Total);
             _dungeon.MarkLeaving();
             _quest.SetWiped(_reset.IsPending ? null : _forest.WipedOut());
+            foreach (TorchView torch in _party.ReleaseTorches()) _torch.Return(torch);
         }
         #endregion
     }

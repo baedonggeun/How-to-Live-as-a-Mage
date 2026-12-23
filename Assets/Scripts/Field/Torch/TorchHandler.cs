@@ -1,0 +1,85 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace Mage
+{
+    /// <summary>횃불 캡슐 (MonoBehaviour 아님. FieldState가 만들고 이음): 횃불 판 데이터·프리팹을 받아, 가진 횃불을 켜서 내주고 돌려받음. 든 용병이 쓰러지면 그 자리에 떨어뜨리고, 바닥의 횃불을 주우면 가진 횃불로 돌아옴. 켜진 불꽃 목록은 밤에 둘레를 제 색으로 보일 때 씀. 횃불은 닳지 않고, 바닥에 두고 숲을 나가면 잃음 (임시)</summary>
+    public sealed partial class TorchHandler
+    {
+        /// <summary>바닥에 떨어진 횃불이 기운 각도 (도. 땅에 비스듬히 꽂힘)</summary>
+        const float GroundTilt = 20f;
+
+        /// <summary>횃불 판 데이터</summary>
+        readonly TorchEntry _data;
+
+        /// <summary>횃불 프리팹 (Torch.prefab)</summary>
+        readonly TorchView _prefab;
+
+        /// <summary>켜진 횃불의 불꽃 (용병이 들고 있는 것, 바닥에 떨어진 것)</summary>
+        readonly List<Transform> _flames = new();
+
+        /// <summary>가진 횃불 수 (들고 있거나 바닥에 떨어진 것은 빼고)</summary>
+        public int Owned => _data.Owned;
+
+        /// <summary>켜진 횃불의 불꽃 (목록이 바뀌면 그대로 따라감)</summary>
+        public IReadOnlyList<Transform> Flames => _flames;
+
+        /// <summary>가진 횃불 수가 바뀜</summary>
+        public event Action OwnedChanged;
+
+        #region TorchHandler - 횃불 판 데이터·프리팹을 받음
+        /// <param name="data">횃불 판 데이터</param>
+        /// <param name="prefab">횃불 프리팹</param>
+        public TorchHandler(TorchEntry data, TorchView prefab)
+        {
+            _data = data ?? throw new ArgumentNullException(nameof(data));
+            _prefab = prefab != null ? prefab : throw new ArgumentNullException(nameof(prefab));
+        }
+        #endregion
+
+        #region Take - 가진 횃불 하나를 켜서 내줌 (없으면 null)
+        public TorchView Take()
+        {
+            if (_data.Owned <= 0) return null;
+            // 켠 횃불
+            TorchView torch = Object.Instantiate(_prefab);
+            _flames.Add(torch.Flame);
+            SetOwned(_data.Owned - 1);
+            return torch;
+        }
+        #endregion
+
+        #region Return - 켜진 횃불을 가진 횃불로 돌려받음 (용병이 들던 것, 바닥에서 주운 것)
+        /// <param name="torch">켜진 횃불</param>
+        public void Return(TorchView torch)
+        {
+            if (torch == null) throw new ArgumentNullException(nameof(torch));
+            _flames.Remove(torch.Flame);
+            Object.Destroy(torch.gameObject);
+            SetOwned(_data.Owned + 1);
+        }
+        #endregion
+
+        #region Drop - 켜진 횃불을 그 자리 바닥에 떨어뜨림 (켜진 채로 남고, 바라보고 주울 수 있음)
+        /// <param name="torch">켜진 횃불</param>
+        /// <param name="at">떨어질 자리</param>
+        public void Drop(TorchView torch, Vector3 at)
+        {
+            if (torch == null) throw new ArgumentNullException(nameof(torch));
+            torch.transform.SetPositionAndRotation(FieldService.Sample(at), Quaternion.Euler(0f, 0f, GroundTilt));
+            torch.Collider.enabled = true;
+        }
+        #endregion
+
+        #region SetOwned - 가진 횃불 수를 바꾸고 알림
+        /// <param name="count">가진 횃불 수</param>
+        void SetOwned(int count)
+        {
+            _data.Owned = count;
+            OwnedChanged?.Invoke();
+        }
+        #endregion
+    }
+}
