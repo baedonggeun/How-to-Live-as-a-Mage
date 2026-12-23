@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9c69db1977afc44983401fcebfc52f6, type: 3}
+  m_Name: FlameBarrier
+  m_EditorClassIdentifier: Mage::Mage.SpellSO
+  _id: flame_barrier
+  _name:
+    m_TableReference:
+      m_TableCollectionName: GUID:7ed42dcb59ba7984181f67d802ebf44a
+    m_TableEntryReference:
+      m_KeyId: 11147646656479237
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  _description:
+    m_TableReference:
+      m_TableCollectionName: GUID:7ed42dcb59ba7984181f67d802ebf44a
+    m_TableEntryReference:
+      m_KeyId: 11147646656479238
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  _research:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  _kind: 0
+  _runes:
+  - {fileID: 11400000, guid: 58b8bcce3257f9b4f8302d1cb41728b0, type: 2}
+  - {fileID: 11400000, guid: 044a3f67bcbf7d848a155282a54f4453, type: 2}
+  - {fileID: 11400000, guid: a18732ce5e6edd84e8efcd1102ebe96b, type: 2}
+  - {fileID: 11400000, guid: 10488f589503f7541b8483043338035c, type: 2}
+  _manaCost: 16
+  _power: 12
+  _area: 2
+  _duration: 8
+  _status: 0
+  _color: {r: 0, g: 0, b: 0, a: 0}
+  _successSound: {fileID: 0}
+  _effectPrefab: {fileID: 0}
+  references:
+    version: 2
+    RefIds: []

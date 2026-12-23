@@ -325,8 +325,8 @@ MonoBehaviour:
   - m_Id: 9208407387701248
     m_Localized: The mana rune is an element rune that uses mana as it is, without
       turning it into anything else, drawn in two strokes. Draw a V open at the top
-      in one stroke, then a short horizontal line across its waist. Alone it has
-      nowhere to send the mana, so the mana rune by itself does nothing. Drawn with
+      in one stroke, then a short horizontal line across its waist. Drawn alone,
+      it makes a small lump of mana you can throw where you are looking. Drawn with
       other runes, the mana flies, gathers in your body or loads into a weapon, as
       those runes decide.
     m_Metadata:
@@ -334,25 +334,26 @@ MonoBehaviour:
   - m_Id: 9208407408672768
     m_Localized: The earth rune is an element rune that turns mana into earth, drawn
       in two strokes. Draw a triangle pointing down in one stroke, then a horizontal
-      line across its waist. The earth rune by itself does nothing yet. Drawn with
-      other runes, the earth flies as a stone, covers a companion's skin, or mixes
-      with water into mud.
+      line across its waist. Drawn alone, it makes a clod of earth you can throw
+      where you are looking. Drawn with other runes, the earth flies as a stone,
+      covers a companion's skin, or mixes with water into mud.
     m_Metadata:
       m_Items: []
   - m_Id: 9208407408672769
     m_Localized: The air rune is an element rune that turns mana into air, drawn
       in two strokes. Draw a zigzag that rises and falls in one stroke, then another
-      like it just below. The air rune by itself does nothing yet. Drawn with other
-      runes, the air becomes a bursting bolt or a cutting blade, striking with force
-      alone and leaving no burn or frost.
+      like it just below. Drawn alone, it makes a small ball of air you can throw
+      where you are looking. Drawn with other runes, the air becomes a bursting bolt
+      or a cutting blade, striking with force alone and leaving no burn or frost.
     m_Metadata:
       m_Items: []
   - m_Id: 9208407408672770
     m_Localized: The electricity rune is an element rune that turns mana into electricity,
       drawn in two strokes. Draw a horizontal line at the top, then, in one stroke,
-      a lightning-shaped line that zigzags down from it twice. The electricity rune
-      by itself does nothing yet. Drawn with other runes, the electricity flies or
-      strikes an enemy at once, and the enemy it hits is shocked and slowed.
+      a lightning-shaped line that zigzags down from it twice. Drawn alone, it makes
+      a small ball of electricity you can throw where you are looking. Drawn with
+      other runes, the electricity flies or strikes an enemy at once, and the enemy
+      it hits is shocked and slowed.
     m_Metadata:
       m_Items: []
   - m_Id: 9208407408672771

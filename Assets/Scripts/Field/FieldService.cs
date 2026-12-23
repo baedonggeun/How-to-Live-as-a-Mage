@@ -5,7 +5,7 @@ using UnityEngine.AI;
 
 namespace Mage
 {
-    /// <summary>숲 한 판의 현장 규칙 (MonoBehaviour 아님. FieldState가 만들어 Controller들에 넘김): 몸 목록, 가까운 상대·조준 보정 대상·범위 안 몸 찾기, 무리 깨우기, 전투 상황, 마법사가 마지막으로 때린 적, 놓을 자리를 NavMesh에 붙이기</summary>
+    /// <summary>숲 한 판의 현장 규칙 (MonoBehaviour 아님. FieldState가 만들어 Controller들에 넘김): 몸 목록, 가까운 상대·조준 보정 대상·범위 안 몸 찾기, 빈자리 확인, 무리 깨우기, 전투 상황, 마법사가 마지막으로 때린 적, 주문이 떨어진 자리 알림, 놓을 자리를 NavMesh에 붙이기</summary>
     public sealed partial class FieldService
     {
         /// <summary>같은 층으로 치는 높이 차이 (m). 던전(숲 지하 60m)과 숲은 같은 x·z라도 다른 층이라 서로 못 알아채고 못 때림</summary>
@@ -46,6 +46,9 @@ namespace Mage
 
         /// <summary>전투 상황이 바뀜 (true = 시작)</summary>
         public event Action<bool> CombatChanged;
+
+        /// <summary>적을 맞히는 주문이 떨어짐 (자리, 주문 원소): 탄이 몸·땅에 터진 곳, 목표·범위·뿜기로 바로 생긴 곳, 필드를 놓은 곳. 안 맞고 사라진 탄·입히는 주문·자기에게 쓰는 주문은 안 알림. 원소가 여럿이면 다 켜짐, 원소 룬이 없는 주문은 None</summary>
+        public event Action<Vector3, SpellElement> SpellLanded;
 
         /// <summary>떨어진 금화를 누가 주움 (지점을 지울 때)</summary>
         public event Action LootTaken;
@@ -162,21 +165,18 @@ namespace Mage
         }
         #endregion
 
-        #region FindNearSegment - 그 편의 살아 있는 몸 중 선분 시작과 같은 층에서 선분 a→b에서 거리 radius(+몸 반지름) 안인 것을 result에 채움 (평면, 화염 벽)
-        /// <param name="team">찾을 편</param>
-        /// <param name="a">선분 시작</param>
-        /// <param name="b">선분 끝</param>
-        /// <param name="radius">선분에서 거리 (m)</param>
-        /// <param name="result">채울 목록 (먼저 비움)</param>
-        public void FindNearSegment(FieldTeam team, Vector3 a, Vector3 b, float radius, List<FieldUnitController> result)
+        #region IsOccupied - 그 자리에 다른 산 몸이 서 있는지 (같은 층, 평면 거리가 두 몸 반지름 합보다 가까움. 순간이동 자리)
+        /// <param name="point">볼 자리</param>
+        /// <param name="self">서려는 몸 (자기는 안 셈)</param>
+        public bool IsOccupied(Vector3 point, FieldUnitController self)
         {
-            if (result == null) throw new ArgumentNullException(nameof(result));
-            result.Clear();
+            if (self == null) throw new ArgumentNullException(nameof(self));
             foreach (FieldUnitController unit in _units)
             {
-                if (unit == null || !unit.IsAlive || unit.Team != team || !SameLevel(unit.transform.position, a)) continue;
-                if (SegmentDistance(unit.transform.position, a, b) <= radius + unit.Radius) result.Add(unit);
+                if (unit == null || unit == self || !unit.IsAlive || !SameLevel(unit.transform.position, point)) continue;
+                if (Flat(unit.transform.position - point).magnitude < self.Radius + unit.Radius) return true;
             }
+            return false;
         }
         #endregion
 
@@ -219,6 +219,12 @@ namespace Mage
             LastHit = enemy;
             LastHitTime = Time.time;
         }
+        #endregion
+
+        #region ReportSpellLanded - 적을 맞히는 주문이 떨어짐 (탄·효과가 부름)
+        /// <param name="position">떨어진 자리</param>
+        /// <param name="element">주문 원소 (원소 룬이 없으면 None)</param>
+        public void ReportSpellLanded(Vector3 position, SpellElement element) => SpellLanded?.Invoke(position, element);
         #endregion
 
         #region SetLoot - 떨어진 금화 지점과 금화를 정함 (없으면 null·0)
@@ -276,23 +282,6 @@ namespace Mage
         #region Flat - 높이를 뺀 벡터
         /// <param name="v">벡터</param>
         static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);
-        #endregion
-
-        #region SegmentDistance - 점에서 선분까지 평면 거리
-        /// <param name="point">점</param>
-        /// <param name="a">선분 시작</param>
-        /// <param name="b">선분 끝</param>
-        static float SegmentDistance(Vector3 point, Vector3 a, Vector3 b)
-        {
-            // 평면 좌표
-            Vector2 p = new(point.x, point.z);
-            Vector2 start = new(a.x, a.z);
-            // 선분 방향
-            Vector2 along = new Vector2(b.x, b.z) - start;
-            // 선분 위 가장 가까운 곳 비율 (0~1)
-            float t = along.sqrMagnitude > 0f ? Mathf.Clamp01(Vector2.Dot(p - start, along) / along.sqrMagnitude) : 0f;
-            return (p - (start + along * t)).magnitude;
-        }
         #endregion
     }
 }

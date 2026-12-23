@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9c69db1977afc44983401fcebfc52f6, type: 3}
+  m_Name: MagicArrow
+  m_EditorClassIdentifier: Mage::Mage.SpellSO
+  _id: magic_arrow
+  _name:
+    m_TableReference:
+      m_TableCollectionName: GUID:7ed42dcb59ba7984181f67d802ebf44a
+    m_TableEntryReference:
+      m_KeyId: 11147646656479233
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  _description:
+    m_TableReference:
+      m_TableCollectionName: GUID:7ed42dcb59ba7984181f67d802ebf44a
+    m_TableEntryReference:
+      m_KeyId: 11147646656479234
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  _research:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  _kind: 0
+  _runes:
+  - {fileID: 11400000, guid: 376e71153d840774a8d8ea0029511681, type: 2}
+  - {fileID: 11400000, guid: bbaf74fb954f89c4cabeb281b048f9fa, type: 2}
+  - {fileID: 11400000, guid: 74cbe0082c37d2f458c90649cd7562d3, type: 2}
+  _manaCost: 8
+  _power: 18
+  _area: 0
+  _duration: 0
+  _status: 0
+  _color: {r: 0, g: 0, b: 0, a: 0}
+  _successSound: {fileID: 0}
+  _effectPrefab: {fileID: 0}
+  references:
+    version: 2
+    RefIds: []

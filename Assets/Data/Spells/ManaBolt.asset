@@ -44,11 +44,12 @@ MonoBehaviour:
   _runes:
   - {fileID: 11400000, guid: 376e71153d840774a8d8ea0029511681, type: 2}
   - {fileID: 11400000, guid: bbaf74fb954f89c4cabeb281b048f9fa, type: 2}
-  _fieldEffect: 1
   _manaCost: 5
   _power: 12
   _area: 0
   _duration: 0
+  _status: 0
+  _color: {r: 1, g: 0.55, b: 0.15, a: 1}
   _successSound: {fileID: 0}
   _effectPrefab: {fileID: 0}
   references:

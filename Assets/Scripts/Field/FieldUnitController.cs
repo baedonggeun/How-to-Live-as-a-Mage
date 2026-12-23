@@ -35,7 +35,7 @@ namespace Mage
         Root,
     }
 
-    /// <summary>현장에서 맞고 죽는 몸 하나 (마법사·용병·적 공통): 편, 체력, 받는 피해 배율, 무기를 들었는지, 상태 이상(지속 피해·이동·공격 빠르기), 무기 강화(때리는 피해 배율)·돌 피부(받는 피해 배율) 남은 시간, 맞음·죽음·상태 이상 바뀜 알림. 움직임은 같은 오브젝트의 다른 Controller가 함</summary>
+    /// <summary>현장에서 맞고 죽는 몸 하나 (마법사·용병·적 공통): 편, 체력, 받는 피해 배율, 무기를 들었는지, 상태 이상(지속 피해·이동·공격 빠르기), 무기 강화(때리는 피해 배율)·돌 피부(받는 피해 배율) 남은 시간, 맞음·주문에 맞음(원소)·죽음·상태 이상 바뀜 알림. 움직임은 같은 오브젝트의 다른 Controller가 함</summary>
     public sealed partial class FieldUnitController : MonoBehaviour
     {
         /// <summary>몸 반지름 최솟값 (m)</summary>
@@ -135,6 +135,9 @@ namespace Mage
 
         /// <summary>맞음 (맞은 몸, 실제 피해, 때린 몸. 때린 몸이 없으면 null)</summary>
         public event Action<FieldUnitController, float, FieldUnitController> Damaged;
+
+        /// <summary>주문에 맞음 (맞은 몸, 주문 원소, 쓴 몸). 피해가 없는 주문·터짐 둘레·필드 안(0.5초마다)도 알림. 원소가 여럿이면 다 켜짐, 원소 룬이 없는 주문(구속·서리)은 None. 이 주문으로 죽었으면 안 알림 (죽음 알림만)</summary>
+        public event Action<FieldUnitController, SpellElement, FieldUnitController> SpellHit;
 
         /// <summary>죽음 (죽은 몸)</summary>
         public event Action<FieldUnitController> Died;
@@ -237,6 +240,20 @@ namespace Mage
             Hp = 0f;
             ClearTimed();
             Died?.Invoke(this);
+        }
+        #endregion
+
+        #region TakeSpell - 살아 있으면 주문에 맞음: 피해 → 상태 이상 → (아직 살아 있으면) 맞은 원소 알림
+        /// <param name="damage">피해 (0이면 상태 이상만)</param>
+        /// <param name="status">거는 상태 이상 (없으면 None)</param>
+        /// <param name="element">주문 원소 (원소 룬이 없으면 None)</param>
+        /// <param name="source">쓴 몸 (없으면 null)</param>
+        public void TakeSpell(float damage, FieldStatus status, SpellElement element, FieldUnitController source)
+        {
+            if (!IsAlive) return;
+            TakeDamage(damage, source);
+            ApplyStatus(status, source);
+            if (IsAlive) SpellHit?.Invoke(this, element, source);
         }
         #endregion
 

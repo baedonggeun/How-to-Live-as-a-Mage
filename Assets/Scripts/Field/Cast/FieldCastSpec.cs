@@ -2,19 +2,28 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>현장에서 시전할 주문 하나 (완성한 마법을 받을 때 만듦): 효과·마나·위력·범위·시간·상태 이상·색, 이름(지금 언어), 룬 수(갈무리 초), 성공 사운드·효과 프리팹, 탄을 손으로 던지는지</summary>
+    /// <summary>현장에서 시전할 주문 하나 (완성한 마법을 받을 때 만듦): 룬 조합이 정한 효과, 주문마다 정한 수치(마나·위력·범위·시간·상태 이상·색), 이름(지금 언어), 룬 수(갈무리 초), 성공 사운드·효과 프리팹</summary>
     public readonly struct FieldCastSpec
     {
-        /// <summary>현장 효과</summary>
-        public SpellFieldEffect Effect { get; }
+        /// <summary>좌표 자리에서 닿는 반지름 (m, 임시. 주문에 범위를 안 정했을 때)</summary>
+        const float PointRadius = 0.5f;
+
+        /// <summary>범위·내 둘레에서 닿는 반지름 (m, 임시. 주문에 범위를 안 정했을 때)</summary>
+        const float AreaRadius = 1.5f;
+
+        /// <summary>몸에서 앞으로 뿜어 닿는 거리 (m, 임시. 주문에 범위를 안 정했을 때)</summary>
+        const float SprayRadius = 5f;
+
+        /// <summary>룬 조합이 정한 효과</summary>
+        public SpellEffectSpec Effect { get; }
 
         /// <summary>마나</summary>
         public int ManaCost { get; }
 
-        /// <summary>위력 (뜻은 SpellFieldEffect)</summary>
+        /// <summary>위력 (뜻은 SpellWork)</summary>
         public float Power { get; }
 
-        /// <summary>범위 (뜻은 SpellFieldEffect)</summary>
+        /// <summary>범위 (m, 뜻은 SpellWork)</summary>
         public float Area { get; }
 
         /// <summary>지속 시간 (초)</summary>
@@ -23,7 +32,7 @@ namespace Mage
         /// <summary>맞은 적에 거는 상태 이상 (없으면 None)</summary>
         public FieldStatus Status { get; }
 
-        /// <summary>임시 도형 색 (투명이면 효과 기본색)</summary>
+        /// <summary>임시 도형 색 (투명이면 원소 기본색)</summary>
         public Color Color { get; }
 
         /// <summary>이름 (지금 언어, 조준 글에 씀)</summary>
@@ -35,26 +44,37 @@ namespace Mage
         /// <summary>성공 사운드 (없으면 null)</summary>
         public SoundDataSO Sound { get; }
 
-        /// <summary>효과 프리팹 (없으면 null. 투사체·불벽·방호막에 입힘)</summary>
+        /// <summary>효과 프리팹 (없으면 null. 투사체·필드·방호막에 입힘)</summary>
         public GameObject EffectPrefab { get; }
 
-        /// <summary>탄을 손으로 던지는지 (중력, 원소가 있고 대상·속도 룬이 없음). 아니면 곧게 날림</summary>
-        public bool Thrown { get; }
+        /// <summary>맞은 곳 둘레가 터지는 반지름 (m. 눌러 담은 기체면 범위, 아니면 0)</summary>
+        public float Splash => Effect.Matter == SpellMatter.PressedGas ? Area : 0f;
+
+        /// <summary>맞은 적을 밀쳐내는 거리 (m. 물이면 범위, 아니면 0)</summary>
+        public float Push => Effect.Matter == SpellMatter.Water ? Area : 0f;
+
+        /// <summary>자리·범위·내 둘레에서 닿는 반지름 (m. 땅 조준 표시도 이 크기): 주문 범위, 안 정했으면 날아가는 법마다 기본값. 자리로 포물선은 떨어져 터지는 반지름</summary>
+        public float Radius => Effect.Flight switch
+        {
+            SpellFlight.Lob => Splash > 0f ? Splash : PointRadius,
+            SpellFlight.AtPoint => Area > 0f ? Area : PointRadius,
+            SpellFlight.Spray => Area > 0f ? Area : SprayRadius,
+            _ => Area > 0f ? Area : AreaRadius,
+        };
 
         #region FieldCastSpec - 값을 받아 만듦
-        /// <param name="effect">현장 효과</param>
+        /// <param name="effect">룬 조합이 정한 효과</param>
         /// <param name="manaCost">마나</param>
         /// <param name="power">위력</param>
-        /// <param name="area">범위</param>
+        /// <param name="area">범위 (m)</param>
         /// <param name="duration">지속 시간 (초)</param>
         /// <param name="status">맞은 적에 거는 상태 이상</param>
-        /// <param name="color">임시 도형 색 (투명이면 효과 기본색)</param>
+        /// <param name="color">임시 도형 색 (투명이면 원소 기본색)</param>
         /// <param name="name">이름</param>
         /// <param name="tier">마법의 룬 수</param>
         /// <param name="sound">성공 사운드</param>
         /// <param name="effectPrefab">효과 프리팹</param>
-        /// <param name="thrown">탄을 손으로 던지는지</param>
-        public FieldCastSpec(SpellFieldEffect effect, int manaCost, float power, float area, float duration, FieldStatus status, Color color, string name, int tier, SoundDataSO sound, GameObject effectPrefab, bool thrown)
+        public FieldCastSpec(SpellEffectSpec effect, int manaCost, float power, float area, float duration, FieldStatus status, Color color, string name, int tier, SoundDataSO sound, GameObject effectPrefab)
         {
             Effect = effect;
             ManaCost = manaCost;
@@ -67,7 +87,6 @@ namespace Mage
             Tier = tier;
             Sound = sound;
             EffectPrefab = effectPrefab;
-            Thrown = thrown;
         }
         #endregion
 
@@ -76,15 +95,15 @@ namespace Mage
         /// <param name="name">이름 (지금 언어)</param>
         /// <param name="tier">마법의 룬 수</param>
         public static FieldCastSpec FromSpell(SpellSO spell, string name, int tier) =>
-            new(spell.FieldEffect, spell.ManaCost, spell.Power, spell.Area, spell.Duration, spell.Status, spell.Color, name, tier, spell.SuccessSound, spell.EffectPrefab, SpellAimCalculator.IsThrown(spell.Runes));
+            new(SpellEffectCalculator.Of(spell.Runes), spell.ManaCost, spell.Power, spell.Area, spell.Duration, spell.Status, spell.Color, name, tier, spell.SuccessSound, spell.EffectPrefab);
         #endregion
 
-        #region FromRune - 룬 하나를 혼자 던질 때 값으로 만듦 (지속·상태 이상 없음, 효과 기본색. 원소 룬이면 손으로 던짐)
+        #region FromRune - 룬 하나를 혼자 던질 때 값으로 만듦 (지속·상태 이상 없음, 원소 기본색)
         /// <param name="rune">룬</param>
         /// <param name="name">이름 (지금 언어)</param>
         /// <param name="tier">마법의 룬 수 (룬 주문은 1)</param>
         public static FieldCastSpec FromRune(RuneSO rune, string name, int tier) =>
-            new(rune.SoloEffect, rune.SoloManaCost, rune.SoloPower, rune.SoloArea, 0f, FieldStatus.None, Color.clear, name, tier, rune.SuccessSound, rune.EffectPrefab, SpellAimCalculator.IsThrown(new[] { rune }));
+            new(SpellEffectCalculator.Of(new[] { rune }), rune.SoloManaCost, rune.SoloPower, rune.SoloArea, 0f, FieldStatus.None, Color.clear, name, tier, rune.SuccessSound, rune.EffectPrefab);
         #endregion
     }
 }

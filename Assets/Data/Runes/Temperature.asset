@@ -47,7 +47,6 @@ MonoBehaviour:
   _band: 4
   _glyph: M.35,-.9L-.35,-.45L.35,0L-.35,.45L.35,.9
   _materials: []
-  _soloEffect: 0
   _soloManaCost: 0
   _soloPower: 0
   _soloArea: 0

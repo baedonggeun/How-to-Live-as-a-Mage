@@ -49,9 +49,8 @@ MonoBehaviour:
   _materials:
   - {fileID: 11400000, guid: bf22a0c8e7dff5549b74eb934cf70409, type: 2}
   - {fileID: 11400000, guid: 376e71153d840774a8d8ea0029511681, type: 2}
-  _soloEffect: 0
-  _soloManaCost: 0
-  _soloPower: 0
+  _soloManaCost: 7
+  _soloPower: 12
   _soloArea: 0
   _successSound: {fileID: 0}
   _effectPrefab: {fileID: 0}

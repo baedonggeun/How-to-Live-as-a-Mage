@@ -73,7 +73,7 @@ namespace Mage
                 StartAim();
                 return;
             }
-            if (_cast.Effect == SpellFieldEffect.ManaRecovery) StartChannel();
+            if (_cast.Effect.Work == SpellWork.ManaRecovery) StartChannel();
             else Cast(_cast, default);
             EndFlow();
         }
@@ -109,24 +109,18 @@ namespace Mage
                     Note(ScrollKey);
                     return false;
                 }
-                if (spell.FieldEffect == SpellFieldEffect.None)
-                {
-                    Note(NoEffectKey, name);
-                    return false;
-                }
                 cast = FieldCastSpec.FromSpell(spell, name, spell.Runes.Count);
-                return true;
+                if (cast.Effect.Work != SpellWork.None) return true;
+                Note(NoEffectKey, name);
+                return false;
             }
             if (rune == null) return false;
             // 룬 주문 이름 (지금 언어)
             string runeName = CodexService.RuneSpellName(rune);
-            if (rune.SoloEffect == SpellFieldEffect.None)
-            {
-                Note(RuneAloneKey, runeName);
-                return false;
-            }
             cast = FieldCastSpec.FromRune(rune, runeName, 1);
-            return true;
+            if (cast.Effect.Work != SpellWork.None) return true;
+            Note(RuneAloneKey, runeName);
+            return false;
         }
         #endregion
 
@@ -140,14 +134,14 @@ namespace Mage
         }
         #endregion
 
-        #region SetSteps - 주문 룬으로 조준 단계를 정함 (디버그 조준 시험이 켜져 있으면 바꿈)
+        #region SetSteps - 주문 룬으로 조준 단계를 정함 (디버그 날아가는 법 시험이 켜져 있으면 바꿈)
         /// <param name="spell">다중 룬 마법 (룬 주문이면 null)</param>
         /// <param name="rune">룬 주문의 룬 (다중 룬 마법이면 null)</param>
         void SetSteps(SpellSO spell, RuneSO rune)
         {
             _steps.Clear();
             _steps.AddRange(SpellAimCalculator.Steps(RunesOf(spell, rune)));
-            DebugOverrideSteps(_steps);
+            DebugOverrideFlight(ref _cast, _steps);
         }
         #endregion
 

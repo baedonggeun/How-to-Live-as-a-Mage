@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>날아가는 주문·화살 하나: 매 프레임 구 모양으로 앞을 훑어 처음 닿은 것에서 터짐. 중력을 받으면 아래로 꺾이며 포물선 (손으로 던진 주문), 아니면 곧게. 노리는 편의 살아 있는 몸이면 피해(+물이면 밀쳐냄, 상태 이상이 있으면 검), 몸이 아닌 것(땅·나무·바위)이면 그냥 터짐. 같은 편·죽은 몸·쏜 몸은 지나감. 폭발 범위가 있으면 둘레 몸에 절반 피해(+상태 이상). 시간이 다 되면 터지지 않고 사라짐 (v1). 날지 않고 터짐만 보이기도 함 (바로 걸리는 주문·범위 주문)</summary>
+    /// <summary>날아가는 주문·화살 하나: 매 프레임 구 모양으로 앞을 훑어 처음 닿은 것에서 터짐. 중력을 받으면 아래로 꺾이며 포물선 (던진 주문), 따라갈 몸이 있으면 그쪽으로 꺾음 (유도), 아니면 곧게. 노리는 편의 살아 있는 몸이면 피해(+물이면 밀쳐냄, 상태 이상이 있으면 검), 몸이 아닌 것(땅·나무·바위)이면 그냥 터짐. 같은 편·죽은 몸·쏜 몸은 지나감. 폭발 범위가 있으면 둘레 몸에 절반 피해(+상태 이상). 주문이면 맞은 몸에 원소를, 현장 규칙에 떨어진 자리를 알림. 시간이 다 되면 터지지 않고 사라짐 (v1). 날지 않고 바로 맞거나(특정 물체에 바로 생기는 주문) 터짐만 보이기도 함 (범위 주문·입히는 주문)</summary>
     public sealed class SpellProjectileController : MonoBehaviour
     {
         /// <summary>터짐이 보이는 시간 (초, v1)</summary>
@@ -63,6 +63,12 @@ namespace Mage
         /// <summary>맞은 몸에 거는 상태 이상 (없으면 None)</summary>
         FieldStatus _status;
 
+        /// <summary>주문 원소 (원소 룬이 없는 주문은 None, 주문이 아니면(화살·보스 불탄) null). 맞은 몸·떨어진 자리 알림에 씀</summary>
+        SpellElement? _element;
+
+        /// <summary>따라가는 몸 (유도. 없으면 null)</summary>
+        FieldUnitController _follow;
+
         /// <summary>쏜 몸 (안 맞음, 피해 출처)</summary>
         FieldUnitController _source;
 
@@ -78,7 +84,10 @@ namespace Mage
         /// <summary>날아가는 모습으로 입힌 효과 프리팹 (없으면 null)</summary>
         GameObject _custom;
 
-        #region Launch - 쏨: 방향·속도·비행 시간·피해·폭발·밀쳐내기·노리는 편·쏜 몸·현장 규칙·색·상태 이상·중력을 받음
+        /// <summary>맞음 판정 반지름 (m)</summary>
+        public float Radius => _radius;
+
+        #region Launch - 쏨: 방향·속도·비행 시간·피해·폭발·밀쳐내기·노리는 편·쏜 몸·현장 규칙·색·상태 이상·중력·주문 원소를 받음
         /// <param name="direction">방향 (0이면 지금 앞)</param>
         /// <param name="speed">속도 (m/s)</param>
         /// <param name="lifeSeconds">최대 비행 시간 (초)</param>
@@ -91,9 +100,10 @@ namespace Mage
         /// <param name="color">색</param>
         /// <param name="visualPrefab">날아가는 모습으로 입힐 효과 프리팹 (없으면 임시 도형)</param>
         /// <param name="status">맞은 몸에 거는 상태 이상 (없으면 None)</param>
-        /// <param name="gravity">중력 가속도 (m/s², 0이면 곧게. 손으로 던진 주문)</param>
+        /// <param name="gravity">중력 가속도 (m/s², 0이면 곧게. 던진 주문)</param>
+        /// <param name="element">주문 원소 (원소 룬이 없는 주문은 None, 주문이 아니면 null)</param>
         public void Launch(Vector3 direction, float speed, float lifeSeconds, float damage, float splashRadius, float push,
-            FieldTeam targetTeam, FieldUnitController source, FieldService service, Color color, GameObject visualPrefab = null, FieldStatus status = FieldStatus.None, float gravity = 0f)
+            FieldTeam targetTeam, FieldUnitController source, FieldService service, Color color, GameObject visualPrefab = null, FieldStatus status = FieldStatus.None, float gravity = 0f, SpellElement? element = null)
         {
             _service = service ?? throw new System.ArgumentNullException(nameof(service));
             _direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : transform.forward;
@@ -106,6 +116,8 @@ namespace Mage
             _targetTeam = targetTeam;
             _source = source;
             _status = status;
+            _element = element;
+            _follow = null;
             _done = false;
             transform.rotation = Quaternion.LookRotation(_direction);
             // 색 칠하기
@@ -121,7 +133,17 @@ namespace Mage
         }
         #endregion
 
-        #region Flash - 날지 않고 그 자리에서 터짐만 잠깐 보임 (바로 걸리는 주문·범위 주문. 피해는 부른 쪽이 줌)
+        #region Follow - 쏜 뒤 그 몸을 따라가게 함 (유도. 그 몸이 죽으면 가던 방향으로 곧게)
+        /// <param name="target">따라갈 몸 (없으면 null: 곧게)</param>
+        public void Follow(FieldUnitController target) => _follow = target;
+        #endregion
+
+        #region HitNow - 쏜 뒤 날지 않고 지금 자리에서 그 몸에 바로 맞음 (특정 물체에 바로 생기는 주문)
+        /// <param name="unit">맞을 몸</param>
+        public void HitNow(FieldUnitController unit) => Explode(transform.position, unit);
+        #endregion
+
+        #region Flash - 날지 않고 그 자리에서 터짐만 잠깐 보임 (범위 주문·입히는 주문. 피해는 부른 쪽이 줌)
         /// <param name="point">터질 곳</param>
         /// <param name="radius">터짐 반지름 (m, 0이면 기본 크기)</param>
         /// <param name="color">색</param>
@@ -149,11 +171,14 @@ namespace Mage
         }
         #endregion
 
-        #region Update - 멈췄으면 안 함. 터진 뒤엔 터짐을 잠깐 보이고 지움. 날아가는 중엔 (중력이 있으면 먼저 아래로 꺾고) 이번 거리만큼 훑어 닿으면 터지고, 아니면 나아가다 시간이 다 되면 사라짐
-        void Update()
+        #region Update - 이번 프레임 시간만큼 나아감
+        void Update() => Step(Time.deltaTime);
+        #endregion
+
+        #region Step - 멈췄으면 안 함. 터진 뒤엔 터짐을 잠깐 보이고 지움. 날아가는 중엔 (중력이 있으면 먼저 아래로, 따라갈 몸이 있으면 그쪽으로 꺾고) 이번 거리만큼 훑어 닿으면 터지고, 아니면 나아가다 시간이 다 되면 사라짐
+        /// <param name="dt">나아갈 시간 (초)</param>
+        void Step(float dt)
         {
-            // 이번 프레임 시간 (초)
-            float dt = Time.deltaTime;
             if (dt <= 0f) return;
             if (_done)
             {
@@ -163,6 +188,7 @@ namespace Mage
             }
             if (_service == null) return;
             if (_gravity > 0f) Fall(dt);
+            Chase();
             // 이번 프레임 날아갈 거리
             float step = _speed * dt;
             if (TryHit(step, out Vector3 point, out FieldUnitController unit))
@@ -176,7 +202,19 @@ namespace Mage
         }
         #endregion
 
-        #region Fall - 중력만큼 속도를 아래로 꺾고 방향·속력·모습 방향을 맞춤 (손으로 던진 주문)
+        #region Chase - 따라가는 몸이 살아 있으면 그 겨눌 점 쪽으로 방향·모습 방향을 꺾음 (유도)
+        void Chase()
+        {
+            if (_follow == null || !_follow.IsAlive) return;
+            // 겨눌 점까지
+            Vector3 to = _follow.AimPoint - transform.position;
+            if (to.sqrMagnitude <= 0.0001f) return;
+            _direction = to.normalized;
+            transform.rotation = Quaternion.LookRotation(_direction);
+        }
+        #endregion
+
+        #region Fall - 중력만큼 속도를 아래로 꺾고 방향·속력·모습 방향을 맞춤 (던진 주문)
         /// <param name="dt">이번 프레임 시간 (초)</param>
         void Fall(float dt)
         {
@@ -218,7 +256,7 @@ namespace Mage
         }
         #endregion
 
-        #region Explode - 닿은 몸 피해(+밀쳐내기·상태 이상), 폭발 범위 둘레 몸 절반 피해(+상태 이상), 터짐을 보임
+        #region Explode - 닿은 몸 피해(+밀쳐내기·상태 이상), 폭발 범위 둘레 몸 절반 피해(+상태 이상), 주문이면 떨어진 자리 알림, 터짐을 보임
         /// <param name="point">터진 곳</param>
         /// <param name="unit">닿은 몸 (없으면 null)</param>
         void Explode(Vector3 point, FieldUnitController unit)
@@ -226,8 +264,7 @@ namespace Mage
             transform.position = point;
             if (unit != null)
             {
-                unit.TakeDamage(_damage, _source);
-                unit.ApplyStatus(_status, _source);
+                Hit(unit, _damage);
                 if (_push > 0f && unit.TryGetComponent(out EnemyController enemy))
                     enemy.Push(Vector3.ProjectOnPlane(_direction, Vector3.up).normalized * _push);
             }
@@ -237,11 +274,26 @@ namespace Mage
                 foreach (FieldUnitController other in _splashUnits)
                 {
                     if (other == unit) continue;
-                    other.TakeDamage(_damage * SplashScale, _source);
-                    other.ApplyStatus(_status, _source);
+                    Hit(other, _damage * SplashScale);
                 }
             }
+            if (_element is SpellElement element) _service.ReportSpellLanded(point, element);
             Finish(true);
+        }
+        #endregion
+
+        #region Hit - 몸 하나에 피해와 상태 이상을 줌 (주문이면 몸이 맞은 원소를 알림)
+        /// <param name="unit">맞은 몸</param>
+        /// <param name="damage">피해</param>
+        void Hit(FieldUnitController unit, float damage)
+        {
+            if (_element is SpellElement element)
+            {
+                unit.TakeSpell(damage, _status, element, _source);
+                return;
+            }
+            unit.TakeDamage(damage, _source);
+            unit.ApplyStatus(_status, _source);
         }
         #endregion
 

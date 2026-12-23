@@ -47,7 +47,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: bbaf74fb954f89c4cabeb281b048f9fa, type: 2}
   - {fileID: 11400000, guid: f15cfc18c31e02b40aa0a8260b0906d9, type: 2}
   - {fileID: 11400000, guid: e7cd5437fde604a40ac10034973ea0d6, type: 2}
-  _fieldEffect: 2
   _manaCost: 14
   _power: 22
   _area: 2.6

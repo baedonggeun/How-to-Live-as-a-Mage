@@ -135,7 +135,7 @@ namespace Mage
             _memorize = new MemorizeService(run.Memorize, () => _view.Clock.Day);
             _view.Draw.SetDecoration(MagicCircleLayoutCalculator.Decoration(DataManager.Instance.Runes));
             BindPlay(_view.Hands, _view.MemorizeBar, _view.Detector, _view.Draw, true);
-            _castSubState = new CastSubState(_view.Cast, _view.Hands, _view.MemorizeBar, _view.Detector, _view.PlayerUnit, _memorize, () => _dying);
+            _castSubState = new CastSubState(_view.Cast, _view.Hands, _view.MemorizeBar, _view.Detector, _view.PlayerUnit, _view.Player, _memorize, () => _dying);
             _view.FogReveal.Init(_fog);
             _view.Clock.Init(run.Clock);
             _view.HudBinder.Bind(_view.PlayerUnit, _view.Player, _view.Cast, _party.Mercenaries, _service, _fog, RegionAt, () => _view.Clock.Day);

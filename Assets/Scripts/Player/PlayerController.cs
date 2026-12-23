@@ -176,6 +176,17 @@ namespace Mage
         }
         #endregion
 
+        #region MoveTo - 그 자리로 바로 옮김: 보던 방향·앉음은 그대로 두고 세로 속도만 없앰 (순간이동. CharacterController는 켜진 채 옮기면 무시돼서 잠깐 끔)
+        /// <param name="position">옮길 자리 (발밑)</param>
+        public void MoveTo(Vector3 position)
+        {
+            _body.enabled = false;
+            transform.position = position;
+            _body.enabled = true;
+            _fallSpeed = 0f;
+        }
+        #endregion
+
         #region DrainStamina - 스태미나를 깎음 (시전 실패 벌칙). 0이 되면 지치고, 회복은 잠깐 뒤부터
         /// <param name="amount">깎을 양 (0 이하면 무시)</param>
         public void DrainStamina(float amount)

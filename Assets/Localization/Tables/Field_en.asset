@@ -166,6 +166,10 @@ MonoBehaviour:
     m_Localized: '{0} broken'
     m_Metadata:
       m_Items: []
+  - m_Id: 10700158854135808
+    m_Localized: Can't move there
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

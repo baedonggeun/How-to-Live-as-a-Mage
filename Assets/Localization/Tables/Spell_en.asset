@@ -66,8 +66,8 @@ MonoBehaviour:
       density form one group joined by a short line. The density inside the sphere
       and the density on its own sit in different places, so draw both. The density
       rune on its own packs the fire small and tight, and the sphere rounds it into
-      a ball. The velocity rune gives the packed fire speed and sends it straight
-      at the target you chose. When the drawing is done, aim at an enemy and left-click,
+      a ball. The velocity rune gives the packed fire speed and makes it follow the
+      target you chose. When the drawing is done, aim at an enemy and left-click,
       since it cannot be cast with no enemy to aim at. The packed fire bursts free
       on the first thing it touches, and the blast burns the enemies around it too.'
     m_Metadata:
@@ -470,6 +470,41 @@ MonoBehaviour:
       mana on the spot. Until you walk or do anything else, mana fills every second,
       more than with Mana Recovery. It works even with your mana run dry, so use
       it to win your mana back in a lull in the fighting.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11147646639702016
+    m_Localized: Teleport
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11147646656479232
+    m_Localized: Moves you to a chosen spot in an instant. It must be somewhere you
+      could walk to.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11147646656479233
+    m_Localized: Magic Arrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11147646656479234
+    m_Localized: Shapes mana into an arrow and launches it straight ahead.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11147646656479235
+    m_Localized: Sustained Mana Recovery
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11147646656479236
+    m_Localized: Restores mana every second for a while, even as you move or cast
+      other spells. Works even with no mana.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11147646656479237
+    m_Localized: Flame Barrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11147646656479238
+    m_Localized: Spreads fire over a chosen spot. For a while it burns enemies inside,
+      hardest at the center.
     m_Metadata:
       m_Items: []
   references:

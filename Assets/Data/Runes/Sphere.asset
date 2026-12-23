@@ -49,7 +49,6 @@ MonoBehaviour:
   _materials:
   - {fileID: 11400000, guid: 60f042f434f690a4d8471a14acaef526, type: 2}
   - {fileID: 11400000, guid: 156e6ecdee42c264ebccfabc8acb5c66, type: 2}
-  _soloEffect: 0
   _soloManaCost: 0
   _soloPower: 0
   _soloArea: 0

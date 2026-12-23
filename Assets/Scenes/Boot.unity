@@ -5250,6 +5250,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 410041a55285eb74c971a332b90a1961, type: 2}
   - {fileID: 11400000, guid: 0e1284333e4741d41b4df2cd09aa237d, type: 2}
   - {fileID: 11400000, guid: 2c11c8927fa69104c98cd6b5e8f215eb, type: 2}
+  - {fileID: 11400000, guid: 8b361d6d3f48d4140a835605dcf911d6, type: 2}
+  - {fileID: 11400000, guid: 384a545b0eaa99644aa560341a7af4f4, type: 2}
+  - {fileID: 11400000, guid: d4311372f0e95a745b8c92892e670895, type: 2}
+  - {fileID: 11400000, guid: c558383cb48d0934e8431f1ec90c23bf, type: 2}
   _starterSpells:
   - {fileID: 11400000, guid: 09b9f59e275a4804e8af1ec18663eec4, type: 2}
   - {fileID: 11400000, guid: 1b595f695eb6e0344bab0a27d0f08761, type: 2}

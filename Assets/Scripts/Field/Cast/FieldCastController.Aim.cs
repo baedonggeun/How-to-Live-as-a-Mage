@@ -6,12 +6,6 @@ namespace Mage
     // 조준: 좌클릭으로 단계 고르기·우클릭 취소, 조준 원·땅 표시·조준 글, 발사
     public sealed partial class FieldCastController
     {
-        /// <summary>좌표 조준 표시 지름 (m, 임시)</summary>
-        const float PointMarkerSize = 1f;
-
-        /// <summary>범위 조준 표시 지름 (m, 임시. 범위 크기는 주문 기획 때)</summary>
-        const float AreaMarkerSize = 3f;
-
         /// <summary>조준 글 키: 방향 ({0} 이름)</summary>
         const string AimDirectionKey = "field.aim.direction";
 
@@ -33,6 +27,9 @@ namespace Mage
         /// <summary>알림: 목표 없이 좌클릭</summary>
         const string NoTargetKey = "field.note.no_target";
 
+        /// <summary>알림: 설 수 없는 자리에 좌클릭 (순간이동)</summary>
+        const string NoSpotKey = "field.note.no_spot";
+
         /// <summary>지금 조준 단계 번호</summary>
         int _step;
 
@@ -45,7 +42,7 @@ namespace Mage
         /// <summary>땅 조준 표시 (처음 쓸 때 만듦. 숲 씬과 같이 지워짐)</summary>
         GameObject _aimMarker;
 
-        #region OnFirePressed - 좌클릭: 조준 중이면 지금 단계를 고름 (목표 단계는 겨눈 목표가 있어야 함, 자리 단계는 시선이 닿은 땅). 마지막 단계면 발사
+        #region OnFirePressed - 좌클릭: 조준 중이면 지금 단계를 고름 (목표 단계는 겨눈 목표가 있어야 함, 자리 단계는 시선이 닿은 땅, 순간이동이면 설 수 있는 자리여야 함). 마지막 단계면 발사
         /// <param name="context">입력 정보 (안 씀)</param>
         void OnFirePressed(InputAction.CallbackContext context)
         {
@@ -55,7 +52,7 @@ namespace Mage
             if (step == SpellAimStep.Target)
             {
                 // 겨눈 목표 (주문이 겨눌 수 있는 몸, 없으면 null)
-                FieldUnitController target = _effects.AssistTarget(SpellAimCalculator.TargetKind(_cast.Effect));
+                FieldUnitController target = _effects.AssistTarget(SpellAimCalculator.TargetKind(_cast.Effect.Work));
                 if (target == null)
                 {
                     Note(NoTargetKey);
@@ -63,7 +60,15 @@ namespace Mage
                 }
                 _aimTarget = target;
             }
-            else if (step != SpellAimStep.Direction) _aimPoint = _effects.GroundPoint();
+            else if (step != SpellAimStep.Direction)
+            {
+                if (!TryAimPoint(out Vector3 point))
+                {
+                    Note(NoSpotKey);
+                    return;
+                }
+                _aimPoint = point;
+            }
             _step++;
             if (_step < _steps.Count) return;
             Fire();
@@ -106,13 +111,13 @@ namespace Mage
             if (step == SpellAimStep.Point || step == SpellAimStep.Area)
             {
                 _hud.AimRing.SetActive(false);
-                ShowMarker(step == SpellAimStep.Area ? AreaSize() : PointMarkerSize);
+                ShowMarker();
                 ShowAimText(step == SpellAimStep.Area ? AimAreaKey : AimPointKey, null);
                 return;
             }
             HideMarker();
             // 겨눈 목표 (방향 단계는 안 봄. 주문이 겨눌 수 있는 몸)
-            FieldUnitController target = step == SpellAimStep.Target ? _effects.AssistTarget(SpellAimCalculator.TargetKind(_cast.Effect)) : null;
+            FieldUnitController target = step == SpellAimStep.Target ? _effects.AssistTarget(SpellAimCalculator.TargetKind(_cast.Effect.Work)) : null;
             PlaceRing(target);
             if (step == SpellAimStep.Direction) ShowAimText(AimDirectionKey, null);
             else if (target == null) ShowAimText(AimTargetNoneKey, null);
@@ -138,17 +143,29 @@ namespace Mage
         }
         #endregion
 
-        #region AreaSize - 범위 조준 표시 지름 (m): 범위에 바로 내는 주문이면 그 범위 지름, 아니면 기본
-        float AreaSize() => _cast.Effect == SpellFieldEffect.Burst && _cast.Area > 0f ? _cast.Area * 2f : AreaMarkerSize;
+        #region TryAimPoint - 지금 고를 땅 자리: 시선이 닿은 땅. 순간이동은 마법사가 설 수 있는 자리일 때만 (아니면 false)
+        /// <param name="point">고를 자리</param>
+        bool TryAimPoint(out Vector3 point)
+        {
+            if (_cast.Effect.Work == SpellWork.Teleport) return _effects.TryStandPoint(out point);
+            point = _effects.GroundPoint();
+            return true;
+        }
         #endregion
 
-        #region ShowMarker - 땅 조준 표시를 시선이 닿은 땅에 그 지름으로 (처음이면 만듦)
-        /// <param name="size">지름 (m)</param>
-        void ShowMarker(float size)
+        #region ShowMarker - 땅 조준 표시를 고를 자리에 주문이 닿는 크기로 (처음이면 만듦). 못 고르는 자리면 끔
+        void ShowMarker()
         {
+            if (!TryAimPoint(out Vector3 point))
+            {
+                HideMarker();
+                return;
+            }
             if (_aimMarker == null && _aimMarkerPrefab != null) _aimMarker = Instantiate(_aimMarkerPrefab);
             if (_aimMarker == null) return;
-            _aimMarker.transform.position = _effects.GroundPoint();
+            // 지름 (m)
+            float size = _cast.Radius * 2f;
+            _aimMarker.transform.position = point;
             _aimMarker.transform.localScale = new Vector3(size, 1f, size);
             _aimMarker.SetActive(true);
         }

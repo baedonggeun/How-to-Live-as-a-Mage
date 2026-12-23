@@ -44,7 +44,6 @@ MonoBehaviour:
   _runes:
   - {fileID: 11400000, guid: cca54c2339a13be4ea9ecf5ac4f70c21, type: 2}
   - {fileID: 11400000, guid: 156e6ecdee42c264ebccfabc8acb5c66, type: 2}
-  _fieldEffect: 2
   _manaCost: 7
   _power: 20
   _area: 1.2

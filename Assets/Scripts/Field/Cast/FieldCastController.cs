@@ -3,10 +3,11 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Localization.Tables;
+using UnityEngine.Serialization;
 
 namespace Mage
 {
-    /// <summary>현장 시전 (전초기지 밖): 메모라이즈한 주문의 단축키와 펼친 코덱스에서 누른 주문(상태가 둘 다 Begin으로 넘김)을 HUD 양피지에 띄워 바로 그림. 두루마리·효과 없는 주문·혼자 효과 없는 룬·마나 모자람은 알림만 (양피지가 안 뜸). 완성하면 성공 사운드 → 대상 룬대로 조준 (시간 제한 없음, 방향·목표·땅 자리·범위 자리 차례, 좌클릭으로 고르고 마지막에 발사, 목표 없이 좌클릭하면 안 나감) → 효과 (투사체·불벽은 SpellEffectService, 방호막은 여기서, 효과 프리팹이 있으면 입힘). 대상 룬이 자신뿐이면 조준 없이 바로 (마나 회복은 붙잡는 동안 마나가 차고 움직이거나 다른 입력을 하면 풀림). 끝나는 법 넷: 안 그리고 우클릭(마나·갈무리 없음), 그리다 우클릭(갈무리, 양피지가 함), 조준 중 우클릭(마나를 쓰고 룬 수 × 1초 갈무리), 발사(마나를 씀). 양피지·조준이 끝날 때까지 다른 시전을 안 받음 (상태가 CanBegin으로 물음). 그리는 중엔 이동·시점·상호작용, 조준 중엔 이동·상호작용, 갈무리 중엔 다 막고, 잠금은 알림만 냄 (플레이어·감지기는 상태가). 마나는 마나 캡슐 (저절로 안 참). 처음엔 꺼져 있고 켜고 끄는 건 상태가 함. 코덱스를 펼친 동안엔 조준점을 숨김</summary>
+    /// <summary>현장 시전 (전초기지 밖): 메모라이즈한 주문의 단축키와 펼친 코덱스에서 누른 주문(상태가 둘 다 Begin으로 넘김)을 HUD 양피지에 띄워 바로 그림. 두루마리·효과 없는 주문·혼자 효과 없는 룬·마나 모자람은 알림만 (양피지가 안 뜸). 완성하면 성공 사운드 → 대상 룬대로 조준 (시간 제한 없음, 방향·목표·땅 자리·범위 자리 차례, 좌클릭으로 고르고 마지막에 발사, 목표 없이 좌클릭하면 안 나감) → 효과 (룬 조합이 정함: 탄·바로·필드·입히기는 SpellEffectService, 방호막·지속 마나 회복은 여기서, 순간이동은 알림만. 효과 프리팹이 있으면 입힘). 대상 룬이 자신뿐이면 조준 없이 바로 (마나 회복은 붙잡는 동안 마나가 차고 움직이거나 다른 입력을 하면 풀림). 끝나는 법 넷: 안 그리고 우클릭(마나·갈무리 없음), 그리다 우클릭(갈무리, 양피지가 함), 조준 중 우클릭(마나를 쓰고 룬 수 × 1초 갈무리), 발사(마나를 씀). 양피지·조준이 끝날 때까지 다른 시전을 안 받음 (상태가 CanBegin으로 물음). 그리는 중엔 이동·시점·상호작용, 조준 중엔 이동·상호작용, 갈무리 중엔 다 막고, 잠금·순간이동은 알림만 냄 (플레이어·감지기는 상태가). 마나는 마나 캡슐 (저절로 안 참). 처음엔 꺼져 있고 켜고 끄는 건 상태가 함. 코덱스를 펼친 동안엔 조준점을 숨김</summary>
     public sealed partial class FieldCastController : MonoBehaviour
     {
         /// <summary>발사 입력 액션 경로 (전역 액션, 왼쪽 버튼. 조준 중에만)</summary>
@@ -58,8 +59,9 @@ namespace Mage
         /// <summary>주문 탄 프리팹 (SpellProjectile.prefab. 인스펙터에서만 연결)</summary>
         [SerializeField] SpellProjectileController _projectilePrefab;
 
-        /// <summary>화염 벽 프리팹 (FlameWall.prefab. 인스펙터에서만 연결)</summary>
-        [SerializeField] FlameWallController _wallPrefab;
+        /// <summary>주문 필드 프리팹 (SpellField.prefab. 인스펙터에서만 연결)</summary>
+        [FormerlySerializedAs("_wallPrefab")]
+        [SerializeField] SpellFieldController _fieldPrefab;
 
         /// <summary>땅 조준 표시 프리팹 (AimMarker.prefab, 지름 1. 인스펙터에서만 연결)</summary>
         [SerializeField] GameObject _aimMarkerPrefab;
@@ -70,7 +72,7 @@ namespace Mage
         /// <summary>조준 단계 차례 (지금 단계 = _steps[_step])</summary>
         readonly List<SpellAimStep> _steps = new();
 
-        /// <summary>탄·벽 효과</summary>
+        /// <summary>탄·필드 효과</summary>
         SpellEffectService _effects;
 
         /// <summary>마나 캡슐</summary>
@@ -130,16 +132,20 @@ namespace Mage
         /// <summary>방호막이 켜지거나 끝남 (마법사 몸이 받는 피해 배율, 끝나면 1). 상태가 몸에 넣음</summary>
         public event Action<float> ShieldChanged;
 
-        #region DebugOverrideSteps - 디버그 조준 시험 (FieldCastController.Debug.cs, 에디터 전용. 빌드에선 부르는 줄이 빠짐)
+        /// <summary>순간이동 주문을 냄 (마법사가 옮겨 갈 땅 자리). 상태가 플레이어를 옮김</summary>
+        public event Action<Vector3> Teleported;
+
+        #region DebugOverrideFlight - 디버그 날아가는 법 시험 (FieldCastController.Debug.cs, 에디터 전용. 빌드에선 부르는 줄이 빠짐)
+        /// <param name="cast">그릴 주문 (날아가는 법을 바꿀 수 있음)</param>
         /// <param name="steps">정한 조준 단계 (바꿀 수 있음)</param>
-        partial void DebugOverrideSteps(List<SpellAimStep> steps);
+        partial void DebugOverrideFlight(ref FieldCastSpec cast, List<SpellAimStep> steps);
         #endregion
 
         #region Awake - 연결 확인, 입력 액션·눈 카메라 찾기, 처음엔 꺼 둠 (Reveal에서 상태가 켬)
         void Awake()
         {
-            if (_draw == null || _hud == null || _eye == null || _projectilePrefab == null || _wallPrefab == null || _aimMarkerPrefab == null)
-                Debug.LogError("[Cast] 양피지·HUD·눈·탄·벽·땅 조준 표시 연결 안 됨", this);
+            if (_draw == null || _hud == null || _eye == null || _projectilePrefab == null || _fieldPrefab == null || _aimMarkerPrefab == null)
+                Debug.LogError("[Cast] 양피지·HUD·눈·탄·필드·땅 조준 표시 연결 안 됨", this);
             _fireAction = FindAction(FireActionPath);
             _cancelAction = FindAction(CancelActionPath);
             _moveAction = FindAction(MoveActionPath);
@@ -165,16 +171,16 @@ namespace Mage
         }
         #endregion
 
-        #region Init - 현장 규칙·마법사 몸(탄·벽의 피해 출처)·마나 캡슐을 받아 탄·벽 효과를 만들고, HUD 조준·방호막 표시를 끔
-        /// <param name="service">현장 규칙 (탄·벽·조준 보정이 씀)</param>
-        /// <param name="unit">마법사 몸 (탄·벽의 피해 출처·벽 높이)</param>
+        #region Init - 현장 규칙·마법사 몸(탄·필드의 피해 출처)·마나 캡슐을 받아 탄·필드 효과를 만들고, HUD 조준·방호막 표시를 끔
+        /// <param name="service">현장 규칙 (탄·필드·조준 보정이 씀)</param>
+        /// <param name="unit">마법사 몸 (탄·필드의 피해 출처·발 높이)</param>
         /// <param name="mana">마나 캡슐 (쓰고, 마나 회복으로 채움)</param>
         public void Init(FieldService service, FieldUnitController unit, ManaService mana)
         {
             if (service == null) throw new ArgumentNullException(nameof(service));
             if (unit == null) throw new ArgumentNullException(nameof(unit));
             _mana = mana ?? throw new ArgumentNullException(nameof(mana));
-            _effects = new SpellEffectService(_projectilePrefab, _wallPrefab, _eye, unit, service);
+            _effects = new SpellEffectService(_projectilePrefab, _fieldPrefab, _eye, unit, service);
             _state = CastState.Idle;
             if (_hud == null) return;
             HideAim();
@@ -221,7 +227,7 @@ namespace Mage
         }
         #endregion
 
-        #region Update - 멈췄으면 안 함. 방호막, 알림 글 지우기, 조준 중엔 조준 표시, 마나 회복 중엔 풀리는지 보고 마나를 채움
+        #region Update - 멈췄으면 안 함. 방호막, 지속 마나 회복, 알림 글 지우기, 조준 중엔 조준 표시, 마나 회복 중엔 풀리는지 보고 마나를 채움
         void Update()
         {
             if (_state == CastState.Off) return;
@@ -229,6 +235,7 @@ namespace Mage
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
             UpdateShield(dt);
+            UpdateRegen(dt);
             if (_noteLeft > 0f)
             {
                 _noteLeft -= dt;

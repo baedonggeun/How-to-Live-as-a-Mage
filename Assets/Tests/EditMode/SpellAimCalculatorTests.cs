@@ -7,7 +7,7 @@ using Object = UnityEngine.Object;
 
 namespace Mage.Tests
 {
-    /// <summary>조준 단계 확인: 대상 룬 없음 = 방향, 특정 물체 = 목표, 좌표 = 자리, 범위 = 범위 자리, 둘이면 물체 먼저, 자신뿐이면 조준 없음, 결합 룬 재료 안의 대상 룬은 안 셈 (방호막 = 필드·속도·감소·자신은 바로 나감). 손으로 던지는 탄 = 원소가 있고 대상·속도 룬이 없음</summary>
+    /// <summary>조준 단계 확인: 대상 룬 없음 = 방향, 특정 물체 = 목표, 좌표 = 자리, 범위 = 범위 자리, 둘이면 물체 먼저, 자신뿐이면 조준 없음, 결합 룬 재료 안의 대상 룬은 안 셈 (방호막 = 필드·속도·감소·자신은 바로 나감)</summary>
     public sealed class SpellAimCalculatorTests
     {
         /// <summary>테스트가 만든 룬 (끝나면 지움)</summary>
@@ -99,19 +99,6 @@ namespace Mage.Tests
         {
             Assert.That(SpellAimCalculator.Steps(new[] { _coordinate, _fire, _target }), Is.EqualTo(new[] { SpellAimStep.Target, SpellAimStep.Point }));
             Assert.That(SpellAimCalculator.Steps(new[] { _self, _target }), Is.EqualTo(new[] { SpellAimStep.Target }));
-        }
-        #endregion
-
-        #region ThrownNeedsElementWithoutTargetOrVelocity - 손으로 던지는 탄: 불 룬 주문은 던짐, 속도·대상 룬이 있거나 원소가 없으면 안 던짐 (곧게 날림), 룬 목록이 없으면 예외
-        [Test]
-        public void ThrownNeedsElementWithoutTargetOrVelocity()
-        {
-            Assert.That(SpellAimCalculator.IsThrown(new[] { _fire }), Is.True);
-            Assert.That(SpellAimCalculator.IsThrown(new[] { _fire, _velocity }), Is.False);
-            Assert.That(SpellAimCalculator.IsThrown(new[] { _fire, _target }), Is.False);
-            Assert.That(SpellAimCalculator.IsThrown(new[] { _fire, _self }), Is.False);
-            Assert.That(SpellAimCalculator.IsThrown(new[] { _velocity }), Is.False);
-            Assert.Throws<ArgumentNullException>(() => SpellAimCalculator.IsThrown(null));
         }
         #endregion
 

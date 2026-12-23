@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 
 namespace Mage
 {
-    /// <summary>현장 시전 하위 상태 (MonoBehaviour·FSM 노드 아님. FieldState가 캡슐을 다 만든 뒤 만듦): 현장 시전·두 손·메모라이즈 칸 줄·지점 찾기·마법사 몸·메모라이즈 캡슐과 죽어 가는 중인지 묻는 함수를 받아, 시전 알림(받아들인 주문 소리·끝·조작과 상호작용 잠금·방호막)을 손·칸 줄·감지기·몸에 잇고 단축키·손에 든 코덱스에서 누른 주문을 시전으로 넘김. 알림 구독과 해제는 스스로 함 (시전·손 알림은 만들 때, 단축키는 조작을 시작할 때 ListenKey, 해제는 나갈 때 Unbind). 캡슐 만들기와 현장 시전을 켜고 끄는 건 FieldState가 함</summary>
+    /// <summary>현장 시전 하위 상태 (MonoBehaviour·FSM 노드 아님. FieldState가 캡슐을 다 만든 뒤 만듦): 현장 시전·두 손·메모라이즈 칸 줄·지점 찾기·마법사 몸·플레이어 조작·메모라이즈 캡슐과 죽어 가는 중인지 묻는 함수를 받아, 시전 알림(받아들인 주문 소리·끝·조작과 상호작용 잠금·방호막·순간이동)을 손·칸 줄·감지기·몸·플레이어에 잇고 단축키·손에 든 코덱스에서 누른 주문을 시전으로 넘김. 알림 구독과 해제는 스스로 함 (시전·손 알림은 만들 때, 단축키는 조작을 시작할 때 ListenKey, 해제는 나갈 때 Unbind). 캡슐 만들기와 현장 시전을 켜고 끄는 건 FieldState가 함</summary>
     public sealed class CastSubState
     {
         /// <summary>단축키 입력 액션 경로 (전역 액션, ` 1~9 0. 칸 번호 = 바인딩 순서)</summary>
@@ -28,6 +28,9 @@ namespace Mage
         /// <summary>마법사 몸 (방호막이 받는 피해 배율을 바꿈)</summary>
         readonly FieldUnitController _body;
 
+        /// <summary>플레이어 조작 (순간이동하면 옮김)</summary>
+        readonly PlayerController _player;
+
         /// <summary>메모라이즈 캡슐 (단축키 칸에 든 주문)</summary>
         readonly MemorizeService _memorize;
 
@@ -37,21 +40,23 @@ namespace Mage
         /// <summary>단축키 입력 (ListenKey가 구독, Unbind가 해제)</summary>
         InputAction _memorizeKey;
 
-        #region CastSubState - 현장 시전·손·칸 줄·지점 찾기·마법사 몸·메모라이즈 캡슐과 죽어 가는 중인지 묻는 함수를 받아 시전·손 알림을 구독
+        #region CastSubState - 현장 시전·손·칸 줄·지점 찾기·마법사 몸·플레이어 조작·메모라이즈 캡슐과 죽어 가는 중인지 묻는 함수를 받아 시전·손 알림을 구독
         /// <param name="cast">현장 시전</param>
         /// <param name="hands">두 손 (왼손 코덱스)</param>
         /// <param name="memorizeBar">메모라이즈 칸 줄</param>
         /// <param name="detector">바라본 지점 찾기</param>
         /// <param name="body">마법사 몸</param>
+        /// <param name="player">플레이어 조작</param>
         /// <param name="memorize">메모라이즈 캡슐</param>
         /// <param name="isDying">죽어서 마을로 가는 중인지 묻는 함수</param>
-        public CastSubState(FieldCastController cast, HandsController hands, MemorizeBarController memorizeBar, InteractDetector detector, FieldUnitController body, MemorizeService memorize, Func<bool> isDying)
+        public CastSubState(FieldCastController cast, HandsController hands, MemorizeBarController memorizeBar, InteractDetector detector, FieldUnitController body, PlayerController player, MemorizeService memorize, Func<bool> isDying)
         {
             _cast = cast != null ? cast : throw new ArgumentNullException(nameof(cast));
             _hands = hands != null ? hands : throw new ArgumentNullException(nameof(hands));
             _memorizeBar = memorizeBar != null ? memorizeBar : throw new ArgumentNullException(nameof(memorizeBar));
             _detector = detector != null ? detector : throw new ArgumentNullException(nameof(detector));
             _body = body != null ? body : throw new ArgumentNullException(nameof(body));
+            _player = player != null ? player : throw new ArgumentNullException(nameof(player));
             _memorize = memorize ?? throw new ArgumentNullException(nameof(memorize));
             _isDying = isDying ?? throw new ArgumentNullException(nameof(isDying));
             _cast.CastAccepted += OnCastAccepted;
@@ -59,6 +64,7 @@ namespace Mage
             _cast.ControlLockChanged += OnCastControlLock;
             _cast.InteractLockChanged += OnCastInteractLock;
             _cast.ShieldChanged += OnCastShieldChanged;
+            _cast.Teleported += OnCastTeleported;
             _hands.MagicCast += OnMagicCast;
         }
         #endregion
@@ -80,6 +86,7 @@ namespace Mage
             _cast.ControlLockChanged -= OnCastControlLock;
             _cast.InteractLockChanged -= OnCastInteractLock;
             _cast.ShieldChanged -= OnCastShieldChanged;
+            _cast.Teleported -= OnCastTeleported;
             _hands.MagicCast -= OnMagicCast;
             if (_memorizeKey != null) _memorizeKey.performed -= OnMemorizeKey;
             _memorizeKey = null;
@@ -144,6 +151,15 @@ namespace Mage
         {
             if (_body == null) return;
             _body.DamageScale = damageScale;
+        }
+        #endregion
+
+        #region OnCastTeleported - 순간이동 주문을 냄 (현장 시전 알림): 플레이어를 그 자리로 옮김 (씬이 내려갔으면 무시)
+        /// <param name="position">옮겨 갈 땅 자리</param>
+        void OnCastTeleported(Vector3 position)
+        {
+            if (_player == null) return;
+            _player.MoveTo(position);
         }
         #endregion
 

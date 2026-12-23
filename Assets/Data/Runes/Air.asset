@@ -47,9 +47,8 @@ MonoBehaviour:
   _band: 9
   _glyph: M-.85,-.25L-.42,-.55L0,-.25L.42,-.55L.85,-.25M-.85,.35L-.42,.05L0,.35L.42,.05L.85,.35
   _materials: []
-  _soloEffect: 0
-  _soloManaCost: 0
-  _soloPower: 0
+  _soloManaCost: 3
+  _soloPower: 8
   _soloArea: 0
   _successSound: {fileID: 0}
   _effectPrefab: {fileID: 0}
