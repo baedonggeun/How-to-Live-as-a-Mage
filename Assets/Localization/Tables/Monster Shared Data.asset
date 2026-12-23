@@ -145,6 +145,36 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2247095541971026096
+  - m_Id: 10959059864420352
+    m_Key: monster.owlbear.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095541971026446
+  - m_Id: 10959059893780480
+    m_Key: monster.wyvern.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095541971026447
+  - m_Id: 10959059893780481
+    m_Key: monster.harpy.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095541971026448
+  - m_Id: 10959059893780482
+    m_Key: monster.giant_spider.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095541971026449
+  - m_Id: 10959059893780483
+    m_Key: monster.dryad.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095541971026450
+  - m_Id: 10959059893780484
+    m_Key: monster.treant.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095541971026451
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -223,6 +253,30 @@ MonoBehaviour:
       data:
         m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
     - rid: 2247095541971026096
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
+    - rid: 2247095541971026446
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
+    - rid: 2247095541971026447
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
+    - rid: 2247095541971026448
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
+    - rid: 2247095541971026449
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
+    - rid: 2247095541971026450
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
+    - rid: 2247095541971026451
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
         m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"

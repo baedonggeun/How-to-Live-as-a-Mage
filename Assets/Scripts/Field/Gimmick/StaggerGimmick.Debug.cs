@@ -10,6 +10,7 @@ namespace Mage
         /// <summary>지금 단계 이름</summary>
         public override string DebugStep => _step switch
         {
+            _ when _cause == StaggerCause.Firelight => "눈이 부셔 멈칫",
             StaggerStep.Fall => "나동그라지기",
             StaggerStep.Lie => "누워 있기",
             _ => "일어나기",

@@ -181,6 +181,7 @@ namespace Mage
             _cooldown -= dt * _unit.AttackRate;
             _repath -= dt;
             Slide(dt);
+            UpdateTorch(dt);
             // 마법사가 걷는 중인지
             bool leaderWalks = LeaderWalks(dt);
             if (_fleeTarget != null)

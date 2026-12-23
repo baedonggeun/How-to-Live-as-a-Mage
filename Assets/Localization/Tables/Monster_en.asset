@@ -122,6 +122,30 @@ MonoBehaviour:
     m_Localized: Salamander
     m_Metadata:
       m_Items: []
+  - m_Id: 10959059864420352
+    m_Localized: Owlbear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10959059893780480
+    m_Localized: Wyvern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10959059893780481
+    m_Localized: Harpy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10959059893780482
+    m_Localized: Giant Spider
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10959059893780483
+    m_Localized: Dryad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10959059893780484
+    m_Localized: Treant
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
