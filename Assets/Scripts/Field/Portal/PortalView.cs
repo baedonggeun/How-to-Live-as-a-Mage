@@ -14,6 +14,9 @@ namespace Mage
         /// <summary>후보 자리 (바닥 높이, 앞 = 문이 보는 쪽. 인스펙터에서만 연결)</summary>
         [SerializeField] Transform[] _sites;
 
+        /// <summary>번짐 (이 표지의 자식. 없으면 비움. 인스펙터에서만 연결)</summary>
+        [SerializeField] PortalSpreadView _spread;
+
         /// <summary>차원문 id</summary>
         public string Id => _id;
 
@@ -22,5 +25,8 @@ namespace Mage
 
         /// <summary>후보 자리</summary>
         public Transform[] Sites => _sites;
+
+        /// <summary>번짐 (없으면 null)</summary>
+        public PortalSpreadView Spread => _spread;
     }
 }

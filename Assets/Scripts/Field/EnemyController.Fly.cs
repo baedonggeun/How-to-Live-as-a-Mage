@@ -44,7 +44,7 @@ namespace Mage
                 transform.position = at;
                 return false;
             }
-            transform.position = FieldService.Sample(ground);
+            transform.position = FieldService.Landing(ground);
             IsAloft = false;
             GroundedSeconds = 0f;
             if (!_unit.IsAlive) return true;

@@ -6152,6 +6152,10 @@ PrefabInstance:
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 8067210736307008298, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
+      propertyPath: _spread
+      value: 
+      objectReference: {fileID: 421565839}
+    - target: {fileID: 8067210736307008298, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
       propertyPath: _sites.Array.size
       value: 3
       objectReference: {fileID: 0}
@@ -6213,6 +6217,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8710021709640766011, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1045556063}
+    - targetCorrespondingSourceObject: {fileID: 8710021709640766011, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 421565838}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
 --- !u!4 &65752557 stripped
@@ -13665,6 +13672,15 @@ MonoBehaviour:
   - {fileID: 1585914647}
   - {fileID: 1221434600}
   - {fileID: 1045556062}
+  - {fileID: 479766276}
+  - {fileID: 1100409890}
+  - {fileID: 216404592}
+  - {fileID: 823035812}
+  - {fileID: 1171460098}
+  - {fileID: 657277457}
+  - {fileID: 797553345}
+  - {fileID: 1463747997}
+  - {fileID: 1163586101}
   _hideouts:
   - {fileID: 32958056}
   - {fileID: 1982978304}
@@ -18105,6 +18121,57 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 212567566}
   m_Mesh: {fileID: 4905736101792098249, guid: 2bcc57cea919edb4cabbde6f1e26736e, type: 2}
+--- !u!1 &216404590
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 216404591}
+  - component: {fileID: 216404592}
+  m_Layer: 0
+  m_Name: lair_039
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &216404591
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 216404590}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0.78642213, z: -0, w: 0.6176895}
+  m_LocalPosition: {x: 3360.5, y: 0.27148628, z: 863.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1893295497}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &216404592
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 216404590}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8fd9bdd78e0d164aba74cd7cf0b81ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.SpawnPointView
+  _id: lair_039
+  _members:
+  - _monster: {fileID: 11400000, guid: b9c68d1ddfa4df048b984a1251df6976, type: 2}
+    _prefab: {fileID: 4275834319975834495, guid: 58a1ebb65f376784a88491f398e54d34, type: 3}
+    _count: 1
+  _spread: 4
+  _returnDays: 6
 --- !u!1 &217239484
 GameObject:
   m_ObjectHideFlags: 0
@@ -20241,6 +20308,10 @@ PrefabInstance:
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 8067210736307008298, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
+      propertyPath: _spread
+      value: 
+      objectReference: {fileID: 488902205}
+    - target: {fileID: 8067210736307008298, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
       propertyPath: _sites.Array.size
       value: 3
       objectReference: {fileID: 0}
@@ -20302,6 +20373,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8710021709640766011, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1221434599}
+    - targetCorrespondingSourceObject: {fileID: 8710021709640766011, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 488902204}
+    - targetCorrespondingSourceObject: {fileID: 8710021709640766011, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1163586102}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
 --- !u!4 &242165986 stripped
@@ -35023,6 +35100,52 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 420922207}
   m_Mesh: {fileID: 1843949548357975710, guid: db6ca8fa8562b2f41a200a4b355d71a6, type: 2}
+--- !u!1 &421565837
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 421565838}
+  - component: {fileID: 421565839}
+  m_Layer: 0
+  m_Name: Spread
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &421565838
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 421565837}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 65752557}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &421565839
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 421565837}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45731450701f0474283f534f7319d90f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.PortalSpreadView
+  _radius: 100
+  _look: 3
 --- !u!1 &422432743
 GameObject:
   m_ObjectHideFlags: 0
@@ -39211,6 +39334,10 @@ PrefabInstance:
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 8067210736307008298, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
+      propertyPath: _spread
+      value: 
+      objectReference: {fileID: 1024521317}
+    - target: {fileID: 8067210736307008298, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
       propertyPath: _sites.Array.size
       value: 3
       objectReference: {fileID: 0}
@@ -39272,6 +39399,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8710021709640766011, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1585914646}
+    - targetCorrespondingSourceObject: {fileID: 8710021709640766011, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1024521316}
+    - targetCorrespondingSourceObject: {fileID: 8710021709640766011, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1463747996}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
 --- !u!4 &474587865 stripped
@@ -39774,6 +39907,57 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 479180268}
   m_Mesh: {fileID: 5185616992064345317, guid: 1c61cfbdf78e9a04fbd7dec8bb76d0a2, type: 2}
+--- !u!1 &479766274
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 479766275}
+  - component: {fileID: 479766276}
+  m_Layer: 0
+  m_Name: lair_020
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &479766275
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 479766274}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.8822414, z: -0, w: -0.47079736}
+  m_LocalPosition: {x: 2634.5, y: 13.059704, z: 1809.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1893295497}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &479766276
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 479766274}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8fd9bdd78e0d164aba74cd7cf0b81ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.SpawnPointView
+  _id: lair_020
+  _members:
+  - _monster: {fileID: 11400000, guid: b9c68d1ddfa4df048b984a1251df6976, type: 2}
+    _prefab: {fileID: 4275834319975834495, guid: 58a1ebb65f376784a88491f398e54d34, type: 3}
+    _count: 2
+  _spread: 8
+  _returnDays: 6
 --- !u!1 &481177051
 GameObject:
   m_ObjectHideFlags: 0
@@ -40763,6 +40947,52 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 488516740}
   m_Mesh: {fileID: -7966378048887856683, guid: 11286b0cf925f5743b08f518199dc88c, type: 2}
+--- !u!1 &488902203
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 488902204}
+  - component: {fileID: 488902205}
+  m_Layer: 0
+  m_Name: Spread
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &488902204
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 488902203}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 242165986}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &488902205
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 488902203}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45731450701f0474283f534f7319d90f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.PortalSpreadView
+  _radius: 100
+  _look: 2
 --- !u!1 &490203427
 GameObject:
   m_ObjectHideFlags: 0
@@ -53531,6 +53761,57 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 656215459}
   m_Mesh: {fileID: -7409238867278909440, guid: 338f0edf5ba2292459d75aa163cd4b2d, type: 2}
+--- !u!1 &657277456
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 657277458}
+  - component: {fileID: 657277457}
+  m_Layer: 0
+  m_Name: lair_028
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &657277457
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 657277456}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8fd9bdd78e0d164aba74cd7cf0b81ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.SpawnPointView
+  _id: lair_028
+  _members:
+  - _monster: {fileID: 11400000, guid: 755fab654d3ef0f4a81efbaff302f3f4, type: 2}
+    _prefab: {fileID: 3829756339999397334, guid: 62c3f545fbf7f5f4bb1bced98ecbf40f, type: 3}
+    _count: 2
+  _spread: 3
+  _returnDays: 9
+--- !u!4 &657277458
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 657277456}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.9733349, z: -0, w: -0.22938862}
+  m_LocalPosition: {x: -1237.5, y: 169.83223, z: 2557.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1893295497}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &657868497
 GameObject:
   m_ObjectHideFlags: 0
@@ -64229,6 +64510,57 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 796086279}
   m_Mesh: {fileID: 8824401274488343479, guid: 28daf4dccf40c604ebccfa08a90807a1, type: 2}
+--- !u!1 &797553343
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 797553344}
+  - component: {fileID: 797553345}
+  m_Layer: 0
+  m_Name: worm_crystal_cave
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &797553344
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 797553343}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 11.313709, y: 0, z: 11.313707}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 911549542}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &797553345
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 797553343}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8fd9bdd78e0d164aba74cd7cf0b81ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.SpawnPointView
+  _id: worm_crystal_cave
+  _members:
+  - _monster: {fileID: 11400000, guid: a0eaf23fcf3079c428da3d62d5f06e6c, type: 2}
+    _prefab: {fileID: 3521882609057070213, guid: 15430d81c4b86a44c91c5bae5a345cde, type: 3}
+    _count: 2
+  _spread: 7
+  _returnDays: 12
 --- !u!1 &797638609
 GameObject:
   m_ObjectHideFlags: 0
@@ -65687,6 +66019,57 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6366832249066914230, guid: 8ace28a368175f74c9c743588ef2131f, type: 3}
   m_PrefabInstance: {fileID: 822881197}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &823035810
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 823035811}
+  - component: {fileID: 823035812}
+  m_Layer: 0
+  m_Name: lair_038
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &823035811
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 823035810}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.9947359, z: -0, w: -0.10247202}
+  m_LocalPosition: {x: -181.5, y: 231.96973, z: 3173.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1893295497}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &823035812
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 823035810}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8fd9bdd78e0d164aba74cd7cf0b81ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.SpawnPointView
+  _id: lair_038
+  _members:
+  - _monster: {fileID: 11400000, guid: 12bd48b2549b3964e8145b2edfb74ec5, type: 2}
+    _prefab: {fileID: 6696170544039367896, guid: 5374126879d676b4dbaeb8dc8a0c02c7, type: 3}
+    _count: 2
+  _spread: 5
+  _returnDays: 25
 --- !u!1 &826060764
 GameObject:
   m_ObjectHideFlags: 0
@@ -67002,10 +67385,10 @@ RectTransform:
   - {fileID: 2123633463}
   m_Father: {fileID: 1763098414}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 0, y: -72}
+  m_SizeDelta: {x: 420, y: 64}
   m_Pivot: {x: 0, y: 1}
 --- !u!225 &836077845
 CanvasGroup:
@@ -67262,6 +67645,52 @@ Transform:
   - {fileID: 1221542591}
   m_Father: {fileID: 204991348}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &840488510
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 840488511}
+  - component: {fileID: 840488512}
+  m_Layer: 0
+  m_Name: Spread
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &840488511
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 840488510}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 911549542}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &840488512
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 840488510}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45731450701f0474283f534f7319d90f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.PortalSpreadView
+  _radius: 100
+  _look: 0
 --- !u!1 &843633028
 GameObject:
   m_ObjectHideFlags: 0
@@ -72469,6 +72898,10 @@ PrefabInstance:
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 8067210736307008298, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
+      propertyPath: _spread
+      value: 
+      objectReference: {fileID: 840488512}
+    - target: {fileID: 8067210736307008298, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
       propertyPath: _sites.Array.size
       value: 3
       objectReference: {fileID: 0}
@@ -72530,6 +72963,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8710021709640766011, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1302158063}
+    - targetCorrespondingSourceObject: {fileID: 8710021709640766011, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 840488511}
+    - targetCorrespondingSourceObject: {fileID: 8710021709640766011, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 797553344}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
 --- !u!4 &911549542 stripped
@@ -79924,6 +80363,52 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1024140599}
   m_Mesh: {fileID: 2899484276837216833, guid: e58e445b3262a204994c8e02e7326c9f, type: 2}
+--- !u!1 &1024521315
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1024521316}
+  - component: {fileID: 1024521317}
+  m_Layer: 0
+  m_Name: Spread
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1024521316
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1024521315}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 474587865}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1024521317
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1024521315}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45731450701f0474283f534f7319d90f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.PortalSpreadView
+  _radius: 100
+  _look: 1
 --- !u!1 &1026949105
 GameObject:
   m_ObjectHideFlags: 0
@@ -87357,6 +87842,57 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1100223729}
   m_Mesh: {fileID: -4227890045869737431, guid: d1c62d22a90327c46bebe5ae88eb3542, type: 2}
+--- !u!1 &1100409888
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1100409889}
+  - component: {fileID: 1100409890}
+  m_Layer: 0
+  m_Name: lair_026
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1100409889
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1100409888}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.8739928, z: -0, w: -0.4859389}
+  m_LocalPosition: {x: 3514.5, y: 0.1707859, z: 2227.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1893295497}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1100409890
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1100409888}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8fd9bdd78e0d164aba74cd7cf0b81ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.SpawnPointView
+  _id: lair_026
+  _members:
+  - _monster: {fileID: 11400000, guid: b9c68d1ddfa4df048b984a1251df6976, type: 2}
+    _prefab: {fileID: 4275834319975834495, guid: 58a1ebb65f376784a88491f398e54d34, type: 3}
+    _count: 2
+  _spread: 8
+  _returnDays: 6
 --- !u!1 &1106032638
 GameObject:
   m_ObjectHideFlags: 0
@@ -91938,6 +92474,57 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1163574663}
   m_Mesh: {fileID: 502147370764213424, guid: 44a4d0890edcc49449b17b06bcc5303a, type: 2}
+--- !u!1 &1163586100
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1163586102}
+  - component: {fileID: 1163586101}
+  m_Layer: 0
+  m_Name: wyvern_sky_island
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1163586101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1163586100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8fd9bdd78e0d164aba74cd7cf0b81ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.SpawnPointView
+  _id: wyvern_sky_island
+  _members:
+  - _monster: {fileID: 11400000, guid: 7cbbf4dbd5089cc4dad8a32c5eae26c2, type: 2}
+    _prefab: {fileID: 7730312831107516375, guid: bc11714e0f6fce04090add22f4726a72, type: 3}
+    _count: 1
+  _spread: 1
+  _returnDays: 30
+--- !u!4 &1163586102
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1163586100}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -15.454813, y: 0, z: 4.1411047}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 242165986}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1164510117
 GameObject:
   m_ObjectHideFlags: 0
@@ -92320,6 +92907,57 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1169573786}
   m_Mesh: {fileID: -4975963061085361995, guid: 11286b0cf925f5743b08f518199dc88c, type: 2}
+--- !u!1 &1171460096
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1171460097}
+  - component: {fileID: 1171460098}
+  m_Layer: 0
+  m_Name: lair_014
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1171460097
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1171460096}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.9981314, z: -0, w: -0.06110436}
+  m_LocalPosition: {x: -1721.5, y: 36.145393, z: 137.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1893295497}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1171460098
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1171460096}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8fd9bdd78e0d164aba74cd7cf0b81ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.SpawnPointView
+  _id: lair_014
+  _members:
+  - _monster: {fileID: 11400000, guid: 755fab654d3ef0f4a81efbaff302f3f4, type: 2}
+    _prefab: {fileID: 3829756339999397334, guid: 62c3f545fbf7f5f4bb1bced98ecbf40f, type: 3}
+    _count: 2
+  _spread: 3
+  _returnDays: 9
 --- !u!1 &1172049503
 GameObject:
   m_ObjectHideFlags: 0
@@ -114791,6 +115429,57 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1462475728}
   m_Mesh: {fileID: -4459031183031373033, guid: 36789eaf4c6560b4a92cd3f174601dc6, type: 2}
+--- !u!1 &1463747995
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1463747996}
+  - component: {fileID: 1463747997}
+  m_Layer: 0
+  m_Name: salamander_volcano
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1463747996
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1463747995}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -15.454813, y: 0, z: 4.1411047}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 474587865}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1463747997
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1463747995}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8fd9bdd78e0d164aba74cd7cf0b81ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.SpawnPointView
+  _id: salamander_volcano
+  _members:
+  - _monster: {fileID: 11400000, guid: 17d16c8c138c18848ab29cc272901da9, type: 2}
+    _prefab: {fileID: 7205376609395099334, guid: 4081a5ba9560e5d40a5a5722d8f1ceb8, type: 3}
+    _count: 2
+  _spread: 5
+  _returnDays: 12
 --- !u!1 &1464358270
 GameObject:
   m_ObjectHideFlags: 0
@@ -151833,6 +152522,7 @@ MonoBehaviour:
   _team: 0
   _radius: 0.35
   _aimHeight: 1.2
+  _fiery: 0
 --- !u!4 &1887453617 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8596414753724908004, guid: fb764957220b1514a88974d0f94f5d69, type: 3}
@@ -152437,6 +153127,12 @@ Transform:
   - {fileID: 1062329671}
   - {fileID: 1479135966}
   - {fileID: 2091342597}
+  - {fileID: 479766275}
+  - {fileID: 1100409889}
+  - {fileID: 216404591}
+  - {fileID: 823035811}
+  - {fileID: 1171460097}
+  - {fileID: 657277458}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1893860436
@@ -156502,10 +157198,10 @@ RectTransform:
   - {fileID: 709199457}
   m_Father: {fileID: 1763098414}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: 420, y: 64}
   m_Pivot: {x: 0, y: 1}
 --- !u!225 &1955999167
 CanvasGroup:

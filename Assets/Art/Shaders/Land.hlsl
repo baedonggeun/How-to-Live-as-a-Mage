@@ -41,6 +41,61 @@ float LandBurnt(float2 p)
     return 1.0 - smoothstep(_Volcano.z, _Volcano.w, distance(p, _Volcano.xy));
 }
 
+// 차원문 번짐 (PortalService.Spread.cs가 알림). xy = 가운데의 x·z, z = 반지름, w = 겉모습 (0 수정 동굴, 1 화산, 2 하늘섬, 3 가라앉은 신전)
+float4 _PortalSpreads[4];
+
+// 그 자리가 든 번짐의 짙기 0~1과 겉모습. 가장자리는 얼룩을 따라 들쭉날쭉
+float LandSpread(float2 p, float2 patches, out int look)
+{
+    float deep = 0.0;
+    look = 0;
+    for (int i = 0; i < 4; i++)
+    {
+        float4 spread = _PortalSpreads[i];
+        float here = spread.z > 0.0 ? saturate((spread.z - distance(p, spread.xy) + (patches.y - 0.5) * 16.0) / 9.0) : 0.0;
+        if (here > deep)
+        {
+            deep = here;
+            look = (int)(spread.w + 0.5);
+        }
+    }
+    return deep;
+}
+
+// 번짐이 물들인 바닥. 수정 동굴 = 푸르스름한 수정 가루, 화산 = 그을린 땅과 틈의 붉은 빛, 하늘섬 = 옅은 금빛 먼지, 가라앉은 신전 = 젖은 검푸른 이끼. crack = 바닥 무늬의 낮은 틈 0~1
+void LandSpreadTint(float2 p, float2 patches, float crack, inout float3 albedo, inout float smoothness, inout float3 glow)
+{
+    int look;
+    float deep = LandSpread(p, patches, look);
+    float gray = dot(albedo, float3(0.3, 0.59, 0.11));
+    // 틈이 난 데를 넓은 얼룩으로 한 번 더 걸러, 바닥 무늬가 되풀이되어 보이지 않게
+    [branch]
+    if (deep > 0.0) crack *= smoothstep(0.42, 0.68, LandPatchesAt(p * 3.7).x);
+    float3 color = gray * float3(0.34, 0.5, 0.44);
+    float wet = 0.7;
+    float3 light = 0.0;
+    if (look == 0)
+    {
+        color = lerp(gray * float3(0.9, 1.0, 1.25), float3(0.34, 0.42, 0.62), 0.35);
+        wet = 0.45;
+        light = float3(0.16, 0.34, 0.8) * (0.05 + crack * 1.3);
+    }
+    else if (look == 1)
+    {
+        color = gray * float3(0.42, 0.34, 0.3);
+        wet = 0.1;
+        light = float3(1.0, 0.2, 0.03) * (crack * 1.8);
+    }
+    else if (look == 2)
+    {
+        color = lerp(gray * float3(1.1, 1.0, 0.78), float3(0.72, 0.62, 0.4), 0.4);
+        wet = 0.15;
+    }
+    albedo = lerp(albedo, color, deep * 0.85);
+    smoothness = lerp(smoothness, wet, deep * 0.8);
+    glow += light * deep;
+}
+
 // 가파른 땅의 바위: 옆과 위에서 붙여 무늬가 안 늘어남. 돌려주는 것 = 색(rgb)과 높이(a), normal = 바위 결을 입힌 방향으로 바뀜
 float4 LandRock(float3 position, float3 dx, float3 dy, float2 patches, inout float3 normal)
 {

@@ -114,6 +114,9 @@ Shader "Mage/Grass"
                     blade.position = root + side * wide + float3(lean.x, 0.0, lean.y) * (tall * curve) + ground * (tall * t * (1.0 - 0.35 * dot(lean, lean) * t));
                     blade.normal = normalize(ground + front * 0.35 + float3(0.0, 0.25, 0.0));
                     blade.color = LandTint(lerp(_Root.rgb, lerp(_Tip.rgb, _Reed.rgb, max(reed, step(0.93, vary) * 0.7)), t * lerp(0.75, 1.0, vary)), patches);
+                    float plain = 0.0;
+                    float3 none = 0.0;
+                    LandSpreadTint(root.xz, patches, 0.0, blade.color, plain, none);
                 }
             }
             return alive;

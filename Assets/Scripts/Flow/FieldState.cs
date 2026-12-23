@@ -137,7 +137,7 @@ namespace Mage
             _journal = new JournalService(run.Journal);
             _expedition = new ExpeditionService(run.Expedition);
             _portals = new PortalService(run.Portal, _view.Portals);
-            _forest = new ForestEnemyService(run.Forest, _view.SpawnPoints, _view.EnemyPrefab, _service, () => _view.Clock.Day);
+            _forest = new ForestEnemyService(run.Forest, _view.SpawnPoints, _view.EnemyPrefab, _service, () => run.Clock.Day);
             _forest.EnemySpawned += _quest.Track;
             _forest.EnemyDied += _quest.Untrack;
             _forest.CorpseSpawned += OnCorpseSpawned;
@@ -152,6 +152,9 @@ namespace Mage
             _service.TorchesBlownOut += _torch.BlowOut;
             _service.LootStored += _dungeon.AddStash;
             _portals.Place();
+            _portals.Spread(run.Clock.Day);
+            foreach (PortalView portal in _view.Portals) _service.RegisterSpread(portal != null ? portal.Spread : null);
+            _service.ShadeSource = new TreeShadeService(Terrain.activeTerrains).Covers;
             _view.Player.PlaceAt(_view.Entry);
             _view.PlayerUnit.Init(PlayerMaxHp);
             _party.Spawn(_view.Entry);

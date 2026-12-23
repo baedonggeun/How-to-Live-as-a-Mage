@@ -128,9 +128,13 @@ namespace Mage
         }
         #endregion
 
-        #region OnDayPassed - 현장에서 하루가 지남 (시계 알림): 다시 생길 날이 된 적 중 마법사에게서 먼 것을 자기 자리에 다시 놓음 (의뢰에 적힌 무리면 다시 셈)
-        /// <param name="day">새 날짜 (안 씀: 숲 적 캡슐이 오늘을 물음)</param>
-        void OnDayPassed(int day) => _forest.Return(_player.transform.position);
+        #region OnDayPassed - 현장에서 하루가 지남 (시계 알림): 차원문 번짐이 넓어지고, 다시 생길 날이 된 적 중 마법사에게서 먼 것을 자기 자리에 다시 놓음 (의뢰에 적힌 무리면 다시 셈)
+        /// <param name="day">새 날짜 (숲 적 캡슐은 오늘을 따로 물음)</param>
+        void OnDayPassed(int day)
+        {
+            _portals.Spread(day);
+            _forest.Return(_player.transform.position);
+        }
         #endregion
 
         #region PortalCheckRoutine - 0.5초(게임 시간)마다 마법사 자리로 차원문 발견을 확인 (Unbind에서 멈춤, 씬이 내려가면 끝)

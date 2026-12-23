@@ -26,8 +26,14 @@ namespace Mage
         /// <summary>아래로 찾을 때 걸린 것 (다시 씀)</summary>
         static readonly RaycastHit[] Hits = new RaycastHit[16];
 
+        /// <summary>떨어진 곳이 못 걷는 데(물 위)일 때 걸을 수 있는 땅을 찾는 거리 (m)</summary>
+        const float LandingReach = 60f;
+
         /// <summary>나무</summary>
         readonly List<TreeView> _trees = new();
+
+        /// <summary>지형에 심긴 나무가 그 자리 위를 가리는지 (FieldState가 이음)</summary>
+        public Func<Vector3, bool> ShadeSource { get; set; } = _ => false;
 
         #region Below - 그 자리 바로 아래 땅 (사람과 몬스터는 안 셈). 못 찾으면 그 자리
         /// <param name="point">떠 있는 자리</param>
@@ -40,6 +46,12 @@ namespace Mage
                 if (Hits[i].point.y > top && !Hits[i].collider.TryGetComponent(out FieldUnitController _)) top = Hits[i].point.y;
             return top > float.NegativeInfinity ? new Vector3(point.x, top, point.z) : point;
         }
+        #endregion
+
+        #region Landing - 하늘에서 떨어진 몸이 설 자리: 가까운 걸을 수 있는 땅 (물에 떨어지면 가까운 물가)
+        /// <param name="ground">바로 아래 땅</param>
+        public static Vector3 Landing(Vector3 ground) =>
+            NavMesh.SamplePosition(ground, out NavMeshHit near, SampleDistance, NavMesh.AllAreas) || NavMesh.SamplePosition(ground, out near, LandingReach, NavMesh.AllAreas) ? near.position : ground;
         #endregion
 
         #region RegisterTree - 나무를 등록함
@@ -57,7 +69,7 @@ namespace Mage
         {
             foreach (TreeView tree in _trees)
                 if (tree != null && SameLevel(tree.transform.position, point) && Flat(tree.transform.position - point).sqrMagnitude <= tree.Shade * tree.Shade) return true;
-            return false;
+            return ShadeSource(point);
         }
         #endregion
 
