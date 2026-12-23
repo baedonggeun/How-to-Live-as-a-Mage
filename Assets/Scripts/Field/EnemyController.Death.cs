@@ -15,6 +15,7 @@ namespace Mage
         void OnDamaged(FieldUnitController unit, float amount, FieldUnitController source)
         {
             if (source != null && source == _service.Player) _service.ReportHit(_unit);
+            if (source != null && source.IsWebbed) source.Cocoon.Expose();
             if (_livesInSpread && source != null && !_service.InSpread(source.transform.position)) _provoked = true;
             if (_state != EnemyState.Chase && _state != EnemyState.Dead && source != null && source.IsAlive) Spot(source);
         }

@@ -14,6 +14,9 @@ namespace Mage
         /// <summary>하늘에 떠 있는지</summary>
         public bool IsAloft { get; private set; }
 
+        /// <summary>나무 위에 숨어서 기다리는 중인지</summary>
+        public bool IsPerched => IsAloft && _unit.Cover == FieldCover.Unnoticed;
+
         /// <summary>땅에 내려선 지 지난 시간 (초). 태어난 다음 아직 안 날았으면 아주 오래된 것으로 침</summary>
         public float GroundedSeconds { get; private set; } = float.MaxValue;
 

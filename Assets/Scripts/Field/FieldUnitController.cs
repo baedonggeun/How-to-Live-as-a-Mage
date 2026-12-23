@@ -138,7 +138,7 @@ namespace Mage
                 float scale = 1f;
                 for (int i = 1; i < StatusCount; i++)
                     if (_statusLeft[i] > 0f) scale = Mathf.Min(scale, StatusMoveScale((FieldStatus)i));
-                return scale * DrumScale * GroundScale;
+                return scale * DrumScale * GroundScale * SnagScale;
             }
         }
 
@@ -274,6 +274,7 @@ namespace Mage
             if (Hp > 0f) return;
             Hp = 0f;
             ClearTimed();
+            if (IsWebbed) _cocoon.Unwrap();
             // 잡힌 채 쓰러지면 발밑 땅에 놓임
             Free(IsHeld ? FieldService.Sample(FieldService.Below(transform.position)) : transform.position);
             Died?.Invoke(this);
@@ -326,6 +327,7 @@ namespace Mage
             if (_team == FieldTeam.Party) UpdateFootstep(dt);
             if (_enhanceLeft > 0f) _enhanceLeft -= dt;
             if (_guardLeft > 0f) _guardLeft -= dt;
+            if (_snagLeft > 0f) _snagLeft -= dt;
             // 이번 프레임에 풀린 것이 있는지
             bool ended = HearsDrum && _drumLeft <= dt;
             _drumLeft = Mathf.Max(0f, _drumLeft - dt);

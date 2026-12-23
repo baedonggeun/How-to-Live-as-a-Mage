@@ -171,13 +171,18 @@ namespace Mage
         }
         #endregion
 
-        #region Update - 멈췄거나 죽었거나 무사하거나 몬스터에게 잡혔으면 안 함. 도망 중이면 입구로, 아니면 싸울 적이 있으면 싸우고 없으면 따라감
+        #region Update - 멈췄거나 죽었거나 무사하거나 몬스터에게 잡혔으면 안 함 (거미줄에 감긴 채 남았으면 스스로 풀지만 정함). 도망 중이면 입구로, 아니면 싸울 적이 있으면 싸우고 없으면 따라감
         void Update()
         {
-            if (_service == null || _dead || IsSafe || _unit.IsHeld) return;
+            if (_service == null || _dead || IsSafe) return;
             // 이번 프레임 시간 (초)
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
+            if (_unit.IsHeld)
+            {
+                UpdateWebbed();
+                return;
+            }
             if (_falling)
             {
                 UpdateFall(dt);
@@ -207,7 +212,7 @@ namespace Mage
                 _foe = PickFoe();
             }
             if (_foe != null) Fight();
-            else if (!JumpDown(dt)) Follow(leaderWalks);
+            else if (!JumpDown(dt) && !BurnWebs(dt) && !FreeWebbed()) Follow(leaderWalks);
         }
         #endregion
 
