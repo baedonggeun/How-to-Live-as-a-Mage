@@ -3,9 +3,9 @@ using UnityEngine.InputSystem;
 
 namespace Mage
 {
-    /// <summary>1인칭 조작: 이동·달리기(뒤로는 못 달림, 스태미나)·점프·앉기(누르는 동안)·마우스 시점·중력·밀려남. 처음엔 꺼져 있고 켜고 끄는 건 상태가 함. 현장 시전이 이동·시점을 잠금 (잠겨도 밀려나기는 함)</summary>
+    /// <summary>1인칭 조작: 이동·달리기(뒤로는 못 달림, 스태미나)·점프·앉기(누르는 동안)·마우스 시점·중력·밀려남. 비탈에서 미끄러지기와 떨어진 높이 알림은 PlayerController.Slope.cs. 처음엔 꺼져 있고 켜고 끄는 건 상태가 함. 현장 시전이 이동·시점을 잠금 (잠겨도 밀려나기는 함)</summary>
     [RequireComponent(typeof(CharacterController))]
-    public sealed class PlayerController : MonoBehaviour
+    public sealed partial class PlayerController : MonoBehaviour
     {
         /// <summary>이동 입력 액션 경로 (전역 액션, WASD)</summary>
         const string MoveActionPath = "Player/Move";
@@ -136,6 +136,9 @@ namespace Mage
         /// <summary>시점 잠금 (현장 시전이 그리는 중에 켬)</summary>
         public bool LookLocked { get; set; }
 
+        /// <summary>이동 빠르기 배율을 묻는 법 (숲 상태가 넣음: 상태 이상·산 오르막. 0이면 못 걷고 못 뜀. 없으면 1)</summary>
+        public System.Func<float> MoveScaleSource { get; set; }
+
         #region Awake - 연결 확인, 입력 액션 찾기, 선 머리 높이·스태미나 채움, 처음엔 꺼 둠 (Reveal에서 상태가 켬)
         void Awake()
         {
@@ -174,6 +177,7 @@ namespace Mage
             _pitch = 0f;
             _fallSpeed = 0f;
             _push = Vector3.zero;
+            StopSlide();
             _head.localRotation = Quaternion.identity;
             _eyeHeight = _standEyeHeight;
             SetEyeHeight();
@@ -189,6 +193,7 @@ namespace Mage
             _body.enabled = true;
             _fallSpeed = 0f;
             _push = Vector3.zero;
+            StopSlide();
         }
         #endregion
 
@@ -208,11 +213,12 @@ namespace Mage
         }
         #endregion
 
-        #region OnDisable - 꺼지면 달리는 중 표시와 밀려남을 지움
+        #region OnDisable - 꺼지면 달리는 중 표시와 밀려남·미끄러지기를 지움
         void OnDisable()
         {
             IsSprinting = false;
             _push = Vector3.zero;
+            StopSlide();
         }
         #endregion
 
@@ -237,13 +243,19 @@ namespace Mage
         }
         #endregion
 
-        #region Move - 잠기지 않았으면 몸 기준 앞·옆으로 걷기·앉아 걷기·달리기(뒤로는 안 됨, 스태미나), 땅이면 눌러 붙이고 점프, 아니면 중력. 밀렸으면 그만큼 더 미끄러짐. 머리 높이를 앉음에 맞춤
+        #region Move - 잠기지 않았으면 몸 기준 앞·옆으로 걷기·앉아 걷기·달리기(뒤로는 안 됨, 스태미나), 땅이면 눌러 붙이고 점프, 아니면 중력. 걷는 속도엔 이동 빠르기 배율을 곱하고, 오를 수 없는 비탈이면 못 걷고 미끄러짐. 밀렸으면 그만큼 더 미끄러짐. 머리 높이를 앉음에 맞춤
         void Move()
         {
             // 이번 프레임 시간 (초)
             float dt = Time.deltaTime;
-            // 이동 입력 (x 옆, y 앞. 대각선도 1을 안 넘게. 잠기면 0)
-            Vector2 input = MoveLocked || _move == null ? Vector2.zero : Vector2.ClampMagnitude(_move.ReadValue<Vector2>(), 1f);
+            // 땅에 있는지, 비탈에서 미끄러지는지, 이동 빠르기 배율
+            bool grounded = _body.isGrounded;
+            bool sliding = UpdateSlide(grounded, dt);
+            float scale = MoveScaleSource != null ? MoveScaleSource() : 1f;
+            // 걷고 뛸 수 있는지
+            bool free = !MoveLocked && !sliding && scale > 0f;
+            // 이동 입력 (x 옆, y 앞. 대각선도 1을 안 넘게. 못 걸으면 0)
+            Vector2 input = !free || _move == null ? Vector2.zero : Vector2.ClampMagnitude(_move.ReadValue<Vector2>(), 1f);
             IsCrouching = !MoveLocked && _crouch != null && _crouch.IsPressed();
             // 움직이는 중인지
             bool moving = input.sqrMagnitude >= MovingInput * MovingInput;
@@ -252,18 +264,21 @@ namespace Mage
             IsSprinting = wantSprint && !_exhausted && Stamina > 0f;
             UpdateStamina(dt);
             // 지금 속도
-            float speed = IsSprinting ? _sprintSpeed : _walkSpeed * (IsCrouching ? _crouchSpeedScale : 1f);
-            // 몸 기준 평면 이동 방향
-            Vector3 direction = transform.right * input.x + transform.forward * input.y;
-            // 땅에 있는지
-            bool grounded = _body.isGrounded;
+            float speed = (IsSprinting ? _sprintSpeed : _walkSpeed * (IsCrouching ? _crouchSpeedScale : 1f)) * scale;
+            // 걷는 속도 (몸 기준 평면)
+            Vector3 walk = (transform.right * input.x + transform.forward * input.y) * speed;
             if (grounded && _fallSpeed < 0f) _fallSpeed = GroundedFallSpeed;
-            if (grounded && !MoveLocked && !IsCrouching && _jump != null && _jump.WasPressedThisFrame()) _fallSpeed = _jumpSpeed;
+            if (grounded && free && !IsCrouching && _jump != null && _jump.WasPressedThisFrame()) _fallSpeed = _jumpSpeed;
             else if (!grounded) _fallSpeed += _gravity * dt;
             // 이번 프레임 뒤에 더 밀려날 거리
             Vector3 left = Vector3.MoveTowards(_push, Vector3.zero, FieldUnitController.PushSpeed * dt);
-            _body.Move((direction * speed + Vector3.up * _fallSpeed) * dt + _push - left);
+            // 이번 프레임 속도 (미끄러지면 비탈을 따라, 아니면 걷기와 중력. 뛰어오르는 중이 아니면 내리막에 붙음)
+            Vector3 velocity = sliding ? _slide + Vector3.down * SlideStick : walk + Vector3.up * (_fallSpeed > 0f ? _fallSpeed : _fallSpeed + Descent(walk));
+            // 움직이기 전 자리
+            Vector3 from = transform.position;
+            _body.Move(velocity * dt + _push - left);
             _push = left;
+            if (sliding) CheckStuck(from, dt);
             UpdateEye(dt);
         }
         #endregion

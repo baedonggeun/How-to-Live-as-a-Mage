@@ -55,7 +55,7 @@ namespace Mage
                 _retarget = RetargetSeconds;
                 _target = PickTarget();
             }
-            if (_target != null && FieldService.SameLevel(_target.transform.position, transform.position) && FlatDistance(_target.transform.position) <= GiveUpDistance) return true;
+            if (_target != null && FieldService.SameLevel(_target.transform.position, transform.position) && DistanceTo(_target.transform.position) <= GiveUpDistance) return true;
             GiveUp();
             return false;
         }
@@ -69,8 +69,8 @@ namespace Mage
             // 대상까지 평면 벡터
             Vector3 to = _target.transform.position - transform.position;
             to.y = 0f;
-            // 대상까지 평면 거리
-            float distance = to.magnitude;
+            // 대상까지 거리 (높이도 넣음. 벼랑 위아래로는 못 때리고 돌아서 감)
+            float distance = DistanceTo(_target.transform.position);
             // 닿는 거리
             float reach = Reach(_target);
             if (distance <= reach)

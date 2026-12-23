@@ -73,10 +73,10 @@ namespace Mage
         #region CanStart - 알아챈 사람이 번짐 안에 있고 불이 닿는 거리인지, 지금 선 땅이 아직 타고 있지 않은지
         public override bool CanStart()
         {
-            if (Body.Noticed == null || (_fire != null && Body.FlatDistance(_fire.transform.position) <= _fireRadius)) return false;
+            if (Body.Noticed == null || (_fire != null && Body.DistanceTo(_fire.transform.position) <= _fireRadius)) return false;
             // 노리는 사람 자리
             Vector3 at = Body.Noticed.transform.position;
-            return Body.FlatDistance(at) <= _reach && Field.InSpread(at);
+            return Body.DistanceTo(at) <= _reach && Field.InSpread(at);
         }
         #endregion
 

@@ -5,11 +5,20 @@ using UnityEngine.AI;
 
 namespace Mage
 {
-    /// <summary>숲 한 판의 현장 규칙 (MonoBehaviour 아님. FieldState가 만들어 Controller들에 넘김): 몸 목록, 가까운 상대·조준 보정 대상·범위 안 몸 찾기(숨은 몸은 건너뜀), 빈자리 확인, 무리 깨우기·무리의 지금 모습, 전투 상황, 마법사가 마지막으로 때린 적, 주문이 떨어진 자리 알림, 놓을 자리를 NavMesh에 붙이기. 날씨에 따른 배율과 번지는 전기는 FieldService.Weather.cs, 발소리는 FieldService.Footstep.cs, 차원문 번짐은 FieldService.Spread.cs</summary>
+    /// <summary>숲 한 판의 현장 규칙 (MonoBehaviour 아님. FieldState가 만들어 Controller들에 넘김): 몸 목록, 가까운 상대·조준 보정 대상·범위 안 몸 찾기(숨은 몸은 건너뜀), 빈자리 확인, 층과 거리 재기, 무리 깨우기·무리의 지금 모습, 전투 상황, 마법사가 마지막으로 때린 적, 주문이 떨어진 자리 알림, 놓을 자리를 NavMesh에 붙이기. 날씨에 따른 배율과 번지는 전기는 FieldService.Weather.cs, 발소리는 FieldService.Footstep.cs, 차원문 번짐은 FieldService.Spread.cs</summary>
     public sealed partial class FieldService
     {
-        /// <summary>같은 층으로 치는 높이 차이 (m). 던전(숲 지하 60m)과 숲은 같은 x·z라도 다른 층이라 서로 못 알아채고 못 때림</summary>
-        public const float LevelGap = 8f;
+        /// <summary>이보다 낮으면 땅속 던전 (m). 바깥에서 가장 낮은 바다 바닥(-16m)과 던전(-60m) 사이</summary>
+        const float DungeonTop = -30f;
+
+        /// <summary>이보다 높으면 시험용 평지 (m). 바깥에서 가장 높은 봉우리(471m)와 시험용 평지(1000m) 사이</summary>
+        const float SkyBottom = 700f;
+
+        /// <summary>거리에 안 넣는 높이 차이 (m, 사람 키쯤). 이 안의 턱과 비탈에서는 평평한 땅과 똑같이 때림</summary>
+        const float FreeHeight = 2f;
+
+        /// <summary>갈 곳이 길찾기 땅에서 멀 때 (벼랑 중턱, 높은 바위 위) 가까운 길찾기 땅을 찾는 거리 (m)</summary>
+        const float GoalSearchDistance = 20f;
 
         /// <summary>놓을 자리를 NavMesh에 붙일 때 찾는 거리 (m)</summary>
         const float SampleDistance = 4f;
@@ -92,23 +101,23 @@ namespace Mage
         }
         #endregion
 
-        #region Nearest - 그 편의 살아 있고 드러나 있는 몸 중 기준점과 같은 층에서 가장 가까운 것 (최대 거리 안, 평면 거리). 없으면 null
+        #region Nearest - 그 편의 살아 있고 드러나 있는 몸 중 기준점과 같은 층에서 가장 가까운 것 (최대 거리 안). 없으면 null
         /// <param name="team">찾을 편</param>
         /// <param name="from">기준점</param>
         /// <param name="maxDistance">최대 거리 (m)</param>
         /// <param name="inSpread">차원문 번짐 안에 있는 몸만 찾을지</param>
         public FieldUnitController Nearest(FieldTeam team, Vector3 from, float maxDistance, bool inSpread = false)
         {
-            // 찾은 몸과 거리 제곱
+            // 찾은 몸과 거리
             FieldUnitController best = null;
-            float bestSq = maxDistance * maxDistance;
+            float bestDistance = maxDistance;
             foreach (FieldUnitController unit in _units)
             {
                 if (unit == null || !unit.IsAlive || unit.Cover != FieldCover.Open || unit.Team != team || !SameLevel(unit.transform.position, from)) continue;
-                // 평면 거리 제곱
-                float sq = Flat(unit.transform.position - from).sqrMagnitude;
-                if (sq > bestSq || (inSpread && !InSpread(unit.transform.position))) continue;
-                bestSq = sq;
+                // 거리
+                float distance = Distance(from, unit.transform.position);
+                if (distance > bestDistance || (inSpread && !InSpread(unit.transform.position))) continue;
+                bestDistance = distance;
                 best = unit;
             }
             return best;
@@ -154,7 +163,7 @@ namespace Mage
         };
         #endregion
 
-        #region FindInRadius - 그 편의 살아 있는 몸 중 중심과 같은 층에서 반지름(+몸 반지름) 안인 것을 result에 채움 (평면 거리. 굴이나 물속에 든 몸은 뺌)
+        #region FindInRadius - 그 편의 살아 있는 몸 중 중심과 같은 층에서 반지름(+몸 반지름) 안인 것을 result에 채움 (굴이나 물속에 든 몸은 뺌)
         /// <param name="team">찾을 편</param>
         /// <param name="center">중심</param>
         /// <param name="radius">반지름 (m)</param>
@@ -166,12 +175,12 @@ namespace Mage
             foreach (FieldUnitController unit in _units)
             {
                 if (unit == null || !unit.IsAlive || unit.Cover == FieldCover.Inside || unit.Team != team || !SameLevel(unit.transform.position, center)) continue;
-                if (Flat(unit.transform.position - center).magnitude <= radius + unit.Radius) result.Add(unit);
+                if (Distance(center, unit.transform.position) <= radius + unit.Radius) result.Add(unit);
             }
         }
         #endregion
 
-        #region IsOccupied - 그 자리에 다른 산 몸이 서 있는지 (같은 층, 평면 거리가 두 몸 반지름 합보다 가까움. 굴이나 물속에 든 몸은 뺌. 순간이동 자리)
+        #region IsOccupied - 그 자리에 다른 산 몸이 서 있는지 (같은 층, 두 몸 반지름 합보다 가까움. 굴이나 물속에 든 몸은 뺌. 순간이동 자리)
         /// <param name="point">볼 자리</param>
         /// <param name="self">서려는 몸 (자기는 안 셈)</param>
         public bool IsOccupied(Vector3 point, FieldUnitController self)
@@ -180,7 +189,7 @@ namespace Mage
             foreach (FieldUnitController unit in _units)
             {
                 if (unit == null || unit == self || !unit.IsAlive || unit.Cover == FieldCover.Inside || !SameLevel(unit.transform.position, point)) continue;
-                if (Flat(unit.transform.position - point).magnitude < self.Radius + unit.Radius) return true;
+                if (Distance(point, unit.transform.position) < self.Radius + unit.Radius) return true;
             }
             return false;
         }
@@ -225,7 +234,7 @@ namespace Mage
         }
         #endregion
 
-        #region FindPack - 그 적과 같은 무리의 산 적 중 같은 층에서 반지름 안에 선 것을 result에 채움 (그 적도 넣음. 평면 거리)
+        #region FindPack - 그 적과 같은 무리의 산 적 중 같은 층에서 반지름 안에 선 것을 result에 채움 (그 적도 넣음)
         /// <param name="member">무리의 적</param>
         /// <param name="radius">반지름 (m)</param>
         /// <param name="result">채울 목록 (먼저 비움)</param>
@@ -239,7 +248,7 @@ namespace Mage
             foreach (EnemyController enemy in _enemies)
             {
                 if (enemy.Pack != member.Pack || enemy == null || !enemy.Unit.IsAlive || !SameLevel(enemy.transform.position, center)) continue;
-                if (enemy.FlatDistance(center) <= radius) result.Add(enemy);
+                if (enemy.DistanceTo(center) <= radius) result.Add(enemy);
             }
         }
         #endregion
@@ -321,10 +330,41 @@ namespace Mage
         }
         #endregion
 
-        #region SameLevel - 두 곳이 같은 층인지 (높이 차이가 LevelGap 이하)
+        #region SameLevel - 두 곳이 같은 층인지 (땅속 던전끼리, 바깥끼리, 시험용 평지끼리). 바깥에서는 벼랑 위와 아래도 같은 층이고, 닿는지는 Distance가 높이까지 잼
         /// <param name="a">한 곳</param>
         /// <param name="b">다른 곳</param>
-        public static bool SameLevel(Vector3 a, Vector3 b) => Mathf.Abs(a.y - b.y) <= LevelGap;
+        public static bool SameLevel(Vector3 a, Vector3 b) => LevelOf(a) == LevelOf(b);
+        #endregion
+
+        #region IsOutside - 바깥(땅 위)인지. 던전 안이나 시험용 평지면 아님
+        /// <param name="point">볼 곳</param>
+        public static bool IsOutside(Vector3 point) => LevelOf(point) == 0;
+        #endregion
+
+        #region LevelOf - 층 (땅속 던전 -1, 바깥 0, 시험용 평지 1)
+        /// <param name="point">볼 곳</param>
+        static int LevelOf(Vector3 point) => point.y < DungeonTop ? -1 : point.y > SkyBottom ? 1 : 0;
+        #endregion
+
+        #region SetGoal - 그 곳까지 길을 구함. 길찾기 땅에서 멀어 못 구하면 (벼랑 중턱, 높은 바위 위) 가장 가까운 길찾기 땅까지
+        /// <param name="agent">움직일 몸 (NavMesh 위)</param>
+        /// <param name="point">갈 곳</param>
+        public static void SetGoal(NavMeshAgent agent, Vector3 point)
+        {
+            if (!agent.SetDestination(point) && NavMesh.SamplePosition(point, out NavMeshHit hit, GoalSearchDistance, NavMesh.AllAreas)) agent.SetDestination(hit.position);
+        }
+        #endregion
+
+        #region Distance - 두 곳 사이 거리: 평면 거리에, 사람 키(2m)를 넘는 높이 차이를 넣음 (벼랑 위와 아래에서는 안 닿게)
+        /// <param name="a">한 곳</param>
+        /// <param name="b">다른 곳</param>
+        public static float Distance(Vector3 a, Vector3 b)
+        {
+            // a에서 b까지 (높이는 사람 키를 넘는 만큼만)
+            Vector3 way = b - a;
+            way.y = Mathf.Max(0f, Mathf.Abs(way.y) - FreeHeight);
+            return way.magnitude;
+        }
         #endregion
 
         #region Sample - 가까운 NavMesh 위 자리 (없으면 그대로). 숲·던전에 적·용병·금화를 놓을 때

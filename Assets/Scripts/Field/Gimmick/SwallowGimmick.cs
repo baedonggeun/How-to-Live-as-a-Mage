@@ -84,7 +84,7 @@ namespace Mage
         #endregion
 
         #region CanStart - 알아챈 사람이 닿는 거리에 있고, 타거나 얼지 않았는지
-        public override bool CanStart() => Body.Noticed != null && !Sick && Body.FlatDistance(Body.Noticed.transform.position) <= Body.Reach(Body.Noticed);
+        public override bool CanStart() => Body.Noticed != null && !Sick && Body.DistanceTo(Body.Noticed.transform.position) <= Body.Reach(Body.Noticed);
         #endregion
 
         #region Enter - 그 사람을 노리고 부풀기부터
@@ -143,7 +143,7 @@ namespace Mage
             Body.Turn(_prey.transform.position - Body.transform.position, TurnSpeed, dt);
             _left -= dt * Body.Unit.AttackRate;
             if (_left > 0f) return;
-            if (Body.FlatDistance(_prey.transform.position) > Body.Reach(_prey) + _missMargin) Miss();
+            if (Body.DistanceTo(_prey.transform.position) > Body.Reach(_prey) + _missMargin) Miss();
             else Begin(SwallowStep.Gulp, EnemyPose.Swell, GulpSeconds);
         }
         #endregion
@@ -154,7 +154,7 @@ namespace Mage
         {
             Body.Slip(FieldService.Sample(_prey.transform.position), GulpSpeed, dt);
             _left -= dt;
-            if (Body.FlatDistance(_prey.transform.position) <= GulpDistance && Body.Grab(_prey, _seat))
+            if (Body.DistanceTo(_prey.transform.position) <= GulpDistance && Body.Grab(_prey, _seat))
             {
                 Body.Land();
                 Begin(SwallowStep.Keep, EnemyPose.Full, DrainSeconds);

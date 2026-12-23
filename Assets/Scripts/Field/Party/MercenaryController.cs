@@ -49,6 +49,9 @@ namespace Mage
         /// <summary>자리를 잡고 선 뒤 마법사가 걸어서 이 안으로 다가오면 비키며 다시 따라감 (m)</summary>
         const float GiveWayDistance = 1f;
 
+        /// <summary>마법사와 높이가 이보다 다르면 벼랑 위아래로 떨어진 것 (m). 대형 자리 말고 마법사에게로 감</summary>
+        const float ApartHeight = 5f;
+
         /// <summary>마법사가 이보다 빨리 움직이면 걷는 것으로 침 (m/s)</summary>
         const float LeaderWalkSpeed = 0.5f;
 
@@ -174,7 +177,7 @@ namespace Mage
             // 이번 프레임 시간 (초)
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
-            _cooldown -= dt;
+            _cooldown -= dt * _unit.AttackRate;
             _repath -= dt;
             Slide(dt);
             // 마법사가 걷는 중인지
@@ -205,21 +208,21 @@ namespace Mage
         }
         #endregion
 
-        #region Fight - 닿으면 멈춰서 1초마다 공격 (활을 쏘면 화살), 아니면 다가감
+        #region Fight - 닿으면 멈춰서 1초마다 공격 (활을 쏘면 화살. 상태 이상이면 공격도 느려지고 빙결이면 못 때림), 아니면 다가감. 벼랑 위아래로는 안 닿음
         void Fight()
         {
             _settled = false;
-            // 적까지 평면 벡터
-            Vector3 to = _foe.transform.position - transform.position;
-            to.y = 0f;
             // 이 용병이 닿는 거리
             float reach = Shoots ? RangedReach : MeleeReach + _unit.Radius + _foe.Radius;
-            if (to.magnitude > reach)
+            if (FieldService.Distance(transform.position, _foe.transform.position) > reach)
             {
                 MoveTo(_foe.transform.position, _walkSpeed);
                 return;
             }
             Halt();
+            if (_unit.AttackRate <= 0f) return;
+            // 적까지 평면 벡터
+            Vector3 to = Vector3.ProjectOnPlane(_foe.transform.position - transform.position, Vector3.up);
             if (to.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.LookRotation(to);
             if (_cooldown > 0f) return;
             _cooldown = AttackSeconds;
@@ -249,18 +252,25 @@ namespace Mage
         }
         #endregion
 
-        #region Follow - 마법사 기준 대형 자리로 감 (10m 넘게 멀면 빨리). 가까우면 멈춤. 마법사가 서 있고 그 등 뒤 5m 안이면 자리를 잡고 서서, 5m 넘게 멀어지거나 걸어서 1m 안으로 다가올 때까지 그대로 있음 (돌아보기만 해도 등 뒤로 돌아가면 마주 보고 횃불을 주고받을 수 없음)
+        #region Follow - 마법사 기준 대형 자리로 감 (10m 넘게 멀면 빨리). 가까우면 멈춤. 마법사가 서 있고 그 등 뒤 5m 안이면 자리를 잡고 서서, 5m 넘게 멀어지거나 걸어서 1m 안으로 다가올 때까지 그대로 있음 (돌아보기만 해도 등 뒤로 돌아가면 마주 보고 횃불을 주고받을 수 없음). 마법사와 벼랑 위아래로 떨어졌으면 마법사에게로 빨리 감
         /// <param name="leaderWalks">마법사가 걷는 중인지</param>
         void Follow(bool leaderWalks)
         {
             // 마법사에서 이 용병까지 평면 벡터와 거리
             Vector3 fromLeader = Vector3.ProjectOnPlane(transform.position - _leader.position, Vector3.up);
             float leaderDistance = fromLeader.magnitude;
-            if (leaderDistance > LeashDistance || (leaderWalks && leaderDistance < GiveWayDistance)) _settled = false;
+            // 마법사와 벼랑 위아래로 떨어졌는지
+            bool apart = Mathf.Abs(transform.position.y - _leader.position.y) > ApartHeight;
+            if (apart || leaderDistance > LeashDistance || (leaderWalks && leaderDistance < GiveWayDistance)) _settled = false;
             else if (!leaderWalks && Vector3.Dot(_leader.forward, fromLeader) < 0f) _settled = true;
             if (_settled)
             {
                 Halt();
+                return;
+            }
+            if (apart)
+            {
+                MoveTo(_leader.position, _walkSpeed * CatchUpScale);
                 return;
             }
             // 대형 자리 (월드)
@@ -331,17 +341,22 @@ namespace Mage
         }
         #endregion
 
-        #region MoveTo - 길 구하는 간격이 됐으면 그 속도로 그 곳까지 길을 구함
+        #region MoveTo - 길 구하는 간격이 됐으면 그 속도(상태 이상·산 오르막 배율을 곱함)로 그 곳까지 길을 구함. 못 움직이는 상태 이상이면 멈춤
         /// <param name="point">갈 곳</param>
-        /// <param name="speed">속도 (m/s)</param>
+        /// <param name="speed">속도 (m/s, 배율 전)</param>
         void MoveTo(Vector3 point, float speed)
         {
             if (!_agent.isOnNavMesh) return;
-            _agent.speed = speed;
+            if (_unit.MoveScale <= 0f)
+            {
+                Halt();
+                return;
+            }
+            _agent.speed = speed * _unit.MoveScale;
             _agent.isStopped = false;
             if (_repath > 0f) return;
             _repath = RepathSeconds;
-            _agent.SetDestination(point);
+            FieldService.SetGoal(_agent, point);
         }
         #endregion
 

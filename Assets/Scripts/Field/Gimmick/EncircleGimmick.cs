@@ -273,7 +273,7 @@ namespace Mage
             }
             // 달려드는 사람 자리
             Vector3 at = _prey.transform.position;
-            if (Body.FlatDistance(at) > Body.Reach(_prey))
+            if (Body.DistanceTo(at) > Body.Reach(_prey))
             {
                 Body.Walk(at, Body.Monster.Speed);
                 return;

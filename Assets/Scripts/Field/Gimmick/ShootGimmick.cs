@@ -82,7 +82,7 @@ namespace Mage
         #region CanShoot - 그 사람이 그 거리 안에 보이고, 바짝 붙은 사람이 없는지
         /// <param name="person">볼 사람</param>
         /// <param name="range">거리 (m)</param>
-        bool CanShoot(FieldUnitController person, float range) => Body.FlatDistance(person.transform.position) <= range
+        bool CanShoot(FieldUnitController person, float range) => Body.DistanceTo(person.transform.position) <= range
             && Field.Nearest(FieldTeam.Party, Body.transform.position, _closeDistance) == null && !Field.IsBlocked(Body.Unit.AimPoint, person.AimPoint);
         #endregion
 

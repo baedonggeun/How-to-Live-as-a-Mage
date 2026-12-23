@@ -126,7 +126,10 @@ namespace Mage
         /// <summary>때리는 피해 배율 (무기 강화 중이면 1보다 큼)</summary>
         public float AttackScale => _enhanceLeft > 0f ? _enhanceScale : 1f;
 
-        /// <summary>이동 빠르기 배율 (상태 이상 중 가장 느린 것에 북의 효과를 곱함. 0이면 못 움직임)</summary>
+        /// <summary>땅에 따른 이동 빠르기 배율 (산 오르막이면 1보다 작음. 밟은 땅 캡슐이 정함)</summary>
+        public float GroundScale { get; set; } = 1f;
+
+        /// <summary>이동 빠르기 배율 (상태 이상 중 가장 느린 것에 북의 효과와 땅 배율을 곱함. 0이면 못 움직임)</summary>
         public float MoveScale
         {
             get
@@ -135,7 +138,7 @@ namespace Mage
                 float scale = 1f;
                 for (int i = 1; i < StatusCount; i++)
                     if (_statusLeft[i] > 0f) scale = Mathf.Min(scale, StatusMoveScale((FieldStatus)i));
-                return scale * DrumScale;
+                return scale * DrumScale * GroundScale;
             }
         }
 

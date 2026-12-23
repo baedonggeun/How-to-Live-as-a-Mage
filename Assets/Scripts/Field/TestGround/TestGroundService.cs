@@ -23,8 +23,8 @@ namespace Mage
         /// <summary>새 몬스터 데이터 폴더</summary>
         const string DataFolder = "Assets/Data/Monsters/Island/";
 
-        /// <summary>평지를 띄우는 높이 (m). 숲·던전과 같은 층으로 치는 높이(FieldService.LevelGap)보다 훨씬 커서 서로 못 알아챔</summary>
-        const float Height = 200f;
+        /// <summary>평지를 띄우는 높이 (m). 섬에서 가장 높은 봉우리보다 훨씬 높아서 바깥과 다른 층 (FieldService.SameLevel). 서로 못 알아챔</summary>
+        const float Height = 1000f;
 
         /// <summary>불러낼 자리를 평지 위에 붙일 때 찾는 거리 (m). 바깥이나 바위 속이면 가장 가까운 평지 위로</summary>
         const float SearchDistance = 80f;

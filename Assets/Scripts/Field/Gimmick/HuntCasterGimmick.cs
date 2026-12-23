@@ -44,7 +44,7 @@ namespace Mage
 
         #region CanStart - 파티를 알아챘고, 플레이어가 같은 층의 쫓을 수 있는 거리(46m) 안에서 주문을 쓰는 중인지
         public override bool CanStart() => Body.Noticed != null && Field.IsPlayerCasting
-            && FieldService.SameLevel(Field.Player.transform.position, Body.transform.position) && Body.FlatDistance(Field.Player.transform.position) <= EnemyController.GiveUpDistance;
+            && FieldService.SameLevel(Field.Player.transform.position, Body.transform.position) && Body.DistanceTo(Field.Player.transform.position) <= EnemyController.GiveUpDistance;
         #endregion
 
         #region Enter - 달려가기부터
@@ -94,7 +94,7 @@ namespace Mage
         {
             // 플레이어
             FieldUnitController caster = Field.Player;
-            if (Body.FlatDistance(caster.transform.position) > Body.Reach(caster))
+            if (Body.DistanceTo(caster.transform.position) > Body.Reach(caster))
             {
                 Body.Walk(caster.transform.position, Body.Monster.Speed);
                 return;
@@ -113,7 +113,7 @@ namespace Mage
             Body.Halt();
             Body.Turn(caster.transform.position - Body.transform.position, TurnSpeed, dt);
             if (_left > 0f) return;
-            if (Body.FlatDistance(caster.transform.position) <= Body.Reach(caster) + _missMargin) caster.TakeDamage(Body.Monster.Damage, Body.Unit);
+            if (Body.DistanceTo(caster.transform.position) <= Body.Reach(caster) + _missMargin) caster.TakeDamage(Body.Monster.Damage, Body.Unit);
             Begin(HuntStep.Strike, EnemyPose.Strike, StrikeSeconds);
         }
         #endregion

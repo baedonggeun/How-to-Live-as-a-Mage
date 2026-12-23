@@ -188,7 +188,7 @@ namespace Mage
             _walk.Look(_walker, Body.Sensing, dt);
             _silence += dt;
             if (_silence > LoseSeconds || !_walker.IsAlive) return false;
-            if (_silence <= WalkingSeconds && _walk.Velocity.sqrMagnitude > MinWalkSpeed * MinWalkSpeed && Body.FlatDistance(_walker.transform.position) <= _strikeDistance)
+            if (_silence <= WalkingSeconds && _walk.Velocity.sqrMagnitude > MinWalkSpeed * MinWalkSpeed && Body.DistanceTo(_walker.transform.position) <= _strikeDistance)
                 BeginQuake(_walker.transform.position + _walk.Velocity * _quakeSeconds);
             return true;
         }
@@ -239,12 +239,12 @@ namespace Mage
         {
             if (!Body.Unit.IsAlive || !FieldService.SameLevel(walker.transform.position, Body.transform.position)) return;
             // 그 사람까지 거리 (m)
-            float gap = Body.FlatDistance(walker.transform.position);
+            float gap = Body.DistanceTo(walker.transform.position);
             if (gap > distance) return;
             // 앞서 들은 소리가 아직 남아 있는지
             bool fresh = Time.time - _heardTime <= FreshSeconds;
             if (_walker == null && _heard && fresh) return;
-            if (_walker != null && _walker != walker && fresh && _silence <= WalkingSeconds && Body.FlatDistance(_heardAt) < gap) return;
+            if (_walker != null && _walker != walker && fresh && _silence <= WalkingSeconds && Body.DistanceTo(_heardAt) < gap) return;
             Hear(walker, walker.transform.position);
             if (Body.Noticed == null) Body.Spot(walker);
         }
@@ -255,7 +255,7 @@ namespace Mage
         /// <param name="element">주문 원소</param>
         void OnSpellLanded(Vector3 position, SpellElement element)
         {
-            if (element != SpellElement.Earth || !Body.Unit.IsAlive || !FieldService.SameLevel(position, Body.transform.position) || Body.FlatDistance(position) > _rumbleDistance) return;
+            if (element != SpellElement.Earth || !Body.Unit.IsAlive || !FieldService.SameLevel(position, Body.transform.position) || Body.DistanceTo(position) > _rumbleDistance) return;
             Hear(null, position);
         }
         #endregion

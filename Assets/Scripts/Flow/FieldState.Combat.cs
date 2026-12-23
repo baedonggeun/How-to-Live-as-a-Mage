@@ -87,7 +87,7 @@ namespace Mage
             }
             Game.SetGameSpeed(1f);
             _death = null;
-            MarkLeaving();
+            _worldSubState.MarkLeaving();
             Game.ChangeState(new HubState(HubArrival.FromDeath));
         }
         #endregion
