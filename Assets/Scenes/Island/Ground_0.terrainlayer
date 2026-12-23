@@ -7,10 +7,10 @@ TerrainLayer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Ground_0
-  m_DiffuseTexture: {fileID: 2800000, guid: ca43d41e6e0ff374db7511af8dfbaad4, type: 2}
-  m_NormalMapTexture: {fileID: 0}
+  m_DiffuseTexture: {fileID: 2800000, guid: 2f03f419d29b15140a6bbd0a1de3b0f6, type: 3}
+  m_NormalMapTexture: {fileID: 2800000, guid: 535dbfd9f8a70024f85a6ec4b37ff118, type: 3}
   m_MaskMapTexture: {fileID: 0}
-  m_TileSize: {x: 6, y: 6}
+  m_TileSize: {x: 4, y: 4}
   m_TileOffset: {x: 0, y: 0}
   m_Specular: {r: 0, g: 0, b: 0, a: 0}
   m_Metallic: 0

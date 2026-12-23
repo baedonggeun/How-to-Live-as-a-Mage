@@ -93,11 +93,10 @@ Shader "Mage/SkyScreen"
             {
                 float2 uv = input.texcoord;
                 float3 color = SkyTone(SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_PointClamp, uv, 0).rgb);
-                float night = _SkyWeather.z;
                 UNITY_BRANCH
-                if (night > 0.0)
+                if (_SkyWeather.z > 0.0)
                 {
-                    // 어두우면 색이 옅고 푸르게 보임. 횃불 둘레는 제 색
+                    // 밤의 색. 횃불 둘레는 제 색
                     float lit = 0.0;
                     float depth = SampleSceneDepth(uv);
                     if (depth != UNITY_RAW_FAR_CLIP_VALUE && _SilhouetteTorchCount > 0)
@@ -106,7 +105,7 @@ Shader "Mage/SkyScreen"
                         for (int i = 0; i < _SilhouetteTorchCount; i++)
                             lit = max(lit, 1.0 - smoothstep(_SilhouetteTorchRange.x - _SilhouetteTorchRange.y, _SilhouetteTorchRange.x, distance(position, _SilhouetteTorches[i].xyz)));
                     }
-                    color = lerp(color, SkyLuminance(color) * float3(0.82, 0.95, 1.2), night * 0.3 * (1.0 - lit * 0.8));
+                    color = SkyNight(color, lit);
                 }
                 // 어두운 하늘에 띠가 안 보이게 아주 작은 얼룩을 섞음
                 color = LinearToSRGB(color) + (SkyHash(input.positionCS.xy + frac(_Time.y) * 61.0) - 0.5) / 200.0;

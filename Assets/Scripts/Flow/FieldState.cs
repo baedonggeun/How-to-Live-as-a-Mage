@@ -175,6 +175,7 @@ namespace Mage
             _view.Sky.ExposureChanged += _torch.SetExposure;
             _view.Sky.Init(_view.Player.Head, () => _view.Clock.TimeOfDay, () => _weather.Now, IsUnderground);
             _view.Sky.SetTorches(_torch.Lit);
+            if (_view.Grass != null) _view.Grass.Init(Terrain.activeTerrains, IsUnderground);
             foreach (MercenaryController mercenary in _party.Mercenaries) _view.Sky.AddFill(mercenary);
             _view.HudBinder.Bind(_view.PlayerUnit, _view.Player, _view.Cast, _party.Mercenaries, _service, _fog, RegionAt, () => _view.Clock.Day);
             _view.Hud.Minimap.Bind(_fog, _picture, _view.Player.transform, ObjectivePosition, _view.Entry.position, _portals.CopyFound);

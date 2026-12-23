@@ -1,4 +1,4 @@
-// 하늘 셰이더들(Sky, SkyScreen, Glow)이 같이 쓰는 값과 식. 값은 SkyController가 전역으로 넣고, 색과 빛에는 화면 밝기 배율이 이미 곱해져 있음
+// 하늘 셰이더들(Sky, SkyScreen, Glow, Halo, Water, Steam)이 같이 쓰는 값과 식. 값은 SkyController가 전역으로 넣고, 색과 빛에는 화면 밝기 배율이 이미 곱해져 있음
 #ifndef MAGE_SKY_INCLUDED
 #define MAGE_SKY_INCLUDED
 
@@ -72,12 +72,12 @@ float3 SkyVeil(float3 direction)
     return color * lerp(1.0, 0.45, _SkyWeather.z * _SkyWeather.y);
 }
 
-// 묻히지 않고 남는 비율: 맑은 날도 멀면 조금, 비 오면 더, 안개 낀 날에 많이 묻힘 (안개는 위로 갈수록 옅음). darkness = 밤의 어둠이 짙어지는 정도 (스스로 빛나는 것은 0)
+// 묻히지 않고 남는 비율: 맑은 날은 4km 밖 산도 반쯤 보이고, 비 오면 더, 안개 낀 날에 많이 묻힘 (안개는 위로 갈수록 옅음). darkness = 밤의 어둠이 짙어지는 정도 (스스로 빛나는 것은 0)
 float SkyLeft(float3 direction, float distance, float darkness)
 {
     float rise = 0.09 * direction.y;
     float foggy = abs(rise) > 2e-4 ? (1.0 - exp(-rise * distance)) / rise : distance;
-    float clear = distance * 0.0011;
+    float clear = distance * 0.00022;
     float dark = distance * darkness;
     float rainy = distance * 0.0085;
     return exp(-(clear * clear + dark * dark + _SkyWeather.x * rainy * rainy + _SkyWeather.y * pow(max(foggy, 0.0) * 0.034, 1.6)));
@@ -88,6 +88,12 @@ float3 SkyTone(float3 color)
 {
     color = saturate(color * (2.51 * color + 0.03) / (color * (2.43 * color + 0.59) + 0.14));
     return SRGBToLinear(pow(color, 1.0 / 2.2));
+}
+
+// 어두우면 색이 옅고 푸르게 보임. lit = 횃불이 비추는 정도 (제 색)
+float3 SkyNight(float3 color, float lit)
+{
+    return lerp(color, SkyLuminance(color) * float3(0.82, 0.95, 1.2), _SkyWeather.z * 0.3 * (1.0 - lit * 0.8));
 }
 
 // 자리마다 정해진 0~1 값

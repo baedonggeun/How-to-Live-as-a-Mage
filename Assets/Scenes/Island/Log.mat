@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Log
+  m_Shader: {fileID: 4800000, guid: 3b7301d5cfb581c4f9b4a07419361ce8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _NoiseTex:
+        m_Texture: {fileID: 2800000, guid: b3543b228173c4f478cb37e147f13e8f, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _RockNormal:
+        m_Texture: {fileID: 2800000, guid: 5c9c6af28599816428635bf6bcea254f, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _RockTex:
+        m_Texture: {fileID: 2800000, guid: 139a5d767fc8fdf488175468c4d070a2, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _RockSize: 2.2
+    m_Colors:
+    - _BaseColor: {r: 0.78, g: 0.6, b: 0.44, a: 1}
+    - _Moss: {r: 0.27999997, g: 0.34999996, b: 0.15999997, a: 1}
+    - _Snow: {r: 330, g: 390, b: 0, a: 0}
+    - _Volcano: {r: -3254.625, g: 1802.625, b: 900, a: 1500}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

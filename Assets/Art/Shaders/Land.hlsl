@@ -1,0 +1,81 @@
+// 섬의 땅을 그리는 셰이더들(Ground, Rock, Grass)이 같이 쓰는 식: 넓은 얼룩, 옆에서 붙이는 바위 무늬
+#ifndef MAGE_LAND_INCLUDED
+#define MAGE_LAND_INCLUDED
+
+// 무늬 (빨강·초록 = 물결 기울기, 파랑 = 거품, 투명도 = 얼룩)
+TEXTURE2D(_NoiseTex);
+SAMPLER(sampler_NoiseTex);
+// 바위 색(rgb)·높이(a)와 결
+TEXTURE2D(_RockTex);
+SAMPLER(sampler_RockTex);
+TEXTURE2D(_RockNormal);
+// 바위 무늬 한 장이 덮는 너비 (m)
+float _RockSize;
+// xy = 화산 가운데 (동쪽, 북쪽), z = 바위가 검은 데까지의 거리, w = 다 옅어지는 거리 (m)
+float4 _Volcano;
+
+// 자리마다의 넓은 얼룩 (0~1): x = 230m, y = 43m마다 되풀이
+float2 LandPatches(float2 p)
+{
+    return float2(SAMPLE_TEXTURE2D(_NoiseTex, sampler_NoiseTex, p / 230.0).a, SAMPLE_TEXTURE2D(_NoiseTex, sampler_NoiseTex, p.yx / 43.0 + 0.37).a);
+}
+
+// 넓은 얼룩 (점마다 셈하는 데서)
+float2 LandPatchesAt(float2 p)
+{
+    return float2(SAMPLE_TEXTURE2D_LOD(_NoiseTex, sampler_NoiseTex, p / 230.0, 0).a, SAMPLE_TEXTURE2D_LOD(_NoiseTex, sampler_NoiseTex, p.yx / 43.0 + 0.37, 0).a);
+}
+
+// 넓은 얼룩을 입힌 땅색: 밝고 어두운 데가 섞이고, 풀밭은 군데군데 누렇게 마름
+float3 LandTint(float3 albedo, float2 patches)
+{
+    float both = patches.x * 0.55 + patches.y * 0.45;
+    float green = saturate((albedo.g - max(albedo.r, albedo.b)) * 14.0);
+    albedo *= lerp(0.74, 1.22, both);
+    return lerp(albedo, albedo * float3(1.4, 1.06, 0.92), smoothstep(0.45, 0.85, both) * green * 0.8);
+}
+
+// 화산 둘레인 정도 (1 = 검은 바위와 재, 0 = 화산 밖)
+float LandBurnt(float2 p)
+{
+    return 1.0 - smoothstep(_Volcano.z, _Volcano.w, distance(p, _Volcano.xy));
+}
+
+// 가파른 땅의 바위: 옆과 위에서 붙여 무늬가 안 늘어남. 돌려주는 것 = 색(rgb)과 높이(a), normal = 바위 결을 입힌 방향으로 바뀜
+float4 LandRock(float3 position, float3 dx, float3 dy, float2 patches, inout float3 normal)
+{
+    float3 p = position / _RockSize;
+    dx /= _RockSize;
+    dy /= _RockSize;
+    float3 side = normal * normal;
+    side *= side;
+    side /= side.x + side.y + side.z;
+    float4 color = 0.0;
+    float3 bend = 0.0;
+    // 동서, 위아래, 남북에서 본 무늬 (거의 안 보이는 쪽은 건너뜀)
+    [branch]
+    if (side.x > 0.05)
+    {
+        color += side.x * SAMPLE_TEXTURE2D_GRAD(_RockTex, sampler_RockTex, p.zy, dx.zy, dy.zy);
+        bend.zy += side.x * UnpackNormal(SAMPLE_TEXTURE2D_GRAD(_RockNormal, sampler_RockTex, p.zy, dx.zy, dy.zy)).xy;
+    }
+    [branch]
+    if (side.y > 0.05)
+    {
+        color += side.y * SAMPLE_TEXTURE2D_GRAD(_RockTex, sampler_RockTex, p.xz, dx.xz, dy.xz);
+        bend.xz += side.y * UnpackNormal(SAMPLE_TEXTURE2D_GRAD(_RockNormal, sampler_RockTex, p.xz, dx.xz, dy.xz)).xy;
+    }
+    [branch]
+    if (side.z > 0.05)
+    {
+        color += side.z * SAMPLE_TEXTURE2D_GRAD(_RockTex, sampler_RockTex, p.xy, dx.xy, dy.xy);
+        bend.xy += side.z * UnpackNormal(SAMPLE_TEXTURE2D_GRAD(_RockNormal, sampler_RockTex, p.xy, dx.xy, dy.xy)).xy;
+    }
+    normal = normalize(normal + bend * 1.3);
+    // 가로로 쌓인 지층, 화산 둘레는 검은 바위
+    float layer = SAMPLE_TEXTURE2D_LOD(_NoiseTex, sampler_NoiseTex, float2(position.y / 37.0 + patches.y * 0.2, patches.x * 0.3), 1).a;
+    color.rgb *= lerp(0.62, 1.3, layer) * lerp(float3(1.0, 1.0, 1.0), float3(0.46, 0.42, 0.42), LandBurnt(position.xz));
+    return color;
+}
+
+#endif

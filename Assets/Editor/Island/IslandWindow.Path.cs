@@ -20,6 +20,9 @@ namespace Mage
         /// <summary>땅 지도에서 깊은 물과 용암을 뜻하는 바닥 번호</summary>
         const int DeepWater = 3, Lava = 4;
 
+        /// <summary>바위 속을 채우는 상자 한 변 (바위 크기의 배수. 둥근 바위 안에 들어가는 네모)</summary>
+        const float RockCore = 1.4f;
+
         /// <summary>땅 지도 한 칸 (m)</summary>
         const float GroundCell = 4f;
 
@@ -45,7 +48,12 @@ namespace Mage
             // 길을 정하는 모양 (지형·성벽·바위의 충돌)
             var sources = new List<NavMeshBuildSource>();
             Physics.SyncTransforms();
-            UnityEditor.AI.NavMeshEditorHelpers.CollectSourcesInStage(bounds, ~0, NavMeshCollectGeometry.PhysicsColliders, 0, Movers(scene), scene, sources);
+            List<NavMeshBuildMarkup> marks = Movers(scene);
+            // 바위와 거목 위는 길이 아님 (못 올라가는 데가 둘레의 가까운 길로 잡히지 않게)
+            GameObject rocks = GameObject.Find(RocksName);
+            if (rocks != null)
+                marks.Add(new NavMeshBuildMarkup { root = rocks.transform, overrideArea = true, area = NotWalkable });
+            UnityEditor.AI.NavMeshEditorHelpers.CollectSourcesInStage(bounds, ~0, NavMeshCollectGeometry.PhysicsColliders, 0, marks, scene, sources);
             // 걷는 사람 모양 (지금 숲과 같은 설정)
             NavMeshBuildSettings settings = NavMesh.GetSettingsByIndex(0);
             settings.overrideVoxelSize = true;
@@ -55,6 +63,8 @@ namespace Mage
             settings.minRegionArea = 8f;
             // 나무와 막힌 바닥 상자 수
             int trees = AddTrees(sources), blocked = AddBlocked(sources, bounds);
+            if (rocks != null)
+                AddRocks(sources, rocks.transform);
             AddVolumes(sources, scene);
             var data = new NavMeshData(settings.agentTypeID);
             _bake = NavMeshBuilder.UpdateNavMeshDataAsync(data, settings, sources, bounds);
@@ -130,6 +140,22 @@ namespace Mage
             }
 
             return count;
+        }
+        #endregion
+
+        #region AddRocks - 바위마다 속을 채우는 못 걷는 상자 (바위 모양은 겉껍질뿐이라, 큰 바위는 속의 땅에 외딴 길이 생김)
+        /// <param name="sources">넣을 목록</param>
+        /// <param name="rocks">바위와 거목을 담은 뿌리</param>
+        static void AddRocks(List<NavMeshBuildSource> sources, Transform rocks)
+        {
+            foreach (Transform rock in rocks)
+                sources.Add(new NavMeshBuildSource
+                {
+                    shape = NavMeshBuildSourceShape.ModifierBox,
+                    transform = Matrix4x4.TRS(rock.position, rock.rotation, Vector3.one),
+                    size = Vector3.one * (rock.localScale.x * RockCore),
+                    area = NotWalkable,
+                });
         }
         #endregion
 

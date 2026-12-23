@@ -16,6 +16,9 @@ namespace Mage
             /// <summary>무늬 자리</summary>
             public readonly List<Vector2> Uvs = new();
 
+            /// <summary>점마다 더 넘길 값 넷 (김의 크기 같은 것. 없으면 비움)</summary>
+            public readonly List<Vector4> Extras = new();
+
             /// <summary>세모 (점 번호 셋씩)</summary>
             public readonly List<int> Triangles = new();
 
@@ -47,6 +50,8 @@ namespace Mage
                 var mesh = new Mesh { name = name, indexFormat = Points.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
                 mesh.SetVertices(Points);
                 mesh.SetUVs(0, Uvs);
+                if (Extras.Count > 0)
+                    mesh.SetUVs(1, Extras);
                 mesh.SetTriangles(Triangles, 0);
                 mesh.RecalculateNormals();
                 mesh.RecalculateBounds();
