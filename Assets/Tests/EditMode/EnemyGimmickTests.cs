@@ -273,20 +273,20 @@ namespace Mage.Tests
         }
         #endregion
 
-        #region EnemyWithoutGimmickIsAsBefore - 기믹이 없는 적(숲의 늑대): 알아채면 바로 쫓아와 0.26초 준비 뒤 때리고 1초마다 다시 때림
+        #region EnemyWithoutGimmickIsAsBefore - 기믹이 없는 적(던전의 고블린): 알아채면 바로 쫓아와 0.26초 준비 뒤 때리고 1.2초 쉬었다가 다시 때림
         [Test]
         public void EnemyWithoutGimmickIsAsBefore()
         {
-            // 사람과 붙은 숲 늑대
-            EnemyController wolf = Spawn("Assets/Prefabs/World/Enemy", "Assets/Data/Monsters/Wolf", Vector3.back * 1.2f, 1);
-            RunUntil(wolf, "기본 행동 · 때릴 준비", Notice);
+            // 사람과 붙은 던전 고블린
+            EnemyController goblin = Spawn("Assets/Prefabs/World/Enemy", "Assets/Data/Monsters/Goblin", Vector3.back * 1.2f, 1);
+            RunUntil(goblin, "기본 행동 · 때릴 준비", Notice);
             Assert.That(_field.InCombat, Is.True);
-            Assert.That(wolf.Target, Is.EqualTo(_person));
+            Assert.That(goblin.Target, Is.EqualTo(_person));
             Run(0.3f);
-            Assert.That(_person.Hp, Is.EqualTo(PersonHp - wolf.Monster.Damage));
-            Run(1.3f);
-            Assert.That(_person.Hp, Is.EqualTo(PersonHp - wolf.Monster.Damage * 2f));
-            Assert.That(wolf.DebugGimmick == null, Is.True);
+            Assert.That(_person.Hp, Is.EqualTo(PersonHp - goblin.Monster.Damage));
+            Run(1.7f);
+            Assert.That(_person.Hp, Is.EqualTo(PersonHp - goblin.Monster.Damage * 2f));
+            Assert.That(goblin.DebugGimmick == null, Is.True);
         }
         #endregion
 
@@ -294,11 +294,11 @@ namespace Mage.Tests
         [Test]
         public void NothingIsAllocatedPerFrame()
         {
-            // 등 뒤의 늑대 무리, 멧돼지 가족, 숲 늑대
+            // 등 뒤의 늑대 무리, 멧돼지 가족, 던전 고블린
             List<EnemyController> pack = SpawnWolves(6, Vector3.back * 2f);
             Spawn(Prefabs + "Boar", Data + "Boar", Vector3.right * 0.9f, 2);
             Spawn(Prefabs + "BoarCalf", Data + "BoarCalf", Vector3.left * 0.9f, 2);
-            Spawn("Assets/Prefabs/World/Enemy", "Assets/Data/Monsters/Wolf", Vector3.forward, 3);
+            Spawn("Assets/Prefabs/World/Enemy", "Assets/Data/Monsters/Goblin", Vector3.forward, 3);
             Run(12f);
             Assert.That(() => Run(12f), Is.Not.AllocatingGCMemory());
             Kill(pack[0]);
