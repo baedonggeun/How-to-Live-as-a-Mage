@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    // 숲 세계: 리셋 연출 끝·차원문 발견·던전 보스 쓰러짐 알림, 숲을 나갈 때 기록 (리셋·던전·의뢰)
+    // 숲 세계: 리셋 연출 끝·차원문 발견·던전 보스 쓰러짐 알림, 정문 귀환, 숲을 나갈 때 기록 (리셋·던전·의뢰)
     public sealed partial class FieldState
     {
         /// <summary>차원문 발견을 확인하는 간격 (초, 게임 시간이라 일시정지·로딩창엔 멈춤)</summary>
@@ -50,6 +50,14 @@ namespace Mage
 
         #region OnDungeonCleared - 던전 보스가 쓰러짐: 토스트
         void OnDungeonCleared() => UIManager.Instance.ShowToast(Table, DungeonClearedKey);
+        #endregion
+
+        #region OnReturned - 정문에서 귀환함 (상호작용 하위 상태 알림): 나갈 때 기록을 남기고 전초기지로 (정문 밖에서 시작)
+        void OnReturned()
+        {
+            MarkLeaving();
+            Game.ChangeState(new HubState(HubArrival.FromField));
+        }
         #endregion
 
         #region MarkLeaving - 숲을 나갈 때(입구 귀환·죽음): 리셋 캡슐에 숲 적 자리 대비 쓰러뜨린 수를 넘기고(70% 이상이면 다음에 리셋), 던전 캡슐에 알림(클리어했으면 새 던전·보관 금화는 사라짐), 의뢰 캡슐에 하나도 안 남은 몬스터를 넘김(다음에 리셋될 차례면 없음. 게시판이 그 의뢰를 안 붙임)
