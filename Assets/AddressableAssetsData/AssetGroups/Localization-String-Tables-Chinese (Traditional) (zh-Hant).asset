@@ -20,18 +20,21 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-zh-Hant
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2b0406972e26d0148ba25f374a354a54
     m_Address: Creation_zh-Hant
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-zh-Hant
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 45e2bb98328e2fa4197e7a94b8daaf37
     m_Address: Opening_zh-Hant
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-zh-Hant
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 45e82837e67de434e9595a18c8e94c5d
     m_Address: Job_zh-Hant
@@ -52,6 +55,7 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-zh-Hant
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 91f4a50da4cf3844d8d1e43600387fb5
     m_Address: Quest_zh-Hant
@@ -65,6 +69,7 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-zh-Hant
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b2253ebb232f6614b9b6f081ded6b047
     m_Address: Name_zh-Hant
@@ -78,6 +83,7 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-zh-Hant
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bbd65c69ff618d546a266930a0a85c19
     m_Address: Codex_zh-Hant
@@ -112,6 +118,7 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-zh-Hant
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: de7298f5b68ccf64197601bf511ecccf
     m_Address: Objective_zh-Hant
@@ -125,6 +132,7 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-zh-Hant
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: fb97e71e50436e84bb0a52aecf920336
     m_Address: Cast_zh-Hant

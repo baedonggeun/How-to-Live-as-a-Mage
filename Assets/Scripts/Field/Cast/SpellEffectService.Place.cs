@@ -24,7 +24,7 @@ namespace Mage
         }
         #endregion
 
-        #region Burst - 그 자리 둘레 주문이 닿는 반지름 안 적 모두에 바로 맞히고 그 크기로 터짐을 보임
+        #region Burst - 그 자리 둘레 주문이 닿는 반지름 안 적 모두에 바로 맞히고 그 크기로 터짐을 보임 (비 오는 날 전기면 둘레의 적에게 번짐)
         /// <param name="cast">주문</param>
         /// <param name="center">가운데</param>
         /// <param name="color">색</param>
@@ -32,12 +32,13 @@ namespace Mage
         {
             _field.FindInRadius(FieldTeam.Enemy, center, cast.Radius, _found);
             foreach (FieldUnitController unit in _found) HitFrom(center, unit, cast);
+            _field.SpreadShock(_found, cast.Power, cast.Effect.Element, _caster);
             Flash(center, cast.Radius, color);
             _field.ReportSpellLanded(center, cast.Effect.Element);
         }
         #endregion
 
-        #region Spray - 몸에서 보는 쪽으로 뿜음: 주문이 닿는 거리 안, 앞쪽 부채꼴 안 적 모두에 바로 맞히고 부채꼴 끝에 꼭 맞는 크기로 터짐을 보임
+        #region Spray - 몸에서 보는 쪽으로 뿜음: 주문이 닿는 거리 안, 앞쪽 부채꼴 안 적 모두에 바로 맞히고 부채꼴 끝에 꼭 맞는 크기로 터짐을 보임 (비 오는 날 전기면 둘레의 적에게 번짐)
         /// <param name="cast">주문</param>
         /// <param name="color">색</param>
         void Spray(FieldCastSpec cast, Color color)
@@ -47,8 +48,9 @@ namespace Mage
             // 뿜는 평면 방향
             Vector3 forward = Vector3.ProjectOnPlane(_eye.forward, Vector3.up).normalized;
             _field.FindInRadius(FieldTeam.Enemy, origin, cast.Radius, _found);
-            foreach (FieldUnitController unit in _found)
-                if (Vector3.Angle(forward, Vector3.ProjectOnPlane(unit.transform.position - origin, Vector3.up)) <= SprayHalfAngle) HitFrom(origin, unit, cast);
+            _found.RemoveAll(unit => Vector3.Angle(forward, Vector3.ProjectOnPlane(unit.transform.position - origin, Vector3.up)) > SprayHalfAngle);
+            foreach (FieldUnitController unit in _found) HitFrom(origin, unit, cast);
+            _field.SpreadShock(_found, cast.Power, cast.Effect.Element, _caster);
             // 부채꼴 끝에 꼭 맞는 구 반지름 (m)
             float radius = cast.Radius / (1f + 1f / Mathf.Sin(SprayHalfAngle * Mathf.Deg2Rad));
             Flash(_eye.position + forward * (cast.Radius - radius), radius, color);

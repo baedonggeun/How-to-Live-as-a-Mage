@@ -27,6 +27,7 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-pl
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 28c80ec81d8e6b34ab7349e592fcb564
     m_Address: Tutorial_pl
@@ -89,30 +90,35 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-pl
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ad37c5e525d49cb4497b0c9d506dde52
     m_Address: Monster_pl
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-pl
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ad77d2d7d152a104c86dbc313abb89b0
     m_Address: Creation_pl
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-pl
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c14d98e0bb3c9784bb6aafb8d8c835bb
     m_Address: Opening_pl
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-pl
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c3abba7c8049e014d920a302ac6dc192
     m_Address: Tip_pl
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-pl
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c92681409f6cdb24fae55e06ea5bc406
     m_Address: OtherCodex_pl
@@ -126,12 +132,14 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-pl
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f5558d8981677d64189e7db88d49c6d0
     m_Address: Hub_pl
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-pl
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 1
   m_Settings: {fileID: 11400000, guid: f2b523eaf6371f2488f5ccc7a3401608, type: 2}

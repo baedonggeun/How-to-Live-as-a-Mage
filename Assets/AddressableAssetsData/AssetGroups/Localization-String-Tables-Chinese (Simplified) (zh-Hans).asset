@@ -20,12 +20,14 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-zh-Hans
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1c77233e3d9bfe8439a93f443ace630c
     m_Address: Hub_zh-Hans
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-zh-Hans
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 258a4fe37aa247a42a7408b5c2e412c3
     m_Address: OtherCodex_zh-Hans
@@ -60,6 +62,7 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-zh-Hans
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 46f61554454e11d458d7e1e9beac56e0
     m_Address: Quest_zh-Hans
@@ -73,18 +76,21 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-zh-Hans
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5daec4609ad59a042a6b9b28fb43dec1
     m_Address: Rune_zh-Hans
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-zh-Hans
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 77fc517a8e3073543ad47783e215ed2b
     m_Address: Tip_zh-Hans
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-zh-Hans
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 93fffad6c3196d3459f7f26beef1951e
     m_Address: Name_zh-Hans
@@ -112,12 +118,14 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-zh-Hans
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: db3ba966aeeb6344c8c9492cd7c11038
     m_Address: UI_zh-Hans
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-zh-Hans
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ddd19c3eb49352e4187a8715b7aa11de
     m_Address: Spell_zh-Hans

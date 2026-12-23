@@ -1,11 +1,12 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.4] - 2026-12-23
 ### 추가
 - 셋업 값 Use System Locale. 끄면 처음 실행 때 OS 언어 대신 폴백 언어로 시작 (고른 언어는 계속 기억)
 
 ### 고침
 - 원문 언어를 바꾼 뒤 Setup Project를 돌리면 새 기본 폰트가 TMP 전역 폴백에도 남던 문제 (`EnsureTmpSettings`)
+- 게임 중에 처음 나오는 글자가 잠깐 텍스트 프리팹의 임시 글자 `LocalizedText`로 보이던 문제. 테이블을 그 글자가 필요할 때 읽기 시작해서 생김. Setup Project와 Import Tables from CSV가 String Table 전부의 미리 읽기(Preload)를 켜고, Setup Project는 폴백 언어까지 미리 읽게 맞춤 (`EnsurePreloadTables`, `EnsurePreloadBehavior`). 쓰던 프로젝트는 키트를 올린 뒤 Setup Project를 한 번 실행해야 적용됨
 
 ## [0.1.3] - 2026-11-16
 ### 고침

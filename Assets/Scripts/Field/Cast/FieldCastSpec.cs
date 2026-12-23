@@ -90,6 +90,11 @@ namespace Mage
         }
         #endregion
 
+        #region Scaled - 위력에 배율을 곱한 같은 주문 (날씨)
+        /// <param name="scale">위력 배율</param>
+        public FieldCastSpec Scaled(float scale) => new(Effect, ManaCost, Power * scale, Area, Duration, Status, Color, Name, Tier, Sound, EffectPrefab);
+        #endregion
+
         #region FromSpell - 다중 룬 마법의 현장 값으로 만듦
         /// <param name="spell">마법</param>
         /// <param name="name">이름 (지금 언어)</param>

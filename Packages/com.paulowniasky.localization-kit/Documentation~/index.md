@@ -16,7 +16,7 @@ Unity Localization(`com.unity.localization`) 위에 얹는 다국어 키트 사�
 **1. 설치**
 - 먼저 git-lfs를 설치하고 GitHub에 로그인 (키트 레포가 비공개라서)
 - Window > Package Manager → 왼쪽 위 **+** → **Install package from git URL** → 아래 주소 넣고 Install
-  `https://github.com/baedonggeun/paulowniasky-localization-kit.git#v0.1.3`
+  `https://github.com/baedonggeun/paulowniasky-localization-kit.git#v0.1.4`
 
 **2. 셋업**
 - 메뉴 **Tools > PaulowniaSky > Localization Kit > Setup Project** 클릭
@@ -75,9 +75,9 @@ Unity Localization(`com.unity.localization`) 위에 얹는 다국어 키트 사�
 1. git-lfs 설치 (폰트가 Git LFS)
 2. 키트 레포가 비공개라, 이 레포에 접근되는 GitHub 계정으로 git 로그인
 3. Package Manager > + > Install package from git URL에 입력:
-   `https://github.com/baedonggeun/paulowniasky-localization-kit.git#v0.1.3`
-   - 또는 `Packages/manifest.json`의 dependencies에 `"com.paulowniasky.localization-kit": "https://github.com/baedonggeun/paulowniasky-localization-kit.git#v0.1.3"`
-   - 끝의 `#v0.1.3`이 버전 태그. 새 버전으로 올릴 땐 이 부분만 바꿈
+   `https://github.com/baedonggeun/paulowniasky-localization-kit.git#v0.1.4`
+   - 또는 `Packages/manifest.json`의 dependencies에 `"com.paulowniasky.localization-kit": "https://github.com/baedonggeun/paulowniasky-localization-kit.git#v0.1.4"`
+   - 끝의 `#v0.1.4`가 버전 태그. 새 버전으로 올릴 땐 이 부분만 바꾸고 Setup Project를 한 번 실행 (새 버전이 맞추는 설정까지 적용됨)
 
 ### 셋업
 1. Setup Project 실행
@@ -89,7 +89,7 @@ Unity Localization(`com.unity.localization`) 위에 얹는 다국어 키트 사�
 | 경로 | 내용 |
 |---|---|
 | `LocalizationSetup.asset` | 셋업 값 (언어 목록, 원문·폴백 언어, 출력 폴더, 테이블 이름) |
-| `Localization Settings.asset` | Localization 설정 (이미 있으면 그걸 씀). 폴백 켬, 시작 언어 순서 지정 |
+| `Localization Settings.asset` | Localization 설정 (이미 있으면 그걸 씀). 폴백 켬, 시작 언어 순서 지정, 폴백 언어까지 미리 읽게 함 |
 | `Locales/` | 언어마다 Locale. 그 언어 글자 이름·폴백 정보 포함 |
 | `Tables/` | String Table `UI` (언어마다 한 장) |
 | `Fonts/` | 폰트 파일마다 Dynamic TMP 폰트 에셋 |
@@ -97,6 +97,8 @@ Unity Localization(`com.unity.localization`) 위에 얹는 다국어 키트 사�
 | `Prefabs/LocalizedText.prefab` | 텍스트 프리팹 |
 
 TMP Settings도 맞춤: 기본 폰트 = 원문 언어 폰트, 전역 폴백 = 나머지 폰트 전부, 한국어 어절 줄바꿈 켬.
+
+프로젝트의 String Table 전부에 미리 읽기(Preload)도 켬. 게임을 시작할 때 읽어 둬서, 게임 중에 처음 나오는 글자도 바로 제대로 보임.
 
 다시 실행해도 안전함. 없는 것만 만들고 값이 다른 것만 고침. 바뀐 게 없으면 `셋업: 바뀐 것 없음`.
 
@@ -174,8 +176,10 @@ TMP Settings도 맞춤: 기본 폰트 = 원문 언어 폰트, 전역 폴백 = �
 ### 테이블 추가
 1. Window > Asset Management > Localization Tables > New Table Collection에서 String Table Collection 만듦 (언어 전부 체크)
 2. Export Tables to CSV → `{테이블 이름}.csv`가 생김
+3. CSV를 채우고 Import Tables from CSV → 글자가 들어가고 미리 읽기(Preload)도 켜짐
 
-- CSV·검사 메뉴는 테이블 전부를 처리함. CSV 파일이 없는 테이블은 가져오기에서 건너뜀
+- CSV·검사 메뉴는 테이블 전부를 처리함. CSV 파일이 없는 테이블은 가져오기에서 건너뜀 (미리 읽기는 켬)
+- 새 테이블은 미리 읽기가 꺼진 채로 생김. 꺼져 있으면 글자가 처음 나올 때 잠깐 `LocalizedText`로 보임. CSV 없이 테이블 창에서 바로 적었으면 Setup Project를 돌려서 켬
 
 ## 4. 코드·SO에서 쓰기
 표시용 문자열 필드는 `string` 대신 `LocalizedString`. Inspector에서 테이블·키를 고름.
@@ -289,9 +293,9 @@ Dynamic 폰트 에셋은 그린 글자를 아틀라스에 쌓고, 저장하면 �
 
 | 메뉴 | 하는 일 |
 |---|---|
-| Setup Project | 설정·언어·테이블·폰트 에셋·TMP 설정·텍스트 프리팹 생성. 다시 실행해도 없는 것만 만듦 |
+| Setup Project | 설정·언어·테이블·폰트 에셋·TMP 설정·텍스트 프리팹 생성, String Table 전부 미리 읽기 켬. 다시 실행해도 없는 것만 만듦 |
 | Export Tables to CSV | String Table 전부를 `{출력 폴더}/CSV/{테이블 이름}.csv`로 내보냄 |
-| Import Tables from CSV | 같은 경로의 CSV를 테이블에 가져옴 |
+| Import Tables from CSV | 같은 경로의 CSV를 테이블에 가져옴. 미리 읽기가 꺼진 테이블은 켬 |
 | Check Missing Translations | 언어마다 값이 없거나 빈 키를 콘솔에 보고 (언어마다 키 10개까지 보여 줌) |
 | Check Missing Glyphs | 언어마다 번역문 글자가 Font Set 폰트·폴백에 있는지 보고 |
 
@@ -327,6 +331,7 @@ Create 메뉴 (Project 창 > Create > PaulowniaSky > Localization Kit):
 | `폰트 에셋을 못 만듦: …` | 폰트 파일에서 글자 데이터를 못 읽음 | 폰트 파일 Inspector에서 Include Font Data 켬 → 다시 실행 |
 | 화면에 □ | 그 글자가 폰트·폴백 어디에도 없음 | Check Missing Glyphs로 찾고, 그 글자가 있는 폰트로 바꿈 |
 | 번역 대신 다른 언어가 보임 | 그 칸 번역이 비어서 폴백 언어로 보임 | Check Missing Translations로 찾아 채움 |
+| 글자가 처음 나올 때 잠깐 `LocalizedText`로 보임 | 테이블을 미리 안 읽어서 그 글자가 필요할 때 읽기 시작함 (그 테이블의 미리 읽기가 꺼졌거나, 폴백 언어는 미리 안 읽음) | Setup Project 실행. 게임을 켜자마자 나오는 화면이면 `LocalizationSettings.InitializationOperation`이 끝난 뒤에 띄움 |
 | `… Font Set이 비어 있음` | Locale Font UI Binder에 Font Set을 안 넣음 | Font Set 넣음 |
 | `… TMP 텍스트가 없음`, `… TMP 드롭다운이 없음` | Binder를 TMP 없는 오브젝트에 붙임 | TMP 텍스트·드롭다운과 같은 오브젝트에 붙임 |
 | `Locale Font Set 에셋이 없음…` | 셋업 전에 글자 검사를 돌림 | Setup Project 먼저 |

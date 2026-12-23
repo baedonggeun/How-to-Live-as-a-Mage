@@ -5,7 +5,7 @@ using Object = UnityEngine.Object;
 
 namespace Mage
 {
-    /// <summary>용병 파티 캡슐의 숲 쪽 (MonoBehaviour 아님. FieldState가 만들고 이음): 파티 판 데이터·용병 프리팹·현장 규칙·따라갈 마법사를 받아, 파티 용병을 자리 뒤 양옆에 놓고 따라오게 함. 살아 있는 용병을 한 자리로 옮기고(던전 드나들기), 마법사가 죽으면 숲 입구로 도망치게 해 쫓는 적 없이 3초면 무사로 정함. 용병이 죽으면 파티에서 빼고 Lost로 알림</summary>
+    /// <summary>용병 파티 캡슐의 숲 쪽 (MonoBehaviour 아님. FieldState가 만들고 이음): 파티 판 데이터·용병 프리팹·현장 규칙·따라갈 마법사를 받아, 파티 용병을 자리 뒤 양옆에 놓고 따라오게 함. 살아 있는 용병을 한 자리로 옮기고(던전 드나들기), 마법사가 죽으면 숲 입구로 도망치게 해 쫓는 적 없이 3초면 무사로 정함. 용병이 죽으면 파티에서 빼고 Lost로 알리고, 들고 있던 횃불은 TorchDropped로 넘김. 숲을 나갈 때 산 용병이 든 횃불을 거둠</summary>
     public sealed class FieldPartyService
     {
         /// <summary>용병을 자리 둘레에 놓는 간격 (m)</summary>
@@ -34,6 +34,9 @@ namespace Mage
 
         /// <summary>용병을 잃음 (잃은 용병 데이터. 파티에서는 이미 뺌)</summary>
         public event Action<MercenaryEntry> Lost;
+
+        /// <summary>횃불을 든 용병이 쓰러짐 (손에서 놓은 횃불, 쓰러진 자리)</summary>
+        public event Action<TorchView, Vector3> TorchDropped;
 
         /// <summary>놓은 용병 (HUD 줄에 넘김. 복사본)</summary>
         public MercenaryController[] Mercenaries => _mercs.ToArray();
@@ -113,11 +116,23 @@ namespace Mage
         }
         #endregion
 
-        #region OnMercenaryDied - 파티에서 빼고 알림
+        #region ReleaseTorches - 살아 있는 용병이 든 횃불을 다 거둠 (숲을 나갈 때)
+        public List<TorchView> ReleaseTorches()
+        {
+            // 거둔 횃불
+            var torches = new List<TorchView>();
+            foreach (MercenaryController merc in _mercs)
+                if (merc != null && merc.Torch != null) torches.Add(merc.ReleaseTorch());
+            return torches;
+        }
+        #endregion
+
+        #region OnMercenaryDied - 들고 있던 횃불을 떨어뜨리고, 파티에서 빼고 알림
         /// <param name="merc">죽은 용병</param>
         void OnMercenaryDied(MercenaryController merc)
         {
             merc.Died -= OnMercenaryDied;
+            if (merc.Torch != null) TorchDropped?.Invoke(merc.ReleaseTorch(), merc.transform.position);
             _data.Members.Remove(merc.Entry);
             Lost?.Invoke(merc.Entry);
         }

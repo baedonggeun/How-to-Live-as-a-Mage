@@ -30,13 +30,16 @@ namespace Mage
         /// <summary>조작을 막을지 (씬 준비 전·죽는 중·리셋 연출 중)</summary>
         public override bool DebugBusy => _view == null || _dying || _reset == null || _reset.IsResetting;
 
-        #region DebugTargets - 조작을 붙일 곳: 기본(이 상태·튜토리얼 담당), 현장 규칙, 시계, 의뢰·숲 적·숲 리셋·차원문·떨어진 금화·던전·코덱스·연구 캡슐, 현장 시전, 메모라이즈·마나 캡슐, 시험용 평지 (씬 준비 전엔 기본만)
+        #region DebugTargets - 조작을 붙일 곳: 기본(이 상태·튜토리얼 담당), 현장 규칙, 시계, 날씨·하늘·횃불, 의뢰·숲 적·숲 리셋·차원문·떨어진 금화·던전·코덱스·연구 캡슐, 현장 시전, 메모라이즈·마나 캡슐, 시험용 평지 (씬 준비 전엔 기본만)
         public override IEnumerable<object> DebugTargets()
         {
             foreach (object target in base.DebugTargets()) yield return target;
             if (_view == null) yield break;
             yield return _service;
             yield return _view.Clock;
+            yield return _weather;
+            yield return _view.Sky;
+            yield return _torch;
             yield return _quest;
             yield return _forest;
             yield return _reset;
@@ -276,13 +279,13 @@ namespace Mage
         string DebugMoveEntry() => DebugMove(_view != null ? _view.Entry : null, "숲 입구로");
         #endregion
 
-        #region DebugMove - 덮개를 덮고 마법사·용병을 그 자리로 (MoveParty 경로). 한 일
+        #region DebugMove - 덮개를 덮고 마법사·용병을 그 자리로 (상호작용 하위 상태 MoveParty 경로). 한 일
         /// <param name="point">옮길 자리</param>
         /// <param name="where">어디로 (한 일 글)</param>
         string DebugMove(Transform point, string where)
         {
             if (DebugBusy || point == null) return "지금은 안 됨";
-            MoveParty(point);
+            _interactSubState.MoveParty(point);
             return string.Format(CultureInfo.InvariantCulture, "덮개 → 마법사·용병을 {0}", where);
         }
         #endregion

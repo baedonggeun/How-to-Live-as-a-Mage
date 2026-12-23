@@ -211,6 +211,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 8136779425731073731}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2756632628645321075
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 564814389493002157}
+  m_Layer: 0
+  m_Name: TorchHand
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &564814389493002157
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2756632628645321075}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.4, y: 1, z: 0.25}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6927481274937085192}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3803488647125653599
 GameObject:
   m_ObjectHideFlags: 0
@@ -224,6 +255,7 @@ GameObject:
   - component: {fileID: 4869290988406418085}
   - component: {fileID: 5577166145717686330}
   - component: {fileID: 2453824735568168702}
+  - component: {fileID: 4521879142267673308}
   m_Layer: 0
   m_Name: Mercenary
   m_TagString: Untagged
@@ -326,6 +358,33 @@ MonoBehaviour:
   _collider: {fileID: 4869290988406418085}
   _muzzle: {fileID: 4512485038693315843}
   _arrowPrefab: {fileID: 7786951708481796963, guid: c1135d7ce1972ee4696fc1bc7797c695, type: 3}
+  _torchHand: {fileID: 564814389493002157}
+  _point: {fileID: 4521879142267673308}
+--- !u!114 &4521879142267673308
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3803488647125653599}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3e3c21acf5646246a3bed21c5ff677d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.InteractPointView
+  _id: mercenary
+  _label:
+    m_TableReference:
+      m_TableCollectionName: GUID:6dd33dd47c9f9b542a59a08adc2194e2
+    m_TableEntryReference:
+      m_KeyId: 10736363939463168
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &7320601785637657472
 GameObject:
   m_ObjectHideFlags: 0
@@ -357,5 +416,6 @@ Transform:
   m_Children:
   - {fileID: 8804479955220343391}
   - {fileID: 2660530604363866993}
+  - {fileID: 564814389493002157}
   m_Father: {fileID: 8136779425731073731}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

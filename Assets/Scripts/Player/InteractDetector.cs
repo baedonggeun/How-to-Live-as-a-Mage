@@ -31,7 +31,7 @@ namespace Mage
         /// <summary>지금 바라보는 지점. 없으면 null</summary>
         public InteractPointView Target { get; private set; }
 
-        /// <summary>바라보는 지점이 바뀜 (없어지면 null)</summary>
+        /// <summary>바라보는 지점이나 그 이름이 바뀜 (없어지면 null)</summary>
         public event Action<InteractPointView> TargetChanged;
 
         /// <summary>지점을 바라보며 상호작용 키를 누름</summary>
@@ -88,11 +88,18 @@ namespace Mage
         }
         #endregion
 
-        #region SetTarget - 대상이 바뀌었을 때만 바꾸고 알림
+        #region Refresh - 바라보는 지점의 이름이 바뀌었을 때 다시 알림 (바라보는 곳이 없으면 무시)
+        public void Refresh()
+        {
+            if (Target != null) TargetChanged?.Invoke(Target);
+        }
+        #endregion
+
+        #region SetTarget - 대상이 바뀌었을 때만 바꾸고 알림 (주워서 지워진 지점도 '없음'으로 바뀐 것으로 침. Unity의 ==로 보면 지워진 것과 null이 같아 안내 글이 남음)
         /// <param name="target">새 대상 (없으면 null)</param>
         void SetTarget(InteractPointView target)
         {
-            if (target == Target) return;
+            if (ReferenceEquals(target, Target)) return;
             Target = target;
             TargetChanged?.Invoke(target);
         }

@@ -80,6 +80,11 @@ namespace Mage
         }
         #endregion
 
+        #region IsInside - 그 자리가 던전 안인지 (바깥 하늘·날씨가 안 닿는 곳)
+        /// <param name="position">볼 자리 (월드)</param>
+        public bool IsInside(Vector3 position) => _view.Area.Contains(_view.transform.InverseTransformPoint(position));
+        #endregion
+
         #region AddStash - 몬스터가 던전에 보관한 금화를 더함 (0 이하면 무시)
         /// <param name="gold">금화</param>
         public void AddStash(int gold)

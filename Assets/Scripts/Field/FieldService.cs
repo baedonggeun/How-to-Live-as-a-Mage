@@ -5,7 +5,7 @@ using UnityEngine.AI;
 
 namespace Mage
 {
-    /// <summary>숲 한 판의 현장 규칙 (MonoBehaviour 아님. FieldState가 만들어 Controller들에 넘김): 몸 목록, 가까운 상대·조준 보정 대상·범위 안 몸 찾기(숨은 몸은 건너뜀), 빈자리 확인, 무리 깨우기·무리의 지금 모습, 전투 상황, 마법사가 마지막으로 때린 적, 주문이 떨어진 자리 알림, 놓을 자리를 NavMesh에 붙이기</summary>
+    /// <summary>숲 한 판의 현장 규칙 (MonoBehaviour 아님. FieldState가 만들어 Controller들에 넘김): 몸 목록, 가까운 상대·조준 보정 대상·범위 안 몸 찾기(숨은 몸은 건너뜀), 빈자리 확인, 무리 깨우기·무리의 지금 모습, 전투 상황, 마법사가 마지막으로 때린 적, 주문이 떨어진 자리 알림, 놓을 자리를 NavMesh에 붙이기. 날씨에 따른 배율과 번지는 전기는 FieldService.Weather.cs</summary>
     public sealed partial class FieldService
     {
         /// <summary>같은 층으로 치는 높이 차이 (m). 던전(숲 지하 60m)과 숲은 같은 x·z라도 다른 층이라 서로 못 알아채고 못 때림</summary>
@@ -59,6 +59,9 @@ namespace Mage
         /// <summary>몬스터가 금화를 던전에 보관함 (금화)</summary>
         public event Action<int> LootStored;
 
+        /// <summary>적을 등록함 (놓은 적, 부하, 다시 일어난 적)</summary>
+        public event Action<EnemyController> EnemyRegistered;
+
         #region FieldService - 마법사 몸을 받아 첫 몸으로 등록
         /// <param name="player">마법사 몸</param>
         public FieldService(FieldUnitController player)
@@ -84,6 +87,7 @@ namespace Mage
             if (enemy == null || _enemies.Contains(enemy)) return;
             _enemies.Add(enemy);
             Register(enemy.Unit);
+            EnemyRegistered?.Invoke(enemy);
         }
         #endregion
 

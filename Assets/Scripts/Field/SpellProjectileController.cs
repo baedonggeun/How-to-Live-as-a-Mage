@@ -33,7 +33,7 @@ namespace Mage
         /// <summary>훑은 결과 (매 프레임 다시 씀)</summary>
         readonly RaycastHit[] _hits = new RaycastHit[MaxHits];
 
-        /// <summary>폭발 범위 안 몸 (터질 때 다시 씀)</summary>
+        /// <summary>폭발 범위 안 몸 (터질 때 채움. 주문이면 닿은 몸도 넣어 맞은 몸 모두)</summary>
         readonly List<FieldUnitController> _splashUnits = new();
 
         /// <summary>날아가는 방향 (단위 벡터)</summary>
@@ -256,7 +256,7 @@ namespace Mage
         }
         #endregion
 
-        #region Explode - 닿은 몸 피해(+밀쳐내기·상태 이상), 폭발 범위 둘레 몸 절반 피해(+상태 이상), 주문이면 떨어진 자리 알림, 터짐을 보임
+        #region Explode - 닿은 몸 피해(+밀쳐내기·상태 이상), 폭발 범위 둘레 몸 절반 피해(+상태 이상), 주문이면 비 오는 날 전기 번짐과 떨어진 자리 알림, 터짐을 보임
         /// <param name="point">터진 곳</param>
         /// <param name="unit">닿은 몸 (없으면 null)</param>
         void Explode(Vector3 point, FieldUnitController unit)
@@ -277,7 +277,12 @@ namespace Mage
                     Hit(other, _damage * SplashScale);
                 }
             }
-            if (_element is SpellElement element) _service.ReportSpellLanded(point, element);
+            if (_element is SpellElement element)
+            {
+                if (unit != null && !_splashUnits.Contains(unit)) _splashUnits.Add(unit);
+                _service.SpreadShock(_splashUnits, _damage, element, _source);
+                _service.ReportSpellLanded(point, element);
+            }
             Finish(true);
         }
         #endregion

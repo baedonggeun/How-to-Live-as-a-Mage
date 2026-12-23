@@ -20,6 +20,7 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-tr
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 04a9f6e750629e648b8524e47914a872
     m_Address: Quest_tr
@@ -33,18 +34,21 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-tr
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2bd2f098ca07bd34e8edad089316acb3
     m_Address: Creation_tr
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-tr
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4f93052dbb08f1549ad9b3b6b3a88799
     m_Address: UI_tr
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-tr
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 63269c3ea6c42d740b9d999fcf5be495
     m_Address: Codex_tr
@@ -79,6 +83,7 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-tr
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a87ca1e92ec1b5a45986dfed3f6a6b6b
     m_Address: Menu_tr
@@ -92,6 +97,7 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-tr
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: abc1b4a67e678b841b3a49a8099120bb
     m_Address: Spell_tr
@@ -119,12 +125,14 @@ MonoBehaviour:
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-tr
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: edb56f2bcd5f8ab42a18fe3930ee4558
     m_Address: Tip_tr
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-tr
+    - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f625dfd25dc1d7641b739196e9b30502
     m_Address: Tutorial_tr
