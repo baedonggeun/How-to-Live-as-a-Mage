@@ -70,3 +70,6 @@
 # Git LFS — island terrain and navmesh (binary .asset, overrides the *.asset rule above)
 Assets/Scenes/Island/Terrain_*.asset filter=lfs diff=lfs merge=lfs -text
 Assets/Scenes/Island/Path.asset filter=lfs diff=lfs merge=lfs -text
+
+# Island land map cells (raw bytes that look like text)
+Assets/Scenes/Island/*.bytes binary

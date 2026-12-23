@@ -39,11 +39,12 @@ namespace Mage
         }
         #endregion
 
-        #region Track - 받은 의뢰의 소탕 대상이면 따라감 (아니면 무시)
+        #region Track - 받은 의뢰에 적힌 무리면 따라감 (아니면 무시)
         /// <param name="enemy">놓인 적</param>
-        public void Track(EnemyController enemy)
+        /// <param name="pack">무리 (적 자리 id)</param>
+        public void Track(EnemyController enemy, string pack)
         {
-            if (!IsActive || enemy == null || _data.Current.Target == null || enemy.Monster != _data.Current.Target || _targets.Contains(enemy)) return;
+            if (!IsActive || enemy == null || Array.IndexOf(_data.Current.Packs, pack) < 0 || _targets.Contains(enemy)) return;
             _targets.Add(enemy);
         }
         #endregion
@@ -65,12 +66,12 @@ namespace Mage
         }
         #endregion
 
-        #region SetWiped - 숲에 하나도 안 남은 몬스터를 적어 둠 (숲을 나갈 때. 앞에 적은 건 지움)
-        /// <param name="monsters">하나도 안 남은 몬스터 (다음에 숲이 리셋될 차례면 null: 다 되살아남)</param>
-        public void SetWiped(IEnumerable<MonsterSO> monsters)
+        #region SetWiped - 하나도 안 남은 무리를 적어 둠 (현장을 나갈 때. 앞에 적은 건 지움)
+        /// <param name="packs">하나도 안 남은 무리 (적 자리 id → 다시 생기기 시작하는 날)</param>
+        public void SetWiped(IReadOnlyDictionary<string, int> packs)
         {
             _data.Wiped.Clear();
-            if (monsters != null) _data.Wiped.UnionWith(monsters);
+            foreach (KeyValuePair<string, int> pack in packs) _data.Wiped[pack.Key] = pack.Value;
         }
         #endregion
 

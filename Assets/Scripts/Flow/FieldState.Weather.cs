@@ -20,8 +20,7 @@ namespace Mage
 
         #region OnCorpseSpawned - 시체를 놓음 (숲 적 캡슐 알림): 시체도 밤에 검은 윤곽으로 보이게 함
         /// <param name="corpse">시체</param>
-        /// <param name="home">살아나면 돌아갈 집 (안 씀)</param>
-        void OnCorpseSpawned(EnemyController corpse, Vector3 home) => _view.Sky.AddSilhouette(corpse);
+        void OnCorpseSpawned(EnemyController corpse) => _view.Sky.AddSilhouette(corpse);
         #endregion
     }
 }

@@ -53,28 +53,32 @@ namespace Mage
             int pack = PackBase;
             foreach (SpawnPointView point in _view.SpawnPoints)
             {
-                if (point == null || point.Monster == null)
+                if (point == null || point.Members == null || point.Members.Length == 0)
                 {
                     Debug.LogWarning("[Dungeon] 비었거나 몬스터가 없는 던전 적 자리", point);
                     continue;
                 }
                 pack++;
-                for (int i = 0; i < point.Count; i++)
-                {
-                    // 이 적 키
-                    string key = string.Format(CultureInfo.InvariantCulture, EnemyKeyFormat, _data.Generation, point.Id, i);
-                    // 쓰러졌는지, 쓰러진 곳
-                    bool dead = _data.Dead.TryGetValue(key, out Vector3 corpseAt);
-                    // 놓은 적
-                    EnemyController enemy = Object.Instantiate(_view.EnemyPrefab, FieldService.Sample(dead ? corpseAt : SpawnPosition(point)), Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
-                    if (dead)
+                // 자리 안 번호 (몬스터 칸을 이어서 셈)
+                int index = 0;
+                foreach (SpawnEntry member in point.Members)
+                    for (int i = 0; i < member.Count; i++)
                     {
-                        enemy.InitCorpse(point.Monster, key, pack);
-                        continue;
+                        // 이 적 키
+                        string key = string.Format(CultureInfo.InvariantCulture, EnemyKeyFormat, _data.Generation, point.Id, index++);
+                        // 쓰러졌는지, 쓰러진 곳
+                        bool dead = _data.Dead.TryGetValue(key, out Vector3 corpseAt);
+                        // 놓은 적
+                        EnemyController enemy = Object.Instantiate(member.Prefab != null ? member.Prefab : _view.EnemyPrefab,
+                            FieldService.Sample(dead ? corpseAt : SpawnPosition(point)), Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+                        if (dead)
+                        {
+                            enemy.InitCorpse(member.Monster, key, pack);
+                            continue;
+                        }
+                        enemy.Init(member.Monster, _field, key, pack);
+                        enemy.Died += OnEnemyDied;
                     }
-                    enemy.Init(point.Monster, _field, key, pack);
-                    enemy.Died += OnEnemyDied;
-                }
             }
             SpawnBoss(pack + 1);
         }

@@ -18,8 +18,8 @@ EditorBuildSettings:
     path: Assets/Scenes/Outpost.unity
     guid: b85dac1cacff870499d47ce2f63ae85e
   - enabled: 1
-    path: Assets/Scenes/Forest.unity
-    guid: 6af386526756ef34d9e12e2d0dcec3d2
+    path: Assets/Scenes/Island/Island.unity
+    guid: 41c29c38e1a92a841ab278c15683209d
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: 941504a2748e3494ebef78b145b3345a, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

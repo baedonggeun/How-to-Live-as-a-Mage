@@ -4,14 +4,14 @@ using System.Linq;
 
 namespace Mage
 {
-    /// <summary>의뢰 캡슐(전초기지 쪽) 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 소탕을 끝냈는지 읽고 바꾸기, 숲에 안 남은 몬스터 읽기, 게시판과 상관없이 의뢰 받기·비우기, 그 주 게시판 다시 붙이기, 마감날 바꾸기 (목표 갱신은 전초기지 상태 디버그 진입점이 함. 자기 의뢰 데이터와 받은 목록만 씀)</summary>
+    /// <summary>의뢰 캡슐(전초기지 쪽) 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 소탕을 끝냈는지 읽고 바꾸기, 하나도 안 남은 무리 읽기, 게시판과 상관없이 의뢰 받기·비우기, 그 주 게시판 다시 붙이기, 마감날 바꾸기 (목표 갱신은 전초기지 상태 디버그 진입점이 함. 자기 의뢰 데이터와 받은 목록만 씀)</summary>
     public sealed partial class QuestService
     {
         /// <summary>받은 의뢰의 소탕을 끝냈는지 (의뢰가 없으면 false)</summary>
         public bool DebugCleared => _data.Current != null && _data.Cleared;
 
-        /// <summary>숲에 하나도 안 남은 몬스터 (에셋 이름, 없으면 -)</summary>
-        public string DebugWiped => _data.Wiped.Count > 0 ? string.Join(", ", _data.Wiped.Select(monster => monster.name)) : "-";
+        /// <summary>하나도 안 남은 무리와 다시 생기는 날 (적 자리 id, 없으면 -)</summary>
+        public string DebugWiped => _data.Wiped.Count > 0 ? string.Join(", ", _data.Wiped.Select(pack => $"{pack.Key} ({pack.Value}일째)")) : "-";
 
         #region DebugSetCleared - 받은 의뢰의 소탕을 끝냄·되돌림 (의뢰가 없으면 안 함)
         /// <param name="cleared">끝냈는지</param>

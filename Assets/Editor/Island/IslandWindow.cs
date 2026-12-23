@@ -203,11 +203,18 @@ namespace Mage
         }
         #endregion
 
-        #region BlankScene - 카메라와 조명만 든 새 씬 (재 보려고 둠). 열린 씬에 저장 안 한 것이 있으면 멈춤
-        static Scene BlankScene()
+        #region CheckSaved - 열린 씬에 저장 안 한 것이 있으면 멈춤 (씬을 바꾸기 전에 부름)
+        static void CheckSaved()
         {
             if (Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).isDirty))
                 throw new InvalidOperationException("열린 씬에 저장 안 한 것이 있음");
+        }
+        #endregion
+
+        #region BlankScene - 카메라와 조명만 든 새 씬 (재 보려고 둠)
+        static Scene BlankScene()
+        {
+            CheckSaved();
             return EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
         }
         #endregion

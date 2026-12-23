@@ -55,10 +55,7 @@ namespace Mage
         /// <summary>가진 횃불 (TorchHandler만 만짐)</summary>
         public TorchEntry Torch { get; } = new();
 
-        /// <summary>숲 리셋 (ForestResetService만 만짐)</summary>
-        public ForestResetEntry ForestReset { get; } = new();
-
-        /// <summary>발견한 차원문 (PortalService만 만짐)</summary>
+        /// <summary>열린 차원문 자리와 발견한 차원문 (PortalService만 만짐)</summary>
         public PortalEntry Portal { get; } = new();
 
         /// <summary>고블린 던전 (DungeonService만 만짐)</summary>

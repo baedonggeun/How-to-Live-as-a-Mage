@@ -32,11 +32,11 @@ MonoBehaviour:
     m_WaitForCompletion: 0
     m_LocalVariables: []
   _days: 3
-  _target: {fileID: 11400000, guid: ee917573e988cd643a177496b68db49c, type: 2}
+  _packs:
+  - lair_005
   _periodDays: 5
   _objective: {fileID: 11400000, guid: d90dfb28d5da613438f7b0d5c3e23264, type: 2}
   _rewardGold: 70
-  _magicReward: 0
   references:
     version: 2
     RefIds: []

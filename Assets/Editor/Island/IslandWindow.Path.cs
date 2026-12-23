@@ -26,6 +26,9 @@ namespace Mage
         /// <summary>길찾기를 재는 칸 크기 (m, 지금 숲과 같음). 0.25m로 키우면 파일이 3할 작아지지만 걷는 사람이 나무줄기에 파고듦</summary>
         const float Voxel = 1f / 6f;
 
+        /// <summary>섬 길찾기를 가진 오브젝트 이름 (던전 길찾기는 따로임)</summary>
+        const string PathName = "Path";
+
         /// <summary>굽는 중인 일 (안 굽는 중이면 null)</summary>
         AsyncOperation _bake;
 
@@ -42,7 +45,7 @@ namespace Mage
             // 길을 정하는 모양 (지형·성벽·바위의 충돌)
             var sources = new List<NavMeshBuildSource>();
             Physics.SyncTransforms();
-            UnityEditor.AI.NavMeshEditorHelpers.CollectSourcesInStage(bounds, ~0, NavMeshCollectGeometry.PhysicsColliders, 0, new List<NavMeshBuildMarkup>(), scene, sources);
+            UnityEditor.AI.NavMeshEditorHelpers.CollectSourcesInStage(bounds, ~0, NavMeshCollectGeometry.PhysicsColliders, 0, Movers(scene), scene, sources);
             // 걷는 사람 모양 (지금 숲과 같은 설정)
             NavMeshBuildSettings settings = NavMesh.GetSettingsByIndex(0);
             settings.overrideVoxelSize = true;
@@ -52,6 +55,7 @@ namespace Mage
             settings.minRegionArea = 8f;
             // 나무와 막힌 바닥 상자 수
             int trees = AddTrees(sources), blocked = AddBlocked(sources, bounds);
+            AddVolumes(sources, scene);
             var data = new NavMeshData(settings.agentTypeID);
             _bake = NavMeshBuilder.UpdateNavMeshDataAsync(data, settings, sources, bounds);
             _bake.completed += _ => FinishPath(data, scene, root, watch);
@@ -76,9 +80,9 @@ namespace Mage
             }
 
             // 씬의 길찾기 표면 (옛 길찾기를 지우기 전에 뗌)
-            NavMeshSurface surface = scene.GetRootGameObjects().Select(o => o.GetComponentInChildren<NavMeshSurface>()).FirstOrDefault(s => s != null);
+            NavMeshSurface surface = scene.GetRootGameObjects().Where(o => o.name == PathName).Select(o => o.GetComponent<NavMeshSurface>()).FirstOrDefault(s => s != null);
             if (surface == null)
-                surface = new GameObject("Path").AddComponent<NavMeshSurface>();
+                surface = new GameObject(PathName).AddComponent<NavMeshSurface>();
             surface.RemoveData();
             // 저장한 자리
             string path = $"{root}/Path.asset";
@@ -88,6 +92,15 @@ namespace Mage
             EditorSceneManager.SaveScene(scene);
             Note($"길찾기 끝: {watch.Elapsed.TotalSeconds:0.0}초, 파일 {Megabytes(path):0.0}MB");
         }
+        #endregion
+
+        #region Movers - 길을 구울 때 빼는 것: 스스로 길을 막는 것(차원문처럼 자리를 옮김)과 걷는 사람
+        /// <param name="scene">구울 씬</param>
+        static List<NavMeshBuildMarkup> Movers(Scene scene) => scene.GetRootGameObjects()
+            .SelectMany(o => o.GetComponentsInChildren<Component>(true))
+            .Where(c => c is NavMeshObstacle or CharacterController)
+            .Select(c => new NavMeshBuildMarkup { root = c.transform, ignoreFromBuild = true })
+            .ToList();
         #endregion
 
         #region AddTrees - 나무마다 줄기 크기의 못 걷는 상자 (걷는 사람 반지름만큼 떨어지는 것은 Unity가 구울 때 스스로 함)
@@ -117,6 +130,22 @@ namespace Mage
             }
 
             return count;
+        }
+        #endregion
+
+        #region AddVolumes - 씬에 손으로 놓은 못 걷는 상자 (굴·절벽 위). 상자가 놓인 표면만 보는 유니티 표면 굽기와 달리 직접 넣어야 함
+        /// <param name="sources">넣을 목록</param>
+        /// <param name="scene">구울 씬</param>
+        static void AddVolumes(List<NavMeshBuildSource> sources, Scene scene)
+        {
+            foreach (NavMeshModifierVolume volume in scene.GetRootGameObjects().SelectMany(o => o.GetComponentsInChildren<NavMeshModifierVolume>()))
+                sources.Add(new NavMeshBuildSource
+                {
+                    shape = NavMeshBuildSourceShape.ModifierBox,
+                    transform = Matrix4x4.TRS(volume.transform.TransformPoint(volume.center), volume.transform.rotation, Vector3.one),
+                    size = Vector3.Scale(volume.size, volume.transform.lossyScale),
+                    area = volume.area,
+                });
         }
         #endregion
 

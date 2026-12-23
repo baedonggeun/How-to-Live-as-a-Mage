@@ -61,7 +61,7 @@ namespace Mage
         }
         #endregion
 
-        #region RefreshBoard - 게시판을 오늘에 맞춤 (기지에 들어올 때·잠 깰 때·게시판을 열 때): 마감날이 지났거나 대상이 숲에 하나도 안 남은 의뢰를 내림 (마감 전이면 주가 바뀌어도 걸려 있음). 첫 출발 전이면 첫 의뢰(의뢰 목록 첫 칸)가 늘 붙어 있게 하고, 둘째 주부터 새 주면 나머지에서 WeeklyCount개를 무작위로 붙임 (게시판에 BoardMax개까지). 새 주면 true (여러 주가 지나도 한 번)
+        #region RefreshBoard - 게시판을 오늘에 맞춤 (기지에 들어올 때·잠 깰 때·게시판을 열 때): 마감날이 지났거나 잡을 무리가 하나도 안 남은 의뢰를 내림 (마감 전이면 주가 바뀌어도 걸려 있음). 첫 출발 전이면 첫 의뢰(의뢰 목록 첫 칸)가 늘 붙어 있게 하고, 둘째 주부터 새 주면 나머지에서 WeeklyCount개를 무작위로 붙임 (게시판에 BoardMax개까지). 새 주면 true (여러 주가 지나도 한 번)
         /// <param name="week">지금 주</param>
         /// <param name="day">오늘 (새로 붙는 의뢰의 마감날을 여기서부터 셈)</param>
         /// <param name="quests">의뢰 전부 (DataManager 순서, 첫 칸이 첫 의뢰)</param>
@@ -69,15 +69,15 @@ namespace Mage
         public bool RefreshBoard(int week, int day, IReadOnlyList<QuestSO> quests, bool keepFirst)
         {
             if (quests == null) throw new ArgumentNullException(nameof(quests));
-            _data.Board.RemoveAll(post => day > post.LastDay || IsWiped(post.Quest));
-            if (keepFirst && quests.Count > 0 && CanPost(quests[0])) Post(quests[0], day);
+            _data.Board.RemoveAll(post => day > post.LastDay || IsWiped(post.Quest, day));
+            if (keepFirst && quests.Count > 0 && CanPost(quests[0], day)) Post(quests[0], day);
             if (_data.BoardWeek >= week) return false;
             _data.BoardWeek = week;
             if (week <= 1) return true;
             // 뽑을 수 있는 의뢰 (첫 의뢰 뒤 전부)
             var pool = new List<QuestSO>();
             for (int i = 1; i < quests.Count; i++)
-                if (CanPost(quests[i])) pool.Add(quests[i]);
+                if (CanPost(quests[i], day)) pool.Add(quests[i]);
             // 뽑을 수
             int count = Mathf.Min(WeeklyCount, BoardMax - _data.Board.Count, pool.Count);
             for (int i = 0; i < count; i++)
@@ -91,9 +91,10 @@ namespace Mage
         }
         #endregion
 
-        #region CanPost - 게시판에 새로 붙일 수 있는 의뢰인지 (빈 칸·받은 의뢰·이미 붙은 의뢰·대상이 숲에 하나도 안 남은 의뢰는 아님)
+        #region CanPost - 게시판에 새로 붙일 수 있는 의뢰인지 (빈 칸·받은 의뢰·이미 붙은 의뢰·잡을 무리가 하나도 안 남은 의뢰는 아님)
         /// <param name="quest">의뢰</param>
-        bool CanPost(QuestSO quest) => quest != null && quest != _data.Current && !IsWiped(quest) && !_data.Board.Exists(post => post.Quest == quest);
+        /// <param name="day">오늘</param>
+        bool CanPost(QuestSO quest, int day) => quest != null && quest != _data.Current && !IsWiped(quest, day) && !_data.Board.Exists(post => post.Quest == quest);
         #endregion
 
         #region Post - 의뢰를 게시판에 붙임: 마감날은 오늘부터 의뢰 기간만큼 (기간 3일이면 오늘·내일·모레)
@@ -108,9 +109,10 @@ namespace Mage
         static int LastDayFrom(QuestSO quest, int day) => day + quest.PeriodDays - 1;
         #endregion
 
-        #region IsWiped - 의뢰 대상이 숲에 하나도 안 남았는지 (대상이 없는 의뢰면 아님)
+        #region IsWiped - 의뢰에 적힌 무리가 그날까지 하나도 안 돌아왔는지 (잡을 무리가 없는 의뢰면 아님)
         /// <param name="quest">의뢰</param>
-        bool IsWiped(QuestSO quest) => quest.Target != null && _data.Wiped.Contains(quest.Target);
+        /// <param name="day">오늘</param>
+        bool IsWiped(QuestSO quest, int day) => quest.Packs.Length > 0 && Array.TrueForAll(quest.Packs, pack => _data.Wiped.TryGetValue(pack, out int back) && day < back);
         #endregion
 
         #region Status - 받은 의뢰를 그날 보고하면 어떻게 되는지 (판 데이터는 안 바꿈)

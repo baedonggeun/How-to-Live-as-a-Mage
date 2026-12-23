@@ -53,6 +53,7 @@ namespace Mage
             // 정문에서 걸어서 닿는 칸 → 그 칸의 설 데
             Dictionary<Vector2Int, Vector3> reached = Walk(tiles);
             wrong.AddRange(Plan.sites.Where(s => !Reaches(s, tiles, reached)).Select(s => $"{s.id} {s.t}: 못 닿음"));
+            wrong.AddRange(WrongPacks());
             Note($"자리 {Plan.sites.Length}곳, 걸어서 닿는 넓이 {reached.Count * CheckStep * CheckStep / 1e6f:0.0}km²");
             Note(wrong.Count == 0 ? "어긋난 곳 없음" : $"어긋난 곳 {wrong.Count}: {string.Join(", ", wrong)}");
         }

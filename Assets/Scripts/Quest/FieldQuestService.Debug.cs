@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+using System.Collections.Generic;
 using System.Globalization;
 
 namespace Mage
@@ -27,6 +28,10 @@ namespace Mage
             _data.Held = new QuestPostEntry(_data.Held.Quest, day);
             return true;
         }
+        #endregion
+
+        #region DebugTargets - 남은 소탕 대상 (쓰러뜨리는 동안 목록이 줄어서 사본을 줌. 진행 중인 의뢰가 없으면 빔)
+        public IReadOnlyList<EnemyController> DebugTargets() => IsActive ? _targets.ToArray() : new EnemyController[0];
         #endregion
 
         #region DebugSetCleared - 받은 의뢰의 소탕을 끝냄·되돌림 (의뢰가 없으면 안 함)
