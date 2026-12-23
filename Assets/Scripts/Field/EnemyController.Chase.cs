@@ -40,10 +40,15 @@ namespace Mage
         }
         #endregion
 
-        #region KeepTarget - 대상을 다시 고름 (0.5초마다, 또는 대상이 죽으면). 대상이 없거나 다른 층이거나 46m 넘게 멀면 쫓기를 그만두고 false
+        #region KeepTarget - 사람을 잡고 있으면 그 사람 그대로. 아니면 대상을 다시 고름 (0.5초마다, 또는 대상이 죽으면). 대상이 없거나 다른 층이거나 46m 넘게 멀면 쫓기를 그만두고 false
         /// <param name="dt">프레임 시간 (초)</param>
         bool KeepTarget(float dt)
         {
+            if (Held != null)
+            {
+                _target = Held;
+                return true;
+            }
             _retarget -= dt;
             if (_retarget <= 0f || _target == null || !_target.IsAlive)
             {
@@ -99,25 +104,26 @@ namespace Mage
         public float Reach(FieldUnitController target) => Monster.AttackRange + target.Radius + _unit.Radius * SelfReachRatio;
         #endregion
 
-        #region PickTarget - 마법사를 노리는 적이고 마법사가 26m 안이면 마법사, 아니면 가장 가까운 파티 몸 (46m 안). 없으면 null
+        #region PickTarget - 마법사를 노리는 적이고 마법사가 26m 안이면 마법사, 아니면 가장 가까운 파티 몸 (46m 안. 번짐에 사는 몬스터는 번짐 안에서만). 없으면 null
         FieldUnitController PickTarget()
         {
             // 마법사 몸
             FieldUnitController player = _service.Player;
             if (_focusMage && player.IsAlive && (player.transform.position - transform.position).sqrMagnitude <= MageFocusDistance * MageFocusDistance)
                 return player;
-            return _service.Nearest(FieldTeam.Party, transform.position, GiveUpDistance);
+            return _service.Nearest(FieldTeam.Party, transform.position, GiveUpDistance, OnlyInSpread);
         }
         #endregion
 
-        #region GiveUp - 쫓기나 피하기를 그만두고 그 자리를 집으로 삼아 쉼
+        #region GiveUp - 쫓기나 피하기를 그만두고 그 자리를 집으로 삼아 쉼 (번짐에 사는 몬스터와 하늘에 뜬 몬스터는 원래 집으로 돌아감)
         public void GiveUp()
         {
             _state = EnemyState.Idle;
             Spotted = false;
             _target = null;
             _wind = 0f;
-            _home = transform.position;
+            _provoked = false;
+            if (!_livesInSpread && !IsAloft) _home = transform.position;
             _wanderWait = Random.Range(WanderWaitMin, WanderWaitMax);
             if (_agent.isOnNavMesh)
             {

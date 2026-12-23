@@ -8,6 +8,20 @@ namespace Mage
         /// <summary>방향이 없다고 칠 길이 제곱</summary>
         const float MinSqr = 0.0001f;
 
+        #region Orbit - 가운데를 돌려고 지금 가야 할 자리: 그 각도만큼 앞선 쪽 (평면. 높이는 가운데와 같음). 앞선 자리로 곧게 가면 원 안쪽으로 파고드니, 그만큼 멀리 잡아서 도는 반지름이 맞게 함
+        /// <param name="center">도는 가운데</param>
+        /// <param name="from">지금 자리</param>
+        /// <param name="radius">도는 반지름 (m)</param>
+        /// <param name="ahead">앞서 볼 각도 (도)</param>
+        public static Vector3 Orbit(Vector3 center, Vector3 from, float radius, float ahead)
+        {
+            // 가운데에서 지금 자리 쪽 (한가운데면 아무 쪽)
+            Vector3 outward = Vector3.ProjectOnPlane(from - center, Vector3.up);
+            if (outward.sqrMagnitude < 0.01f) outward = Vector3.forward;
+            return center + Quaternion.AngleAxis(ahead, Vector3.up) * outward.normalized * (radius / Mathf.Cos(ahead * Mathf.Deg2Rad));
+        }
+        #endregion
+
         #region IsWithin - origin에서 direction을 가운데로 벌린 부채꼴 안에 point가 있는지 (등 뒤를 보려면 direction에 뒤쪽을 넘김). 같은 자리면 아님
         /// <param name="origin">부채꼴 꼭짓점</param>
         /// <param name="direction">부채꼴 가운데 방향</param>

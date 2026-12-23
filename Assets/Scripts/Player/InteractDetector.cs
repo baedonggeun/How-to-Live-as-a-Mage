@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 
 namespace Mage
 {
-    /// <summary>눈 앞 일정 거리 안에서 바라보는 상호작용 지점을 찾고, 상호작용 키(Player/Interact, 기본 F)를 누르는 순간 알림 (F는 상호작용만). 처음엔 꺼져 있고 켜고 끄는 건 상태가 함</summary>
+    /// <summary>눈 앞 일정 거리 안에서 바라보는 상호작용 지점을 찾고, 상호작용 키(Player/Interact, 기본 F)를 누르는 순간 알림 (F는 상호작용만). 처음엔 꺼져 있고 켜고 끄는 건 상태가 함. 켜고 끄는 것과 따로 막을 수도 있음 (몬스터에게 잡힌 동안)</summary>
     public sealed class InteractDetector : MonoBehaviour
     {
         /// <summary>상호작용 입력 액션 경로 (전역 액션, 기본 F)</summary>
@@ -27,6 +27,20 @@ namespace Mage
 
         /// <summary>레이에 맞은 것 (순서 없음. 매 프레임 다시 씀)</summary>
         readonly RaycastHit[] _hits = new RaycastHit[8];
+
+        /// <summary>막혔는지</summary>
+        bool _blocked;
+
+        /// <summary>막혔는지 (몬스터에게 잡힌 동안). 막히면 바라보던 지점을 비우고, 풀릴 때까지 아무 지점도 안 찾음</summary>
+        public bool Blocked
+        {
+            get => _blocked;
+            set
+            {
+                _blocked = value;
+                if (value) SetTarget(null);
+            }
+        }
 
         /// <summary>지금 바라보는 지점. 없으면 null</summary>
         public InteractPointView Target { get; private set; }
@@ -70,7 +84,7 @@ namespace Mage
         #region Update - 눈 앞으로 레이를 쏴서 맞은 것 중 자기 몸(플레이어 아래 콜라이더)을 뺀 가장 가까운 콜라이더(트리거 포함)의 지점 표지를 대상으로. 아래를 볼 때 자기 CharacterController에 먼저 맞아서
         void Update()
         {
-            if (_eye == null) return;
+            if (_eye == null || _blocked) return;
             // 레이에 맞은 수
             int count = Physics.RaycastNonAlloc(_eye.position, _eye.forward, _hits, _range, _mask, QueryTriggerInteraction.Collide);
             // 자기 몸을 뺀 가장 가까운 콜라이더와 거리

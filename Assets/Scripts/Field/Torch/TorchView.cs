@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>켜진 횃불 하나 (Torch.prefab, 지점 id torch). 용병이 들고 있을 땐 콜라이더가 꺼져 있고, 바닥에 떨어지면 켜져서 바라보고 주움</summary>
+    /// <summary>횃불 하나 (Torch.prefab, 지점 id torch. 켜져 있거나 포효에 꺼져 있음). 용병이 들고 있을 땐 콜라이더가 꺼져 있고, 바닥에 떨어지면 켜져서 바라보고 주움</summary>
     public sealed class TorchView : MonoBehaviour
     {
         /// <summary>바닥에서 바라볼 때 잡히는 콜라이더 (프리팹에선 꺼 둠. 인스펙터에서만 연결)</summary>
@@ -22,5 +22,13 @@ namespace Mage
 
         /// <summary>횃불 빛</summary>
         public Light Light => _light;
+
+        /// <summary>켜져 있는지</summary>
+        public bool IsLit => _flame.gameObject.activeSelf;
+
+        #region SetLit - 불꽃과 빛을 켜거나 끔 (막대는 그대로 보임)
+        /// <param name="lit">켤지</param>
+        public void SetLit(bool lit) => _flame.gameObject.SetActive(lit);
+        #endregion
     }
 }

@@ -49,6 +49,9 @@ namespace Mage
         /// <summary>맞은 사람을 뒤로 밀어내는 거리 (m, 0이면 안 밀어냄)</summary>
         [SerializeField, Min(0f)] float _pushDistance;
 
+        /// <summary>닿는 거리에 이만큼 둘러서 있어야 함 (명. 와이번은 둘러싸였을 때만 꼬리로 후려침)</summary>
+        [SerializeField, Min(1)] int _crowd = 1;
+
         /// <summary>휘두를 때 닿는 거리보다 이만큼 더 멀어도 맞음 (m). 그보다 멀면 헛침</summary>
         [SerializeField, Min(0f)] float _missMargin = 0.8f;
 
@@ -67,8 +70,14 @@ namespace Mage
         /// <summary>때리는 사람 (시작할 때 정하고 끝날 때까지 안 바꿈)</summary>
         FieldUnitController _victim;
 
-        #region CanStart - 알아챈 사람이 닿는 거리에 있는지
-        public override bool CanStart() => Body.Noticed != null && Body.DistanceTo(Body.Noticed.transform.position) <= Body.Reach(Body.Noticed);
+        #region CanStart - 땅에 있고, 알아챈 사람이 닿는 거리에 있고, 정한 수만큼 둘러서 있는지
+        public override bool CanStart()
+        {
+            if (Body.IsAloft || Body.Noticed == null || Body.DistanceTo(Body.Noticed.transform.position) > Body.Reach(Body.Noticed)) return false;
+            if (_crowd <= 1) return true;
+            Field.FindInRadius(FieldTeam.Party, Body.transform.position, Body.Monster.AttackRange + Body.Unit.Radius, _front);
+            return _front.Count >= _crowd;
+        }
         #endregion
 
         #region Enter - 때릴 사람을 정하고 치켜들기부터

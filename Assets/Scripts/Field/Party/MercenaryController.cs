@@ -166,20 +166,33 @@ namespace Mage
             _unit.SetArmed(true);
             _unit.Died += OnUnitDied;
             _unit.Pushed += OnPushed;
+            _unit.HeldChanged += OnHeldChanged;
             service.Register(_unit);
         }
         #endregion
 
-        #region Update - 멈췄거나 죽었거나 무사하면 안 함. 도망 중이면 입구로, 아니면 싸울 적이 있으면 싸우고 없으면 따라감
+        #region Update - 멈췄거나 죽었거나 무사하거나 몬스터에게 잡혔으면 안 함. 도망 중이면 입구로, 아니면 싸울 적이 있으면 싸우고 없으면 따라감
         void Update()
         {
-            if (_service == null || _dead || IsSafe) return;
+            if (_service == null || _dead || IsSafe || _unit.IsHeld) return;
             // 이번 프레임 시간 (초)
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
+            if (_falling)
+            {
+                UpdateFall(dt);
+                return;
+            }
             _cooldown -= dt * _unit.AttackRate;
             _repath -= dt;
             Slide(dt);
+            UpdateTorch(dt);
+            if (_unit.IsCharmed)
+            {
+                WalkCharmed(dt);
+                return;
+            }
+            if (!_agent.enabled && (_foe != null || _ledgeOut == Vector3.zero)) StandUp();
             // 마법사가 걷는 중인지
             bool leaderWalks = LeaderWalks(dt);
             if (_fleeTarget != null)
@@ -194,7 +207,7 @@ namespace Mage
                 _foe = PickFoe();
             }
             if (_foe != null) Fight();
-            else Follow(leaderWalks);
+            else if (!JumpDown(dt)) Follow(leaderWalks);
         }
         #endregion
 
@@ -229,7 +242,7 @@ namespace Mage
             // 한 번 공격 피해 (v1)
             float damage = DamageBase + Entry.Combat * DamagePerCombat;
             if (Shoots) Shoot(damage);
-            else _foe.TakeDamage(damage, _unit);
+            else _foe.TakeCut(damage, _unit);
         }
         #endregion
 
@@ -328,11 +341,13 @@ namespace Mage
         }
         #endregion
 
-        #region WarpTo - 살아 있으면 그 곳으로 순간이동 (던전 드나들 때 마법사를 따라옴)
+        #region WarpTo - 살아 있으면 그 곳으로 순간이동 (던전 드나들 때 마법사를 따라옴). 몬스터에게 잡혀 있었으면 풀려남
         /// <param name="position">갈 곳 (NavMesh 위)</param>
         public void WarpTo(Vector3 position)
         {
-            if (_dead || !_agent.enabled) return;
+            if (_dead) return;
+            _unit.Free(position);
+            StandUp();
             _agent.Warp(position);
             _push = Vector3.zero;
             _foe = null;
@@ -389,6 +404,7 @@ namespace Mage
             if (_unit == null) return;
             _unit.Died -= OnUnitDied;
             _unit.Pushed -= OnPushed;
+            _unit.HeldChanged -= OnHeldChanged;
         }
         #endregion
     }

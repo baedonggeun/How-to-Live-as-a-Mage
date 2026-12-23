@@ -123,6 +123,7 @@ namespace Mage
                 Eye = _view.Player.Head.GetComponent<Camera>(),
                 CastingSource = () => _view.Hands.IsReading || _view.Cast.IsBusy,
                 WeatherNow = WeatherHere,
+                NightNow = () => _view.Clock.Part == DayPart.Night,
             };
             _service.EnemyRegistered += OnEnemyRegistered;
             foreach (HideoutView hideout in _view.Hideouts) _service.RegisterHideout(hideout);
@@ -146,6 +147,9 @@ namespace Mage
             _loot = new FieldLootHandler(run.Loot, _service, _view.GoldPilePrefab);
             _torch = new TorchHandler(run.Torch, _view.TorchPrefab);
             _party.TorchDropped += _torch.Drop;
+            _party.TorchRelit += _torch.Relight;
+            _service.LitTorches = () => _torch.Lit;
+            _service.TorchesBlownOut += _torch.BlowOut;
             _service.LootStored += _dungeon.AddStash;
             _portals.Place();
             _view.Player.PlaceAt(_view.Entry);
@@ -274,8 +278,13 @@ namespace Mage
             if (_party != null)
             {
                 _party.Lost -= OnMercenaryLost;
-                if (_torch != null) _party.TorchDropped -= _torch.Drop;
+                if (_torch != null)
+                {
+                    _party.TorchDropped -= _torch.Drop;
+                    _party.TorchRelit -= _torch.Relight;
+                }
             }
+            if (_service != null && _torch != null) _service.TorchesBlownOut -= _torch.BlowOut;
             if (_view != null && _torch != null) _view.Sky.ExposureChanged -= _torch.SetExposure;
             if (_dungeon != null && _service != null) _service.LootStored -= _dungeon.AddStash;
             _castSubState?.Unbind();

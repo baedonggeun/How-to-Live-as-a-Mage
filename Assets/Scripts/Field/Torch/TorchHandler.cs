@@ -55,7 +55,7 @@ namespace Mage
         }
         #endregion
 
-        #region Return - 켜진 횃불을 가진 횃불로 돌려받음 (용병이 들던 것, 바닥에서 주운 것)
+        #region Return - 횃불을 가진 횃불로 돌려받음 (용병이 들던 것, 바닥에서 주운 것)
         /// <param name="torch">켜진 횃불</param>
         public void Return(TorchView torch)
         {
@@ -66,7 +66,7 @@ namespace Mage
         }
         #endregion
 
-        #region Drop - 켜진 횃불을 그 자리 바닥에 떨어뜨림 (켜진 채로 남고, 바라보고 주울 수 있음)
+        #region Drop - 횃불을 그 자리 바닥에 떨어뜨림 (켜져 있던 것은 켜진 채로 남고, 바라보고 주울 수 있음)
         /// <param name="torch">켜진 횃불</param>
         /// <param name="at">떨어질 자리</param>
         public void Drop(TorchView torch, Vector3 at)
@@ -74,6 +74,34 @@ namespace Mage
             if (torch == null) throw new ArgumentNullException(nameof(torch));
             torch.transform.SetPositionAndRotation(FieldService.Sample(at), Quaternion.Euler(0f, 0f, GroundTilt));
             torch.Collider.enabled = true;
+        }
+        #endregion
+
+        #region BlowOut - 그 거리 안(같은 층)의 켜진 횃불을 다 끔 (포효. 손에 든 것도 바닥의 것도). 꺼진 것은 든 용병이 다시 붙이거나 주워야 함
+        /// <param name="from">포효한 자리</param>
+        /// <param name="radius">닿는 거리 (m)</param>
+        public void BlowOut(Vector3 from, float radius)
+        {
+            for (int i = _lit.Count - 1; i >= 0; i--)
+            {
+                // 이 횃불
+                TorchView torch = _lit[i];
+                if (!FieldService.SameLevel(torch.transform.position, from) || FieldService.Distance(from, torch.transform.position) > radius) continue;
+                torch.SetLit(false);
+                _lit.RemoveAt(i);
+            }
+        }
+        #endregion
+
+        #region Relight - 꺼진 횃불을 다시 켬 (든 용병이 불을 붙임. 이미 켜져 있으면 아무 일 없음)
+        /// <param name="torch">꺼진 횃불</param>
+        public void Relight(TorchView torch)
+        {
+            if (torch == null) throw new ArgumentNullException(nameof(torch));
+            if (torch.IsLit) return;
+            torch.SetLit(true);
+            _lit.Add(torch);
+            Shine(torch);
         }
         #endregion
 

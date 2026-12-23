@@ -125,6 +125,56 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2247095536655794308
+  - m_Id: 10946532824743936
+    m_Key: monster.slime.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095541971026093
+  - m_Id: 10946532875075584
+    m_Key: monster.small_slime.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095541971026094
+  - m_Id: 10946532875075585
+    m_Key: monster.crystal_worm.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095541971026095
+  - m_Id: 10946532875075586
+    m_Key: monster.salamander.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095541971026096
+  - m_Id: 10959059864420352
+    m_Key: monster.owlbear.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095541971026446
+  - m_Id: 10959059893780480
+    m_Key: monster.wyvern.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095541971026447
+  - m_Id: 10959059893780481
+    m_Key: monster.harpy.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095541971026448
+  - m_Id: 10959059893780482
+    m_Key: monster.giant_spider.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095541971026449
+  - m_Id: 10959059893780483
+    m_Key: monster.dryad.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095541971026450
+  - m_Id: 10959059893780484
+    m_Key: monster.treant.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095541971026451
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -186,6 +236,47 @@ MonoBehaviour:
       data:
         m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
     - rid: 2247095536655794308
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
+    - rid: 2247095541971026093
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
+    - rid: 2247095541971026094
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984 (\uC2AC\uB77C\uC784\uC774
+          \uB458\uB85C \uB098\uB25C \uAC83)"
+    - rid: 2247095541971026095
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
+    - rid: 2247095541971026096
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
+    - rid: 2247095541971026446
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
+    - rid: 2247095541971026447
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
+    - rid: 2247095541971026448
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
+    - rid: 2247095541971026449
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
+    - rid: 2247095541971026450
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
+    - rid: 2247095541971026451
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
         m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"

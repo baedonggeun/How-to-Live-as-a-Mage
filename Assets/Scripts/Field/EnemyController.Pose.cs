@@ -46,9 +46,39 @@ namespace Mage
 
         /// <summary>지침: 앞으로 숙인 채 비틀거림 (휘두르거나 주문을 쓴 뒤 빈틈)</summary>
         Spent,
+
+        /// <summary>깔림: 물웅덩이처럼 납작하게 퍼짐 (슬라임이 숨어 있기, 삼킨 뒤 퍼지기)</summary>
+        Puddle,
+
+        /// <summary>부풂: 몸을 크게 부풀리며 떪 (슬라임이 삼키기 바로 전)</summary>
+        Swell,
+
+        /// <summary>품음: 사람이 들어갈 만큼 커져서 느리게 출렁임 (슬라임이 사람을 가둔 동안)</summary>
+        Full,
+
+        /// <summary>출렁임: 옆으로 퍼져 크게 흔들림 (둘로 갈라지기 바로 전)</summary>
+        Wobble,
+
+        /// <summary>가라앉음: 땅 밑으로 다 내려감 (땅속에 사는 종)</summary>
+        Sunk,
+
+        /// <summary>솟음: 고개를 들고 위로 길게 뻗음 (땅속에서 솟아 물기)</summary>
+        Erupt,
+
+        /// <summary>들이쉼: 고개를 들고 몸통이 부풂 (불을 뿜기 바로 전)</summary>
+        Inhale,
+
+        /// <summary>포효: 뒷발로 서서 몸을 부풀리고 떪 (횃불을 끄는 포효)</summary>
+        Roar,
+
+        /// <summary>눈부심: 고개를 돌려 처박고 움츠러듦 (불 주문에 눈이 부셔 멈칫하기)</summary>
+        Dazzled,
+
+        /// <summary>날개 접음: 머리를 아래로 두고 몸을 모음 (내리꽂기 바로 전)</summary>
+        Fold,
     }
 
-    // 자세: 기믹 단계와 때리기 준비를 도형의 기울기·높이·들썩임으로 보임. 모델이 생기면 여기만 애니메이션으로 바꿈
+    // 자세: 기믹 단계와 때리기 준비를 도형의 기울기·높이·들썩임·몸집으로 보임. 모델이 생기면 여기만 애니메이션으로 바꿈
     public sealed partial class EnemyController
     {
         /// <summary>자세가 바뀌는 빠르기 (1초에 남은 차이가 이 지수로 줄어듦)</summary>
@@ -60,23 +90,33 @@ namespace Mage
         /// <summary>자세가 다 잡힌 것으로 칠 차이 제곱</summary>
         const float PoseSettled = 0.0001f;
 
-        /// <summary>자세마다 숙인 각도 (도, 고개를 들면 -)·높이·앞으로 내민 거리·앞뒤로 들썩이는 폭·위아래로 구르는 높이 (m, 크기 1 기준). EnemyPose 차례</summary>
-        static readonly (float pitch, float lift, float forward, float shake, float stomp)[] Poses =
+        /// <summary>자세마다 숙인 각도 (도, 고개를 들면 -)·높이·앞으로 내민 거리·앞뒤로 들썩이는 폭·위아래로 구르는 높이 (m, 크기 1 기준)·옆과 위로 부푼 배율. EnemyPose 차례</summary>
+        static readonly (float pitch, float lift, float forward, float shake, float stomp, float wide, float tall)[] Poses =
         {
-            (0f, 0f, 0f, 0f, 0f),
-            (-35f, 0.3f, 0f, 0f, 0f),
-            (6f, -0.18f, 0f, 0f, 0f),
-            (20f, 0.1f, -0.1f, 0.12f, 0f),
-            (8f, 0f, 0.35f, 0f, 0f),
-            (-14f, -0.12f, -0.1f, 0f, 0f),
-            (32f, 0.2f, 0.3f, 0f, 0f),
-            (-12f, 0.7f, 0.2f, 0f, 0f),
-            (-10f, 0f, 0f, 0f, 0.25f),
-            (-28f, 0.12f, -0.15f, 0f, 0f),
-            (-14f, 0.05f, -0.05f, 0.03f, 0f),
-            (-85f, 0.3f, 0f, 0.04f, 0f),
-            (50f, 0.15f, 0.25f, 0f, 0f),
-            (30f, 0.06f, 0.1f, 0.05f, 0f),
+            (0f, 0f, 0f, 0f, 0f, 1f, 1f),
+            (-35f, 0.3f, 0f, 0f, 0f, 1f, 1f),
+            (6f, -0.18f, 0f, 0f, 0f, 1f, 1f),
+            (20f, 0.1f, -0.1f, 0.12f, 0f, 1f, 1f),
+            (8f, 0f, 0.35f, 0f, 0f, 1f, 1f),
+            (-14f, -0.12f, -0.1f, 0f, 0f, 1f, 1f),
+            (32f, 0.2f, 0.3f, 0f, 0f, 1f, 1f),
+            (-12f, 0.7f, 0.2f, 0f, 0f, 1f, 1f),
+            (-10f, 0f, 0f, 0f, 0.25f, 1f, 1f),
+            (-28f, 0.12f, -0.15f, 0f, 0f, 1f, 1f),
+            (-14f, 0.05f, -0.05f, 0.03f, 0f, 1f, 1f),
+            (-85f, 0.3f, 0f, 0.04f, 0f, 1f, 1f),
+            (50f, 0.15f, 0.25f, 0f, 0f, 1f, 1f),
+            (30f, 0.06f, 0.1f, 0.05f, 0f, 1f, 1f),
+            (0f, 0f, 0f, 0f, 0f, 1.6f, 0.16f),
+            (0f, 0f, 0f, 0.06f, 0f, 1.15f, 1.4f),
+            (0f, 0f, 0f, 0.03f, 0.04f, 1.45f, 1.3f),
+            (0f, 0f, 0f, 0.16f, 0f, 1.4f, 0.75f),
+            (0f, -2.6f, 0f, 0f, 0f, 1f, 1f),
+            (-18f, 0.35f, 0f, 0f, 0f, 1f, 1.2f),
+            (-24f, 0.12f, -0.05f, 0.03f, 0f, 1.18f, 1.1f),
+            (-30f, 0.25f, 0f, 0.07f, 0f, 1.12f, 1.15f),
+            (38f, -0.1f, -0.25f, 0.02f, 0f, 1.02f, 0.85f),
+            (42f, 0.2f, 0f, 0.03f, 0f, 0.8f, 1f),
         };
 
         /// <summary>지을 자세 (기믹 단계가 정함)</summary>
@@ -84,6 +124,9 @@ namespace Mage
 
         /// <summary>지금 몸 (숙인 각도, 높이, 앞으로 내민 거리)</summary>
         Vector3 _posture;
+
+        /// <summary>지금 몸집 (옆으로 부푼 배율, 위로 부푼 배율)</summary>
+        Vector2 _girth = Vector2.one;
 
         /// <summary>들썩임 시간 (초)</summary>
         float _shakeTime;
@@ -97,13 +140,33 @@ namespace Mage
             var goal = Poses[(int)(_wind > 0f ? EnemyPose.Ready : IsLurking ? EnemyPose.Low : _pose)];
             // 지을 몸
             Vector3 to = new(goal.pitch, goal.lift, goal.forward);
-            if (goal.shake <= 0f && goal.stomp <= 0f && (to - _posture).sqrMagnitude < PoseSettled) return;
-            _posture = Vector3.Lerp(_posture, to, 1f - Mathf.Exp(-PoseSpeed * dt));
+            // 될 몸집
+            Vector2 girth = new(goal.wide, goal.tall);
+            if (goal.shake <= 0f && goal.stomp <= 0f && (to - _posture).sqrMagnitude < PoseSettled && (girth - _girth).sqrMagnitude < PoseSettled) return;
+            // 이번 프레임에 줄어드는 남은 차이의 비율
+            float closing = 1f - Mathf.Exp(-PoseSpeed * dt);
+            _posture = Vector3.Lerp(_posture, to, closing);
+            SetGirth(Vector2.Lerp(_girth, girth, closing));
             _shakeTime += dt;
             // 앞뒤로 들썩인 거리, 위로 구른 높이
             float shake = Mathf.Sin(_shakeTime * ShakeSpeed) * goal.shake;
             float stomp = Mathf.Abs(Mathf.Sin(_shakeTime * ShakeSpeed * 0.5f)) * goal.stomp;
             _visual.SetLocalPositionAndRotation(new Vector3(0f, _posture.y + stomp, _posture.z + shake) * Monster.Size, Quaternion.Euler(_posture.x, 0f, 0f));
+        }
+        #endregion
+
+        #region SetGirth - 몸집이 바뀌었으면 도형·콜라이더 높이·겨눌 높이를 맞춤. 콜라이더는 위 끝을 보이는 높이에 맞춰서, 납작하면 아래쪽이 땅에 묻힘 (사람이 밟고 지나가게)
+        /// <param name="girth">옆으로 부푼 배율, 위로 부푼 배율</param>
+        void SetGirth(Vector2 girth)
+        {
+            if (girth == _girth) return;
+            _girth = girth;
+            _visual.localScale = new Vector3(girth.x, girth.y, girth.x) * Monster.Size;
+            // 콜라이더 높이 (m)
+            float height = BaseHeight * Monster.Size * girth.y;
+            _collider.height = height;
+            _collider.center = Vector3.up * (height - Mathf.Max(height * 0.5f, _collider.radius));
+            _unit.Height = girth.y;
         }
         #endregion
     }

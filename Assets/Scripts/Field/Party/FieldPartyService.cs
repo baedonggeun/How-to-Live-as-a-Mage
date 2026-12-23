@@ -35,8 +35,11 @@ namespace Mage
         /// <summary>용병을 잃음 (잃은 용병 데이터. 파티에서는 이미 뺌)</summary>
         public event Action<MercenaryEntry> Lost;
 
-        /// <summary>횃불을 든 용병이 쓰러짐 (손에서 놓은 횃불, 쓰러진 자리)</summary>
+        /// <summary>횃불을 든 용병이 쓰러지거나 몬스터에게 잡힘 (손에서 놓은 횃불, 그 자리)</summary>
         public event Action<TorchView, Vector3> TorchDropped;
+
+        /// <summary>용병이 꺼진 횃불에 다시 불을 붙임 (횃불)</summary>
+        public event Action<TorchView> TorchRelit;
 
         /// <summary>놓은 용병 (HUD 줄에 넘김. 복사본)</summary>
         public MercenaryController[] Mercenaries => _mercs.ToArray();
@@ -68,6 +71,8 @@ namespace Mage
                 MercenaryController merc = Object.Instantiate(_prefab, BehindSide(point, i), point.rotation);
                 merc.Init(_data.Members[i], _field, _leader, i);
                 merc.Died += OnMercenaryDied;
+                merc.TorchRelit += OnTorchRelit;
+                merc.Unit.HeldChanged += OnHeldChanged;
                 _mercs.Add(merc);
             }
         }
@@ -132,9 +137,33 @@ namespace Mage
         void OnMercenaryDied(MercenaryController merc)
         {
             merc.Died -= OnMercenaryDied;
-            if (merc.Torch != null) TorchDropped?.Invoke(merc.ReleaseTorch(), merc.transform.position);
+            DropTorch(merc, merc.transform.position);
             _data.Members.Remove(merc.Entry);
             Lost?.Invoke(merc.Entry);
+        }
+        #endregion
+
+        #region OnTorchRelit - 용병이 횃불에 다시 불을 붙임: 그대로 알림
+        /// <param name="torch">든 횃불</param>
+        void OnTorchRelit(TorchView torch) => TorchRelit?.Invoke(torch);
+        #endregion
+
+        #region OnHeldChanged - 용병이 몬스터에게 잡힘: 들고 있던 횃불을 잡힌 자리에 떨어뜨림 (풀려날 때는 할 일 없음)
+        /// <param name="unit">그 용병의 몸</param>
+        void OnHeldChanged(FieldUnitController unit)
+        {
+            if (!unit.IsHeld) return;
+            foreach (MercenaryController merc in _mercs)
+                if (merc != null && merc.Unit == unit) DropTorch(merc, unit.transform.position);
+        }
+        #endregion
+
+        #region DropTorch - 용병이 들고 있던 횃불을 그 자리에 떨어뜨림 (안 들고 있으면 아무 일 없음)
+        /// <param name="merc">용병</param>
+        /// <param name="at">떨어뜨릴 자리</param>
+        void DropTorch(MercenaryController merc, Vector3 at)
+        {
+            if (merc.Torch != null) TorchDropped?.Invoke(merc.ReleaseTorch(), at);
         }
         #endregion
 

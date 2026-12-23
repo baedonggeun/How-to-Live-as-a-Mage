@@ -5,7 +5,7 @@ using UnityEngine.AI;
 
 namespace Mage
 {
-    /// <summary>숲 한 판의 현장 규칙 (MonoBehaviour 아님. FieldState가 만들어 Controller들에 넘김): 몸 목록, 가까운 상대·조준 보정 대상·범위 안 몸 찾기(숨은 몸은 건너뜀), 빈자리 확인, 층과 거리 재기, 무리 깨우기·무리의 지금 모습, 전투 상황, 마법사가 마지막으로 때린 적, 주문이 떨어진 자리 알림, 놓을 자리를 NavMesh에 붙이기. 날씨에 따른 배율과 번지는 전기는 FieldService.Weather.cs</summary>
+    /// <summary>숲 한 판의 현장 규칙 (MonoBehaviour 아님. FieldState가 만들어 Controller들에 넘김): 몸 목록, 가까운 상대·조준 보정 대상·범위 안 몸 찾기(숨은 몸은 건너뜀), 빈자리 확인, 층과 거리 재기, 무리 깨우기·무리의 지금 모습, 전투 상황, 마법사가 마지막으로 때린 적, 주문이 떨어진 자리 알림, 놓을 자리를 NavMesh에 붙이기. 날씨에 따른 배율과 번지는 전기는 FieldService.Weather.cs, 발소리는 FieldService.Footstep.cs, 차원문 번짐은 FieldService.Spread.cs</summary>
     public sealed partial class FieldService
     {
         /// <summary>이보다 낮으면 땅속 던전 (m). 바깥에서 가장 낮은 바다 바닥(-16m)과 던전(-60m) 사이</summary>
@@ -80,12 +80,13 @@ namespace Mage
         }
         #endregion
 
-        #region Register - 몸 등록 (비었거나 이미 있으면 무시)
+        #region Register - 몸 등록 (비었거나 이미 있으면 무시). 파티의 몸이면 발소리를 듣기 시작
         /// <param name="unit">등록할 몸</param>
         public void Register(FieldUnitController unit)
         {
             if (unit == null || _units.Contains(unit)) return;
             _units.Add(unit);
+            if (unit.Team == FieldTeam.Party) unit.Stepped += OnStepped;
         }
         #endregion
 
@@ -104,7 +105,8 @@ namespace Mage
         /// <param name="team">찾을 편</param>
         /// <param name="from">기준점</param>
         /// <param name="maxDistance">최대 거리 (m)</param>
-        public FieldUnitController Nearest(FieldTeam team, Vector3 from, float maxDistance)
+        /// <param name="inSpread">차원문 번짐 안에 있는 몸만 찾을지</param>
+        public FieldUnitController Nearest(FieldTeam team, Vector3 from, float maxDistance, bool inSpread = false)
         {
             // 찾은 몸과 거리
             FieldUnitController best = null;
@@ -114,7 +116,7 @@ namespace Mage
                 if (unit == null || !unit.IsAlive || unit.Cover != FieldCover.Open || unit.Team != team || !SameLevel(unit.transform.position, from)) continue;
                 // 거리
                 float distance = Distance(from, unit.transform.position);
-                if (distance > bestDistance) continue;
+                if (distance > bestDistance || (inSpread && !InSpread(unit.transform.position))) continue;
                 bestDistance = distance;
                 best = unit;
             }
