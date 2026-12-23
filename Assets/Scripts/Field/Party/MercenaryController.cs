@@ -3,7 +3,7 @@ using UnityEngine.AI;
 
 namespace Mage
 {
-    /// <summary>숲 용병 하나: 명령 없이 마법사 뒤 대형을 따라오다가, 자기 13m 안·마법사 22m 안의 적과 싸움 (v1 따라와 규칙). 레인저는 13m에서 활, 나머지는 붙어서. 체력 0이면 죽은 시체. 마법사가 죽으면 Flee로 숲 입구까지 도망 (닿으면 무사)</summary>
+    /// <summary>숲 용병 하나: 명령 없이 마법사 뒤 대형을 따라오다가, 자기 13m 안·마법사 22m 안의 적과 싸움 (v1 따라와 규칙). 마법사가 서면 등 뒤에 자리를 잡고 서서, 마법사가 멀어지거나 부딪칠 만큼 걸어올 때까지 안 움직임 (돌아보면 마주 봄). 레인저는 13m에서 활, 나머지는 붙어서. 체력 0이면 죽은 시체. 마법사가 죽으면 Flee로 숲 입구까지 도망 (닿으면 무사)</summary>
     [RequireComponent(typeof(NavMeshAgent))]
     public sealed class MercenaryController : MonoBehaviour
     {
@@ -42,6 +42,15 @@ namespace Mage
 
         /// <summary>대형 자리에서 이 안이면 멈춤 (m, v1)</summary>
         const float FollowSlack = 1f;
+
+        /// <summary>자리를 잡고 선 뒤 마법사가 이보다 멀어지면 다시 따라감 (m)</summary>
+        const float LeashDistance = 5f;
+
+        /// <summary>자리를 잡고 선 뒤 마법사가 걸어서 이 안으로 다가오면 비키며 다시 따라감 (m)</summary>
+        const float GiveWayDistance = 1f;
+
+        /// <summary>마법사가 이보다 빨리 움직이면 걷는 것으로 침 (m/s)</summary>
+        const float LeaderWalkSpeed = 0.5f;
 
         /// <summary>도망칠 때 속도 배율 (v1 겁쟁이 도망)</summary>
         const float FleeSpeedScale = 1.15f;
@@ -97,6 +106,12 @@ namespace Mage
         /// <summary>이 용병의 대형 자리</summary>
         Vector3 _offset;
 
+        /// <summary>지난 프레임 마법사 자리 (걷는지 볼 때 씀)</summary>
+        Vector3 _leaderLast;
+
+        /// <summary>자리를 잡고 서 있는지</summary>
+        bool _settled;
+
         /// <summary>프리팹 걷기 속도 (m/s)</summary>
         float _walkSpeed;
 
@@ -141,6 +156,7 @@ namespace Mage
             _service = service ?? throw new System.ArgumentNullException(nameof(service));
             if (leader == null) throw new System.ArgumentNullException(nameof(leader));
             _leader = leader;
+            _leaderLast = leader.position;
             _offset = FormationOffsets[Mathf.Abs(index) % FormationOffsets.Length];
             _walkSpeed = _agent.speed;
             _unit.Init(HpBase + entry.Combat * HpPerCombat);
@@ -159,6 +175,8 @@ namespace Mage
             if (dt <= 0f) return;
             _cooldown -= dt;
             _repath -= dt;
+            // 마법사가 걷는 중인지
+            bool leaderWalks = LeaderWalks(dt);
             if (_fleeTarget != null)
             {
                 UpdateFlee();
@@ -171,7 +189,7 @@ namespace Mage
                 _foe = PickFoe();
             }
             if (_foe != null) Fight();
-            else Follow();
+            else Follow(leaderWalks);
         }
         #endregion
 
@@ -188,6 +206,7 @@ namespace Mage
         #region Fight - 닿으면 멈춰서 1초마다 공격 (레인저는 화살), 아니면 다가감
         void Fight()
         {
+            _settled = false;
             // 적까지 평면 벡터
             Vector3 to = _foe.transform.position - transform.position;
             to.y = 0f;
@@ -228,9 +247,20 @@ namespace Mage
         }
         #endregion
 
-        #region Follow - 마법사 기준 대형 자리로 감 (10m 넘게 멀면 빨리). 가까우면 멈춤
-        void Follow()
+        #region Follow - 마법사 기준 대형 자리로 감 (10m 넘게 멀면 빨리). 가까우면 멈춤. 마법사가 서 있고 그 등 뒤 5m 안이면 자리를 잡고 서서, 5m 넘게 멀어지거나 걸어서 1m 안으로 다가올 때까지 그대로 있음 (돌아보기만 해도 등 뒤로 돌아가면 마주 보고 횃불을 주고받을 수 없음)
+        /// <param name="leaderWalks">마법사가 걷는 중인지</param>
+        void Follow(bool leaderWalks)
         {
+            // 마법사에서 이 용병까지 평면 벡터와 거리
+            Vector3 fromLeader = Vector3.ProjectOnPlane(transform.position - _leader.position, Vector3.up);
+            float leaderDistance = fromLeader.magnitude;
+            if (leaderDistance > LeashDistance || (leaderWalks && leaderDistance < GiveWayDistance)) _settled = false;
+            else if (!leaderWalks && Vector3.Dot(_leader.forward, fromLeader) < 0f) _settled = true;
+            if (_settled)
+            {
+                Halt();
+                return;
+            }
             // 대형 자리 (월드)
             Vector3 slot = _leader.position + _leader.rotation * _offset;
             // 대형 자리까지 평면 거리
@@ -241,6 +271,17 @@ namespace Mage
                 return;
             }
             MoveTo(slot, distance > CatchUpDistance ? _walkSpeed * CatchUpScale : _walkSpeed);
+        }
+        #endregion
+
+        #region LeaderWalks - 지난 프레임보다 마법사가 걸을 만큼 움직였는지 (매 프레임 부름)
+        /// <param name="dt">이번 프레임 시간 (초)</param>
+        bool LeaderWalks(float dt)
+        {
+            // 마법사가 움직인 평면 거리 (m)
+            float moved = Vector3.ProjectOnPlane(_leader.position - _leaderLast, Vector3.up).magnitude;
+            _leaderLast = _leader.position;
+            return moved > LeaderWalkSpeed * dt;
         }
         #endregion
 
@@ -282,6 +323,7 @@ namespace Mage
             if (_dead || !_agent.enabled) return;
             _agent.Warp(position);
             _foe = null;
+            _settled = false;
             _repath = 0f;
         }
         #endregion
