@@ -3,7 +3,6 @@ using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace Mage
 {
@@ -14,14 +13,26 @@ namespace Mage
         const float LayerShare = 0.003f;
 
         /// <summary>바닥 무늬 한 장이 덮는 너비 (m)</summary>
-        const float LayerTiling = 6f;
+        const float LayerTiling = 4f;
 
-        /// <summary>바닥 색 (도면 칠 파일의 차례: 풀, 숲 바닥, 바위, 모래, 진흙, 눈, 화산재, 달궈진 땅). 진짜 그림을 넣기 전까지 씀</summary>
+        /// <summary>여기부터는 바닥을 뭉쳐 둔 그림 한 장으로 그림 (m)</summary>
+        const float LayerReach = 300f;
+
+        /// <summary>바위 바닥의 번호 (LayerColors 차례)</summary>
+        const int RockLayer = 2;
+
+        /// <summary>분화구에서 여기까지는 바위가 검고, 그 밖으로 가며 옅어짐 (m)</summary>
+        const float BurntNear = 900f, BurntFar = 1500f;
+
+        /// <summary>바닥 바탕색 (도면 칠 파일의 차례: 풀, 숲 바닥, 바위, 모래, 진흙, 눈, 화산재, 달궈진 땅)</summary>
         static readonly Color32[] LayerColors =
         {
             new(112, 140, 72, 255), new(82, 92, 54, 255), new(128, 122, 114, 255), new(196, 182, 142, 255),
             new(84, 74, 54, 255), new(232, 236, 242, 255), new(76, 70, 68, 255), new(206, 84, 34, 255),
         };
+
+        /// <summary>바닥마다 매끈한 정도 (진흙은 젖어 번들거리고 눈은 조금)</summary>
+        static readonly float[] LayerShines = { 0f, 0f, 0.12f, 0.05f, 0.55f, 0.3f, 0.05f, 0.1f };
 
         #region LayTile - 지형 한 장을 에셋과 씬에 만듦 (나무와 먼 숲 덩어리까지)
         /// <param name="tile">장 번호</param>
@@ -46,11 +57,11 @@ namespace Mage
             Terrain terrain = Terrain.CreateTerrainGameObject(data).GetComponent<Terrain>();
             terrain.name = TileName(tile.x, tile.z);
             terrain.transform.position = new Vector3(Plan.originX + tile.x * Plan.tile, Plan.minY, Plan.originZ + tile.z * Plan.tile);
-            terrain.materialTemplate = GraphicsSettings.currentRenderPipeline.defaultTerrainMaterial;
+            terrain.materialTemplate = EnsureGroundMaterial(root);
             terrain.allowAutoConnect = true;
             terrain.drawInstanced = true;
             terrain.heightmapPixelError = 6f;
-            terrain.basemapDistance = 600f;
+            terrain.basemapDistance = LayerReach;
             // 나무가 꺼지는 거리는 나무 프리팹(LODGroup)이 정함. 여기는 그보다 넉넉하게
             terrain.treeDistance = 1000f;
             terrain.treeBillboardDistance = 1000f;
@@ -125,9 +136,9 @@ namespace Mage
         }
         #endregion
 
-        #region EnsureLayers - 바닥 여덟 가지 에셋 (있으면 그대로 씀: 나중에 진짜 그림으로 바꿔도 안 덮음)
+        #region EnsureLayers - 바닥 여덟 가지 에셋. 결 그림이 아직 없는 바닥만 그려 넣음 (나중에 진짜 그림으로 바꿔도 안 덮음)
         /// <param name="root">에셋을 둘 곳</param>
-        TerrainLayer[] EnsureLayers(string root)
+        static TerrainLayer[] EnsureLayers(string root)
         {
             var layers = new TerrainLayer[LayerColors.Length];
             for (int i = 0; i < layers.Length; i++)
@@ -135,52 +146,53 @@ namespace Mage
                 // 바닥 에셋 자리
                 string path = $"{root}/Ground_{i}.terrainlayer";
                 layers[i] = AssetDatabase.LoadAssetAtPath<TerrainLayer>(path);
-                if (layers[i] != null)
+                if (layers[i] == null)
+                    layers[i] = Replace(new TerrainLayer(), path);
+                if (layers[i].normalMapTexture != null)
                     continue;
 
-                // 얼룩만 있는 작은 무늬 (걸을 때 움직임이 느껴지게)
-                Texture2D texture = Replace(MakeGrain(LayerColors[i], i), $"{root}/Ground_{i}_Color.asset");
-                // 매끈함은 그림의 투명도 말고 정한 값(0)을 씀 (기본값대로 두면 투명도 1을 읽어 땅이 거울처럼 번들거림)
-                layers[i] = Replace(new TerrainLayer { diffuseTexture = texture, tileSize = Vector2.one * LayerTiling, smoothness = 0f, smoothnessSource = TerrainLayerSmoothnessSource.Constant }, path);
+                // 코드로 그린 그림
+                PictureEntry picture = DrawGround(i);
+                layers[i].diffuseTexture = SavePicture(picture.Colors, $"{root}/Ground_{i}_Color.png", TextureImporterType.Default, true);
+                layers[i].normalMapTexture = SavePicture(picture.Bumps(LayerBumps[i]), $"{root}/Ground_{i}_Normal.png", TextureImporterType.NormalMap, false);
+                layers[i].tileSize = Vector2.one * LayerTiling;
+                // 매끈함은 그림의 투명도(높이) 말고 정한 값을 씀
+                layers[i].smoothnessSource = TerrainLayerSmoothnessSource.Constant;
+                layers[i].smoothness = LayerShines[i];
+                EditorUtility.SetDirty(layers[i]);
+                AssetDatabase.SaveAssetIfDirty(layers[i]);
             }
 
             return layers;
         }
         #endregion
 
-        #region MakeGrain - 한 가지 색에 얼룩을 섞은 무늬 (이어 붙여도 금이 안 보임)
-        /// <param name="color">바탕색</param>
-        /// <param name="seed">얼룩 씨앗</param>
-        static Texture2D MakeGrain(Color32 color, int seed)
+        #region EnsureGroundMaterial - 모든 지형 장이 같이 쓰는 재질 (있으면 그대로 씀)
+        /// <param name="root">에셋을 둘 곳</param>
+        Material EnsureGroundMaterial(string root)
         {
-            // 무늬 한 변의 점 수
-            const int size = 64;
-            // 얼룩을 정하는 격자 한 변의 칸 수
-            const int grid = 8;
-            // 얼룩 뽑기
-            var random = new System.Random(seed);
-            // 격자마다의 밝기
-            float[] tone = Enumerable.Range(0, grid * grid).Select(_ => (float)random.NextDouble()).ToArray();
-            // 점 색
-            var pixels = new Color32[size * size];
-            for (int y = 0; y < size; y++)
-            for (int x = 0; x < size; x++)
+            // 가파른 데에 드러나는 바위
+            TerrainLayer rock = EnsureLayers(root)[RockLayer];
+            return EnsureMaterial(root, "Ground", "Mage/Ground", material =>
             {
-                // 격자 자리와 그 안에서의 자리
-                float u = (float)x / size * grid, v = (float)y / size * grid;
-                int i = (int)u, j = (int)v;
-                // 가로로 섞은 두 줄의 밝기
-                float low = Mathf.SmoothStep(tone[j * grid + i], tone[j * grid + (i + 1) % grid], u - i);
-                float high = Mathf.SmoothStep(tone[(j + 1) % grid * grid + i], tone[(j + 1) % grid * grid + (i + 1) % grid], u - i);
-                // 밝기 배수 (0.82~1.18, 점마다 조금 더 흔듦)
-                float scale = 0.82f + 0.3f * Mathf.SmoothStep(low, high, v - j) + 0.06f * (float)random.NextDouble();
-                pixels[y * size + x] = (Color)color * new Color(scale, scale, scale, 1f);
-            }
+                material.enableInstancing = true;
+                DressRock(material, root, rock);
+            });
+        }
+        #endregion
 
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat };
-            texture.SetPixels32(pixels);
-            texture.Apply(true);
-            return texture;
+        #region DressRock - 재질에 바위 무늬와 화산 자리를 넣음 (지형과 큰 바위가 같이 씀)
+        /// <param name="material">재질</param>
+        /// <param name="root">에셋을 둘 곳</param>
+        /// <param name="rock">바위 바닥</param>
+        void DressRock(Material material, string root, TerrainLayer rock)
+        {
+            material.SetTexture("_NoiseTex", EnsureNoise(root));
+            material.SetTexture("_RockTex", rock.diffuseTexture);
+            material.SetTexture("_RockNormal", rock.normalMapTexture);
+            // 화산 가운데 = 분화구 용암의 가운데
+            Vector2 crater = CraterMiddle();
+            material.SetVector("_Volcano", new Vector4(crater.x, crater.y, BurntNear, BurntFar));
         }
         #endregion
     }

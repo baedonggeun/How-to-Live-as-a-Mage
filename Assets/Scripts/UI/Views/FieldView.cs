@@ -65,6 +65,9 @@ namespace Mage
         /// <summary>하늘·빛·날씨 (Sky 프리팹. 인스펙터에서만 연결)</summary>
         [SerializeField] SkyController _sky;
 
+        /// <summary>풀 (섬 지형에만 있음. 없으면 비움)</summary>
+        [SerializeField] GrassController _grass;
+
         /// <summary>고블린 던전 씬 참조 (Dungeon 오브젝트. 인스펙터에서만 연결)</summary>
         [SerializeField] DungeonView _dungeon;
 
@@ -136,6 +139,9 @@ namespace Mage
 
         /// <summary>하늘·빛·날씨</summary>
         public SkyController Sky => _sky;
+
+        /// <summary>풀 (없으면 null)</summary>
+        public GrassController Grass => _grass;
 
         /// <summary>고블린 던전 씬 참조</summary>
         public DungeonView Dungeon => _dungeon;
