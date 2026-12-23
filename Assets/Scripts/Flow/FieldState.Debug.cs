@@ -143,7 +143,7 @@ namespace Mage
         string DebugReenter()
         {
             if (DebugBusy) return "지금은 안 됨";
-            MarkLeaving();
+            _worldSubState.MarkLeaving();
             Game.ChangeState(new FieldState());
             return "숲을 나갔다 다시 들어옴 (로딩창 넘기기). 클리어했으면 새 던전, 리셋 기준을 넘었으면 리셋 연출";
         }
