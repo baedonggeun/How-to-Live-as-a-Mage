@@ -3,7 +3,7 @@ using UnityEngine.AI;
 
 namespace Mage
 {
-    // 기믹: 프리팹에 붙은 기믹을 위에서부터 보고 지금 할 수 있는 첫 기믹 하나를 돌림. 기믹이 몸에게 묻고 시키는 것도 여기 (Noticed·Walk·Escape·Dash·Turn·BeginStep…)
+    // 기믹: 프리팹에 붙은 기믹을 위에서부터 보고 지금 할 수 있는 첫 기믹 하나를 돌림. 기믹이 몸에게 묻고 시키는 것도 여기 (Noticed·Recheck·Walk·Escape·Dash·Turn·BeginStep…)
     public sealed partial class EnemyController
     {
         /// <summary>바라볼 쪽과 이 각도 안이면 다 돌아선 것 (도)</summary>
@@ -76,6 +76,10 @@ namespace Mage
                 return;
             }
         }
+        #endregion
+
+        #region Recheck - 살필 차례를 안 기다리고 다음 프레임에 기믹을 다시 고르게 함 (크게 맞아 바로 나동그라질 때)
+        public void Recheck() => _senseLeft = 0f;
         #endregion
 
         #region StartGimmick - 하던 기믹·때리기 준비를 그만두고 이 기믹을 시작함

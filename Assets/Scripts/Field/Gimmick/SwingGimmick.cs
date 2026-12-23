@@ -1,0 +1,139 @@
+using UnityEngine;
+
+namespace Mage
+{
+    /// <summary>기믹 '후려치기' (고블린 전투병·홉고블린): 닿는 거리에 있는 한 사람에게 치켜들기(준비) → 휘두르기(때리기) → 후딜. 몇 번 휘두르는지, 따라붙는지, 밀어내는지는 종마다 다름 (전투병은 따라붙으며 여러 번, 홉고블린은 제자리에서 한 번 크게 휘둘러 뒤로 밀어냄). 휘두르는 순간 그 사람이 멀어졌으면 헛침</summary>
+    public sealed partial class SwingGimmick : EnemyGimmick
+    {
+        /// <summary>단계</summary>
+        enum SwingStep
+        {
+            /// <summary>치켜들기 (준비)</summary>
+            Wind,
+
+            /// <summary>휘두르기 (때리기)</summary>
+            Strike,
+
+            /// <summary>휘두르는 사이에 다시 치켜들기 (때리기)</summary>
+            Lift,
+
+            /// <summary>후딜</summary>
+            Recover,
+        }
+
+        /// <summary>그 사람 쪽으로 도는 속도 (도/초)</summary>
+        const float TurnSpeed = 540f;
+
+        /// <summary>한 번 휘두른 자세를 보이는 시간 (초)</summary>
+        const float StrikeSeconds = 0.15f;
+
+        /// <summary>치켜드는 시간 (초, 준비)</summary>
+        [SerializeField, Min(0f)] float _windSeconds = 0.5f;
+
+        /// <summary>한 번에 이어서 휘두르는 수</summary>
+        [SerializeField, Min(1)] int _swings = 1;
+
+        /// <summary>여러 번 휘두를 때 사이에 다시 치켜드는 시간 (초)</summary>
+        [SerializeField, Min(0f)] float _liftSeconds = 0.15f;
+
+        /// <summary>다 휘두른 뒤 빈틈 (초, 후딜)</summary>
+        [SerializeField, Min(0f)] float _recoverSeconds = 0.5f;
+
+        /// <summary>치켜들고 휘두르는 동안 그 사람이 물러나면 따라붙는지. 끄면 제자리에서 휘두름</summary>
+        [SerializeField] bool _follows;
+
+        /// <summary>맞은 사람을 뒤로 밀어내는 거리 (m, 0이면 안 밀어냄)</summary>
+        [SerializeField, Min(0f)] float _pushDistance;
+
+        /// <summary>휘두를 때 닿는 거리보다 이만큼 더 멀어도 맞음 (m). 그보다 멀면 헛침</summary>
+        [SerializeField, Min(0f)] float _missMargin = 0.8f;
+
+        /// <summary>지금 단계</summary>
+        SwingStep _step;
+
+        /// <summary>지금 단계의 남은 시간 (초)</summary>
+        float _left;
+
+        /// <summary>더 휘두를 수</summary>
+        int _swingsLeft;
+
+        /// <summary>때리는 사람 (시작할 때 정하고 끝날 때까지 안 바꿈)</summary>
+        FieldUnitController _victim;
+
+        #region CanStart - 알아챈 사람이 닿는 거리에 있는지
+        public override bool CanStart() => Body.Noticed != null && Body.FlatDistance(Body.Noticed.transform.position) <= Body.Reach(Body.Noticed);
+        #endregion
+
+        #region Enter - 때릴 사람을 정하고 치켜들기부터
+        public override void Enter()
+        {
+            _victim = Body.Noticed;
+            _swingsLeft = _swings;
+            Begin(SwingStep.Wind, EnemyPose.Raise, _windSeconds);
+        }
+        #endregion
+
+        #region Begin - 단계를 시작함
+        /// <param name="step">단계</param>
+        /// <param name="pose">자세</param>
+        /// <param name="seconds">남은 시간 (초)</param>
+        void Begin(SwingStep step, EnemyPose pose, float seconds)
+        {
+            _step = step;
+            _left = seconds;
+            Body.BeginStep(pose);
+        }
+        #endregion
+
+        #region Tick - 지금 단계를 돌림 (상태 이상 공격 빠르기로 흐름). 휘두르다가 그 사람이 쓰러지면 바로 후딜. 후딜이 끝나면 끝
+        /// <param name="dt">프레임 시간 (초)</param>
+        public override bool Tick(float dt)
+        {
+            _left -= dt * Body.Unit.AttackRate;
+            if (_step == SwingStep.Recover)
+            {
+                Body.Halt();
+                return _left > 0f;
+            }
+            if (_victim == null || !_victim.IsAlive)
+            {
+                Begin(SwingStep.Recover, EnemyPose.Spent, _recoverSeconds);
+                return true;
+            }
+            Press(dt);
+            if (_left > 0f) return true;
+            if (_step != SwingStep.Strike) Strike();
+            else if (_swingsLeft > 0) Begin(SwingStep.Lift, EnemyPose.Raise, _liftSeconds);
+            else Begin(SwingStep.Recover, EnemyPose.Spent, _recoverSeconds);
+            return true;
+        }
+        #endregion
+
+        #region Press - 그 사람을 봄. 따라붙는 종이면 닿는 거리 밖으로 물러난 사람을 쫓아가고, 아니면 제자리에 섬
+        /// <param name="dt">프레임 시간 (초)</param>
+        void Press(float dt)
+        {
+            // 그 사람 자리
+            Vector3 at = _victim.transform.position;
+            Body.Turn(at - Body.transform.position, TurnSpeed, dt);
+            if (_follows && Body.FlatDistance(at) > Body.Reach(_victim)) Body.Walk(at, Body.Monster.Speed);
+            else Body.Halt();
+        }
+        #endregion
+
+        #region Strike - 한 번 휘두름: 그 사람이 아직 닿으면 때리고, 밀어내는 종이면 뒤로 밀어냄
+        void Strike()
+        {
+            _swingsLeft--;
+            // 그 사람까지
+            Vector3 to = Vector3.ProjectOnPlane(_victim.transform.position - Body.transform.position, Vector3.up);
+            if (to.magnitude <= Body.Reach(_victim) + _missMargin)
+            {
+                _victim.TakeDamage(Body.Monster.Damage, Body.Unit);
+                if (_pushDistance > 0f) _victim.Push(to.normalized * _pushDistance);
+            }
+            Begin(SwingStep.Strike, EnemyPose.Swing, StrikeSeconds);
+        }
+        #endregion
+    }
+}

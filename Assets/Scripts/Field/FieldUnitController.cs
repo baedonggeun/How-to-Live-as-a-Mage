@@ -48,9 +48,12 @@ namespace Mage
         Inside,
     }
 
-    /// <summary>현장에서 맞고 죽는 몸 하나 (마법사·용병·적 공통): 편, 체력, 받는 피해 배율, 무기를 들었는지, 숨은 정도, 상태 이상(지속 피해·이동·공격 빠르기), 무기 강화(때리는 피해 배율)·돌 피부(받는 피해 배율) 남은 시간, 맞음·주문에 맞음(원소)·죽음·상태 이상 바뀜 알림. 움직임은 같은 오브젝트의 다른 Controller가 함</summary>
+    /// <summary>현장에서 맞고 죽는 몸 하나 (마법사·용병·적 공통): 편, 체력, 받는 피해 배율, 무기를 들었는지, 숨은 정도, 상태 이상(지속 피해·이동·공격 빠르기), 무기 강화(때리는 피해 배율)·돌 피부(받는 피해 배율) 남은 시간, 맞음·주문에 맞음(원소)·밀려남·죽음·상태 이상 바뀜 알림. 움직임은 같은 오브젝트의 다른 Controller가 함</summary>
     public sealed partial class FieldUnitController : MonoBehaviour
     {
+        /// <summary>사람이 밀려날 때 미끄러지는 속도 (m/s, 임시). 적은 안 미끄러지고 바로 옮겨짐</summary>
+        public const float PushSpeed = 15f;
+
         /// <summary>몸 반지름 최솟값 (m)</summary>
         const float MinRadius = 0.05f;
 
@@ -154,6 +157,9 @@ namespace Mage
 
         /// <summary>주문에 맞음 (맞은 몸, 주문 원소, 쓴 몸). 피해가 없는 주문·터짐 둘레·필드 안(0.5초마다)도 알림. 원소가 여럿이면 다 켜짐, 원소 룬이 없는 주문(구속·서리)은 None. 이 주문으로 죽었으면 안 알림 (죽음 알림만)</summary>
         public event Action<FieldUnitController, SpellElement, FieldUnitController> SpellHit;
+
+        /// <summary>밀려남 (밀 거리·방향, 월드). 움직임을 맡은 Controller가 그만큼 옮김</summary>
+        public event Action<Vector3> Pushed;
 
         /// <summary>죽음 (죽은 몸)</summary>
         public event Action<FieldUnitController> Died;
@@ -270,6 +276,14 @@ namespace Mage
             TakeDamage(damage, source);
             ApplyStatus(status, source);
             if (IsAlive) SpellHit?.Invoke(this, element, source);
+        }
+        #endregion
+
+        #region Push - 살아 있으면 밀려남 알림 (물 주문, 홉고블린의 몽둥이)
+        /// <param name="offset">밀 거리·방향 (월드)</param>
+        public void Push(Vector3 offset)
+        {
+            if (IsAlive) Pushed?.Invoke(offset);
         }
         #endregion
 

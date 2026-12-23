@@ -56,7 +56,7 @@ namespace Mage
         }
         #endregion
 
-        #region UpdateChase - 쫓을 대상이 있으면: 닿으면 멈춰서 준비 → 때림 (준비는 상태 이상 공격 빠르기로 흐르고 빙결이면 안 돌아봄), 아니면 쫓아감
+        #region UpdateChase - 쫓을 대상이 있으면: 닿으면 멈춰서 준비 → 때림 (준비는 상태 이상 공격 빠르기로 흐르고 빙결이면 안 돌아봄. 준비를 시작하기 바로 전에 할 기믹이 있으면 그것부터), 아니면 쫓아감
         /// <param name="dt">프레임 시간 (초)</param>
         void UpdateChase(float dt)
         {
@@ -82,7 +82,8 @@ namespace Mage
                 }
                 else if (_cooldown <= 0f)
                 {
-                    _wind = WindUpSeconds;
+                    Choose();
+                    if (_gimmick == null) _wind = WindUpSeconds;
                 }
                 return;
             }

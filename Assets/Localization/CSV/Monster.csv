@@ -12,3 +12,7 @@
 "monster.rabbit.name","몬스터 이름","토끼","Rabbit","","","","","","","","","","",""
 "monster.goat.name","몬스터 이름","산양","Mountain Goat","","","","","","","","","","",""
 "monster.beaver.name","몬스터 이름","비버","Beaver","","","","","","","","","","",""
+"monster.goblin_soldier.name","몬스터 이름","고블린 전투병","Goblin Soldier","","","","","","","","","","",""
+"monster.goblin_archer.name","몬스터 이름","고블린 사수","Goblin Archer","","","","","","","","","","",""
+"monster.hobgoblin.name","몬스터 이름","홉고블린","Hobgoblin","","","","","","","","","","",""
+"monster.island_goblin_shaman.name","몬스터 이름 (섬의 보통 주술사. 던전 보스는 monster.goblin_shaman.name)","고블린 주술사","Goblin Shaman","","","","","","","","","","",""

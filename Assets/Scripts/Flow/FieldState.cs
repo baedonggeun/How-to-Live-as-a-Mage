@@ -183,6 +183,7 @@ namespace Mage
             _view.Detector.TargetChanged += OnTargetChanged;
             _interactSubState.Listen();
             _view.PlayerUnit.Died += OnPlayerDied;
+            _view.PlayerUnit.Pushed += _view.Player.Push;
             _service.CombatChanged += OnCombatChanged;
             _view.Clock.DayPassed += OnDayPassed;
             _map = InputSystem.actions.FindAction(MapActionPath);
@@ -230,6 +231,7 @@ namespace Mage
             {
                 _view.Detector.TargetChanged -= OnTargetChanged;
                 _view.PlayerUnit.Died -= OnPlayerDied;
+                _view.PlayerUnit.Pushed -= _view.Player.Push;
                 _view.Clock.DayPassed -= OnDayPassed;
                 _view.HudCanvas.enabled = true;
                 SetControl(false);

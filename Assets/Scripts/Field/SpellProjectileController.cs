@@ -265,8 +265,7 @@ namespace Mage
             if (unit != null)
             {
                 Hit(unit, _damage);
-                if (_push > 0f && unit.TryGetComponent(out EnemyController enemy))
-                    enemy.Push(Vector3.ProjectOnPlane(_direction, Vector3.up).normalized * _push);
+                if (_push > 0f) unit.Push(Vector3.ProjectOnPlane(_direction, Vector3.up).normalized * _push);
             }
             if (_splashRadius > 0f)
             {

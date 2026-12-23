@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 namespace Mage
 {
-    /// <summary>1인칭 조작: 이동·달리기(뒤로는 못 달림, 스태미나)·점프·앉기(누르는 동안)·마우스 시점·중력. 처음엔 꺼져 있고 켜고 끄는 건 상태가 함. 현장 시전이 이동·시점을 잠금</summary>
+    /// <summary>1인칭 조작: 이동·달리기(뒤로는 못 달림, 스태미나)·점프·앉기(누르는 동안)·마우스 시점·중력·밀려남. 처음엔 꺼져 있고 켜고 끄는 건 상태가 함. 현장 시전이 이동·시점을 잠금 (잠겨도 밀려나기는 함)</summary>
     [RequireComponent(typeof(CharacterController))]
     public sealed class PlayerController : MonoBehaviour
     {
@@ -100,6 +100,9 @@ namespace Mage
         /// <summary>지금 세로 속도 (m/s, 아래가 음수)</summary>
         float _fallSpeed;
 
+        /// <summary>더 밀려날 거리·방향 (평면, 월드)</summary>
+        Vector3 _push;
+
         /// <summary>선 머리 높이 (프리팹 Head 높이)</summary>
         float _standEyeHeight;
 
@@ -160,7 +163,7 @@ namespace Mage
         }
         #endregion
 
-        #region PlaceAt - 지점 위치·좌우 방향으로 옮기고 위아래 각도·세로 속도·머리 높이 초기화 (CharacterController는 켜진 채 옮기면 무시돼서 잠깐 끔)
+        #region PlaceAt - 지점 위치·좌우 방향으로 옮기고 위아래 각도·세로 속도·밀려남·머리 높이 초기화 (CharacterController는 켜진 채 옮기면 무시돼서 잠깐 끔)
         /// <param name="point">옮길 지점</param>
         public void PlaceAt(Transform point)
         {
@@ -170,13 +173,14 @@ namespace Mage
             _body.enabled = true;
             _pitch = 0f;
             _fallSpeed = 0f;
+            _push = Vector3.zero;
             _head.localRotation = Quaternion.identity;
             _eyeHeight = _standEyeHeight;
             SetEyeHeight();
         }
         #endregion
 
-        #region MoveTo - 그 자리로 바로 옮김: 보던 방향·앉음은 그대로 두고 세로 속도만 없앰 (순간이동. CharacterController는 켜진 채 옮기면 무시돼서 잠깐 끔)
+        #region MoveTo - 그 자리로 바로 옮김: 보던 방향·앉음은 그대로 두고 세로 속도·밀려남만 없앰 (순간이동. CharacterController는 켜진 채 옮기면 무시돼서 잠깐 끔)
         /// <param name="position">옮길 자리 (발밑)</param>
         public void MoveTo(Vector3 position)
         {
@@ -184,7 +188,13 @@ namespace Mage
             transform.position = position;
             _body.enabled = true;
             _fallSpeed = 0f;
+            _push = Vector3.zero;
         }
+        #endregion
+
+        #region Push - 그만큼 미끄러지며 밀려남 (바위·벽에 막히면 그 앞까지. 그리거나 조준하는 중에도 밀림)
+        /// <param name="offset">밀 거리·방향 (월드, 높이는 뺌)</param>
+        public void Push(Vector3 offset) => _push += Vector3.ProjectOnPlane(offset, Vector3.up);
         #endregion
 
         #region DrainStamina - 스태미나를 깎음 (시전 실패 벌칙). 0이 되면 지치고, 회복은 잠깐 뒤부터
@@ -198,8 +208,12 @@ namespace Mage
         }
         #endregion
 
-        #region OnDisable - 꺼지면 달리는 중 표시를 끔
-        void OnDisable() => IsSprinting = false;
+        #region OnDisable - 꺼지면 달리는 중 표시와 밀려남을 지움
+        void OnDisable()
+        {
+            IsSprinting = false;
+            _push = Vector3.zero;
+        }
         #endregion
 
         #region Update - 게임 시간이 멈췄으면(로딩창·일시정지) 아무것도 안 함. 아니면 시점 → 이동
@@ -223,7 +237,7 @@ namespace Mage
         }
         #endregion
 
-        #region Move - 잠기지 않았으면 몸 기준 앞·옆으로 걷기·앉아 걷기·달리기(뒤로는 안 됨, 스태미나), 땅이면 눌러 붙이고 점프, 아니면 중력. 머리 높이를 앉음에 맞춤
+        #region Move - 잠기지 않았으면 몸 기준 앞·옆으로 걷기·앉아 걷기·달리기(뒤로는 안 됨, 스태미나), 땅이면 눌러 붙이고 점프, 아니면 중력. 밀렸으면 그만큼 더 미끄러짐. 머리 높이를 앉음에 맞춤
         void Move()
         {
             // 이번 프레임 시간 (초)
@@ -246,7 +260,10 @@ namespace Mage
             if (grounded && _fallSpeed < 0f) _fallSpeed = GroundedFallSpeed;
             if (grounded && !MoveLocked && !IsCrouching && _jump != null && _jump.WasPressedThisFrame()) _fallSpeed = _jumpSpeed;
             else if (!grounded) _fallSpeed += _gravity * dt;
-            _body.Move((direction * speed + Vector3.up * _fallSpeed) * dt);
+            // 이번 프레임 뒤에 더 밀려날 거리
+            Vector3 left = Vector3.MoveTowards(_push, Vector3.zero, FieldUnitController.PushSpeed * dt);
+            _body.Move((direction * speed + Vector3.up * _fallSpeed) * dt + _push - left);
+            _push = left;
             UpdateEye(dt);
         }
         #endregion

@@ -70,6 +70,22 @@ MonoBehaviour:
     m_Localized: Beaver
     m_Metadata:
       m_Items: []
+  - m_Id: 10810451722665984
+    m_Localized: Goblin Soldier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10810451768803328
+    m_Localized: Goblin Archer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10810451768803329
+    m_Localized: Hobgoblin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10810451768803330
+    m_Localized: Goblin Shaman
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

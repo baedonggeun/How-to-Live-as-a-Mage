@@ -80,6 +80,26 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2247095527820492888
+  - m_Id: 10810451722665984
+    m_Key: monster.goblin_soldier.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095527820492979
+  - m_Id: 10810451768803328
+    m_Key: monster.goblin_archer.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095527820492980
+  - m_Id: 10810451768803329
+    m_Key: monster.hobgoblin.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095527820492981
+  - m_Id: 10810451768803330
+    m_Key: monster.island_goblin_shaman.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095527820492982
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -107,6 +127,23 @@ MonoBehaviour:
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
         m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
+    - rid: 2247095527820492979
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
+    - rid: 2247095527820492980
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
+    - rid: 2247095527820492981
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
+    - rid: 2247095527820492982
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984 (\uC12C\uC758 \uBCF4\uD1B5
+          \uC8FC\uC220\uC0AC. \uB358\uC804 \uBCF4\uC2A4\uB294 monster.goblin_shaman.name)"
     - rid: 2778220126650499150
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:

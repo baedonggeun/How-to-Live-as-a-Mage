@@ -162,6 +162,7 @@ namespace Mage
             _unit.Init(HpBase + entry.Combat * HpPerCombat);
             _unit.SetArmed(true);
             _unit.Died += OnUnitDied;
+            _unit.Pushed += OnPushed;
             service.Register(_unit);
         }
         #endregion
@@ -175,6 +176,7 @@ namespace Mage
             if (dt <= 0f) return;
             _cooldown -= dt;
             _repath -= dt;
+            Slide(dt);
             // 마법사가 걷는 중인지
             bool leaderWalks = LeaderWalks(dt);
             if (_fleeTarget != null)
@@ -322,6 +324,7 @@ namespace Mage
         {
             if (_dead || !_agent.enabled) return;
             _agent.Warp(position);
+            _push = Vector3.zero;
             _foe = null;
             _settled = false;
             _repath = 0f;
@@ -368,7 +371,9 @@ namespace Mage
         #region OnDestroy - 몸 알림 구독 해제
         void OnDestroy()
         {
-            if (_unit != null) _unit.Died -= OnUnitDied;
+            if (_unit == null) return;
+            _unit.Died -= OnUnitDied;
+            _unit.Pushed -= OnPushed;
         }
         #endregion
     }

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    // 적이 살피는 파티 모습: 누가 이 적을 보고 있는지, 맨 뒤 사람이 누구인지, 플레이어가 주문을 쓰는 중인지
+    // 적이 살피는 파티 모습: 누가 이 적을 보고 있는지, 맨 뒤 사람이 누구인지, 플레이어가 주문을 쓰는 중인지, 사이가 가려졌는지
     public sealed partial class FieldService
     {
         /// <summary>모험가가 보는 앞쪽 각도 (도, 양쪽을 합친 것)</summary>
@@ -53,10 +53,10 @@ namespace Mage
         }
         #endregion
 
-        #region IsBlocked - 두 점 사이를 바위·나무·벽이 가리는지 (사람과 몬스터는 안 가림)
+        #region IsBlocked - 두 점 사이를 바위·나무·벽이 가리는지 (사람과 몬스터는 안 가림). 화살·주문을 쏘는 몬스터도 물음
         /// <param name="from">보는 점</param>
         /// <param name="to">볼 점</param>
-        bool IsBlocked(Vector3 from, Vector3 to)
+        public bool IsBlocked(Vector3 from, Vector3 to)
         {
             // 보는 점에서 볼 점까지
             Vector3 way = to - from;

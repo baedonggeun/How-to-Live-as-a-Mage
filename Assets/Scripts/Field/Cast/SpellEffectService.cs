@@ -6,7 +6,7 @@ using Object = UnityEngine.Object;
 
 namespace Mage
 {
-    /// <summary>현장 시전 효과 (MonoBehaviour 아님. FieldCastController가 만들어 씀): 룬 조합이 정한 효과(SpellEffectSpec)대로 적을 맞히거나, 필드를 놓거나, 무기 강화·돌 피부를 입힘 (방호막·마나 회복·순간이동은 시전자 몫이라 안 함). 날아가는 법마다 탄은 SpellEffectService.Shot.cs, 그 자리에 바로 생기는 것은 SpellEffectService.Place.cs, 날씨가 바꾸는 것은 SpellEffectService.Weather.cs. 조준 보정 대상(적·무기 든 몸·아군)·시선이 닿은 땅 자리·마법사가 설 수 있는 자리도 알려 줌 (조준 표시). 색은 주문 색, 없으면 원소 기본색. 효과 프리팹이 있으면 입힘</summary>
+    /// <summary>현장 시전 효과 (MonoBehaviour 아님. 플레이어의 현장 시전(FieldCastController)과 룬을 그리는 몬스터의 기믹(RuneCastGimmick)이 저마다 만들어 씀. 아래에서 적은 시전자의 상대 편): 룬 조합이 정한 효과(SpellEffectSpec)대로 적을 맞히거나, 필드를 놓거나, 무기 강화·돌 피부를 입힘 (방호막·마나 회복·순간이동은 시전자 몫이라 안 함). 날아가는 법마다 탄은 SpellEffectService.Shot.cs, 그 자리에 바로 생기는 것은 SpellEffectService.Place.cs, 날씨가 바꾸는 것은 SpellEffectService.Weather.cs, 몬스터가 걷는 사람을 겨누는 법은 SpellEffectService.Lead.cs. 조준 보정 대상(적·무기 든 몸·아군)·시선이 닿은 땅 자리·마법사가 설 수 있는 자리도 알려 줌 (조준 표시). 색은 주문 색, 없으면 원소 기본색. 효과 프리팹이 있으면 입힘</summary>
     public sealed partial class SpellEffectService
     {
         /// <summary>조준 보정: 앞쪽 최대 거리 (m, v1)</summary>
@@ -54,16 +54,19 @@ namespace Mage
         /// <summary>주문 필드 프리팹</summary>
         readonly SpellFieldController _fieldPrefab;
 
-        /// <summary>겨누는 눈 (플레이어 Head)</summary>
+        /// <summary>겨누는 눈 (플레이어 Head, 몬스터는 손). 탄이 이 앞에서 나감</summary>
         readonly Transform _eye;
 
         /// <summary>시전자 몸 (피해 출처·발 높이)</summary>
         readonly FieldUnitController _caster;
 
+        /// <summary>맞힐 편 (시전자의 상대 편)</summary>
+        readonly FieldTeam _foes;
+
         /// <summary>현장 규칙 (조준 보정·범위 찾기·탄·필드·떨어진 자리 알림이 씀)</summary>
         readonly FieldService _field;
 
-        #region SpellEffectService - 탄·필드 프리팹·눈·시전자 몸·현장 규칙을 받고, 젖은 적에게 번진 전기 알림 구독 (현장 규칙과 같이 숲마다 새로 만들어짐)
+        #region SpellEffectService - 탄·필드 프리팹·눈·시전자 몸·현장 규칙을 받음. 플레이어 것만 젖은 몸에 번진 전기 알림을 구독함 (여럿이 들으면 겹쳐 보임. 현장 규칙과 같이 숲마다 새로 만들어짐)
         /// <param name="projectilePrefab">주문 탄 프리팹</param>
         /// <param name="fieldPrefab">주문 필드 프리팹</param>
         /// <param name="eye">겨누는 눈</param>
@@ -76,7 +79,8 @@ namespace Mage
             _eye = eye != null ? eye : throw new ArgumentNullException(nameof(eye));
             _caster = caster != null ? caster : throw new ArgumentNullException(nameof(caster));
             _field = field ?? throw new ArgumentNullException(nameof(field));
-            _field.ShockSpread += ShowShock;
+            _foes = caster.Team == FieldTeam.Party ? FieldTeam.Enemy : FieldTeam.Party;
+            if (caster == field.Player) _field.ShockSpread += ShowShock;
         }
         #endregion
 
@@ -115,13 +119,13 @@ namespace Mage
             {
                 case SpellFlight.Throw:
                 case SpellFlight.Straight:
-                    ShootAhead(cast, AimDirection(aim), color);
+                    ShootAhead(cast, AimDirection(cast, aim), color);
                     break;
                 case SpellFlight.Lob:
                     Lob(cast, Center(cast, aim), color);
                     break;
                 case SpellFlight.Homing:
-                    Shoot(cast, AimDirection(aim), color).Follow(TargetOf(aim));
+                    Shoot(cast, AimDirection(cast, aim), color).Follow(TargetOf(aim));
                     break;
                 case SpellFlight.HomingEach:
                     ShootEach(cast, Center(cast, aim), color);

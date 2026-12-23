@@ -52,7 +52,7 @@ namespace Mage
         /// <param name="color">색</param>
         void ShootEach(FieldCastSpec cast, Vector3 center, Color color)
         {
-            _field.FindInRadius(FieldTeam.Enemy, center, cast.Radius, _found);
+            _field.FindInRadius(_foes, center, cast.Radius, _found);
             foreach (FieldUnitController unit in _found)
                 Shoot(cast, (unit.AimPoint - _eye.position).normalized, color).Follow(unit);
         }
@@ -90,7 +90,7 @@ namespace Mage
         }
         #endregion
 
-        #region Launch - 그 자리에서 주문 탄 하나를 쏨 (적 편을 노림, 맞으면 주문 상태 이상·터짐·밀쳐내기). 효과 프리팹이 있으면 날아가는 모습으로 입힘. 쏜 탄
+        #region Launch - 그 자리에서 주문 탄 하나를 쏨 (상대 편을 노림, 맞으면 주문 상태 이상·터짐·밀쳐내기). 효과 프리팹이 있으면 날아가는 모습으로 입힘. 쏜 탄
         /// <param name="cast">주문</param>
         /// <param name="from">나갈 곳</param>
         /// <param name="direction">방향</param>
@@ -102,17 +102,18 @@ namespace Mage
         {
             // 쏜 탄
             SpellProjectileController shot = Object.Instantiate(_projectilePrefab, from, Quaternion.LookRotation(direction));
-            shot.Launch(direction, speed, seconds, cast.Power, cast.Splash, cast.Push, FieldTeam.Enemy, _caster, _field, color, cast.EffectPrefab, cast.Status, gravity, cast.Effect.Element);
+            shot.Launch(direction, speed, seconds, cast.Power, cast.Splash, cast.Push, _foes, _caster, _field, color, cast.EffectPrefab, cast.Status, gravity, cast.Effect.Element);
             return shot;
         }
         #endregion
 
-        #region AimDirection - 고른 목표(살아 있을 때)의 겨눌 점, 고른 자리, 조준 보정 대상의 겨눌 점 차례로 그쪽 방향. 다 없으면 시선 방향 (v1)
+        #region AimDirection - 고른 목표(살아 있을 때)의 겨눌 점, 고른 자리(던지기면 떨어질 만큼 위로), 조준 보정 대상의 겨눌 점 차례로 그쪽 방향. 다 없으면 시선 방향 (v1)
+        /// <param name="cast">주문</param>
         /// <param name="aim">조준해서 고른 목표·자리</param>
-        Vector3 AimDirection(FieldAimSpec aim)
+        Vector3 AimDirection(FieldCastSpec cast, FieldAimSpec aim)
         {
             if (aim.Target != null && aim.Target.IsAlive) return (aim.Target.AimPoint - _eye.position).normalized;
-            if (aim.Point.HasValue) return (aim.Point.Value - _eye.position).normalized;
+            if (aim.Point is Vector3 point) return cast.Effect.Flight == SpellFlight.Throw ? TossDirection(point) : (point - _eye.position).normalized;
             // 보정 대상 (없으면 null)
             FieldUnitController target = AssistTarget();
             return target != null ? (target.AimPoint - _eye.position).normalized : _eye.forward;

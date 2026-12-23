@@ -20,13 +20,13 @@ namespace Mage
         void UpdateIdle(float dt)
         {
             if (TryNotice()) return;
-            if (CarriedGold > 0 && _service.StashPoint != null)
+            if (CarriedGold > 0 && Stash != null)
             {
                 _state = EnemyState.Carry;
                 _repath = 0f;
                 return;
             }
-            if (Monster.PicksUpItems && _service.Loot != null && FlatDistance(_service.Loot.position) <= Monster.AggroRange)
+            if (Monster.PicksUpItems && Loot != null && FlatDistance(Loot.position) <= Monster.AggroRange)
             {
                 _state = EnemyState.Fetch;
                 _repath = 0f;

@@ -177,6 +177,7 @@ namespace Mage
             _unit.Damaged += OnDamaged;
             _unit.Died += OnUnitDied;
             _unit.StatusChanged += OnStatusChanged;
+            _unit.Pushed += Push;
             service.RegisterEnemy(this);
         }
         #endregion
@@ -328,6 +329,7 @@ namespace Mage
             _unit.Damaged -= OnDamaged;
             _unit.Died -= OnUnitDied;
             _unit.StatusChanged -= OnStatusChanged;
+            _unit.Pushed -= Push;
         }
         #endregion
     }
