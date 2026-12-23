@@ -92,7 +92,7 @@ namespace Mage
         /// <summary>들어올 때 목표가 바뀌었는지 (Reveal에서 알림)</summary>
         bool _objectiveChanged;
 
-        #region OnSceneReady - 현장 규칙(보관 장소 = 던전 입구 밖)·숲 지역·안개 지도(둥근 숲 안만 진행도)와 캡슐(의뢰·임무 일지·원정·숲 리셋·차원문·숲 적·용병·던전·떨어진 금화·코덱스·연구)과 현장 시전 하위 상태를 만들어 잇고(숲 적 → 의뢰 소탕 대상·리셋 시체, 차원문 발견 → 토스트, 몬스터가 보관한 금화 → 던전, 손에 든 코덱스 판정 → 소리·튜토리얼, 메모라이즈로 누른 주문 → 칸·토스트, 메모라이즈 켬 → 칸 줄, 기회 없음 → 토스트, 연구 다 배움 → 코덱스·토스트, 메뉴 임무 일지·주문 도감·지도에 출처. 손에 든 코덱스·연구·칸 줄은 BindPlay), 차원문을 놓고, 마법사를 입구에, 용병·숲 적·던전·떨어진 금화를 놓고, 시전·안개·시계·HUD·지도(발견한 차원문 포함)를 연결, 목표를 정함 (덮개 밑)
+        #region OnSceneReady - 현장 규칙(보관 장소 = 던전 입구 밖, 플레이어 화면 카메라, 주문 쓰는 중인지)·숲 지역·안개 지도(둥근 숲 안만 진행도)와 캡슐(의뢰·임무 일지·원정·숲 리셋·차원문·숲 적·용병·던전·떨어진 금화·코덱스·연구)과 현장 시전 하위 상태를 만들어 잇고(숲 적 → 의뢰 소탕 대상·리셋 시체, 차원문 발견 → 토스트, 몬스터가 보관한 금화 → 던전, 손에 든 코덱스 판정 → 소리·튜토리얼, 메모라이즈로 누른 주문 → 칸·토스트, 메모라이즈 켬 → 칸 줄, 기회 없음 → 토스트, 연구 다 배움 → 코덱스·토스트, 메뉴 임무 일지·주문 도감·지도에 출처. 손에 든 코덱스·연구·칸 줄은 BindPlay), 차원문을 놓고, 마법사를 입구에, 용병·숲 적·던전·떨어진 금화를 놓고, 시전·안개·시계·HUD·지도(발견한 차원문 포함)를 연결, 목표를 정함 (덮개 밑)
         protected override void OnSceneReady()
         {
             _view = FindView<FieldView>();
@@ -101,7 +101,12 @@ namespace Mage
             RunEntry run = Game.Run;
             // 숲 지역 (전초기지 둘레 원형)
             ForestRegionSpec regions = Regions();
-            _service = new FieldService(_view.PlayerUnit) { StashPoint = _view.Dungeon.Outside };
+            _service = new FieldService(_view.PlayerUnit)
+            {
+                StashPoint = _view.Dungeon.Outside,
+                Eye = _view.Player.Head.GetComponent<Camera>(),
+                CastingSource = () => _view.Hands.IsReading || _view.Cast.IsBusy,
+            };
             _fog = new FogMapService(_view.MapArea, run.Fog, regions.OuterRadius);
             _quest = new FieldQuestService(run.Quest);
             _quest.Cleared += OnQuestCleared;

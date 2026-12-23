@@ -35,7 +35,20 @@ namespace Mage
         Root,
     }
 
-    /// <summary>현장에서 맞고 죽는 몸 하나 (마법사·용병·적 공통): 편, 체력, 받는 피해 배율, 무기를 들었는지, 상태 이상(지속 피해·이동·공격 빠르기), 무기 강화(때리는 피해 배율)·돌 피부(받는 피해 배율) 남은 시간, 맞음·주문에 맞음(원소)·죽음·상태 이상 바뀜 알림. 움직임은 같은 오브젝트의 다른 Controller가 함</summary>
+    /// <summary>몸이 숨은 정도 (적의 기믹이 정함)</summary>
+    public enum FieldCover
+    {
+        /// <summary>드러나 있음</summary>
+        Open,
+
+        /// <summary>모험가가 상대하지 않음: 숨어서 다가오는 표범은 못 알아채고, 절벽에 오른 산양은 못 닿음. 플레이어는 겨누고 맞힐 수 있음</summary>
+        Unnoticed,
+
+        /// <summary>굴이나 물속에 들어감: 아무도 못 겨누고 못 맞힘</summary>
+        Inside,
+    }
+
+    /// <summary>현장에서 맞고 죽는 몸 하나 (마법사·용병·적 공통): 편, 체력, 받는 피해 배율, 무기를 들었는지, 숨은 정도, 상태 이상(지속 피해·이동·공격 빠르기), 무기 강화(때리는 피해 배율)·돌 피부(받는 피해 배율) 남은 시간, 맞음·주문에 맞음(원소)·죽음·상태 이상 바뀜 알림. 움직임은 같은 오브젝트의 다른 Controller가 함</summary>
     public sealed partial class FieldUnitController : MonoBehaviour
     {
         /// <summary>몸 반지름 최솟값 (m)</summary>
@@ -100,6 +113,9 @@ namespace Mage
 
         /// <summary>무기를 들었는지 (무기 강화를 받을 수 있음. 용병·무기 든 적은 그 Controller가 켬)</summary>
         public bool Armed { get; private set; }
+
+        /// <summary>숨은 정도 (보통은 드러나 있음. 체력을 되돌려도 안 바뀜)</summary>
+        public FieldCover Cover { get; set; }
 
         /// <summary>때리는 피해 배율 (무기 강화 중이면 1보다 큼)</summary>
         public float AttackScale => _enhanceLeft > 0f ? _enhanceScale : 1f;

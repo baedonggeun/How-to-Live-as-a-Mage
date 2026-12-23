@@ -15,7 +15,7 @@ namespace Mage
         void OnDamaged(FieldUnitController unit, float amount, FieldUnitController source)
         {
             if (source != null && source == _service.Player) _service.ReportHit(_unit);
-            if (_state != EnemyState.Chase && _state != EnemyState.Dead && source != null && source.IsAlive) _service.WakePack(Pack, source);
+            if (_state != EnemyState.Chase && _state != EnemyState.Dead && source != null && source.IsAlive) Spot(source);
         }
         #endregion
 

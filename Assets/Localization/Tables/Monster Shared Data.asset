@@ -55,6 +55,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2778220139109941359
+  - m_Id: 10743157113913344
+    m_Key: monster.leopard.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095527820492884
+  - m_Id: 10743157189410816
+    m_Key: monster.deer.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095527820492885
+  - m_Id: 10743157189410817
+    m_Key: monster.rabbit.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095527820492886
+  - m_Id: 10743157189410818
+    m_Key: monster.goat.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095527820492887
+  - m_Id: 10743157193605120
+    m_Key: monster.beaver.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095527820492888
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -62,6 +87,26 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
+    - rid: 2247095527820492884
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
+    - rid: 2247095527820492885
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
+    - rid: 2247095527820492886
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
+    - rid: 2247095527820492887
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
+    - rid: 2247095527820492888
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
     - rid: 2778220126650499150
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:

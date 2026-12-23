@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>기믹이 쓰는 셈 (static, 높이를 뺀 평면만 봄): 부채꼴 안인지, 둘레의 각도와 자리</summary>
+    /// <summary>기믹이 쓰는 셈 (static, 높이를 뺀 평면만 봄): 부채꼴 안인지, 둘레의 각도와 자리, 걷는 사람에게 뛰어서 닿는 때</summary>
     public static class GimmickCalculator
     {
         /// <summary>방향이 없다고 칠 길이 제곱</summary>
@@ -41,6 +41,24 @@ namespace Mage
         /// <param name="rank">몇 번째인지 (0부터)</param>
         /// <param name="count">나누는 수</param>
         public static float RingSlot(float start, int rank, int count) => start + 360f * rank / Mathf.Max(1, count);
+        #endregion
+
+        #region MeetSeconds - 곧게 뛰면 걷고 있는 사람에게 몇 초 뒤에 닿는지 (그 사람이 그대로 걸어간다고 봄). 이미 닿아 있으면 0, 뛰는 쪽이 더 빠르지 않으면 무한대
+        /// <param name="to">뛰는 쪽에서 그 사람까지</param>
+        /// <param name="walk">그 사람이 걷는 속도 (m/s, 방향 포함)</param>
+        /// <param name="speed">뛰는 속도 (m/s)</param>
+        /// <param name="touch">이만큼 가까우면 닿은 것 (m)</param>
+        public static float MeetSeconds(Vector3 to, Vector3 walk, float speed, float touch)
+        {
+            to.y = 0f;
+            walk.y = 0f;
+            // 닿는 때(그 사람까지 거리 = 뛴 거리 + 닿는 거리)를 푸는 이차식의 세 값
+            float a = speed * speed - walk.sqrMagnitude;
+            float b = Vector3.Dot(to, walk) - speed * touch;
+            float c = to.sqrMagnitude - touch * touch;
+            if (c <= 0f) return 0f;
+            return a > 0f ? (b + Mathf.Sqrt(b * b + a * c)) / a : float.PositiveInfinity;
+        }
         #endregion
     }
 }

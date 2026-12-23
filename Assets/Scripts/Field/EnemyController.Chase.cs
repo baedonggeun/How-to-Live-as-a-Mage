@@ -109,10 +109,11 @@ namespace Mage
         }
         #endregion
 
-        #region GiveUp - 쫓기를 그만두고 그 자리를 집으로 삼아 쉼
-        void GiveUp()
+        #region GiveUp - 쫓기나 피하기를 그만두고 그 자리를 집으로 삼아 쉼
+        public void GiveUp()
         {
             _state = EnemyState.Idle;
+            Spotted = false;
             _target = null;
             _wind = 0f;
             _home = transform.position;

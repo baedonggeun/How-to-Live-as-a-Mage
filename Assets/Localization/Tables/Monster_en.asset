@@ -50,6 +50,26 @@ MonoBehaviour:
     m_Localized: Goblin Grand Shaman
     m_Metadata:
       m_Items: []
+  - m_Id: 10743157113913344
+    m_Localized: Leopard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10743157189410816
+    m_Localized: Deer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10743157189410817
+    m_Localized: Rabbit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10743157189410818
+    m_Localized: Mountain Goat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10743157193605120
+    m_Localized: Beaver
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
