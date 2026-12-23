@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.4] - 2026-12-23
 ### 추가
 - 셋업 값 Use System Locale. 끄면 처음 실행 때 OS 언어 대신 폴백 언어로 시작 (고른 언어는 계속 기억)
 
