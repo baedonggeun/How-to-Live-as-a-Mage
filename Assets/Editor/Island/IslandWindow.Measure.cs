@@ -3,6 +3,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Mage
 {
@@ -52,43 +53,44 @@ namespace Mage
         #region MeasureTiles - 고른 장을 깔고 저장한 뒤 다시 열어 보고, 길찾기를 굽기 시작
         void MeasureTiles()
         {
-            if (Enumerable.Range(0, EditorSceneManager.sceneCount).Any(i => EditorSceneManager.GetSceneAt(i).isDirty))
-                throw new InvalidOperationException("열린 씬에 저장 안 한 것이 있음");
             if (!Plan.tiles.Any(t => t.x == _testTile.x && t.z == _testTile.y))
                 throw new InvalidOperationException($"{_testTile.x}_{_testTile.y} 장은 바다뿐이라 없음");
 
+            // 재 보는 씬
+            Scene scene = BlankScene();
             EnsureFolder(TestRoot);
             // 깔 장
             TileEntry[] tiles = Plan.tiles.Where(t => Mathf.Abs(t.x - _testTile.x) <= _testRing && Mathf.Abs(t.z - _testTile.y) <= _testRing).ToArray();
-            // 재 보는 씬
-            UnityEngine.SceneManagement.Scene scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
-            // 걸린 시간
-            var watch = System.Diagnostics.Stopwatch.StartNew();
             LayTiles(tiles, TestRoot);
-            PlaceEye();
-            Note($"지형 {tiles.Length}장 깔기 {watch.Elapsed.TotalSeconds:0.0}초, 나무 {CountTrees()}그루, 지형 파일 {tiles.Sum(t => Megabytes($"{TestRoot}/{TileName(t.x, t.z)}.asset")):0.0}MB");
+            // 재 보는 장의 남서쪽 귀에서 안쪽을 봄 (장 하나가 다 앞에 들어와 나무가 가장 많이 보임)
+            PlaceEye(Plan.originX + _testTile.x * Plan.tile + EyeInset, Plan.originZ + _testTile.y * Plan.tile + EyeInset, 45f);
 
             // 다시 여는 시간 (쥐고 있던 에셋을 내린 뒤)
             EditorSceneManager.SaveScene(scene, TestScene);
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             EditorUtility.UnloadUnusedAssetsImmediate();
-            watch.Restart();
+            // 걸린 시간
+            var watch = System.Diagnostics.Stopwatch.StartNew();
             EditorSceneManager.OpenScene(TestScene);
             Note($"다시 열기 {watch.Elapsed.TotalSeconds:0.00}초");
             BakePath(tiles, TestRoot);
         }
         #endregion
 
-        #region PlaceEye - 게임과 같은 카메라를 재 보는 장의 남서쪽 귀에 세움 (장 하나가 다 앞에 들어와 나무가 가장 많이 보임)
-        void PlaceEye()
+        #region PlaceEye - 게임과 같은 카메라를 땅 위 눈높이에 세움
+        /// <param name="x">동쪽 (m)</param>
+        /// <param name="z">북쪽 (m)</param>
+        /// <param name="turn">보는 쪽 (북쪽에서 시계 방향으로 잰 도)</param>
+        void PlaceEye(float x, float z, float turn)
         {
-            // 재 보는 장
-            Terrain ground = Terrain.activeTerrains.First(t => t.name == TileName(_testTile.x, _testTile.y));
+            // 서 있을 지형 장
+            Vector2Int tile = TileOf(x, z);
+            Terrain ground = Terrain.activeTerrains.First(t => t.name == TileName(tile.x, tile.y));
             // 카메라 자리
-            Vector3 spot = ground.transform.position + new Vector3(EyeInset, 0f, EyeInset);
+            var spot = new Vector3(x, 0f, z);
             spot.y = ground.transform.position.y + ground.SampleHeight(spot) + EyeHeight;
             Camera eye = Camera.main;
-            eye.transform.SetPositionAndRotation(spot, Quaternion.Euler(0f, 45f, 0f));
+            eye.transform.SetPositionAndRotation(spot, Quaternion.Euler(0f, turn, 0f));
             eye.fieldOfView = ViewAngle;
             eye.farClipPlane = EyeFar;
         }
@@ -114,11 +116,13 @@ namespace Mage
                 Physics.SyncTransforms();
             }
 
-            // 첫 나무의 줄기 가운데에 닿는 것이 있는지 (충돌이 정말 생겼는지)
+            // 나무가 있는 장에서 첫 나무의 줄기 가운데에 닿는 것이 있는지 (충돌이 정말 생겼는지. 바닷가에는 나무 없는 장도 있음)
             bool Touches()
             {
-                TerrainData data = grounds[0].terrainData;
-                return Physics.CheckSphere(grounds[0].transform.position + Vector3.Scale(data.GetTreeInstance(0).position, data.size) + Vector3.up * 2f, 0.1f);
+                TerrainCollider wooded = Array.Find(grounds, g => g.terrainData.treeInstanceCount > 0);
+                if (wooded == null) return false;
+                TerrainData data = wooded.terrainData;
+                return Physics.CheckSphere(wooded.transform.position + Vector3.Scale(data.GetTreeInstance(0).position, data.size) + Vector3.up * 2f, 0.1f);
             }
         }
         #endregion
