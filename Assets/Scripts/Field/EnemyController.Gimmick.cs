@@ -3,7 +3,7 @@ using UnityEngine.AI;
 
 namespace Mage
 {
-    // 기믹: 프리팹에 붙은 기믹을 위에서부터 보고 지금 할 수 있는 첫 기믹 하나를 돌림. 기믹이 몸에게 묻고 시키는 것도 여기 (Noticed·Walk·Dash·Turn·BeginStep…)
+    // 기믹: 프리팹에 붙은 기믹을 위에서부터 보고 지금 할 수 있는 첫 기믹 하나를 돌림. 기믹이 몸에게 묻고 시키는 것도 여기 (Noticed·Recheck·Walk·Escape·Dash·Turn·BeginStep…)
     public sealed partial class EnemyController
     {
         /// <summary>바라볼 쪽과 이 각도 안이면 다 돌아선 것 (도)</summary>
@@ -11,6 +11,18 @@ namespace Mage
 
         /// <summary>곧게 갈 수 있는지 볼 때 봐주는 거리 (m). 나무·바위 둘레는 길찾기 바닥이 몸 반지름만큼 비어 있어서, 그 옆에 선 사람은 조금 못 미쳐 막힌 것으로 나옴</summary>
         const float ClearMargin = 1f;
+
+        /// <summary>달아날 곳을 찾을 때 한 번에 내다보는 거리 (m)</summary>
+        const float EscapeAhead = 12f;
+
+        /// <summary>달아날 곳을 길찾기 바닥에 붙일 때 찾는 거리 (m)</summary>
+        const float EscapeSample = 3f;
+
+        /// <summary>이만큼 멀어지는 쪽이 있으면 더 안 찾고 그쪽으로 달아남 (내다보는 거리 대비)</summary>
+        const float EscapeEnough = 0.5f;
+
+        /// <summary>달아날 쪽을 찾는 차례 (도. 가려던 쪽부터, 막혔으면 옆)</summary>
+        static readonly float[] EscapeAngles = { 0f, 45f, -45f, 90f, -90f, 135f, -135f };
 
         /// <summary>붙은 기믹 (프리팹에 붙인 차례 = 고르는 차례. 없으면 기본 행동만 함)</summary>
         EnemyGimmick[] _gimmicks;
@@ -33,11 +45,12 @@ namespace Mage
         #region BindGimmicks - 붙은 기믹에 몸과 현장 규칙을 넘김 (태어날 때, 다시 일어날 때)
         void BindGimmicks()
         {
+            Spotted = false;
             foreach (EnemyGimmick gimmick in _gimmicks) gimmick.Bind(this, _service);
         }
         #endregion
 
-        #region UpdateGimmick - 살필 차례면 기믹을 고름. 하는 기믹이 있으면 대상을 다시 고르거나 알아채기를 한 뒤 기믹을 돌림. 기믹을 했으면 true (기본 행동을 안 함)
+        #region UpdateGimmick - 살필 차례면 기믹을 고름. 하는 기믹이 있으면 대상을 다시 고르거나 알아채기를 한 뒤 기믹을 돌림 (숨어 다가가다 덮치면 그때부터 싸우는 중). 기믹을 했으면 true (기본 행동을 안 함)
         /// <param name="dt">프레임 시간 (초)</param>
         bool UpdateGimmick(float dt)
         {
@@ -46,6 +59,7 @@ namespace Mage
             if (_state == EnemyState.Chase) KeepTarget(dt);
             else TryNotice();
             if (!_gimmick.Tick(dt)) EndGimmick();
+            else SetEngaged(Fighting);
             return true;
         }
         #endregion
@@ -62,6 +76,10 @@ namespace Mage
                 return;
             }
         }
+        #endregion
+
+        #region Recheck - 살필 차례를 안 기다리고 다음 프레임에 기믹을 다시 고르게 함 (크게 맞아 바로 나동그라질 때)
+        public void Recheck() => _senseLeft = 0f;
         #endregion
 
         #region StartGimmick - 하던 기믹·때리기 준비를 그만두고 이 기믹을 시작함
@@ -110,7 +128,34 @@ namespace Mage
         }
         #endregion
 
-        #region Dash - 길을 안 찾고 이번 프레임에 곧게 offset만큼 감 (돌진). 나무·바위·벽에 막히면 그 앞까지만 가고 false
+        #region Escape - 그 사람에게서 달아날 곳. 가려던 쪽부터 보고, 막혔으면 옆을 보고, 다 막혔으면 그중 가장 멀어지는 곳
+        /// <param name="threat">피할 사람 자리</param>
+        /// <param name="away">가려는 방향 (높이는 뺌)</param>
+        public Vector3 Escape(Vector3 threat, Vector3 away)
+        {
+            away.y = 0f;
+            away = away.sqrMagnitude > 0f ? away.normalized : -transform.forward;
+            // 지금 자리, 지금 벌어진 거리에 더해 이만큼이면 넉넉함
+            Vector3 from = transform.position;
+            float enough = FlatDistance(threat) + EscapeAhead * EscapeEnough;
+            // 고른 곳과 그때 벌어지는 거리
+            Vector3 best = from;
+            float bestGap = 0f;
+            foreach (float angle in EscapeAngles)
+            {
+                if (!NavMesh.SamplePosition(from + Quaternion.AngleAxis(angle, Vector3.up) * away * EscapeAhead, out NavMeshHit hit, EscapeSample, NavMesh.AllAreas)) continue;
+                // 그 곳으로 가면 벌어지는 거리
+                float gap = Vector3.ProjectOnPlane(hit.position - threat, Vector3.up).magnitude;
+                if (gap <= bestGap) continue;
+                best = hit.position;
+                bestGap = gap;
+                if (gap >= enough) break;
+            }
+            return best;
+        }
+        #endregion
+
+        #region Dash - 길을 안 찾고 이번 프레임에 곧게 offset만큼 감 (돌진, 덮치기). 나무·바위·벽에 막히면 그 앞까지만 가고 false
         /// <param name="offset">갈 거리·방향 (월드)</param>
         public bool Dash(Vector3 offset)
         {

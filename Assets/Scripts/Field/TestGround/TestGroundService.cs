@@ -11,10 +11,10 @@ using Random = UnityEngine.Random;
 
 namespace Mage
 {
-    /// <summary>시험용 평지 (파일 전체가 에디터 전용이라 빌드에 안 들어감. MonoBehaviour 아님. 숲 상태의 디버그 진입점이 만들어 디버그 패널에 붙임): 숲 위에 높이 띄운 평지를 꺼내고, 새 몬스터를 마리 수를 정해 불러내고 치우고, 지금 하는 기믹과 단계를 보임. 프리팹·데이터는 에셋 경로로 읽어서 숲 씬은 모름</summary>
-    public sealed class TestGroundService
+    /// <summary>시험용 평지 (파일 전체가 에디터 전용이라 빌드에 안 들어감. MonoBehaviour 아님. 숲 상태의 디버그 진입점이 만들어 디버그 패널에 붙임): 숲 위에 높이 띄운 평지(나무·바위·토끼 굴·절벽·연못)를 꺼내고, 새 몬스터를 불러내고 치우고, 지금 하는 기믹과 단계를 보임. 프리팹·데이터는 에셋 경로로 읽어서 숲 씬은 모름</summary>
+    public sealed partial class TestGroundService
     {
-        /// <summary>평지 프리팹 (바닥·나무·바위·구운 길찾기 자료)</summary>
+        /// <summary>평지 프리팹 (바닥·나무·바위·숨는 곳·구운 길찾기 자료)</summary>
         const string GroundPath = "Assets/Prefabs/World/TestGround.prefab";
 
         /// <summary>새 몬스터 프리팹 폴더</summary>
@@ -99,7 +99,7 @@ namespace Mage
         }
         #endregion
 
-        #region Open - 평지를 꺼냄 (이미 꺼냈으면 그대로). 파티를 놓을 자리(평지 가운데)
+        #region Open - 평지를 꺼내고 숨는 곳을 현장 규칙에 등록함 (이미 꺼냈으면 그대로). 파티를 놓을 자리(평지 가운데)
         public Transform Open()
         {
             if (_ground != null) return _ground;
@@ -107,6 +107,7 @@ namespace Mage
             GameObject ground = Object.Instantiate(Load<GameObject>(GroundPath), Vector3.up * Height, Quaternion.identity);
             SceneManager.MoveGameObjectToScene(ground, _scene);
             _ground = ground.transform;
+            foreach (HideoutView hideout in ground.GetComponentsInChildren<HideoutView>()) _field.RegisterHideout(hideout);
             return _ground;
         }
         #endregion
@@ -282,10 +283,11 @@ namespace Mage
         /// <param name="kind">종 (이름, 프리팹, 데이터)</param>
         /// <param name="center">무리가 설 곳</param>
         /// <param name="pack">무리 번호</param>
-        void Spawn((string name, string prefab, string data) kind, Vector3 center, int pack)
+        /// <param name="spread">흩어져 서는 반지름 (m)</param>
+        void Spawn((string name, string prefab, string data) kind, Vector3 center, int pack, float spread = PackSpread)
         {
             // 무리 가운데에서 떨어진 자리
-            Vector2 offset = Random.insideUnitCircle * PackSpread;
+            Vector2 offset = Random.insideUnitCircle * spread;
             // 놓은 몬스터
             EnemyController enemy = Object.Instantiate(Load<EnemyController>(PrefabFolder + kind.prefab + ".prefab"),
                 OnGround(center + new Vector3(offset.x, 0f, offset.y)), Quaternion.Euler(0f, Random.Range(0f, 360f), 0f), _ground);

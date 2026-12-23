@@ -84,6 +84,9 @@ namespace Mage
         /// <summary>몸 콜라이더 (크기에 맞춤, 죽으면 끔. 인스펙터에서만 연결)</summary>
         [SerializeField] CapsuleCollider _collider;
 
+        /// <summary>쉴 때 집 둘레에서 돌아다니는 반지름 (m, v1). 0이면 안 돌아다니고 그 자리에 엎드려 숨어 있음 (표범)</summary>
+        [SerializeField, Min(0f)] float _wanderRadius = 8f;
+
         /// <summary>무리의 어른인지 (부모 늑대·어른 멧돼지. 어른이 다 쓰러지면 달아나는 무리가 있음)</summary>
         [SerializeField] bool _leader;
 
@@ -174,6 +177,7 @@ namespace Mage
             _unit.Damaged += OnDamaged;
             _unit.Died += OnUnitDied;
             _unit.StatusChanged += OnStatusChanged;
+            _unit.Pushed += Push;
             service.RegisterEnemy(this);
         }
         #endregion
@@ -325,6 +329,7 @@ namespace Mage
             _unit.Damaged -= OnDamaged;
             _unit.Died -= OnUnitDied;
             _unit.StatusChanged -= OnStatusChanged;
+            _unit.Pushed -= Push;
         }
         #endregion
     }

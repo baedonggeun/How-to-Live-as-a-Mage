@@ -9,8 +9,8 @@ using Is = UnityEngine.TestTools.Constraints.Is;
 
 namespace Mage.Tests
 {
-    /// <summary>적 기믹 확인 (진짜 몬스터 프리팹·데이터로 한 프레임씩 돌림. Play가 아니라 걷지는 않음): 위에서부터 고르기, 늑대(울기 → 둘레 돌기 → 틈 보기 → 달려들기 → 물기 → 빠지기, 앞을 보면 안 덤빔, 바위가 막으면 틈이 아님), 절반이나 부모가 쓰러지면 달아나기, 멧돼지 돌진과 새끼, 기믹 없는 적은 전과 같음, 프레임마다 새로 할당하는 메모리 없음</summary>
-    public sealed class EnemyGimmickTests
+    /// <summary>적 기믹 확인 (진짜 몬스터 프리팹·데이터로 한 프레임씩 돌림. Play가 아니라 걷지는 않음): 위에서부터 고르기, 늑대(울기 → 둘레 돌기 → 틈 보기 → 달려들기 → 물기 → 빠지기, 앞을 보면 안 덤빔, 바위가 막으면 틈이 아님), 절반이나 부모가 쓰러지면 달아나기, 멧돼지 돌진과 새끼, 기믹 없는 적은 전과 같음, 프레임마다 새로 할당하는 메모리 없음. 표범·변이 짐승·초식 동물은 주제마다 다른 파일</summary>
+    public sealed partial class EnemyGimmickTests
     {
         /// <summary>한 프레임으로 치는 시간 (초)</summary>
         const float Frame = 0.05f;
@@ -30,8 +30,14 @@ namespace Mage.Tests
         /// <summary>시험용 평지 길찾기 자료를 까는 높이 (m). 열려 있는 씬의 바닥과 안 겹치게</summary>
         const float GroundHeight = 200f;
 
+        /// <summary>시험용 평지의 가운데</summary>
+        static readonly Vector3 High = Vector3.up * GroundHeight;
+
         /// <summary>불러낸 적 (쓰러진 것 포함)</summary>
         readonly List<EnemyController> _enemies = new();
+
+        /// <summary>시험이 더 만든 것 (모험가·바위·카메라·숨는 곳)</summary>
+        readonly List<GameObject> _extras = new();
 
         /// <summary>사람 (원점에서 +z를 봄)</summary>
         FieldUnitController _person;
@@ -57,6 +63,8 @@ namespace Mage.Tests
             foreach (EnemyController enemy in _enemies)
                 if (enemy != null) Object.DestroyImmediate(enemy.gameObject);
             _enemies.Clear();
+            foreach (GameObject extra in _extras) Object.DestroyImmediate(extra);
+            _extras.Clear();
             Object.DestroyImmediate(_person.gameObject);
         }
         #endregion
@@ -332,6 +340,54 @@ namespace Mage.Tests
             {
                 ground.Remove();
             }
+        }
+        #endregion
+
+        #region Look - 그 사람을 그쪽으로 돌려세움
+        /// <param name="person">사람</param>
+        /// <param name="direction">볼 방향</param>
+        static void Look(FieldUnitController person, Vector3 direction) => person.transform.rotation = Quaternion.LookRotation(direction);
+        #endregion
+
+        #region AddPerson - 모험가 하나를 더함 (+z를 봄)
+        /// <param name="at">자리</param>
+        FieldUnitController AddPerson(Vector3 at)
+        {
+            // 더한 모험가
+            FieldUnitController person = new GameObject("Mercenary").AddComponent<FieldUnitController>();
+            _extras.Add(person.gameObject);
+            person.transform.position = at;
+            person.Init(PersonHp);
+            _field.Register(person);
+            return person;
+        }
+        #endregion
+
+        #region AddRock - 시선을 가리는 바위 하나를 놓음 (한 변 3m)
+        /// <param name="at">바위 밑 가운데</param>
+        Transform AddRock(Vector3 at)
+        {
+            // 놓은 바위
+            GameObject rock = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            _extras.Add(rock);
+            rock.transform.position = at + Vector3.up * 1.5f;
+            rock.transform.localScale = Vector3.one * 3f;
+            Physics.SyncTransforms();
+            return rock.transform;
+        }
+        #endregion
+
+        #region AddEye - 플레이어 화면 카메라를 사람 눈높이에 두고 현장 규칙에 넣음 (+z를 봄)
+        Camera AddEye()
+        {
+            // 화면 카메라
+            Camera eye = new GameObject("Eye").AddComponent<Camera>();
+            _extras.Add(eye.gameObject);
+            eye.transform.position = _person.AimPoint;
+            eye.fieldOfView = 70f;
+            eye.aspect = 16f / 9f;
+            _field.Eye = eye;
+            return eye;
         }
         #endregion
 

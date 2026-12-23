@@ -50,6 +50,42 @@ MonoBehaviour:
     m_Localized: "\uACE0\uBE14\uB9B0 \uB300\uC8FC\uC220\uC0AC"
     m_Metadata:
       m_Items: []
+  - m_Id: 10743157113913344
+    m_Localized: "\uD45C\uBC94"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10743157189410816
+    m_Localized: "\uC0AC\uC2B4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10743157189410817
+    m_Localized: "\uD1A0\uB07C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10743157189410818
+    m_Localized: "\uC0B0\uC591"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10743157193605120
+    m_Localized: "\uBE44\uBC84"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10810451722665984
+    m_Localized: "\uACE0\uBE14\uB9B0 \uC804\uD22C\uBCD1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10810451768803328
+    m_Localized: "\uACE0\uBE14\uB9B0 \uC0AC\uC218"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10810451768803329
+    m_Localized: "\uD649\uACE0\uBE14\uB9B0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10810451768803330
+    m_Localized: "\uACE0\uBE14\uB9B0 \uC8FC\uC220\uC0AC"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

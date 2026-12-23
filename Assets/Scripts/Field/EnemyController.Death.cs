@@ -15,7 +15,7 @@ namespace Mage
         void OnDamaged(FieldUnitController unit, float amount, FieldUnitController source)
         {
             if (source != null && source == _service.Player) _service.ReportHit(_unit);
-            if (_state != EnemyState.Chase && _state != EnemyState.Dead && source != null && source.IsAlive) _service.WakePack(Pack, source);
+            if (_state != EnemyState.Chase && _state != EnemyState.Dead && source != null && source.IsAlive) Spot(source);
         }
         #endregion
 
@@ -41,7 +41,7 @@ namespace Mage
         }
         #endregion
 
-        #region Push - 살아 있으면 NavMesh 위로 밀쳐냄 (물 투사)
+        #region Push - 살아 있으면 NavMesh 위로 밀쳐냄 (물 투사에 맞은 몸 알림, 늑대가 물러나기)
         /// <param name="offset">밀 거리·방향 (월드)</param>
         public void Push(Vector3 offset)
         {
@@ -88,6 +88,8 @@ namespace Mage
             _unit.Died += OnUnitDied;
             _unit.StatusChanged -= OnStatusChanged;
             _unit.StatusChanged += OnStatusChanged;
+            _unit.Pushed -= Push;
+            _unit.Pushed += Push;
             service.RegisterEnemy(this);
         }
         #endregion

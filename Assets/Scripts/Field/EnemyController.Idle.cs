@@ -3,37 +3,41 @@ using UnityEngine.AI;
 
 namespace Mage
 {
-    // 쉼·알아채기: 집 둘레를 돌다가 파티를 알아채면 무리를 깨움
+    // 쉼·알아채기: 집 둘레를 돌거나(안 돌아다니는 종은 엎드려 숨어) 있다가 파티를 알아채면 무리를 깨움
     public sealed partial class EnemyController
     {
-        /// <summary>쉴 때 집 둘레에서 돌아다니는 반지름 (m, v1)</summary>
-        const float WanderRadius = 8f;
-
         /// <summary>돌아다닐 곳을 NavMesh에 붙일 때 찾는 거리 (m)</summary>
         const float SampleDistance = 2f;
 
-        #region UpdateIdle - 알아채면 무리를 깨움. 들고 있는 금화가 있으면 가져가기, 줍는 몬스터면 알아채는 거리 안 떨어진 금화로. 아니면 가끔 집 둘레를 천천히 걸음
+        /// <summary>파티를 스스로 알아챈 적인지 (무리가 알려 줘서 깨어났으면 false). 알리는 동작은 스스로 알아챈 적만 함</summary>
+        public bool Spotted { get; private set; }
+
+        /// <summary>엎드려 숨어 있는지 (안 돌아다니는 종이 쉬는 중)</summary>
+        bool IsLurking => _wanderRadius <= 0f && _state == EnemyState.Idle && _gimmick == null;
+
+        #region UpdateIdle - 알아채면 무리를 깨움. 들고 있는 금화가 있으면 가져가기, 줍는 몬스터면 알아채는 거리 안 떨어진 금화로. 아니면 가끔 집 둘레를 천천히 걸음 (안 돌아다니는 종은 그대로 있음)
         /// <param name="dt">프레임 시간 (초)</param>
         void UpdateIdle(float dt)
         {
             if (TryNotice()) return;
-            if (CarriedGold > 0 && _service.StashPoint != null)
+            if (CarriedGold > 0 && Stash != null)
             {
                 _state = EnemyState.Carry;
                 _repath = 0f;
                 return;
             }
-            if (Monster.PicksUpItems && _service.Loot != null && FlatDistance(_service.Loot.position) <= Monster.AggroRange)
+            if (Monster.PicksUpItems && Loot != null && FlatDistance(Loot.position) <= Monster.AggroRange)
             {
                 _state = EnemyState.Fetch;
                 _repath = 0f;
                 return;
             }
+            if (_wanderRadius <= 0f) return;
             _wanderWait -= dt;
             if (_wanderWait > 0f) return;
             _wanderWait = Random.Range(WanderWaitMin, WanderWaitMax);
             // 집 둘레에서 고른 곳
-            Vector2 offset = Random.insideUnitCircle * WanderRadius;
+            Vector2 offset = Random.insideUnitCircle * _wanderRadius;
             if (NavMesh.SamplePosition(_home + new Vector3(offset.x, 0f, offset.y), out NavMeshHit hit, SampleDistance, NavMesh.AllAreas))
                 MoveTo(hit.position, Monster.Speed * WanderSpeedScale);
         }
@@ -46,8 +50,17 @@ namespace Mage
             // 알아챈 파티 몸 (알아채는 거리 안 가장 가까운 것. 안개면 그 거리가 짧아짐)
             FieldUnitController seen = _service.Nearest(FieldTeam.Party, transform.position, Monster.AggroRange * _service.NoticeScale);
             if (seen == null) return false;
-            _service.WakePack(Pack, seen);
+            Spot(seen);
             return true;
+        }
+        #endregion
+
+        #region Spot - 이 적이 스스로 알아챔 (봤거나, 맞았거나, 주문에 놀람): 무리를 다 깨워 그 사람을 알아채게 함
+        /// <param name="target">알아챈 사람</param>
+        public void Spot(FieldUnitController target)
+        {
+            Spotted = true;
+            _service.WakePack(Pack, target);
         }
         #endregion
     }

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Mage.Tests
 {
-    /// <summary>기믹 셈 확인: 등 뒤 부채꼴(120도), 둘레의 각도와 자리, 무리가 나눠 맡는 자리</summary>
+    /// <summary>기믹 셈 확인: 등 뒤 부채꼴(120도), 둘레의 각도와 자리, 무리가 나눠 맡는 자리, 걷는 사람에게 뛰어서 닿는 때</summary>
     public sealed class GimmickCalculatorTests
     {
         #region BackIsWithin120 - +z를 보는 사람의 등 뒤 120도: 가운데에서 60도까지는 등 뒤, 옆과 앞은 아님. 높이는 안 봄
@@ -54,6 +54,39 @@ namespace Mage.Tests
             Assert.That(GimmickCalculator.RingSlot(10f, 0, 4), Is.EqualTo(10f).Within(0.001f));
             Assert.That(GimmickCalculator.RingSlot(10f, 3, 4), Is.EqualTo(280f).Within(0.001f));
             Assert.That(GimmickCalculator.RingSlot(10f, 0, 0), Is.EqualTo(10f).Within(0.001f));
+        }
+        #endregion
+
+        #region MeetsTheWalker - 닿는다고 한 때에 그 사람까지 거리가 뛴 거리 + 닿는 거리와 같음 (서 있음·멀어짐·옆으로 감·다가옴). 높이는 안 봄
+        /// <param name="walkX">걷는 속도의 옆 (m/s)</param>
+        /// <param name="walkZ">걷는 속도의 앞 (m/s, +면 멀어짐)</param>
+        /// <param name="expected">닿는 때 (초. 앞뒤로만 걸을 때, 아니면 0)</param>
+        [TestCase(0f, 0f, 3f / 14f)]
+        [TestCase(0f, 7f, 3f / 7f)]
+        [TestCase(0f, -7f, 3f / 21f)]
+        [TestCase(5.6f, 0f, 0f)]
+        [TestCase(-4f, 4f, 0f)]
+        public void MeetsTheWalker(float walkX, float walkZ, float expected)
+        {
+            // 4m 앞의 사람(조금 높음)과 걷는 속도, 초속 14m로 뛰어 1m 안이면 닿음
+            Vector3 to = new(0f, 2f, 4f);
+            Vector3 walk = new(walkX, 0f, walkZ);
+            float seconds = GimmickCalculator.MeetSeconds(to, walk, 14f, 1f);
+            // 그때 그 사람까지 (평면)
+            Vector3 then = Vector3.ProjectOnPlane(to + walk * seconds, Vector3.up);
+            Assert.That(seconds, Is.GreaterThan(0f));
+            Assert.That(then.magnitude, Is.EqualTo(14f * seconds + 1f).Within(0.001f));
+            if (expected > 0f) Assert.That(seconds, Is.EqualTo(expected).Within(0.001f));
+        }
+        #endregion
+
+        #region MeetsAtOnceOrNever - 이미 닿아 있으면 0초, 뛰는 쪽이 더 빠르지 않으면(얼어서 못 뛰는 것 포함) 못 닿음
+        [Test]
+        public void MeetsAtOnceOrNever()
+        {
+            Assert.That(GimmickCalculator.MeetSeconds(Vector3.forward * 0.9f, Vector3.forward * 5f, 14f, 1f), Is.EqualTo(0f));
+            Assert.That(GimmickCalculator.MeetSeconds(Vector3.forward * 4f, Vector3.forward * 14f, 14f, 1f), Is.EqualTo(float.PositiveInfinity));
+            Assert.That(GimmickCalculator.MeetSeconds(Vector3.forward * 4f, Vector3.zero, 0f, 1f), Is.EqualTo(float.PositiveInfinity));
         }
         #endregion
     }

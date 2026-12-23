@@ -30,7 +30,7 @@ namespace Mage
         /// <param name="color">색</param>
         void Burst(FieldCastSpec cast, Vector3 center, Color color)
         {
-            _field.FindInRadius(FieldTeam.Enemy, center, cast.Radius, _found);
+            _field.FindInRadius(_foes, center, cast.Radius, _found);
             foreach (FieldUnitController unit in _found) HitFrom(center, unit, cast);
             _field.SpreadShock(_found, cast.Power, cast.Effect.Element, _caster);
             Flash(center, cast.Radius, color);
@@ -47,7 +47,7 @@ namespace Mage
             Vector3 origin = _caster.transform.position;
             // 뿜는 평면 방향
             Vector3 forward = Vector3.ProjectOnPlane(_eye.forward, Vector3.up).normalized;
-            _field.FindInRadius(FieldTeam.Enemy, origin, cast.Radius, _found);
+            _field.FindInRadius(_foes, origin, cast.Radius, _found);
             _found.RemoveAll(unit => Vector3.Angle(forward, Vector3.ProjectOnPlane(unit.transform.position - origin, Vector3.up)) > SprayHalfAngle);
             foreach (FieldUnitController unit in _found) HitFrom(origin, unit, cast);
             _field.SpreadShock(_found, cast.Power, cast.Effect.Element, _caster);
@@ -65,8 +65,7 @@ namespace Mage
         void HitFrom(Vector3 center, FieldUnitController unit, FieldCastSpec cast)
         {
             unit.TakeSpell(cast.Power, cast.Status, cast.Effect.Element, _caster);
-            if (cast.Push > 0f && unit.TryGetComponent(out EnemyController enemy))
-                enemy.Push(Vector3.ProjectOnPlane(unit.transform.position - center, Vector3.up).normalized * cast.Push);
+            if (cast.Push > 0f) unit.Push(Vector3.ProjectOnPlane(unit.transform.position - center, Vector3.up).normalized * cast.Push);
         }
         #endregion
 

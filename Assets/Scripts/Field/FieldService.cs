@@ -5,7 +5,7 @@ using UnityEngine.AI;
 
 namespace Mage
 {
-    /// <summary>숲 한 판의 현장 규칙 (MonoBehaviour 아님. FieldState가 만들어 Controller들에 넘김): 몸 목록, 가까운 상대·조준 보정 대상·범위 안 몸 찾기, 빈자리 확인, 무리 깨우기·무리의 지금 모습, 전투 상황, 마법사가 마지막으로 때린 적, 주문이 떨어진 자리 알림, 놓을 자리를 NavMesh에 붙이기. 날씨에 따른 배율과 번지는 전기는 FieldService.Weather.cs</summary>
+    /// <summary>숲 한 판의 현장 규칙 (MonoBehaviour 아님. FieldState가 만들어 Controller들에 넘김): 몸 목록, 가까운 상대·조준 보정 대상·범위 안 몸 찾기(숨은 몸은 건너뜀), 빈자리 확인, 무리 깨우기·무리의 지금 모습, 전투 상황, 마법사가 마지막으로 때린 적, 주문이 떨어진 자리 알림, 놓을 자리를 NavMesh에 붙이기. 날씨에 따른 배율과 번지는 전기는 FieldService.Weather.cs</summary>
     public sealed partial class FieldService
     {
         /// <summary>같은 층으로 치는 높이 차이 (m). 던전(숲 지하 60m)과 숲은 같은 x·z라도 다른 층이라 서로 못 알아채고 못 때림</summary>
@@ -91,7 +91,7 @@ namespace Mage
         }
         #endregion
 
-        #region Nearest - 그 편의 살아 있는 몸 중 기준점과 같은 층에서 가장 가까운 것 (최대 거리 안, 평면 거리). 없으면 null
+        #region Nearest - 그 편의 살아 있고 드러나 있는 몸 중 기준점과 같은 층에서 가장 가까운 것 (최대 거리 안, 평면 거리). 없으면 null
         /// <param name="team">찾을 편</param>
         /// <param name="from">기준점</param>
         /// <param name="maxDistance">최대 거리 (m)</param>
@@ -102,7 +102,7 @@ namespace Mage
             float bestSq = maxDistance * maxDistance;
             foreach (FieldUnitController unit in _units)
             {
-                if (unit == null || !unit.IsAlive || unit.Team != team || !SameLevel(unit.transform.position, from)) continue;
+                if (unit == null || !unit.IsAlive || unit.Cover != FieldCover.Open || unit.Team != team || !SameLevel(unit.transform.position, from)) continue;
                 // 평면 거리 제곱
                 float sq = Flat(unit.transform.position - from).sqrMagnitude;
                 if (sq > bestSq) continue;
@@ -113,7 +113,7 @@ namespace Mage
         }
         #endregion
 
-        #region AimTarget - 시선 앞 maxDistance 안에서 시선과 가로 거리가 maxOffset 안인 겨눌 수 있는 몸(기본 적) 중 가로 거리가 가장 작은 것 (v1 조준 보정). 없으면 null
+        #region AimTarget - 시선 앞 maxDistance 안에서 시선과 가로 거리가 maxOffset 안인 겨눌 수 있는 몸(기본 적) 중 가로 거리가 가장 작은 것 (v1 조준 보정. 굴이나 물속에 든 몸은 뺌). 없으면 null
         /// <param name="ray">시선 (눈 위치·방향)</param>
         /// <param name="maxDistance">앞쪽 최대 거리 (m)</param>
         /// <param name="maxOffset">시선에서 최대 가로 거리 (m)</param>
@@ -125,7 +125,7 @@ namespace Mage
             float bestOffset = maxOffset;
             foreach (FieldUnitController unit in _units)
             {
-                if (unit == null || !unit.IsAlive || !CanAim(unit, kind)) continue;
+                if (unit == null || !unit.IsAlive || unit.Cover == FieldCover.Inside || !CanAim(unit, kind)) continue;
                 // 눈에서 몸 겨눌 점까지
                 Vector3 to = unit.AimPoint - ray.origin;
                 // 시선 방향 거리
@@ -152,7 +152,7 @@ namespace Mage
         };
         #endregion
 
-        #region FindInRadius - 그 편의 살아 있는 몸 중 중심과 같은 층에서 반지름(+몸 반지름) 안인 것을 result에 채움 (평면 거리)
+        #region FindInRadius - 그 편의 살아 있는 몸 중 중심과 같은 층에서 반지름(+몸 반지름) 안인 것을 result에 채움 (평면 거리. 굴이나 물속에 든 몸은 뺌)
         /// <param name="team">찾을 편</param>
         /// <param name="center">중심</param>
         /// <param name="radius">반지름 (m)</param>
@@ -163,13 +163,13 @@ namespace Mage
             result.Clear();
             foreach (FieldUnitController unit in _units)
             {
-                if (unit == null || !unit.IsAlive || unit.Team != team || !SameLevel(unit.transform.position, center)) continue;
+                if (unit == null || !unit.IsAlive || unit.Cover == FieldCover.Inside || unit.Team != team || !SameLevel(unit.transform.position, center)) continue;
                 if (Flat(unit.transform.position - center).magnitude <= radius + unit.Radius) result.Add(unit);
             }
         }
         #endregion
 
-        #region IsOccupied - 그 자리에 다른 산 몸이 서 있는지 (같은 층, 평면 거리가 두 몸 반지름 합보다 가까움. 순간이동 자리)
+        #region IsOccupied - 그 자리에 다른 산 몸이 서 있는지 (같은 층, 평면 거리가 두 몸 반지름 합보다 가까움. 굴이나 물속에 든 몸은 뺌. 순간이동 자리)
         /// <param name="point">볼 자리</param>
         /// <param name="self">서려는 몸 (자기는 안 셈)</param>
         public bool IsOccupied(Vector3 point, FieldUnitController self)
@@ -177,7 +177,7 @@ namespace Mage
             if (self == null) throw new ArgumentNullException(nameof(self));
             foreach (FieldUnitController unit in _units)
             {
-                if (unit == null || unit == self || !unit.IsAlive || !SameLevel(unit.transform.position, point)) continue;
+                if (unit == null || unit == self || !unit.IsAlive || unit.Cover == FieldCover.Inside || !SameLevel(unit.transform.position, point)) continue;
                 if (Flat(unit.transform.position - point).magnitude < self.Radius + unit.Radius) return true;
             }
             return false;
