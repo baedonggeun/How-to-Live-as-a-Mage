@@ -5,7 +5,7 @@ using UnityEngine.AI;
 
 namespace Mage
 {
-    /// <summary>숲 한 판의 현장 규칙 (MonoBehaviour 아님. FieldState가 만들어 Controller들에 넘김): 몸 목록, 가까운 상대·조준 보정 대상·범위 안 몸 찾기, 빈자리 확인, 무리 깨우기, 전투 상황, 마법사가 마지막으로 때린 적, 주문이 떨어진 자리 알림, 놓을 자리를 NavMesh에 붙이기</summary>
+    /// <summary>숲 한 판의 현장 규칙 (MonoBehaviour 아님. FieldState가 만들어 Controller들에 넘김): 몸 목록, 가까운 상대·조준 보정 대상·범위 안 몸 찾기, 빈자리 확인, 무리 깨우기·무리의 지금 모습, 전투 상황, 마법사가 마지막으로 때린 적, 주문이 떨어진 자리 알림, 놓을 자리를 NavMesh에 붙이기</summary>
     public sealed partial class FieldService
     {
         /// <summary>같은 층으로 치는 높이 차이 (m). 던전(숲 지하 60m)과 숲은 같은 x·z라도 다른 층이라 서로 못 알아채고 못 때림</summary>
@@ -191,6 +191,35 @@ namespace Mage
         {
             foreach (EnemyController enemy in _enemies)
                 if (enemy != null && enemy.Pack == pack) enemy.Wake(target);
+        }
+        #endregion
+
+        #region PackOf - 그 적과 같은 무리의 지금 모습 (수, 어른, 가운데, 그 적이 산 무리에서 몇 번째인지). 치워진 적은 안 셈
+        /// <param name="member">무리의 적</param>
+        public PackSpec PackOf(EnemyController member)
+        {
+            if (member == null) throw new ArgumentNullException(nameof(member));
+            // 무리 수·산 수, 어른 수·산 어른 수, 그 적의 차례
+            int total = 0;
+            int alive = 0;
+            int leaders = 0;
+            int aliveLeaders = 0;
+            int rank = 0;
+            // 산 무리 자리의 합
+            Vector3 sum = Vector3.zero;
+            foreach (EnemyController enemy in _enemies)
+            {
+                // 무리 번호는 치워진 적도 읽혀서 먼저 봄 (치워졌는지 보는 것보다 쌈)
+                if (enemy.Pack != member.Pack || enemy == null) continue;
+                total++;
+                if (enemy.IsLeader) leaders++;
+                if (!enemy.Unit.IsAlive) continue;
+                if (enemy == member) rank = alive;
+                alive++;
+                if (enemy.IsLeader) aliveLeaders++;
+                sum += enemy.transform.position;
+            }
+            return new PackSpec(total, alive, leaders, aliveLeaders, rank, alive > 0 ? sum / alive : member.transform.position);
         }
         #endregion
 

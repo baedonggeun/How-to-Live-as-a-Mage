@@ -3,7 +3,7 @@ using UnityEngine.AI;
 
 namespace Mage
 {
-    /// <summary>숲 적 하나 (v1 규칙): 집 둘레를 돌다가 알아채는 거리 안에 파티가 오면 무리째 깨어 쫓아옴 → 닿으면 0.26초 준비 뒤 때림. 대상이 46m 넘게 떨어지면 포기하고 그 자리를 집으로. 죽으면 누운 시체. 상태 이상이면 이동·공격이 느려지거나 멈추고 그 색이 섞임. 수치는 MonsterSO, 편·체력·상태 이상은 같은 오브젝트의 FieldUnitController</summary>
+    /// <summary>현장 적 하나 (v1 규칙): 프리팹에 기믹(EnemyGimmick)이 붙어 있으면 위에서부터 보고 지금 할 수 있는 첫 기믹을 하고, 할 기믹이 없으면 기본 행동을 함. 기본 행동은 집 둘레를 돌다가 알아채는 거리 안에 파티가 오면 무리째 깨어 쫓아옴 → 닿으면 0.26초 준비 뒤 때림. 대상이 46m 넘게 떨어지면 포기하고 그 자리를 집으로. 죽으면 누운 시체. 상태 이상이면 이동·공격이 느려지거나 멈추고 그 색이 섞임. 수치는 MonsterSO, 편·체력·상태 이상은 같은 오브젝트의 FieldUnitController</summary>
     [RequireComponent(typeof(NavMeshAgent))]
     public sealed partial class EnemyController : MonoBehaviour
     {
@@ -18,6 +18,9 @@ namespace Mage
 
         /// <summary>다음 돌아다닐 곳을 고르기까지 최대 시간 (초, v1)</summary>
         const float WanderWaitMax = 5f;
+
+        /// <summary>둘레를 살피는 간격 (초). 알아채기와 기믹 고르기를 이때만 함</summary>
+        const float SenseSeconds = 0.2f;
 
         /// <summary>쫓는 길을 다시 구하는 간격 (초)</summary>
         const float RepathSeconds = 0.25f;
@@ -81,6 +84,12 @@ namespace Mage
         /// <summary>몸 콜라이더 (크기에 맞춤, 죽으면 끔. 인스펙터에서만 연결)</summary>
         [SerializeField] CapsuleCollider _collider;
 
+        /// <summary>무리의 어른인지 (부모 늑대·어른 멧돼지. 어른이 다 쓰러지면 달아나는 무리가 있음)</summary>
+        [SerializeField] bool _leader;
+
+        /// <summary>도형이 프리팹 재질 색을 그대로 쓰는지 (종마다 재질을 따로 둔 프리팹). 끄면 몬스터 데이터 색을 칠함</summary>
+        [SerializeField] bool _ownMaterial;
+
         /// <summary>현장 규칙 (Init에서 받음. 시체는 null)</summary>
         FieldService _service;
 
@@ -104,6 +113,9 @@ namespace Mage
 
         /// <summary>다음 길 구하기까지 (초)</summary>
         float _repath;
+
+        /// <summary>다음 살피기까지 (초). 적마다 처음 값을 달리 해서 한 프레임에 안 몰림</summary>
+        float _senseLeft;
 
         /// <summary>마지막으로 정한 걷는 속도 (m/s, 상태 이상 배율 전)</summary>
         float _moveSpeed;
@@ -129,8 +141,11 @@ namespace Mage
         /// <summary>체력·편</summary>
         public FieldUnitController Unit => _unit;
 
-        /// <summary>쫓는 대상 (쫓는 중이 아니면 null)</summary>
-        public FieldUnitController Target => _state == EnemyState.Chase ? _target : null;
+        /// <summary>쫓는 대상 (쫓는 중이 아니거나, 달아나기처럼 안 싸우는 기믹을 하는 중이면 null)</summary>
+        public FieldUnitController Target => Fighting ? _target : null;
+
+        /// <summary>이번 프레임이 둘레를 살필 차례인지 (0.2초마다)</summary>
+        public bool Sensing { get; private set; }
 
         /// <summary>들고 있는 금화 (줍는 몬스터)</summary>
         public int CarriedGold { get; private set; }
@@ -149,6 +164,8 @@ namespace Mage
             if (service == null) throw new System.ArgumentNullException(nameof(service));
             Setup(monster, spawnKey, pack);
             _service = service;
+            BindGimmicks();
+            _senseLeft = Random.Range(0f, SenseSeconds);
             _home = transform.position;
             _unit.Init(monster.MaxHp);
             _focusMage = Random.value < monster.MageFocusChance;
@@ -177,7 +194,7 @@ namespace Mage
         }
         #endregion
 
-        #region Setup - 데이터·키·무리를 받고 크기(도형·반지름·높이·콜라이더)와 색, 무기를 들었는지를 맞춤
+        #region Setup - 데이터·키·무리를 받고 붙은 기믹을 모은 뒤, 크기(도형·반지름·높이·콜라이더)와 색, 무기를 들었는지를 맞춤
         /// <param name="monster">몬스터 데이터</param>
         /// <param name="spawnKey">적 자리 키</param>
         /// <param name="pack">무리 번호</param>
@@ -186,6 +203,7 @@ namespace Mage
             Monster = monster;
             SpawnKey = spawnKey ?? string.Empty;
             Pack = pack;
+            _gimmicks = GetComponents<EnemyGimmick>();
             // 이 적의 몸 반지름·높이 (m)
             float radius = BaseRadius * monster.Size;
             float height = BaseHeight * monster.Size;
@@ -203,22 +221,25 @@ namespace Mage
         }
         #endregion
 
-        #region Paint - 도형에 몬스터 색을 칠함 (상태 이상이면 그 색을 섞음: 빙결 > 구속 > 진흙 > 감전 > 화상 중 하나)
+        #region Paint - 도형에 몬스터 색을 칠함 (상태 이상이면 그 색을 섞음: 빙결 > 구속 > 진흙 > 감전 > 화상 중 하나). 제 재질 색을 쓰는 프리팹은 섞을 색이 없으면 안 칠함 (칠하면 URP가 묶어서 못 그림)
         void Paint()
         {
             if (Monster == null) return;
             // 칠할 색
             Color color = Monster.Color;
+            // 상태 이상 색을 섞었는지
+            bool tinted = false;
             foreach (var (status, tint) in StatusTints)
             {
                 if (!_unit.HasStatus(status)) continue;
                 color = Color.Lerp(color, tint, StatusTintAmount);
+                tinted = true;
                 break;
             }
             _block ??= new MaterialPropertyBlock();
             _block.SetColor(BaseColorId, color);
             foreach (Renderer shape in _renderers)
-                if (shape != null) shape.SetPropertyBlock(_block);
+                if (shape != null) shape.SetPropertyBlock(_ownMaterial && !tinted ? null : _block);
         }
         #endregion
 
@@ -238,15 +259,25 @@ namespace Mage
         }
         #endregion
 
-        #region Update - 멈췄으면(로딩창·메뉴) 안 함. 공격 간격은 상태 이상 공격 빠르기로 흐름. 상태마다: 쉼(알아채기·줍기·돌아다니기), 줍기, 가져가기, 쫓기·때리기
-        void Update()
+        #region Update - 매 프레임 게임 시간으로 돌림
+        void Update() => Tick(Time.deltaTime);
+        #endregion
+
+        #region Tick - 멈췄거나(로딩창·메뉴) 죽었으면 안 함. 공격 간격은 상태 이상 공격 빠르기로 흐름. 할 기믹이 있으면 그것만 하고, 없으면 기본 행동을 상태마다: 쉼(알아채기·줍기·돌아다니기), 줍기, 가져가기, 쫓기·때리기
+        /// <param name="dt">프레임 시간 (초)</param>
+        void Tick(float dt)
         {
-            if (_service == null || _state == EnemyState.Dead) return;
-            // 이번 프레임 시간 (초)
-            float dt = Time.deltaTime;
-            if (dt <= 0f) return;
+            if (_service == null || _state == EnemyState.Dead || dt <= 0f) return;
             _cooldown -= dt * _unit.AttackRate;
             _repath -= dt;
+            _senseLeft -= dt;
+            Sensing = _senseLeft <= 0f;
+            if (Sensing) _senseLeft = SenseSeconds;
+            if (_gimmicks.Length > 0)
+            {
+                UpdatePose(dt);
+                if (UpdateGimmick(dt)) return;
+            }
             switch (_state)
             {
                 case EnemyState.Idle: UpdateIdle(dt); break;
@@ -259,7 +290,7 @@ namespace Mage
 
         #region FlatDistance - 그 곳까지 평면 거리
         /// <param name="point">곳</param>
-        float FlatDistance(Vector3 point) => Vector3.ProjectOnPlane(point - transform.position, Vector3.up).magnitude;
+        public float FlatDistance(Vector3 point) => Vector3.ProjectOnPlane(point - transform.position, Vector3.up).magnitude;
         #endregion
 
         #region MoveTo - NavMesh 위면 그 속도(상태 이상 이동 빠르기를 곱함)로 그 곳까지 길을 구함. 상태 이상으로 못 움직이면 멈춤
@@ -281,7 +312,7 @@ namespace Mage
         #endregion
 
         #region Halt - NavMesh 위면 멈춤
-        void Halt()
+        public void Halt()
         {
             if (_agent.isOnNavMesh) _agent.isStopped = true;
         }

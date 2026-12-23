@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 
 namespace Mage
 {
-    /// <summary>숲 상태 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 디버그 패널(DebugWindow)에 붙일 곳(이 상태·현장 규칙·시계·캡슐)을 넘기고, 캡슐 여럿에 걸치는 조작(금화·무적·식량·소탕 끝냄·숲 적 쓰러뜨린 수·죽기·나갔다 다시 들어오기·파티 옮기기(차원문 근처 포함)·의뢰 마감날·숲 적 쓰러뜨리기·코덱스 주문으로 단축키 칸 채우기)을 캡슐 진입점과 실제 경로(OnPlayerDied·MarkLeaving·MoveParty·피해)로 만듦</summary>
+    /// <summary>숲 상태 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 디버그 패널(DebugWindow)에 붙일 곳(이 상태·현장 규칙·시계·캡슐)을 넘기고, 캡슐 여럿에 걸치는 조작(금화·무적·식량·소탕 끝냄·숲 적 쓰러뜨린 수·죽기·나갔다 다시 들어오기·파티 옮기기(차원문 근처·시험용 평지 포함)·의뢰 마감날·숲 적 쓰러뜨리기·코덱스 주문으로 단축키 칸 채우기)을 캡슐 진입점과 실제 경로(OnPlayerDied·MarkLeaving·MoveParty·피해)로 만듦</summary>
     public sealed partial class FieldState
     {
         /// <summary>보스방 앞에서 보스까지 거리 (m)</summary>
@@ -21,10 +21,16 @@ namespace Mage
         /// <summary>임시 옮길 자리 (보스방 앞·방A 위. 숲 씬에 두어 씬과 같이 지워짐)</summary>
         Transform _debugPoint;
 
+        /// <summary>시험용 평지 (처음 물을 때 만듦. 평지는 [시험용 평지로]를 눌러야 꺼냄)</summary>
+        TestGroundService _testGround;
+
+        /// <summary>시험용 평지 (숲마다 하나)</summary>
+        TestGroundService DebugGround => _testGround ??= new TestGroundService(_service, _view.gameObject.scene);
+
         /// <summary>조작을 막을지 (씬 준비 전·죽는 중·리셋 연출 중)</summary>
         public override bool DebugBusy => _view == null || _dying || _reset == null || _reset.IsResetting;
 
-        #region DebugTargets - 조작을 붙일 곳: 기본(이 상태·튜토리얼 담당), 현장 규칙, 시계, 의뢰·숲 적·숲 리셋·차원문·떨어진 금화·던전·코덱스·연구 캡슐, 현장 시전, 메모라이즈·마나 캡슐 (씬 준비 전엔 기본만)
+        #region DebugTargets - 조작을 붙일 곳: 기본(이 상태·튜토리얼 담당), 현장 규칙, 시계, 의뢰·숲 적·숲 리셋·차원문·떨어진 금화·던전·코덱스·연구 캡슐, 현장 시전, 메모라이즈·마나 캡슐, 시험용 평지 (씬 준비 전엔 기본만)
         public override IEnumerable<object> DebugTargets()
         {
             foreach (object target in base.DebugTargets()) yield return target;
@@ -45,6 +51,7 @@ namespace Mage
             yield return _view.Cast;
             yield return _memorize;
             yield return _mana;
+            yield return DebugGround;
         }
         #endregion
 
@@ -71,11 +78,11 @@ namespace Mage
         }
         #endregion
 
-        #region DebugWhere - 마법사가 있는 곳 ("숲 N지역" 또는 "던전 안")
+        #region DebugWhere - 마법사가 있는 곳 ("숲 N지역", "시험용 평지", "던전 안")
         [DebugControl("숲", "위치")]
         string DebugWhere => FieldService.SameLevel(_view.Player.transform.position, _view.Entry.position)
             ? string.Format(CultureInfo.InvariantCulture, "숲 {0}지역", RegionAt())
-            : "던전 안";
+            : DebugGround.Contains(_view.Player.transform.position) ? "시험용 평지" : "던전 안";
         #endregion
 
         #region DebugInvincible - 마법사가 피해를 안 받는지 (방호막과 따로)
@@ -260,6 +267,16 @@ namespace Mage
             Vector3 toBoss = Vector3.ProjectOnPlane(dungeon.BossPoint.position - dungeon.StartPoint.position, Vector3.up).normalized;
             return DebugMove(DebugPointAt(dungeon.BossPoint.position - toBoss * DebugBossFrontGap, toBoss), "보스 12m 앞으로");
         }
+        #endregion
+
+        #region DebugMoveTestGround - 마법사·용병을 시험용 평지 가운데로 (처음이면 평지를 꺼냄)
+        [DebugControl("몬스터", "시험용 평지로")]
+        string DebugMoveTestGround() => DebugBusy ? "지금은 안 됨" : DebugMove(DebugGround.Open(), "시험용 평지로");
+        #endregion
+
+        #region DebugMoveEntry - 마법사·용병을 숲 입구로 (시험용 평지에서 돌아올 때)
+        [DebugControl("몬스터", "숲 입구로")]
+        string DebugMoveEntry() => DebugMove(_view != null ? _view.Entry : null, "숲 입구로");
         #endregion
 
         #region DebugMove - 덮개를 덮고 마법사·용병을 그 자리로 (상호작용 하위 상태 MoveParty 경로). 한 일

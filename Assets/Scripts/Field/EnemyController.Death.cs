@@ -19,11 +19,12 @@ namespace Mage
         }
         #endregion
 
-        #region OnUnitDied - 죽음: 쫓기 그만, 움직임·콜라이더 끄고 눕힘, 죽음 알림
+        #region OnUnitDied - 죽음: 하던 기믹과 쫓기를 그만두고, 움직임·콜라이더 끄고 눕힘, 죽음 알림
         /// <param name="unit">죽은 몸 (이 적)</param>
         void OnUnitDied(FieldUnitController unit)
         {
             _state = EnemyState.Dead;
+            EndGimmick();
             SetEngaged(false);
             _target = null;
             _wind = 0f;
@@ -53,11 +54,12 @@ namespace Mage
         void LieDown() => SetRise(0f);
         #endregion
 
-        #region SetRise - 누움(0) ~ 섬(1) 사이 모습 (리셋 연출이 일어나는 동안 부름)
+        #region SetRise - 누움(0) ~ 섬(1) 사이 모습 (리셋 연출이 일어나는 동안 부름). 짓던 자세는 지움
         /// <param name="t">일어난 비율 (0~1)</param>
         public void SetRise(float t)
         {
             t = Mathf.Clamp01(t);
+            _posture = Vector3.zero;
             _visual.localRotation = Quaternion.Slerp(Quaternion.Euler(0f, 0f, 90f), Quaternion.identity, t);
             _visual.localPosition = Vector3.up * (_unit.Radius * CorpseLift * (1f - t));
         }
@@ -70,6 +72,8 @@ namespace Mage
         {
             if (_state != EnemyState.Dead || Monster == null) return;
             _service = service ?? throw new System.ArgumentNullException(nameof(service));
+            BindGimmicks();
+            _senseLeft = Random.Range(0f, SenseSeconds);
             _home = home;
             _unit.Init(Monster.MaxHp);
             _focusMage = Random.value < Monster.MageFocusChance;

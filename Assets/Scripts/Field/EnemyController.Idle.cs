@@ -39,9 +39,10 @@ namespace Mage
         }
         #endregion
 
-        #region TryNotice - 알아채는 거리 안에 파티가 있으면 무리를 깨움 (깨웠으면 true)
+        #region TryNotice - 살필 차례(0.2초마다)에 알아채는 거리 안에 파티가 있으면 무리를 깨움 (깨웠으면 true)
         bool TryNotice()
         {
+            if (!Sensing) return false;
             // 알아챈 파티 몸 (알아채는 거리 안 가장 가까운 것)
             FieldUnitController seen = _service.Nearest(FieldTeam.Party, transform.position, Monster.AggroRange);
             if (seen == null) return false;
