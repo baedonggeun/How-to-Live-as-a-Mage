@@ -23,7 +23,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 33357987840
-    m_Localized: Hire Mercenaries
+    m_Localized: Hire Adventurers
     m_Metadata:
       m_Items: []
   - m_Id: 33362182144
@@ -31,7 +31,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 33362182145
-    m_Localized: Going out the gate alone would be dangerous. Hire {0} mercenaries
+    m_Localized: Going out the gate alone would be dangerous. Hire {0} adventurers
       at the guild first.
     m_Metadata:
       m_Items: []
@@ -48,7 +48,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 154220343492608
-    m_Localized: Mercenary
+    m_Localized: Adventurer
     m_Metadata:
       m_Items: []
   - m_Id: 154220377047040
@@ -97,7 +97,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 176296697692169
-    m_Localized: Your room is through the inner door. Mercenaries and work are at
+    m_Localized: Your room is through the inner door. Adventurers and work are at
       the guild, at the far left of the square.
     m_Metadata:
       m_Items: []
@@ -110,7 +110,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 176296697692172
-    m_Localized: Welcome to the guild. Tell me if you need mercenaries. Quests are
+    m_Localized: Welcome to the guild. Tell me if you need adventurers. Quests are
       on that board, and report to me when you're done.
     m_Metadata:
       m_Items: []
@@ -135,7 +135,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 176296697692178
-    m_Localized: Hire mercenaries
+    m_Localized: Hire adventurers
     m_Metadata:
       m_Items: []
   - m_Id: 176296697692179
@@ -257,8 +257,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4709376464683018
-    m_Localized: Glad you made it back. The stagecoach brought new people while you
-      were out.
+    m_Localized: Glad you made it back. The trading ship brought new people while
+      you were out.
     m_Metadata:
       m_Items: []
   - m_Id: 4709376464683019
@@ -270,7 +270,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4709376464683021
-    m_Localized: The stagecoach brought new mercenaries and quests
+    m_Localized: The trading ship brought new adventurers and quests
     m_Metadata:
       m_Items: []
   - m_Id: 4709376464683022

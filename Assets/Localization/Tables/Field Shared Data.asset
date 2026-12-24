@@ -337,23 +337,23 @@ MonoBehaviour:
     - rid: 2247095525783634019
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: "\uC6A9\uBCD1 \uC55E \uC548\uB0B4: \uD683\uBD88\uC744 \uAC74\uB134.
-          {0} \uAC00\uC9C4 \uD683\uBD88 \uC218"
+        m_CommentText: "\uBAA8\uD5D8\uAC00 \uC55E \uC548\uB0B4: \uD683\uBD88\uC744
+          \uAC74\uB134. {0} \uAC00\uC9C4 \uD683\uBD88 \uC218"
     - rid: 2247095525783634020
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: "\uD683\uBD88\uC744 \uB4E0 \uC6A9\uBCD1 \uC55E \uC548\uB0B4:
+        m_CommentText: "\uD683\uBD88\uC744 \uB4E0 \uBAA8\uD5D8\uAC00 \uC55E \uC548\uB0B4:
           \uD683\uBD88\uC744 \uB3CC\uB824\uBC1B\uC74C"
     - rid: 2247095525783634021
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: "\uD1A0\uC2A4\uD2B8: \uC6A9\uBCD1\uC5D0\uAC8C \uAC74\uB12C
+        m_CommentText: "\uD1A0\uC2A4\uD2B8: \uBAA8\uD5D8\uAC00\uC5D0\uAC8C \uAC74\uB12C
           \uD683\uBD88\uC774 \uC5C6\uC74C"
     - rid: 2247095541971026749
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
         m_CommentText: "\uBAB8\uC5D0 \uAC10\uAE34 \uAC70\uBBF8\uC904 \uC548\uB0B4:
-          \uC2A4\uC2A4\uB85C \uD480\uAE30, \uAC10\uAE34 \uC6A9\uBCD1 \uD480\uC5B4
+          \uC2A4\uC2A4\uB85C \uD480\uAE30, \uAC10\uAE34 \uBAA8\uD5D8\uAC00 \uD480\uC5B4
           \uC8FC\uAE30"
     - rid: 2247095541971026750
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
@@ -364,24 +364,24 @@ MonoBehaviour:
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
         m_CommentText: "\uAC70\uBBF8\uC904 \uC55E \uC548\uB0B4: \uD683\uBD88\uC744
-          \uB4E0 \uC6A9\uBCD1\uC774 \uC640\uC11C \uD0DC\uC6C0"
+          \uB4E0 \uBAA8\uD5D8\uAC00\uAC00 \uC640\uC11C \uD0DC\uC6C0"
     - rid: 2247095541971026752
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
         m_CommentText: "\uD1A0\uC2A4\uD2B8: \uAC70\uBBF8\uC904\uC744 \uD0DC\uC6B0\uB77C\uACE0
-          \uD588\uB294\uB370 \uCF1C\uC9C4 \uD683\uBD88\uC744 \uB4E0 \uC6A9\uBCD1\uC774
+          \uD588\uB294\uB370 \uCF1C\uC9C4 \uD683\uBD88\uC744 \uB4E0 \uBAA8\uD5D8\uAC00\uAC00
           \uC5C6\uC74C"
     - rid: 2247095543781917185
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: "\uAC00\uC2DC\uB364\uBD88 \uC55E \uC548\uB0B4: \uC6A9\uBCD1\uC774
+        m_CommentText: "\uAC00\uC2DC\uB364\uBD88 \uC55E \uC548\uB0B4: \uBAA8\uD5D8\uAC00\uAC00
           \uC640\uC11C \uB6AB\uC74C (\uD683\uBD88\uC774 \uC788\uC73C\uBA74 \uD0DC\uC6B0\uACE0,
           \uC5C6\uC73C\uBA74 \uCE7C\uB85C \uBCB0)"
     - rid: 2247095543781917186
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
         m_CommentText: "\uD1A0\uC2A4\uD2B8: \uAC00\uC2DC\uB364\uBD88\uC744 \uB6AB\uC73C\uB77C\uACE0
-          \uD588\uB294\uB370 \uC6C0\uC9C1\uC77C \uC218 \uC788\uB294 \uC6A9\uBCD1\uC774
+          \uD588\uB294\uB370 \uC6C0\uC9C1\uC77C \uC218 \uC788\uB294 \uBAA8\uD5D8\uAC00\uAC00
           \uC5C6\uC74C"
     - rid: 2778220126650499149
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
@@ -462,7 +462,8 @@ MonoBehaviour:
     - rid: 2778220126650499184
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: "\uD1A0\uC2A4\uD2B8: \uC6A9\uBCD1 \uC8FD\uC74C. {0} \uC774\uB984"
+        m_CommentText: "\uD1A0\uC2A4\uD2B8: \uBAA8\uD5D8\uAC00 \uC8FD\uC74C. {0}
+          \uC774\uB984"
     - rid: 2778220139109941350
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
