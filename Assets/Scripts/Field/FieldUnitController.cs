@@ -281,6 +281,14 @@ namespace Mage
         }
         #endregion
 
+        #region Heal - 살아 있으면 체력이 참 (전체 체력까지. 나무에 숨은 드라이어드)
+        /// <param name="amount">차는 체력</param>
+        public void Heal(float amount)
+        {
+            if (IsAlive) Hp = Mathf.Min(MaxHp, Hp + amount);
+        }
+        #endregion
+
         #region TakeCut - 칼에 베임: 피해를 받고, 아직 살아 있으면 베임 알림 (모험가가 붙어서 때릴 때)
         /// <param name="amount">피해</param>
         /// <param name="source">벤 몸</param>

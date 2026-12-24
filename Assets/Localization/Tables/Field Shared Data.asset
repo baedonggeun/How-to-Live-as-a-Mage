@@ -245,6 +245,16 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2247095541971026752
+  - m_Id: 11029529661964288
+    m_Key: field.bramble_cut
+    m_Metadata:
+      m_Items:
+      - rid: 2247095543781917185
+  - m_Id: 11029529699713024
+    m_Key: field.bramble_no_one
+    m_Metadata:
+      m_Items:
+      - rid: 2247095543781917186
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -360,6 +370,18 @@ MonoBehaviour:
       data:
         m_CommentText: "\uD1A0\uC2A4\uD2B8: \uAC70\uBBF8\uC904\uC744 \uD0DC\uC6B0\uB77C\uACE0
           \uD588\uB294\uB370 \uCF1C\uC9C4 \uD683\uBD88\uC744 \uB4E0 \uC6A9\uBCD1\uC774
+          \uC5C6\uC74C"
+    - rid: 2247095543781917185
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uAC00\uC2DC\uB364\uBD88 \uC55E \uC548\uB0B4: \uC6A9\uBCD1\uC774
+          \uC640\uC11C \uB6AB\uC74C (\uD683\uBD88\uC774 \uC788\uC73C\uBA74 \uD0DC\uC6B0\uACE0,
+          \uC5C6\uC73C\uBA74 \uCE7C\uB85C \uBCB0)"
+    - rid: 2247095543781917186
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uD1A0\uC2A4\uD2B8: \uAC00\uC2DC\uB364\uBD88\uC744 \uB6AB\uC73C\uB77C\uACE0
+          \uD588\uB294\uB370 \uC6C0\uC9C1\uC77C \uC218 \uC788\uB294 \uC6A9\uBCD1\uC774
           \uC5C6\uC74C"
     - rid: 2778220126650499149
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}

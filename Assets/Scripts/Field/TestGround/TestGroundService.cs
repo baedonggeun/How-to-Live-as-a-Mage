@@ -99,7 +99,7 @@ namespace Mage
         }
         #endregion
 
-        #region Open - 평지를 꺼내고 숨는 곳과 번짐과 나무와 거미굴을 현장 규칙에 등록함 (이미 꺼냈으면 그대로). 파티를 놓을 자리(평지 가운데)
+        #region Open - 평지를 꺼내고 숨는 곳과 번짐과 나무와 거미굴과 드라이어드 숲을 현장 규칙에 등록함 (이미 꺼냈으면 그대로). 파티를 놓을 자리(평지 가운데)
         public Transform Open()
         {
             if (_ground != null) return _ground;
@@ -111,6 +111,7 @@ namespace Mage
             OpenSpread();
             OpenTrees();
             OpenDen();
+            OpenGrove();
             _field.EnemyRegistered += OnEnemyRegistered;
             return _ground;
         }
@@ -188,7 +189,7 @@ namespace Mage
         }
         #endregion
 
-        #region DebugClear - 불러낸 몬스터를 다 치움 (쓰러뜨려 쫓기를 끝낸 뒤 지움)
+        #region DebugClear - 불러낸 몬스터를 다 치움 (쓰러뜨려 쫓기를 끝낸 뒤 지움). 나무에서 깬 트렌트도 나무로 되돌림
         [DebugControl("몬스터", "불러낸 것 치우기")]
         string DebugClear()
         {
@@ -203,6 +204,7 @@ namespace Mage
                 count++;
             }
             _spawned.Clear();
+            if (_grove != null) _grove.Regrow();
             return string.Format(CultureInfo.InvariantCulture, "{0}마리 치움", count);
         }
         #endregion

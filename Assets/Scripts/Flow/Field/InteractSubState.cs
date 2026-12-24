@@ -126,7 +126,7 @@ namespace Mage
         }
         #endregion
 
-        #region OnInteracted - 처음 쓰면 상호작용 배움. 정문이면 귀환, 떨어진 금화면 줍기, 던전 입구·나가는 문이면 드나들기, 보관함이면 챙기기, 용병이면 횃불 건네기·돌려받기, 떨어진 횃불이면 줍기, 몸에 감긴 거미줄이면 풀기, 거미줄이면 태우게 하기. 모르는 id는 경고
+        #region OnInteracted - 처음 쓰면 상호작용 배움. 정문이면 귀환, 떨어진 금화면 줍기, 던전 입구·나가는 문이면 드나들기, 보관함이면 챙기기, 용병이면 횃불 건네기·돌려받기, 떨어진 횃불이면 줍기, 몸에 감긴 거미줄이면 풀기, 거미줄이면 태우게 하기, 가시덤불이면 뚫게 하기. 모르는 id는 경고
         /// <param name="target">상호작용 키를 누를 때 바라본 지점</param>
         void OnInteracted(InteractPointView target)
         {
@@ -142,6 +142,7 @@ namespace Mage
                 case TorchId: _torch.Return(target.GetComponent<TorchView>()); break;
                 case CocoonId: Unravel(target.GetComponent<CocoonController>()); break;
                 case WebId: BurnWeb(target.GetComponent<WebController>()); break;
+                case BrambleId: CutBramble(target.GetComponent<BrambleController>()); break;
                 default: Debug.LogWarning($"[Field] 모르는 지점 id: {target.Id} ({target.name})"); break;
             }
         }

@@ -13,9 +13,12 @@ namespace Mage
 
         /// <summary>하늘에서 감전됨 (와이번·하피). 땅까지 떨어진 다음 누움</summary>
         ShockInAir,
+
+        /// <summary>숨은 나무가 주문에 맞음 (드라이어드). 밖으로 떨어진 다음 누움</summary>
+        HiddenTreeHit,
     }
 
-    /// <summary>기믹 '경직' (고블린 전투병·아울베어·와이번·하피): 크게 맞거나 눈이 부시거나 하늘에서 감전되면(종마다 다름) 하던 것을 그만두고 잠깐 아무것도 못 함. 전투병은 나동그라지고, 아울베어는 선 채로 멈칫함. 그러는 동안 또 걸려도 처음부터 다시 하지는 않음</summary>
+    /// <summary>기믹 '경직' (고블린 전투병·아울베어·와이번·하피·드라이어드): 크게 맞거나 눈이 부시거나 하늘에서 감전되거나 숨은 나무가 주문에 맞으면(종마다 다름) 하던 것을 그만두고 잠깐 아무것도 못 함. 전투병은 나동그라지고, 아울베어는 선 채로 멈칫함. 그러는 동안 또 걸려도 처음부터 다시 하지는 않음</summary>
     public sealed partial class StaggerGimmick : EnemyGimmick
     {
         /// <summary>단계</summary>
@@ -73,6 +76,7 @@ namespace Mage
             {
                 case StaggerCause.HardHit: body.Unit.Damaged += OnDamaged; break;
                 case StaggerCause.Firelight: field.SpellLanded += OnSpellLanded; break;
+                case StaggerCause.HiddenTreeHit: body.Unit.SpellHit += OnSpellHit; break;
                 default: body.Unit.StatusChanged += OnStatusChanged; break;
             }
         }
@@ -153,6 +157,16 @@ namespace Mage
         }
         #endregion
 
+        #region OnSpellHit - 나무 속에 숨은 채로 주문에 맞았으면(숲이 알려 줌) 밖으로 떨어짐
+        /// <param name="unit">이 몸</param>
+        /// <param name="element">맞은 원소</param>
+        /// <param name="source">쓴 몸 (없으면 null)</param>
+        void OnSpellHit(FieldUnitController unit, SpellElement element, FieldUnitController source)
+        {
+            if (unit.Cover == FieldCover.Inside) Strike();
+        }
+        #endregion
+
         #region Strike - 걸림: 다음 프레임에 바로 시작하게 함
         void Strike()
         {
@@ -168,6 +182,7 @@ namespace Mage
             {
                 Body.Unit.Damaged -= OnDamaged;
                 Body.Unit.StatusChanged -= OnStatusChanged;
+                Body.Unit.SpellHit -= OnSpellHit;
             }
             if (Field != null) Field.SpellLanded -= OnSpellLanded;
         }

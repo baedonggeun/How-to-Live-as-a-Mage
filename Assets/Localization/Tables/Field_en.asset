@@ -202,6 +202,14 @@ MonoBehaviour:
     m_Localized: No companion is holding a lit torch
     m_Metadata:
       m_Items: []
+  - m_Id: 11029529661964288
+    m_Localized: Clear Brambles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11029529699713024
+    m_Localized: No companion can cut the brambles
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace Mage
@@ -54,19 +55,35 @@ namespace Mage
         /// <param name="web">태울 거미줄</param>
         void BurnWeb(WebController web)
         {
-            // 시킬 모험가와 거리
+            // 시킬 모험가
+            MercenaryController merc = Closest(web.transform.position, HasTorch);
+            if (merc != null) merc.BurnWeb(web);
+            else UIManager.Instance.ShowToast(Table, WebNoTorchKey);
+        }
+        #endregion
+
+        #region HasTorch - 그 모험가가 켜진 횃불을 들고 움직일 수 있는지
+        /// <param name="merc">모험가</param>
+        static bool HasTorch(MercenaryController merc) => merc.CanBurn;
+        #endregion
+
+        #region Closest - 그 일을 할 수 있는 모험가 중 그 자리에서 가장 가까운 사람 (없으면 null)
+        /// <param name="point">일할 자리</param>
+        /// <param name="can">할 수 있는지 묻는 함수</param>
+        MercenaryController Closest(Vector3 point, Func<MercenaryController, bool> can)
+        {
+            // 찾은 모험가와 거리
             MercenaryController best = null;
             float bestDistance = float.MaxValue;
             foreach (MercenaryController merc in _party.Mercenaries)
             {
-                if (merc == null || !merc.CanBurn) continue;
-                float distance = FieldService.Distance(merc.transform.position, web.transform.position);
+                if (merc == null || !can(merc)) continue;
+                float distance = FieldService.Distance(merc.transform.position, point);
                 if (distance >= bestDistance) continue;
                 best = merc;
                 bestDistance = distance;
             }
-            if (best != null) best.BurnWeb(web);
-            else UIManager.Instance.ShowToast(Table, WebNoTorchKey);
+            return best;
         }
         #endregion
     }
