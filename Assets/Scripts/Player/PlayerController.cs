@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 namespace Mage
 {
-    /// <summary>1인칭 조작: 이동·달리기(뒤로는 못 달림, 스태미나)·점프·앉기(누르는 동안)·마우스 시점·중력·밀려남. 비탈에서 미끄러지기와 떨어진 높이 알림은 PlayerController.Slope.cs, 깊은 물 앞에서 멈추기는 PlayerController.Shore.cs, 몬스터에게 잡힌 동안은 PlayerController.Held.cs. 처음엔 꺼져 있고 켜고 끄는 건 상태가 함. 현장 시전이 이동·시점을 잠금 (잠겨도 밀려나기는 함)</summary>
+    /// <summary>1인칭 조작: 이동·달리기(뒤로는 못 달림, 스태미나)·점프·앉기(누르는 동안)·마우스와 방향키 시점·중력·밀려남. 비탈에서 미끄러지기와 떨어진 높이 알림은 PlayerController.Slope.cs, 깊은 물 앞에서 멈추기는 PlayerController.Shore.cs, 몬스터에게 잡힌 동안은 PlayerController.Held.cs. 처음엔 꺼져 있고 켜고 끄는 건 상태가 함. 현장 시전이 이동·시점을 잠금 (잠겨도 밀려나기는 함)</summary>
     [RequireComponent(typeof(CharacterController))]
     public sealed partial class PlayerController : MonoBehaviour
     {
@@ -12,6 +12,9 @@ namespace Mage
 
         /// <summary>시점 입력 액션 경로 (전역 액션, 마우스 이동량)</summary>
         const string LookActionPath = "Player/Look";
+
+        /// <summary>시점 키 입력 액션 경로 (전역 액션, 방향키. 누르는 동안 돎. 그리는 펜도 읽는 마우스 이동량과 섞이지 않게 따로 둠)</summary>
+        const string LookKeysActionPath = "Player/LookKeys";
 
         /// <summary>달리기 입력 액션 경로 (전역 액션, 왼쪽 Shift)</summary>
         const string SprintActionPath = "Player/Sprint";
@@ -45,6 +48,9 @@ namespace Mage
 
         /// <summary>마우스 감도 (이동량 1당 도)</summary>
         [SerializeField, Min(0f)] float _lookSensitivity = 0.1f;
+
+        /// <summary>방향키로 도는 빠르기 (도/초, 임시. 웹 프로토타입 값)</summary>
+        [SerializeField, Min(0f)] float _lookKeySpeed = 126f;
 
         /// <summary>위아래로 볼 수 있는 한도 (도)</summary>
         [SerializeField, Range(0f, 89f)] float _pitchLimit = 85f;
@@ -84,6 +90,9 @@ namespace Mage
 
         /// <summary>시점 입력. 없으면 null</summary>
         InputAction _look;
+
+        /// <summary>시점 키 입력. 없으면 null</summary>
+        InputAction _lookKeys;
 
         /// <summary>달리기 입력. 없으면 null</summary>
         InputAction _sprint;
@@ -145,6 +154,7 @@ namespace Mage
             if (_body == null || _head == null) Debug.LogError("[Player] 몸·머리 연결 안 됨");
             _move = FindAction(MoveActionPath);
             _look = FindAction(LookActionPath);
+            _lookKeys = FindAction(LookKeysActionPath);
             _sprint = FindAction(SprintActionPath);
             _jump = FindAction(JumpActionPath);
             _crouch = FindAction(CrouchActionPath);
@@ -234,12 +244,13 @@ namespace Mage
         }
         #endregion
 
-        #region Look - 시점이 잠기지 않았으면 마우스 이동량으로 좌우는 몸, 위아래는 머리
+        #region Look - 시점이 잠기지 않았으면 마우스 이동량과 누르고 있는 방향키로 좌우는 몸, 위아래는 머리
         void Look()
         {
             if (_look == null || LookLocked) return;
-            // 이번 프레임 회전량 (도)
+            // 이번 프레임 회전량 (도. 방향키는 누른 시간만큼)
             Vector2 delta = _look.ReadValue<Vector2>() * _lookSensitivity;
+            if (_lookKeys != null) delta += _lookKeys.ReadValue<Vector2>() * (_lookKeySpeed * Time.deltaTime);
             transform.Rotate(0f, delta.x, 0f);
             _pitch = Mathf.Clamp(_pitch - delta.y, -_pitchLimit, _pitchLimit);
             _head.localRotation = Quaternion.Euler(_pitch, 0f, 0f);

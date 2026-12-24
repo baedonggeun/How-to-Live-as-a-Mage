@@ -67,6 +67,9 @@ namespace Mage
         /// <summary>지금 마나 (ManaService만 만짐. 씬을 넘어도 그대로)</summary>
         public ManaEntry Mana { get; } = new();
 
+        /// <summary>마법사와 모험가의 남은 체력 (HealthService만 만짐. 전초기지 밖에서 나갈 때 적고 들어올 때 씀)</summary>
+        public HealthEntry Health { get; } = new();
+
         /// <summary>단축키 칸·메모라이즈 기회가 있는 날 (MemorizeService만 만짐)</summary>
         public MemorizeEntry Memorize { get; } = new();
 

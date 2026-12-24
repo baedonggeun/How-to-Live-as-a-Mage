@@ -7,7 +7,7 @@ using UnityEngine.Localization.Tables;
 namespace Mage
 {
     /// <summary>주문 도감 탭 ← 상태가 넘긴 코덱스 캡슐(도감에 등록한 주문)·플레이어 이름·룬 전부(마법진 장식). <br/>
-    /// 탭이 켜질 때 코덱스 이름 머리글과 목록을 다시 만들고, 항목을 누르면 이름·종류·필요한 룬·완성된 마법진·설명. <br/>
+    /// 탭이 켜질 때 코덱스 이름 머리글과 목록(휠로 내려 봄)을 다시 만들고, 항목을 누르면 이름·종류·필요한 룬·완성된 마법진·설명. <br/>
     /// 출처가 없으면 빈 도감</summary>
     public sealed class SpellCodexUIBinder : MonoBehaviour
     {
@@ -71,12 +71,13 @@ namespace Mage
         }
         #endregion
 
-        #region Rebuild - 코덱스 이름 머리글을 넣고, 목록 항목을 지우고 등록 순서대로 다시 만듦. 없으면 빈 글, 있으면 첫 주문 자세히
+        #region Rebuild - 코덱스 이름 머리글을 넣고, 목록 항목을 지우고 등록 순서대로 다시 만들어 맨 위부터 보임. 없으면 빈 글, 있으면 첫 주문 자세히
         void Rebuild()
         {
             foreach (TutorialListItemView item in _items)
                 if (item != null) Destroy(item.gameObject);
             _items.Clear();
+            _view.SpellList.anchoredPosition = Vector2.zero;
 
             // 코덱스 이름 머리글 ({0} 플레이어 이름)
             _view.CodexName.StringReference.Arguments = new object[] { _playerName };

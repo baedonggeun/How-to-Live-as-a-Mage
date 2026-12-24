@@ -40,7 +40,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7873021415686146
-    m_Localized: '{0} rune: stray lines, erased'
+    m_Localized: '{0} rune: too many lines, erased'
     m_Metadata:
       m_Items: []
   - m_Id: 7873021415686147

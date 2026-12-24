@@ -17,6 +17,9 @@ namespace Mage
         /// <summary>'의뢰 무리 1마리만 남기기'에서 남길 소탕 대상 수</summary>
         const int DebugKeepTargets = 1;
 
+        /// <summary>'모두 체력 절반으로'에서 남길 체력 (전체 체력 대비)</summary>
+        const float DebugHurtRatio = 0.5f;
+
         /// <summary>차원문이나 무리를 보러 갈 때 띄워 세울 거리 (m, 발견 36m 밖)</summary>
         const float DebugLookGap = 50f;
 
@@ -101,6 +104,18 @@ namespace Mage
         {
             get => _view.PlayerUnit.DebugInvincible;
             set => _view.PlayerUnit.DebugInvincible = value;
+        }
+        #endregion
+
+        #region DebugHurt - 마법사와 살아 있는 모험가의 체력을 절반으로 (나갔다 와도 남는지, 자면 차는지 볼 때)
+        [DebugControl("숲", "모두 체력 절반으로")]
+        string DebugHurt()
+        {
+            if (DebugBusy) return "지금은 안 됨";
+            _view.PlayerUnit.SetHpRatio(DebugHurtRatio);
+            foreach (MercenaryController mercenary in _party.Mercenaries)
+                if (mercenary.Unit.IsAlive) mercenary.Unit.SetHpRatio(DebugHurtRatio);
+            return "마법사와 모험가의 체력이 절반";
         }
         #endregion
 

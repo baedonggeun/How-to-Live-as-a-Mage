@@ -135,6 +135,26 @@ namespace Mage.Tests
         }
         #endregion
 
+        #region MovingOrEmptyingUsesTheChance - 넣지 않고 옮기거나 비우기만 해도 그날 기회를 쓰고, 덮을 때까지 계속 바꿈
+        /// <param name="moves">옮기기로 시작하는지 (아니면 비우기)</param>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void MovingOrEmptyingUsesTheChance(bool moves)
+        {
+            _memorize.Memorize(MakeSpell(), null);
+            _memorize.Memorize(MakeSpell(), null);
+            _memorize.EndEditing();
+            _today = 2;
+            _memorize.GrantChance(2);
+            Assert.That(moves ? _memorize.Swap(0, 5) : _memorize.Clear(0), Is.True);
+            Assert.That(_memorize.HasChance, Is.False);
+            Assert.That(_memorize.IsEditing, Is.True);
+            Assert.That(_memorize.Clear(1), Is.True);
+            _memorize.EndEditing();
+            Assert.That(_memorize.CanEdit, Is.False);
+        }
+        #endregion
+
         #region UnusedChanceVanishesNextDay - 안 쓴 기회는 날이 바뀌면 사라지고, 자고 일어난 날 다시 생김
         [Test]
         public void UnusedChanceVanishesNextDay()

@@ -465,7 +465,7 @@ MonoBehaviour:
     - rid: 2247095073361100907
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: "\uC7A0 \uAE6C \uD654\uBA74: \uC0C8 \uC8FC (\uC5ED\uB9C8\uCC28
+        m_CommentText: "\uC7A0 \uAE6C \uD654\uBA74: \uC0C8 \uC8FC (\uAD50\uC5ED\uC120
           \uB3C4\uCC29, \uC784\uC2DC)"
     - rid: 2247095073361100908
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
@@ -548,7 +548,7 @@ MonoBehaviour:
     - rid: 2778220047486419027
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: "\uACBD\uBE44\uBCD1: \uCCAB \uCD9C\uBC1C \uB54C \uC6A9\uBCD1\uC774
+        m_CommentText: "\uACBD\uBE44\uBCD1: \uCCAB \uCD9C\uBC1C \uB54C \uBAA8\uD5D8\uAC00\uAC00
           \uBAA8\uC790\uB784 \uB54C. {0} \uD544\uC694\uD55C \uC778\uC6D0"
     - rid: 2778220047486419028
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
@@ -568,11 +568,11 @@ MonoBehaviour:
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
         m_CommentText: "\uB3C4\uCC29 \uB300\uC0AC \uB9D0\uD55C \uC0AC\uB78C (\uB2E4\uB978
-          \uD30C\uD2F0 \uC6A9\uBCD1, \uC784\uC2DC)"
+          \uD30C\uD2F0 \uBAA8\uD5D8\uAC00, \uC784\uC2DC)"
     - rid: 2778220057739657297
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: "\uD558\uCC28 \uB4A4 \uB3D9\uC2B9 \uC6A9\uBCD1 \uB300\uC0AC
+        m_CommentText: "\uD558\uCC28 \uB4A4 \uB3D9\uC2B9 \uBAA8\uD5D8\uAC00 \uB300\uC0AC
           (\uC784\uC2DC)"
     - rid: 2778220057739657337
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}

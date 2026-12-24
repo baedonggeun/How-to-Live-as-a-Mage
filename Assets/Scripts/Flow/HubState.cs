@@ -19,7 +19,7 @@ namespace Mage
         FromDeath,
     }
 
-    /// <summary>전초기지. 첫 도착이면 역마차 연출부터. 1인칭으로 돌아다니며 상호작용 키(F)로 여관(방값 7일치·식량)·여관 방 책상(코덱스: 룬 주문·다중 룬 마법·주문 연습·연구. 방 밖에선 왼손에 든 코덱스를 C로 펼침. 주문 연습은 코덱스를 편 채 화면 양피지에 그림, 메모라이즈 N은 방에선 책상으로 가서 펼침)·여관 방 침대(자면 다음 날 아침, 마나가 가득 차고 그날 메모라이즈 기회)·길드(영입·게시판·의뢰 보고)·정문(경비병)을 씀 → 숲. 숲에서 죽어 깨어나면 마나가 가득. 들어올 때와 잠 깰 때 주가 바뀌었으면 새 영입 후보·게시판 의뢰가 옴 (여러 주가 지나도 한 번). 시계·여관·원정·영입·의뢰·연구·임무 일지·코덱스·책상·마나·메모라이즈는 캡슐이 맡고, 여기선 캡슐을 만들어 이음 (대화 선택지·금화·보상·토스트·목표·화면 글자·메모라이즈 칸 줄·화면 전환·잠 연출·주문 연습 소리). 손에 든 코덱스·메모라이즈 칸 줄·연구 다 배움·목표 알림·상호작용 안내 글처럼 숲과 같은 연결은 부모 PlayStateBase(플레이 공통)에, 여관 주인 대화는 하위 상태 InnSubState에 있음. 단축키 칸은 보이기만 하고 시전은 안 됨</summary>
+    /// <summary>전초기지. 첫 도착이면 역마차 연출부터. 1인칭으로 돌아다니며 상호작용 키(F)로 여관(방값 7일치·식량)·여관 방 책상(코덱스: 룬 주문·다중 룬 마법·주문 연습·연구. 방 밖에선 왼손에 든 코덱스를 C로 펼침. 주문 연습은 코덱스를 편 채 화면 양피지에 그림, 메모라이즈 N은 방에선 책상으로 가서 펼침)·여관 방 침대(자면 다음 날 아침, 체력과 마나가 가득 차고 그날 메모라이즈 기회)·길드(영입·게시판·의뢰 보고)·정문(경비병)을 씀 → 숲. 숲에서 죽어 깨어나면 체력과 마나가 가득. 들어올 때와 잠 깰 때 주가 바뀌었으면 새 영입 후보·게시판 의뢰가 옴 (여러 주가 지나도 한 번). 시계·여관·원정·영입·의뢰·연구·임무 일지·코덱스·책상·마나·남은 체력·메모라이즈는 캡슐이 맡고, 여기선 캡슐을 만들어 이음 (대화 선택지·금화·보상·토스트·목표·화면 글자·메모라이즈 칸 줄·화면 전환·잠 연출·주문 연습 소리). 손에 든 코덱스·메모라이즈 칸 줄·연구 다 배움·목표 알림·상호작용 안내 글처럼 숲과 같은 연결은 부모 PlayStateBase(플레이 공통)에, 여관 주인 대화는 하위 상태 InnSubState에, 침대와 잠은 하위 상태 SleepSubState에 있음. 단축키 칸은 보이기만 하고 시전은 안 됨</summary>
     public sealed partial class HubState : PlayStateBase
     {
         /// <summary>이 상태의 씬 이름</summary>
@@ -124,6 +124,12 @@ namespace Mage
         /// <summary>여관 하위 상태 (여관 주인 대화)</summary>
         InnSubState _innSubState;
 
+        /// <summary>침대·잠 하위 상태 (침대 대화, 자고 일어나기)</summary>
+        SleepSubState _sleepSubState;
+
+        /// <summary>자는 사이 목표가 바뀌었는지 (잠 연출이 다 걷힌 뒤 알림)</summary>
+        bool _wakeObjectiveChanged;
+
         /// <summary>플레이어가 여관 방 안에 있는지 (손이 비고 N은 책상으로)</summary>
         bool _inRoom;
 
@@ -147,7 +153,7 @@ namespace Mage
         public HubState(HubArrival arrival = HubArrival.Normal) => _arrival = arrival;
         #endregion
 
-        #region OnSceneReady - 캡슐(시계·여관·원정·영입·의뢰·임무 일지·코덱스·연구·책상·마나·메모라이즈)과 여관 하위 상태를 만들어 잇고 (방을 잡음 → 목표, 금화·식량이 바뀜 → 금화 표시, 연구 다 배움 → 코덱스·토스트, 책상·손에 든 코덱스의 연습·따라 그리기 판정 → 소리·튜토리얼, 메모라이즈로 누른 주문 → 칸·토스트, 메모라이즈 켬 → 칸 줄, 기회 없음 → 토스트, 메뉴 임무 일지·주문 도감에 출처. 손에 든 코덱스·연구·칸 줄은 BindPlay), 게시판을 오늘에 맞추고 주가 바뀌었으면 새 후보·의뢰를 받음. 첫 도착이면 플레이어를 하차 지점에 두고 숨김·화면 글자 숨김(연출 뒤 켬), 숲에서 죽었으면 마나를 가득 채우고 여관 방 침대(방값 기간이 아니면 정문 안쪽), 숲에서 돌아왔으면 정문 밖, 아니면 시작 위치. 파티 수·금화·날짜 표시, 안내 글 숨김, 메모라이즈 칸 줄(첫 도착이면 연출 뒤 켬), 코덱스 표지(이름·마법진)·화면 양피지 마법진 장식, 스태미나 막대
+        #region OnSceneReady - 캡슐(시계·여관·원정·영입·의뢰·임무 일지·코덱스·연구·책상·마나·남은 체력·메모라이즈)과 여관·침대 하위 상태를 만들어 잇고 (방을 잡음 → 목표, 금화·식량이 바뀜 → 금화 표시, 잠 → 조작·화면 글자·설 자리·날짜 표시·목표, 연구 다 배움 → 코덱스·토스트, 책상·손에 든 코덱스의 연습·따라 그리기 판정 → 소리·튜토리얼, 메모라이즈로 누른 주문 → 칸·토스트, 장을 펼침 → 칸 줄, 기회 없음 → 토스트, 메뉴 임무 일지·주문 도감에 출처. 손에 든 코덱스·연구·칸 줄은 BindPlay), 게시판을 오늘에 맞추고 주가 바뀌었으면 새 후보·의뢰를 받음. 첫 도착이면 플레이어를 하차 지점에 두고 숨김·화면 글자 숨김(연출 뒤 켬), 숲에서 죽었으면 체력과 마나를 가득 채우고 여관 방 침대(방값 기간이 아니면 정문 안쪽), 숲에서 돌아왔으면 정문 밖, 아니면 시작 위치. 파티 수·금화·날짜 표시, 안내 글 숨김, 메모라이즈 칸 줄(첫 도착이면 연출 뒤 켬), 코덱스 표지(이름·마법진)·화면 양피지 마법진 장식, 스태미나 막대
         protected override void OnSceneReady()
         {
             _view = FindView<HubView>();
@@ -163,20 +169,29 @@ namespace Mage
             _codex = new CodexService(run.Codex, DataManager.Instance.Spells, DataManager.Instance.Runes);
             _research = new ResearchService(run.Research, DataManager.Instance.Runes, DataManager.Instance.Codices, () => _clock.Day);
             _mana = new ManaService(run.Mana);
+            _health = new HealthService(run.Health);
             _memorize = new MemorizeService(run.Memorize, () => _clock.Day);
             _innSubState = new InnSubState(_inn, _clock, _expedition, PartySize);
             _innSubState.RoomRented += OnRoomRented;
             _innSubState.MoneyChanged += RefreshMoney;
+            _sleepSubState = new SleepSubState(_view, _inn, _clock, _mana, _health, _memorize, RefreshWeek);
+            _sleepSubState.Started += OnSleepStarted;
+            _sleepSubState.Slept += OnSlept;
+            _sleepSubState.Woke += OnWoke;
             _view.Codex.PracticeCompleted += OnPracticeCompleted;
             _view.Codex.MemorizePicked += OnMemorizePicked;
-            _view.Codex.MemorizeModeChanged += OnMemorizeModeChanged;
+            _view.Codex.PagesOpenChanged += OnPagesOpenChanged;
             _view.Codex.MemorizeNoChance += OnMemorizeNoChance;
             _desk = new DeskService(_view.DeskSequence, _view.Codex, _view.Draw, _view.Player.Head, _view.DeskSeat);
             _desk.Left += OnDeskLeft;
             BindPlay(_view.Hands, _view.MemorizeBar, _view.Detector, _view.Draw, false);
             _arriving = !run.HasArrived;
             _respawning = !_arriving && _arrival == HubArrival.FromDeath;
-            if (_respawning) _mana.Refill();
+            if (_respawning)
+            {
+                _mana.Refill();
+                _health.Refill();
+            }
             _returning = !_arriving && _arrival == HubArrival.FromField;
             _newWeek = RefreshWeek();
             PlacePlayer(_arriving ? _view.ArrivalPoint : _respawning ? RespawnPoint() : _returning ? _view.ReturnPoint : _view.Spawn);
@@ -272,7 +287,7 @@ namespace Mage
         }
         #endregion
 
-        #region Exit - 연출(첫 도착·잠) 중이면 알림 없이 멈춤, 알림·메모라이즈 키 구독 해제, 책상이면 코덱스를 바로 덮고 머리를 바로 되돌림(책상 캡슐), 조작·지점 찾기 끔, 여관 하위 상태 알림 구독 해제, 메모라이즈 칸 줄을 놓음 (손 알림·메모라이즈 키·칸 줄·연구 알림은 조작을 끈 뒤 UnbindPlay), 커서 풀기, 조작 안내·자막 정리, 메뉴 임무 일지·주문 도감 출처를 놓음
+        #region Exit - 연출(첫 도착·잠) 중이면 알림 없이 멈춤, 알림·메모라이즈 키 구독 해제, 책상이면 코덱스를 바로 덮고 머리를 바로 되돌림(책상 캡슐), 조작·지점 찾기 끔, 여관·침대 하위 상태 알림 구독 해제, 메모라이즈 칸 줄을 놓음 (손 알림·메모라이즈 키·칸 줄·연구 알림은 조작을 끈 뒤 UnbindPlay), 커서 풀기, 조작 안내·자막 정리, 메뉴 임무 일지·주문 도감 출처를 놓음
         public override void Exit()
         {
             if (_view != null)
@@ -284,7 +299,7 @@ namespace Mage
                 _view.Detector.Interacted -= OnInteracted;
                 _view.Codex.PracticeCompleted -= OnPracticeCompleted;
                 _view.Codex.MemorizePicked -= OnMemorizePicked;
-                _view.Codex.MemorizeModeChanged -= OnMemorizeModeChanged;
+                _view.Codex.PagesOpenChanged -= OnPagesOpenChanged;
                 _view.Codex.MemorizeNoChance -= OnMemorizeNoChance;
                 if (_desk != null)
                 {
@@ -297,6 +312,12 @@ namespace Mage
             {
                 _innSubState.RoomRented -= OnRoomRented;
                 _innSubState.MoneyChanged -= RefreshMoney;
+            }
+            if (_sleepSubState != null)
+            {
+                _sleepSubState.Started -= OnSleepStarted;
+                _sleepSubState.Slept -= OnSlept;
+                _sleepSubState.Woke -= OnWoke;
             }
             UnbindPlay();
             TutorialManager.Instance.Clear();
@@ -324,7 +345,7 @@ namespace Mage
                 case BoardId: OpenBoard(); break;
                 case GuardId: TalkGuard(); break;
                 case CodexId: UseDesk(); break;
-                case BedId: TalkBed(); break;
+                case BedId: _sleepSubState.Talk(); break;
                 default: Debug.LogWarning($"[Hub] 모르는 지점 id: {target.Id} ({target.name})"); break;
             }
         }
@@ -332,6 +353,34 @@ namespace Mage
 
         #region OnRoomRented - 방을 잡음 (여관 하위 상태 알림): 목표를 맞추고 바뀌었으면 알림
         void OnRoomRented() => UpdateObjective(true);
+        #endregion
+
+        #region OnSleepStarted - 잠들기 시작함 (침대·잠 하위 상태 알림): 조작·화면 글자·메모라이즈 칸 줄을 끔
+        void OnSleepStarted()
+        {
+            SetControl(false);
+            _view.Hud.SetActive(false);
+            _view.MemorizeBar.gameObject.SetActive(false);
+        }
+        #endregion
+
+        #region OnSlept - 덮인 사이 다음 날 아침이 됨 (침대·잠 하위 상태 알림): 침대 옆에 세우고 날짜 표시·목표를 맞춤 (목표가 바뀌었으면 다 걷힌 뒤 알림)
+        void OnSlept()
+        {
+            PlacePlayer(_view.BedPoint);
+            RefreshDate();
+            _wakeObjectiveChanged = UpdateObjective(false);
+        }
+        #endregion
+
+        #region OnWoke - 잠 연출이 다 걷힘 (침대·잠 하위 상태 알림): 화면 글자·메모라이즈 칸 줄·조작을 켜고, 자는 사이 목표가 바뀌었으면 알림
+        void OnWoke()
+        {
+            _view.Hud.SetActive(true);
+            _view.MemorizeBar.gameObject.SetActive(true);
+            SetControl(true);
+            if (_wakeObjectiveChanged) NotifyObjective();
+        }
         #endregion
 
         #region UseDoor - 방 문은 오늘 방값 기간이어야 열림. 화면이 덮인 사이 도착 지점으로 옮기고, 다 걷히면 조작을 돌려줌
@@ -358,7 +407,7 @@ namespace Mage
         public override bool HandleCancel() => _view != null && ((_desk != null && _desk.HandleCancel()) || _view.Hands.HandleCancel() || _view.Sleep.IsPlaying);
         #endregion
 
-        #region LineOk - 한마디 + 알았어 (경비병·접수원·침대)
+        #region LineOk - 한마디 + 알았어 (경비병·접수원)
         /// <param name="speakerKey">말한 사람 키</param>
         /// <param name="lineKey">대사 키</param>
         /// <param name="lineArgs">대사 자리 값</param>

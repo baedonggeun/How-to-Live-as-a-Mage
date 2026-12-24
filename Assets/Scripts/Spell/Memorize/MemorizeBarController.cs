@@ -8,7 +8,7 @@ using UnityEngine.Localization.Tables;
 
 namespace Mage
 {
-    /// <summary>메모라이즈 칸 줄 (화면 가운데 아래 6시. 숲 HUD·전초기지 캔버스, 코덱스를 펼쳐도 보임): 칸 11개에 단축키와 주문 이름을 보이고, 마나가 모자란 칸은 어둡게 (마나 회복처럼 마나가 안 드는 주문은 안 어두움), 양피지·조준 중인 칸은 테두리 (상태가 SetActive). 코덱스를 메모라이즈 모드로 펼친 동안(상태가 SetEditMode) 바꿀 수 있으면 칸마다 바꾸기 테두리, 칸을 끌어 다른 칸에 놓으면 자리를 바꾸고 우클릭하면 비움 (메모라이즈 캡슐로, 처음 바꾸면 기회를 씀). 칸 위 기회 글: 오늘 기회·바꾸면 씀·바꾸는 중. 칸은 메모라이즈 캡슐 알림으로, 어둠·기회 글·바꾸기 테두리는 매 프레임 보고 바뀔 때만 다시 씀</summary>
+    /// <summary>메모라이즈 칸 줄 (화면 가운데 아래 6시. 숲 HUD·전초기지 캔버스, 코덱스를 펼쳐도 보임): 칸 11개에 단축키와 주문 이름을 보이고, 마나가 모자란 칸은 어둡게 (마나 회복처럼 마나가 안 드는 주문은 안 어두움), 양피지·조준 중인 칸은 테두리 (상태가 SetActive). 코덱스를 펼쳐 보는 동안(상태가 SetPagesOpen) 바꿀 수 있으면 칸마다 바꾸기 테두리, 칸을 끌어 다른 칸에 놓으면 자리를 바꾸고 우클릭하면 비움 (메모라이즈 캡슐로, 처음 바꾸면 기회를 씀). 칸 위 기회 글: 오늘 기회·바꾸면 씀·바꾸는 중. 칸은 메모라이즈 캡슐 알림으로, 어둠·기회 글·바꾸기 테두리는 매 프레임 보고 바뀔 때만 다시 씀</summary>
     public sealed class MemorizeBarController : MonoBehaviour
     {
         /// <summary>단축키 입력 액션 경로 (전역 액션, ` 1~9 0. 칸 순서 = 바인딩 순서. 여기선 키 이름만 읽음)</summary>
@@ -26,7 +26,7 @@ namespace Mage
         /// <summary>기회 글: 오늘 기회가 있음</summary>
         const string ChanceKey = "codex.memorize.chance";
 
-        /// <summary>기회 글: 메모라이즈 모드, 칸을 바꾸면 기회를 씀</summary>
+        /// <summary>기회 글: 코덱스를 펼침, 칸을 바꾸면 기회를 씀</summary>
         const string ChanceEditKey = "codex.memorize.chance_edit";
 
         /// <summary>기회 글: 기회를 써서 바꾸는 중</summary>
@@ -50,8 +50,8 @@ namespace Mage
         /// <summary>마나 캡슐 (Bind ~ Unbind. 없으면 null)</summary>
         ManaService _mana;
 
-        /// <summary>코덱스를 메모라이즈 모드로 펼친 중인지 (상태가 넣음)</summary>
-        bool _editMode;
+        /// <summary>코덱스의 펼친 장을 보는 중인지 (상태가 넣음. 양피지를 띄운 동안은 아님)</summary>
+        bool _pagesOpen;
 
         /// <summary>지금 바꾸기 테두리를 보이는지 (바뀔 때만 다시 씀)</summary>
         bool _editableShown;
@@ -65,8 +65,8 @@ namespace Mage
         /// <summary>지금 보이는 기회 글 키 (숨겼으면 null)</summary>
         string _chanceShown;
 
-        /// <summary>지금 칸을 바꿀 수 있는지 (메모라이즈 모드이고 오늘 기회가 있거나 바꾸는 중)</summary>
-        bool CanEditNow => _editMode && _memorize != null && _memorize.CanEdit;
+        /// <summary>지금 칸을 바꿀 수 있는지 (코덱스를 펼쳤고 오늘 기회가 있거나 바꾸는 중)</summary>
+        bool CanEditNow => _pagesOpen && _memorize != null && _memorize.CanEdit;
 
         #region Bind - 메모라이즈·마나 캡슐을 받아 (처음이면 칸을 만들고) 칸 알림을 구독하고 다 그림. 바꾸기·시전 표시는 끈 채 (씬이 준비될 때 상태가 부름)
         /// <param name="memorize">메모라이즈 캡슐</param>
@@ -82,7 +82,7 @@ namespace Mage
             _memorize = memorize ?? throw new ArgumentNullException(nameof(memorize));
             _mana = mana ?? throw new ArgumentNullException(nameof(mana));
             if (_slots.Count == 0) BuildSlots();
-            _editMode = false;
+            _pagesOpen = false;
             _active = -1;
             _dragging = -1;
             _chanceShown = null;
@@ -101,11 +101,11 @@ namespace Mage
         }
         #endregion
 
-        #region SetEditMode - 코덱스를 메모라이즈 모드로 펼쳤는지 (상태가 코덱스 알림을 받아 넣음): 바꾸기 테두리·기회 글을 맞춤, 끄던 칸은 놓음
-        /// <param name="on">메모라이즈 모드로 펼쳤는지</param>
-        public void SetEditMode(bool on)
+        #region SetPagesOpen - 코덱스의 펼친 장을 보는 중인지 (상태가 코덱스 알림을 받아 넣음): 바꾸기 테두리·기회 글을 맞춤, 끌던 칸은 놓음
+        /// <param name="open">보는 중인지</param>
+        public void SetPagesOpen(bool open)
         {
-            _editMode = on;
+            _pagesOpen = open;
             _dragging = -1;
             if (_memorize == null) return;
             RefreshMarks();
@@ -210,11 +210,11 @@ namespace Mage
         }
         #endregion
 
-        #region RefreshChance - 칸 위 기회 글: 바꾸는 중 > (오늘 기회가 있으면) 메모라이즈 모드면 '바꾸면 씀', 아니면 '오늘 기회' > 숨김. 바뀔 때만 다시 씀
+        #region RefreshChance - 칸 위 기회 글: 바꾸는 중 > (오늘 기회가 있으면) 코덱스를 펼쳤으면 '바꾸면 씀', 아니면 '오늘 기회' > 숨김. 바뀔 때만 다시 씀
         void RefreshChance()
         {
             // 보일 기회 글 키 (없으면 숨김)
-            string key = _memorize.IsEditing ? EditingKey : !_memorize.HasChance ? null : _editMode ? ChanceEditKey : ChanceKey;
+            string key = _memorize.IsEditing ? EditingKey : !_memorize.HasChance ? null : _pagesOpen ? ChanceEditKey : ChanceKey;
             if (key == _chanceShown) return;
             _chanceShown = key;
             _view.ChanceText.gameObject.SetActive(key != null);

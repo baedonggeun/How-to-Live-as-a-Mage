@@ -80,7 +80,9 @@ MonoBehaviour:
     - rid: 2247095321854738512
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: "\uCE78 \uC9C0\uC6C0: \uB0A8\uB294 \uC120. {0} \uB8EC \uC774\uB984"
+        m_CommentText: "\uCE78 \uC9C0\uC6C0: \uC120\uC774 \uB108\uBB34 \uB9CE\uC74C
+          (\uB8EC \uADF8\uB9BC \uAE38\uC774\uC758 2\uBC30\uB97C \uAE0B\uACE0\uB3C4
+          \uC548 \uCF1C\uC9D0). {0} \uB8EC \uC774\uB984"
     - rid: 2247095321854738513
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:

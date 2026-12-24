@@ -13,7 +13,7 @@ namespace Mage
         /// <summary>틀을 넘어 그 칸 선을 지움 ({0} 룬 이름)</summary>
         const string CrossKey = "cast.slot.cross";
 
-        /// <summary>남는 선이 있어 그 칸 선을 지움 ({0} 룬 이름)</summary>
+        /// <summary>선이 너무 많아 그 칸 선을 지움 ({0} 룬 이름)</summary>
         const string ExtraKey = "cast.slot.extra";
 
         /// <summary>완성 ({0} 주문 이름)</summary>
@@ -51,7 +51,7 @@ namespace Mage
         }
         #endregion
 
-        #region JudgeStroke - 획을 가장 가까운 칸에 넣고 그 칸을 판정 (켜진 칸이면 버림): 켜지면 룬 그림을 남기고 다 켜졌으면 완성, 틀을 넘었거나 남는 선이 있으면 그 칸 선을 지움
+        #region JudgeStroke - 획을 가장 가까운 칸에 넣고 그 칸을 판정 (켜진 칸이면 버림): 켜지면 룬 그림을 남기고 다 켜졌으면 완성, 틀을 넘었거나 선이 너무 많으면 그 칸 선을 지움
         /// <param name="stroke">끝난 획 (마법진 단위)</param>
         void JudgeStroke(Vector2[] stroke)
         {

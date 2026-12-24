@@ -179,8 +179,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7898878905581570
-    m_Localized: "Click a spell to put it in the first empty slot \xB7 Drag to move
-      a slot, right-click to empty it"
+    m_Localized: "Drag to move a slot, right-click to empty it \xB7 Turn on Memorize
+      and click a spell to add it"
     m_Metadata:
       m_Items: []
   - m_Id: 7898878905581571

@@ -37,7 +37,7 @@
 "codex.practice.mode.memorize","주문 연습 모드 토글: 메모라이즈 (첫날·자고 일어난 날)","메모라이즈","Memorize","","","","","","","","","","",""
 "codex.memorize.key","단축키 칸 왼쪽 위 키 글. {0} 키 이름","{0}","{0}","","","","","","","","","","",""
 "codex.memorize.chance","칸 줄 위 글: 오늘 메모라이즈 기회가 있음","오늘 메모라이즈할 수 있다 · 코덱스 '메모라이즈'","You can memorize today · Codex: Memorize","","","","","","","","","","",""
-"codex.memorize.chance_edit","칸 줄 위 글: 메모라이즈를 켬 (기회를 쓰기 전)","주문을 누르면 빈 칸 맨 앞에 들어간다 · 칸은 끌어서 옮기고 우클릭으로 비움","Click a spell to put it in the first empty slot · Drag to move a slot, right-click to empty it","","","","","","","","","","",""
+"codex.memorize.chance_edit","칸 줄 위 글: 코덱스를 펼침 (기회를 쓰기 전)","칸은 끌어서 옮기고 우클릭으로 비움 · '메모라이즈'를 켜고 주문을 누르면 빈 칸에 들어감","Drag to move a slot, right-click to empty it · Turn on Memorize and click a spell to add it","","","","","","","","","","",""
 "codex.memorize.editing","칸 줄 위 글: 오늘 기회를 쓰고 바꾸는 중 (코덱스를 덮으면 끝)","메모라이즈 중 · 코덱스를 덮으면 끝","Memorizing · Close the codex to finish","","","","","","","","","","",""
 "codex.memorize.done","토스트: 칸에 넣음. {0} 주문 이름","{0} 메모라이즈","Memorized {0}","","","","","","","","","","",""
 "codex.memorize.full","토스트: 칸이 다 참. {0} 주문 이름","칸이 다 찼다 · 한 칸을 비워","All slots are full · Empty one first","","","","","","","","","","",""

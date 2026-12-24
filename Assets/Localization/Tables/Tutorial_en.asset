@@ -39,7 +39,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49090822148
-    m_Localized: Move the mouse to look around.
+    m_Localized: Move the mouse or press the arrow keys to look around.
     m_Metadata:
       m_Items: []
   - m_Id: 49090822149
@@ -71,13 +71,13 @@ MonoBehaviour:
     m_Localized: 'On the Spell Practice tab of your codex, click a spell and a parchment
       appears on screen with its runes laid faintly in the magic circle. Hold left-click
       and trace the runes one by one. A finished rune lights up; if you cross its
-      frame or leave stray lines, only that rune''s lines are erased. The spell is
-      complete when every rune is lit. Inside the outpost it''s practice: no mana
+      frame or draw too many lines, only that rune''s lines are erased. The spell
+      is complete when every rune is lit. Inside the outpost it''s practice: no mana
       is spent, and you return to your codex when it''s done. Outside, your codex
       closes as you click, and the rest works just like a hotkey cast. On your first
-      day and after you sleep, turn on Memorize (N) and click a spell to put it in
-      a hotkey slot (meanwhile you can drag slots to move them and right-click to
-      empty them). Right-click cancels (outside, if you''ve drawn anything, you recover
+      day and after you sleep, open your codex to change hotkey slots: turn on Memorize
+      (N) and click a spell to add it, drag a slot to move it, or right-click it
+      to empty it. Right-click cancels (outside, if you''ve drawn anything, you recover
       for one second per rune). While practicing, Esc also cancels.'
     m_Metadata:
       m_Items: []
@@ -103,11 +103,11 @@ MonoBehaviour:
       spell \u2192 trace the runes one by one until all are lit \u2192 aim by the
       target rune (no time limit) \u2192 left-click to cast. There's no penalty for
       failing. Right-click cancels: while drawing you recover for one second per
-      rune; while aiming you also spend the mana. Esc pauses. Mana doesn't refill
-      on its own: sleep in a bed or use Mana Recovery. Fill your slots in your codex's
-      Memorize mode on your first day or after you sleep. Companions fight on their
-      own and die if they fall. If you fall, you drop your gold and wake up at the
-      inn with full mana."
+      rune; while aiming you also spend the mana. Esc pauses. Health and mana don't
+      refill on their own: sleep in a bed to fill both. Mana Recovery also restores
+      mana. Fill your slots in your codex's Memorize mode on your first day or after
+      you sleep. Companions fight on their own and die if they fall. If you fall,
+      you drop your gold and wake up at the inn with full health and mana."
     m_Metadata:
       m_Items: []
   - m_Id: 1321611907727361
@@ -120,9 +120,9 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1321611907727362
     m_Localized: Hold the left mouse button and trace the runes one by one. Cover
-      most of a rune and it lights up; cross its frame or leave stray lines and only
-      that rune's lines are erased. The spell is complete when every rune is lit.
-      There's no penalty for failing. You can't move or look around while drawing.
+      most of a rune and it lights up; cross its frame or draw too many lines and
+      only that rune's lines are erased. The spell is complete when every rune is
+      lit. There's no penalty for failing. You can't move or look around while drawing.
     m_Metadata:
       m_Items: []
   - m_Id: 1321611907727363
@@ -143,11 +143,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1321611907727365
-    m_Localized: Mana doesn't refill on its own. It fills up when you sleep in the
-      inn bed or wake up after falling; in the field, use the Mana Recovery spell.
-      Mana Recovery keeps filling until you walk or do anything else. Among rune
-      spells, only runes that create something, like Fire and Water, work on their
-      own.
+    m_Localized: Health and mana don't refill on their own. They fill up when you
+      sleep in the inn bed or wake up after falling; in the field, use the Mana Recovery
+      spell to restore mana. Mana Recovery keeps filling until you walk or do anything
+      else. Among rune spells, only runes that create something, like Fire and Water,
+      work on their own.
     m_Metadata:
       m_Items: []
   - m_Id: 1321611907727366
