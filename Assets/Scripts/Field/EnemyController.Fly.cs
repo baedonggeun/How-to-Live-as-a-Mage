@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    // 날기: 길찾기 바닥을 떠나 하늘을 곧게 날아다니고, 떨어져서 땅에 섬 (기믹이 시킴)
+    // 날기: 길찾기 바닥을 떠나 하늘을 곧게 날아다니거나 포물선으로 뛰고, 떨어져서 땅에 섬 (기믹이 시킴)
     public sealed partial class EnemyController
     {
         /// <summary>떨어지며 빨라지는 정도 (m/s², 마법사가 떨어지는 것과 같음)</summary>
@@ -40,6 +40,21 @@ namespace Mage
         {
             _collider.enabled = false;
             return Fly(point, speed, dt);
+        }
+        #endregion
+
+        #region Arc - 땅에서 그 자리 위로 포물선을 그리며 뜀 (한 번 뛰면 얼어도 안 멈춤). 다 온 다음 땅에 설 때는 Drop을 씀. 가는 동안은 콜라이더를 꺼서 사람을 밀어내지 않음
+        /// <param name="from">뛴 자리</param>
+        /// <param name="to">내릴 자리</param>
+        /// <param name="height">한가운데에서 뜬 높이 (m)</param>
+        /// <param name="t">온 비율 (0~1)</param>
+        public void Arc(Vector3 from, Vector3 to, float height, float t)
+        {
+            Leave();
+            _collider.enabled = false;
+            IsAloft = true;
+            _dropSpeed = 0f;
+            transform.position = Vector3.Lerp(from, to, t) + Vector3.up * (4f * height * t * (1f - t));
         }
         #endregion
 

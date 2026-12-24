@@ -37,7 +37,7 @@ namespace Mage
             }
             if (_repath > 0f) return;
             _repath = RepathSeconds;
-            MoveTo(loot.position, Monster.Speed);
+            MoveTo(loot.position, Speed);
         }
         #endregion
 
@@ -57,12 +57,12 @@ namespace Mage
                 _service.StoreLoot(CarriedGold);
                 CarriedGold = 0;
                 _state = EnemyState.Idle;
-                MoveTo(_home, Monster.Speed * WanderSpeedScale);
+                MoveTo(_home, Speed * WanderSpeedScale);
                 return;
             }
             if (_repath > 0f) return;
             _repath = RepathSeconds;
-            MoveTo(stash.position, Monster.Speed);
+            MoveTo(stash.position, Speed);
         }
         #endregion
 

@@ -21,12 +21,13 @@ namespace Mage
         }
         #endregion
 
-        #region OnUnitDied - 죽음: 하던 기믹과 쫓기를 그만두고, 움직임·콜라이더 끄고 눕힘, 죽음 알림
+        #region OnUnitDied - 죽음: 하던 기믹과 쫓기를 그만두고, 잡고 있던 사람을 놓고, 움직임·콜라이더 끄고 눕힘, 죽음 알림
         /// <param name="unit">죽은 몸 (이 적)</param>
         void OnUnitDied(FieldUnitController unit)
         {
             _state = EnemyState.Dead;
             EndGimmick();
+            LetGo();
             SetEngaged(false);
             _target = null;
             _wind = 0f;

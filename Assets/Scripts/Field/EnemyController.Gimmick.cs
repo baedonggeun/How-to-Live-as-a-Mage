@@ -83,12 +83,12 @@ namespace Mage
         public void Recheck() => _senseLeft = 0f;
         #endregion
 
-        #region StartGimmick - 하던 기믹·때리기 준비를 그만두고, 잡고 있던 사람을 놓고, 이 기믹을 시작함
+        #region StartGimmick - 하던 기믹·때리기 준비를 그만두고, 잡고 있던 사람을 놓고(잡은 채로 다른 기믹도 하는 종은 안 놓음), 이 기믹을 시작함
         /// <param name="gimmick">시작할 기믹</param>
         void StartGimmick(EnemyGimmick gimmick)
         {
             if (_gimmick != null) _gimmick.Exit();
-            LetGo();
+            if (!_carries) LetGo();
             _gimmick = gimmick;
             _wind = 0f;
             gimmick.Enter();
@@ -96,7 +96,7 @@ namespace Mage
         }
         #endregion
 
-        #region EndGimmick - 하던 기믹을 끝내고, 잡고 있던 사람을 놓고, 다음 프레임에 다시 고름 (하는 기믹이 없으면 아무 일 없음)
+        #region EndGimmick - 하던 기믹을 끝내고, 잡고 있던 사람을 놓고(잡은 채로 다른 기믹도 하는 종은 안 놓음), 다음 프레임에 다시 고름 (하는 기믹이 없으면 아무 일 없음)
         void EndGimmick()
         {
             if (_gimmick == null) return;
@@ -104,7 +104,7 @@ namespace Mage
             EnemyGimmick ended = _gimmick;
             _gimmick = null;
             ended.Exit();
-            LetGo();
+            if (!_carries) LetGo();
             BeginStep(EnemyPose.Stand);
             _senseLeft = 0f;
             SetEngaged(Fighting);

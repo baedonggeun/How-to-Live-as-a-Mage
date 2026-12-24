@@ -40,32 +40,41 @@ namespace Mage
         }
         #endregion
 
-        #region KeepTarget - 사람을 잡고 있으면 그 사람 그대로. 아니면 대상을 다시 고름 (0.5초마다, 또는 대상이 죽으면). 대상이 없거나 다른 층이거나 46m 넘게 멀면 쫓기를 그만두고 false
+        #region KeepTarget - 사람을 잡고 있으면 그 사람 그대로 (잡은 채로 싸우는 종은 바깥 사람을 고르고, 바깥에 아무도 없을 때만 그 사람). 아니면 대상을 다시 고름 (0.5초마다, 또는 대상이 죽으면). 대상이 없거나 다른 층이거나 46m 넘게 멀면 쫓기를 그만두고 false
         /// <param name="dt">프레임 시간 (초)</param>
         bool KeepTarget(float dt)
         {
+            if (Held == null || _carries)
+            {
+                _retarget -= dt;
+                if (_retarget <= 0f || _target == null || !_target.IsAlive)
+                {
+                    _retarget = RetargetSeconds;
+                    _target = PickTarget();
+                }
+                if (_target != null && FieldService.SameLevel(_target.transform.position, transform.position) && DistanceTo(_target.transform.position) <= GiveUpDistance) return true;
+            }
             if (Held != null)
             {
                 _target = Held;
                 return true;
             }
-            _retarget -= dt;
-            if (_retarget <= 0f || _target == null || !_target.IsAlive)
-            {
-                _retarget = RetargetSeconds;
-                _target = PickTarget();
-            }
-            if (_target != null && FieldService.SameLevel(_target.transform.position, transform.position) && DistanceTo(_target.transform.position) <= GiveUpDistance) return true;
             GiveUp();
             return false;
         }
         #endregion
 
-        #region UpdateChase - 쫓을 대상이 있으면: 닿으면 멈춰서 준비 → 때림 (준비는 상태 이상 공격 빠르기로 흐르고 빙결이면 안 돌아봄. 준비를 시작하기 바로 전에 할 기믹이 있으면 그것부터), 아니면 쫓아감
+        #region UpdateChase - 쫓을 대상이 있으면: 닿으면 멈춰서 준비 → 때림 (준비는 상태 이상 공격 빠르기로 흐르고 빙결이면 안 돌아봄. 준비를 시작하기 바로 전에 할 기믹이 있으면 그것부터), 아니면 쫓아감. 남은 대상이 잡고 있는 사람뿐이면 제자리에 있음 (몸속에 있는 사람은 못 때림)
         /// <param name="dt">프레임 시간 (초)</param>
         void UpdateChase(float dt)
         {
             if (!KeepTarget(dt)) return;
+            if (_target == Held)
+            {
+                _wind = 0f;
+                Halt();
+                return;
+            }
             // 대상까지 평면 벡터
             Vector3 to = _target.transform.position - transform.position;
             to.y = 0f;
@@ -95,7 +104,7 @@ namespace Mage
             if (_wind > 0f && distance > reach + WindCancelMargin) _wind = 0f;
             if (_repath > 0f) return;
             _repath = RepathSeconds;
-            MoveTo(_target.transform.position, Monster.Speed);
+            MoveTo(_target.transform.position, Speed);
         }
         #endregion
 

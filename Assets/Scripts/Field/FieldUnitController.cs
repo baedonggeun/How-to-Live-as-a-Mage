@@ -114,6 +114,9 @@ namespace Mage
         /// <summary>살아 있는지</summary>
         public bool IsAlive => Hp > 0f;
 
+        /// <summary>여기까지만 체력을 되찾음 (전체 체력 대비, 0~1. 보통 1. 슬라임 퀸은 떨어져 나올 때마다 낮아짐)</summary>
+        public float HealCap { get; set; } = 1f;
+
         /// <summary>받는 피해 배율 (방호막이면 1보다 작음)</summary>
         public float DamageScale { get; set; } = 1f;
 
@@ -179,13 +182,14 @@ namespace Mage
         /// <summary>상태 이상이나 북의 효과가 걸리거나 풀림 (이 몸). 움직임을 맡은 Controller가 속도·색을 맞춤</summary>
         public event Action<FieldUnitController> StatusChanged;
 
-        #region Init - 체력을 다 채우고 피해 배율·상태 이상·무기 강화·돌 피부·북의 효과를 되돌림
+        #region Init - 체력을 다 채우고 되찾는 한도·피해 배율·상태 이상·무기 강화·돌 피부·북의 효과를 되돌림
         /// <param name="maxHp">최대 체력 (0보다 큼)</param>
         public void Init(float maxHp)
         {
             if (maxHp <= 0f) throw new ArgumentOutOfRangeException(nameof(maxHp), maxHp, "최대 체력은 0보다 커야 함");
             MaxHp = maxHp;
             Hp = maxHp;
+            HealCap = 1f;
             DamageScale = 1f;
             ClearTimed();
         }
@@ -281,11 +285,11 @@ namespace Mage
         }
         #endregion
 
-        #region Heal - 살아 있으면 체력이 참 (전체 체력까지. 나무에 숨은 드라이어드)
+        #region Heal - 살아 있으면 체력이 참 (되찾는 한도까지. 벌써 그보다 많으면 그대로. 나무에 숨은 드라이어드, 슬라임을 합친 퀸)
         /// <param name="amount">차는 체력</param>
         public void Heal(float amount)
         {
-            if (IsAlive) Hp = Mathf.Min(MaxHp, Hp + amount);
+            if (IsAlive) Hp = Mathf.Max(Hp, Mathf.Min(MaxHp * HealCap, Hp + amount));
         }
         #endregion
 

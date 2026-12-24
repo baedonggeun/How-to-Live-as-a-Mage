@@ -180,6 +180,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2247095543781917536
+  - m_Id: 11091561983672320
+    m_Key: monster.slime_queen.name
+    m_Metadata:
+      m_Items:
+      - rid: 2247095551084986444
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -286,6 +291,10 @@ MonoBehaviour:
       data:
         m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984"
     - rid: 2247095543781917536
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984 (\uC12C\uC758 \uBCF4\uC2A4)"
+    - rid: 2247095551084986444
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
         m_CommentText: "\uBAAC\uC2A4\uD130 \uC774\uB984 (\uC12C\uC758 \uBCF4\uC2A4)"

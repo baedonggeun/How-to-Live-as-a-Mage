@@ -82,6 +82,12 @@ namespace Mage
 
         /// <summary>휘돎: 몸째 빙 돎 (꼬리로 둘레 후려치기). 자세가 바뀌어도 돌던 바퀴는 마저 돎</summary>
         Whirl,
+
+        /// <summary>떪: 제자리에서 부르르 떪 (슬라임 퀸이 슬라임을 부르기)</summary>
+        Shiver,
+
+        /// <summary>움츠림: 옆으로 퍼지며 반쯤 눌림 (슬라임 퀸이 뛰어오르기 바로 전)</summary>
+        Crouch,
     }
 
     // 자세: 기믹 단계와 때리기 준비를 도형의 기울기·높이·들썩임·몸집으로 보임. 모델이 생기면 여기만 애니메이션으로 바꿈
@@ -134,6 +140,8 @@ namespace Mage
             (42f, 0.2f, 0f, 0.03f, 0f, 0.8f, 1f),
             (12f, 0f, 0f, 0.02f, 0f, 1f, 1f),
             (0f, 0f, 0f, 0f, 0f, 1f, 1f),
+            (0f, 0f, 0f, 0.05f, 0.06f, 1.05f, 1.05f),
+            (0f, 0f, 0f, 0f, 0f, 1.35f, 0.55f),
         };
 
         /// <summary>지을 자세 (기믹 단계가 정함)</summary>
@@ -178,7 +186,7 @@ namespace Mage
             // 앞뒤로 들썩인 거리, 위로 구른 높이
             float shake = Mathf.Sin(_shakeTime * ShakeSpeed) * goal.shake;
             float stomp = Mathf.Abs(Mathf.Sin(_shakeTime * ShakeSpeed * 0.5f)) * goal.stomp;
-            _visual.SetLocalPositionAndRotation(new Vector3(0f, _posture.y + stomp, _posture.z + shake) * Monster.Size, Quaternion.Euler(_posture.x, _turn, 0f));
+            _visual.SetLocalPositionAndRotation(new Vector3(0f, _posture.y + stomp, _posture.z + shake) * Size, Quaternion.Euler(_posture.x, _turn, 0f));
         }
         #endregion
 
@@ -196,18 +204,25 @@ namespace Mage
         }
         #endregion
 
-        #region SetGirth - 몸집이 바뀌었으면 도형·콜라이더 높이·겨눌 높이를 맞춤. 콜라이더는 위 끝을 보이는 높이에 맞춰서, 납작하면 아래쪽이 땅에 묻힘 (사람이 밟고 지나가게)
+        #region SetGirth - 몸집이 바뀌었으면 맞춤
         /// <param name="girth">옆으로 부푼 배율, 위로 부푼 배율</param>
         void SetGirth(Vector2 girth)
         {
             if (girth == _girth) return;
             _girth = girth;
-            _visual.localScale = new Vector3(girth.x, girth.y, girth.x) * Monster.Size;
+            FitGirth();
+        }
+        #endregion
+
+        #region FitGirth - 도형·콜라이더 높이·겨눌 높이를 지금 몸집에 맞춤. 콜라이더는 위 끝을 보이는 높이에 맞춰서, 납작하면 아래쪽이 땅에 묻힘 (사람이 밟고 지나가게)
+        void FitGirth()
+        {
+            _visual.localScale = new Vector3(_girth.x, _girth.y, _girth.x) * Size;
             // 콜라이더 높이 (m)
-            float height = BaseHeight * Monster.Size * girth.y;
+            float height = BaseHeight * Size * _girth.y;
             _collider.height = height;
             _collider.center = Vector3.up * (height - Mathf.Max(height * 0.5f, _collider.radius));
-            _unit.Height = girth.y;
+            _unit.Height = _girth.y * _sizeScale;
         }
         #endregion
     }
