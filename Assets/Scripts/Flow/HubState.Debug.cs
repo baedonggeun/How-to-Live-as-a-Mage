@@ -147,7 +147,7 @@ namespace Mage
         string DebugSleep()
         {
             if (DebugBusy || _desk.IsActive) return "지금은 안 됨";
-            StartSleep();
+            _sleepSubState.Sleep();
             return string.Format(CultureInfo.InvariantCulture, "잠 연출 → {0}일째 아침", _clock.Day + 1);
         }
         #endregion
