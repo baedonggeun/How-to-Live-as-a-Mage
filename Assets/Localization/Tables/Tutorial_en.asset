@@ -71,8 +71,8 @@ MonoBehaviour:
     m_Localized: 'On the Spell Practice tab of your codex, click a spell and a parchment
       appears on screen with its runes laid faintly in the magic circle. Hold left-click
       and trace the runes one by one. A finished rune lights up; if you cross its
-      frame or leave stray lines, only that rune''s lines are erased. The spell is
-      complete when every rune is lit. Inside the outpost it''s practice: no mana
+      frame or draw too many lines, only that rune''s lines are erased. The spell
+      is complete when every rune is lit. Inside the outpost it''s practice: no mana
       is spent, and you return to your codex when it''s done. Outside, your codex
       closes as you click, and the rest works just like a hotkey cast. On your first
       day and after you sleep, turn on Memorize (N) and click a spell to put it in
@@ -120,9 +120,9 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1321611907727362
     m_Localized: Hold the left mouse button and trace the runes one by one. Cover
-      most of a rune and it lights up; cross its frame or leave stray lines and only
-      that rune's lines are erased. The spell is complete when every rune is lit.
-      There's no penalty for failing. You can't move or look around while drawing.
+      most of a rune and it lights up; cross its frame or draw too many lines and
+      only that rune's lines are erased. The spell is complete when every rune is
+      lit. There's no penalty for failing. You can't move or look around while drawing.
     m_Metadata:
       m_Items: []
   - m_Id: 1321611907727363

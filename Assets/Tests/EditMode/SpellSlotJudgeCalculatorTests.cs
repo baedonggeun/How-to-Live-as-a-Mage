@@ -8,7 +8,7 @@ using Object = UnityEngine.Object;
 
 namespace Mage.Tests
 {
-    /// <summary>마법진 칸 판정 확인 (불 룬 주문 칸, 그림 배율 55.8, 틀 반지름 97.65): 룬 그림을 그대로 그리면 켜짐, 덜 그리면 그대로, 불은 판정 획 셋이라 X만 그으면 그대로, 틀을 넘으면 지움, 먼 선이면 지움, 획은 가장 가까운 칸으로</summary>
+    /// <summary>마법진 칸 판정 확인 (불 룬 주문 칸, 그림 배율 55.8, 틀 반지름 97.65): 룬 그림을 그대로 그리면 켜짐, 덜 그리면 그대로, 불은 판정 획 셋이라 X만 그으면 그대로, 틀을 넘으면 지움, 틀 안에서 벗어난 선은 봐줌, 선이 너무 많으면 지움, 획은 가장 가까운 칸으로</summary>
     public sealed class SpellSlotJudgeCalculatorTests
     {
         /// <summary>테스트가 만든 룬 (끝나면 지움)</summary>
@@ -87,10 +87,46 @@ namespace Mage.Tests
         }
         #endregion
 
-        #region FarLineIsStray - 틀 안이어도 룬 그림에서 먼(배율 × 0.35 넘게) 가로선이면 남는 선
+        #region FarLineInsideTheFrameIsKept - 틀 안에서 룬 그림을 멀리 벗어난 가로선: 그것만 있으면 아직, 룬 그림을 다 그렸으면 그대로 켜짐
         [Test]
-        public void FarLineIsStray() =>
-            Assert.That(SpellSlotJudgeCalculator.Judge(_slot, new[] { new[] { new Vector2(-60f, -75f), new Vector2(60f, -75f) } }), Is.EqualTo(SpellSlotJudge.Stray));
+        public void FarLineInsideTheFrameIsKept()
+        {
+            // 불 그림 아래쪽을 가로지르는 선
+            var far = new[] { new Vector2(-60f, -75f), new Vector2(60f, -75f) };
+            Assert.That(SpellSlotJudgeCalculator.Judge(_slot, new[] { far }), Is.EqualTo(SpellSlotJudge.Pending));
+            Assert.That(SpellSlotJudgeCalculator.Judge(_slot, new List<Vector2[]>(_slot.Template) { far }), Is.EqualTo(SpellSlotJudge.Lit));
+        }
+        #endregion
+
+        #region TooMuchInkIsErased - 엉뚱한 선만 그림 길이의 2배까지면 아직, 넘으면 지움. 남은 선 위에 다시 따라 그리면 켜짐, 같은 그림을 네 번 덧그리면 안 켜짐
+        [Test]
+        public void TooMuchInkIsErased()
+        {
+            // 룬 그림 길이
+            float glyph = _slot.Template.Sum(SpellSlotJudgeCalculator.PathLength);
+            // 아래쪽을 오가는 선 (길이 = 룬 그림의 몇 배)
+            Vector2[] Scribble(float times)
+            {
+                // 한 번 지나는 길이, 지나는 수
+                float span = 60f;
+                int passes = Mathf.RoundToInt(glyph * times / span);
+                return Enumerable.Range(0, passes + 1).Select(i => new Vector2(i % 2 == 0 ? -span / 2f : span / 2f, -75f)).ToArray();
+            }
+            Assert.That(SpellSlotJudgeCalculator.Judge(_slot, new[] { Scribble(1.8f) }), Is.EqualTo(SpellSlotJudge.Pending));
+            Assert.That(SpellSlotJudgeCalculator.Judge(_slot, new[] { Scribble(2.3f) }), Is.EqualTo(SpellSlotJudge.Overdrawn));
+            Assert.That(SpellSlotJudgeCalculator.Judge(_slot, new List<Vector2[]>(_slot.Template) { Scribble(1.8f) }), Is.EqualTo(SpellSlotJudge.Lit));
+            Assert.That(SpellSlotJudgeCalculator.Judge(_slot, Enumerable.Repeat(_slot.Template, 4).SelectMany(s => s).ToList()), Is.EqualTo(SpellSlotJudge.Overdrawn));
+        }
+        #endregion
+
+        #region RuneWithoutDrawingIsPending - 룬 그림이 없는 칸은 무엇을 그려도 안 켜짐
+        [Test]
+        public void RuneWithoutDrawingIsPending()
+        {
+            // 그림이 빈 칸
+            var empty = new MagicCircleSlotSpec(_fire, Vector2.zero, _slot.Scale, Vector2.zero, 0f, _slot.FrameOuter, Array.Empty<Vector2[]>());
+            Assert.That(SpellSlotJudgeCalculator.Judge(empty, _slot.Template), Is.EqualTo(SpellSlotJudge.Pending));
+        }
         #endregion
 
         #region NearestPicksTheClosestSlot - 화염탄(불 가운데, 속도 맨 위): 위쪽 획은 속도 칸, 가운데 획은 불 칸, 빈 획·빈 배치는 -1

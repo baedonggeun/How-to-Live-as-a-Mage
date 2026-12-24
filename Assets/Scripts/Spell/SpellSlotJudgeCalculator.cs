@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace Mage
@@ -16,11 +17,11 @@ namespace Mage
         /// <summary>틀(원)을 넘음 (그 칸 선을 지움)</summary>
         Crossed,
 
-        /// <summary>룬 그림에서 먼 선이 많음 (그 칸 선을 지움)</summary>
-        Stray,
+        /// <summary>선이 너무 많음: 룬 그림 길이의 2배를 긋고도 안 켜짐 (그 칸 선을 지움)</summary>
+        Overdrawn,
     }
 
-    /// <summary>마법진 칸 판정 (static pure function): 그은 획은 무게중심에 가장 가까운 칸으로 감. 칸에 쌓인 선이 틀을 넘으면 Crossed, 룬 그림에서 먼 점이 많으면 Stray, 룬 그림 획(곧은 선 하나. 꺾이면 다른 획, 한 점에서 일직선으로 이어지면 한 획)마다 점의 80%가 가까이·같은 기울기(20° 안, 긋는 쪽은 안 봄)로 덮이면 Lit, 아니면 Pending. 거리는 칸 룬 그림 배율 대비 (임시 값). 좌표는 마법진 단위</summary>
+    /// <summary>마법진 칸 판정 (static pure function): 그은 획은 무게중심에 가장 가까운 칸으로 감. 칸에 쌓인 선이 틀을 넘으면 Crossed, 룬 그림 획(곧은 선 하나. 꺾이면 다른 획, 한 점에서 일직선으로 이어지면 한 획)마다 점의 80%가 가까이·같은 기울기(20° 안, 긋는 쪽은 안 봄)로 덮이면 Lit, 룬 그림 길이의 2배를 긋고도 안 켜지면 Overdrawn, 아니면 Pending (틀 안에서 룬 그림을 벗어난 선은 그대로 둠). 거리는 칸 룬 그림 배율 대비 (임시 값). 좌표는 마법진 단위</summary>
     public static class SpellSlotJudgeCalculator
     {
         /// <summary>틀 여유 (마법진 단위. 틀 선 굵기만큼은 봐줌)</summary>
@@ -28,6 +29,12 @@ namespace Mage
 
         /// <summary>룬이 켜지는 덮인 비율 (룬 그림 획마다)</summary>
         public const float LitCoverage = 0.8f;
+
+        /// <summary>안 켜진 칸에 남길 수 있는 선 길이 (룬 그림 길이 대비. 넘으면 지움)</summary>
+        public const float PendingInkRatio = 2f;
+
+        /// <summary>켜질 수 있는 선 길이 (룬 그림 길이 대비. 남은 선 2배에 한 번 더 따라 그린 것까지. 칸을 빽빽하게 칠하면 넘음)</summary>
+        public const float LitInkRatio = 3f;
 
         /// <summary>덮였다고 보는 기울기 차 한도의 코사인 (20°. 이보다 기울기가 더 다르면 못 덮음, 긋는 쪽은 안 봄)</summary>
         const float SlopeCos = 0.9397f;
@@ -43,12 +50,6 @@ namespace Mage
 
         /// <summary>룬 그림 점이 덮였다고 보는 거리 (룬 그림 배율 대비)</summary>
         const float HitRatio = 0.2f;
-
-        /// <summary>그은 점이 룬 그림에서 멀다고 보는 거리 (룬 그림 배율 대비)</summary>
-        const float StrayRatio = 0.35f;
-
-        /// <summary>먼 점 비율이 이보다 크면 Stray</summary>
-        const float StrayLimit = 0.1f;
 
         #region Nearest - 획 무게중심에 가장 가까운 칸 번호 (칸이나 점이 없으면 -1)
         /// <param name="spec">주문 배치</param>
@@ -75,7 +76,7 @@ namespace Mage
         }
         #endregion
 
-        #region Judge - 칸에 쌓인 선 판정: 틀을 넘은 점이 있으면 Crossed, 먼 점 비율이 한도를 넘으면 Stray, 룬 그림 획마다 덮인 비율이 80% 이상이면 Lit, 아니면 Pending (선이 없으면 Pending)
+        #region Judge - 칸에 쌓인 선 판정: 틀을 넘은 점이 있으면 Crossed, 룬 그림 획마다 덮인 비율이 80% 이상이고 그은 길이가 3배까지면 Lit, 안 켜진 채 2배를 넘으면 Overdrawn, 아니면 Pending (선이나 룬 그림이 없으면 Pending)
         /// <param name="slot">칸</param>
         /// <param name="strokes">그 칸에 쌓인 선 (마법진 단위)</param>
         public static SpellSlotJudge Judge(MagicCircleSlotSpec slot, IReadOnlyList<Vector2[]> strokes)
@@ -86,21 +87,16 @@ namespace Mage
                     if (!slot.IsInside(p, FrameSlack)) return SpellSlotJudge.Crossed;
             // 다시 뽑는 간격
             float step = StepRatio * slot.Scale;
-            // 그은 점과 그 자리 기울기, 룬 그림 점
+            // 그은 점과 그 자리 기울기, 룬 그림 판정 획
             List<(Vector2 point, Vector2 slope)> drawn = SampleSlopes(strokes, step);
-            List<Vector2> template = Sample(slot.Template, step);
-            if (drawn.Count == 0 || template.Count == 0) return SpellSlotJudge.Pending;
-            // 덮였다고 보는 거리 제곱, 멀다고 보는 거리 제곱
-            float hit = HitRatio * slot.Scale, stray = StrayRatio * slot.Scale;
-            float hitSq = hit * hit, straySq = stray * stray;
-            // 먼 그은 점 수
-            int far = 0;
-            foreach (var (point, _) in drawn)
-                if (MinDistanceSq(point, template) > straySq) far++;
-            if ((float)far / drawn.Count > StrayLimit) return SpellSlotJudge.Stray;
-            foreach (Vector2[] line in Lines(slot))
-                if (Coverage(line, drawn, step, hitSq) < LitCoverage) return SpellSlotJudge.Pending;
-            return SpellSlotJudge.Lit;
+            List<Vector2[]> lines = Lines(slot);
+            if (drawn.Count == 0 || lines.Count == 0) return SpellSlotJudge.Pending;
+            // 그은 선 길이 (룬 그림 길이 대비)
+            float ink = strokes.Sum(PathLength) / slot.Template.Sum(PathLength);
+            // 덮였다고 보는 거리, 그 제곱
+            float hit = HitRatio * slot.Scale, hitSq = hit * hit;
+            if (ink <= LitInkRatio && lines.All(line => Coverage(line, drawn, step, hitSq) >= LitCoverage)) return SpellSlotJudge.Lit;
+            return ink > PendingInkRatio ? SpellSlotJudge.Overdrawn : SpellSlotJudge.Pending;
         }
         #endregion
 
@@ -203,42 +199,6 @@ namespace Mage
                 }
             }
             return samples;
-        }
-        #endregion
-
-        #region Sample - 획마다 길이 기준 간격으로 다시 뽑아 한 목록으로 (점 1개짜리 획은 그 점 하나)
-        /// <param name="strokes">획</param>
-        /// <param name="step">점 간격 (0보다 커야 함)</param>
-        static List<Vector2> Sample(IReadOnlyList<Vector2[]> strokes, float step)
-        {
-            // 뽑은 점
-            var points = new List<Vector2>();
-            if (strokes == null || !(step > 0f)) return points;
-            foreach (Vector2[] stroke in strokes)
-            {
-                if (stroke == null || stroke.Length == 0) continue;
-                // 이 획 점 수
-                int count = Mathf.Max(2, Mathf.CeilToInt(PathLength(stroke) / step) + 1);
-                points.AddRange(Resample(stroke, count));
-            }
-            return points;
-        }
-        #endregion
-
-        #region MinDistanceSq - 점에서 점 목록까지 가장 가까운 거리 제곱
-        /// <param name="point">점</param>
-        /// <param name="points">점 목록 (1개 이상)</param>
-        static float MinDistanceSq(Vector2 point, List<Vector2> points)
-        {
-            // 지금까지 가장 가까운 거리 제곱
-            float best = float.PositiveInfinity;
-            foreach (Vector2 p in points)
-            {
-                // 이 점까지 거리 제곱
-                float distance = (p - point).sqrMagnitude;
-                if (distance < best) best = distance;
-            }
-            return best;
         }
         #endregion
 
