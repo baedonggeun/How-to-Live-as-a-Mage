@@ -4,14 +4,21 @@ using System.Linq;
 
 namespace Mage
 {
-    /// <summary>의뢰 캡슐(전초기지 쪽) 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 소탕을 끝냈는지 읽고 바꾸기, 하나도 안 남은 무리 읽기, 게시판과 상관없이 의뢰 받기·비우기, 그 주 게시판 다시 붙이기, 마감날 바꾸기 (목표 갱신은 전초기지 상태 디버그 진입점이 함. 자기 의뢰 데이터와 받은 목록만 씀)</summary>
+    /// <summary>의뢰 캡슐(전초기지 쪽) 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 소탕을 끝냈는지 읽고 바꾸기, 잡을 무리가 없는 의뢰 읽기, 게시판과 상관없이 의뢰 받기·비우기, 그 주 게시판 다시 붙이기, 마감날 바꾸기 (목표 갱신은 전초기지 상태 디버그 진입점이 함. 자기 의뢰 데이터와 받은 목록만 씀)</summary>
     public sealed partial class QuestService
     {
         /// <summary>받은 의뢰의 소탕을 끝냈는지 (의뢰가 없으면 false)</summary>
         public bool DebugCleared => _data.Current != null && _data.Cleared;
 
-        /// <summary>하나도 안 남은 무리와 다시 생기는 날 (적 자리 id, 없으면 -)</summary>
-        public string DebugWiped => _data.Wiped.Count > 0 ? string.Join(", ", _data.Wiped.Select(pack => $"{pack.Key} ({pack.Value}일째)")) : "-";
+        #region DebugEmpty - 잡을 무리가 섬에 하나도 안 사는 의뢰 (없으면 -)
+        /// <param name="quests">의뢰 전부</param>
+        public string DebugEmpty(IReadOnlyList<QuestSO> quests)
+        {
+            // 그런 의뢰 이름
+            string empty = string.Join(", ", quests.Where(quest => quest != null && IsEmpty(quest)).Select(quest => quest.name));
+            return empty.Length > 0 ? empty : "-";
+        }
+        #endregion
 
         #region DebugSetCleared - 받은 의뢰의 소탕을 끝냄·되돌림 (의뢰가 없으면 안 함)
         /// <param name="cleared">끝냈는지</param>

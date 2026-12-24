@@ -1,14 +1,13 @@
 #if UNITY_EDITOR
 using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 
 namespace Mage
 {
-    /// <summary>숲 상태 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 디버그 패널(DebugWindow)에 붙일 곳(이 상태·현장 규칙·시계·캡슐)을 넘기고, 캡슐 여럿에 걸치는 조작(금화·무적·식량·소탕 끝냄·숲 적 쓰러뜨린 수·죽기·나갔다 다시 들어오기·파티 옮기기(차원문·밤 불빛 근처, 시험용 평지 포함)·의뢰 마감날·숲 적 쓰러뜨리기·코덱스 주문으로 단축키 칸 채우기)을 캡슐 진입점과 실제 경로(OnPlayerDied·MarkLeaving·MoveParty·피해)로 만듦</summary>
+    /// <summary>숲 상태 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 디버그 패널(DebugWindow)에 붙일 곳(이 상태·현장 규칙·시계·캡슐)을 넘기고, 캡슐 여럿에 걸치는 조작(금화·무적·식량·소탕 끝냄·죽기·나갔다 다시 들어오기·파티 옮기기(차원문·밤 불빛 근처, 시험용 평지 포함)·의뢰 마감날·의뢰 대상 쓰러뜨리기·새 섬·코덱스 주문으로 단축키 칸 채우기)을 캡슐 진입점과 실제 경로(OnPlayerDied·MarkLeaving·MoveParty·피해)로 만듦</summary>
     public sealed partial class FieldState
     {
         /// <summary>보스방 앞에서 보스까지 거리 (m)</summary>
@@ -41,7 +40,7 @@ namespace Mage
         /// <summary>조작을 막을지 (씬 준비 전·죽는 중)</summary>
         public override bool DebugBusy => _view == null || _dying;
 
-        #region DebugTargets - 조작을 붙일 곳: 기본(이 상태·튜토리얼 담당), 현장 규칙, 시계, 날씨·하늘·횃불·밤 불빛·밟은 땅·풀, 의뢰·숲 적·차원문·떨어진 금화·던전·코덱스·연구 캡슐, 현장 시전, 메모라이즈·마나 캡슐, 시험용 평지 (씬 준비 전엔 기본만)
+        #region DebugTargets - 조작을 붙일 곳: 기본(이 상태·튜토리얼 담당), 현장 규칙, 시계, 날씨·하늘·횃불·밤 불빛·밟은 땅·풀, 의뢰·생태계·무리·차원문·떨어진 금화·던전·코덱스·연구 캡슐, 현장 시전, 메모라이즈·마나 캡슐, 시험용 평지 (씬 준비 전엔 기본만)
         public override IEnumerable<object> DebugTargets()
         {
             foreach (object target in base.DebugTargets()) yield return target;
@@ -55,7 +54,8 @@ namespace Mage
             yield return _ground;
             if (_view.Grass != null) yield return _view.Grass;
             yield return _quest;
-            yield return _forest;
+            yield return _ecosystem;
+            yield return _herds;
             yield return _portals;
             yield return _loot;
             yield return _dungeon;
@@ -79,6 +79,23 @@ namespace Mage
                 if (_memorize.Memorize(spell, null) == MemorizeResult.Done) count++;
             _memorize.EndEditing();
             return string.Format(CultureInfo.InvariantCulture, "{0}칸 채움", count);
+        }
+        #endregion
+
+        #region DebugNewIsland - 생태계 캡슐에 고른 씨앗으로 섬을 새로 뽑고 오늘까지 센 뒤, 차원문을 새로 열린 자리로 옮기고 (발견 기록도 지움) 둘레의 무리를 다시 놓음
+        [DebugControl("생태계", "그 씨앗으로 새 섬")]
+        string DebugNewIsland()
+        {
+            if (DebugBusy) return "지금은 안 됨";
+            _herds.DebugHide();
+            // 한 일
+            string done = _ecosystem.DebugRestart(_view.Clock.Day);
+            _portals.DebugForget();
+            _portals.Place();
+            _portals.Spread(_view.Clock.Day);
+            _quest.SettleIfEmpty();
+            _herds.Open(_view.Player.transform.position);
+            return done;
         }
         #endregion
 
@@ -128,18 +145,6 @@ namespace Mage
         }
         #endregion
 
-        #region DebugForestKills - 쓰러뜨린 숲 적 수 (늘리기만: 소탕 대상이 아닌 적부터 그 수까지 쓰러뜨림. 진행 중인 의뢰의 소탕 대상은 남김)
-        [DebugControl("숲", "숲 적 쓰러뜨린 수")]
-        int DebugForestKills
-        {
-            get => _forest.DeadCount;
-            set
-            {
-                if (value > _forest.DeadCount) DebugKillForest(Mathf.Min(value, _forest.Total));
-            }
-        }
-        #endregion
-
         #region DebugDie - 마법사를 죽임 (실제 죽음 경로: 금화 떨굼 → 용병 도망 → 여관 부활). 방호막·무적으로 안 죽으면 그렇다고 알림
         [DebugControl("숲", "죽기")]
         string DebugDie()
@@ -157,7 +162,7 @@ namespace Mage
             if (DebugBusy) return "지금은 안 됨";
             _worldSubState.MarkLeaving();
             Game.ChangeState(new FieldState());
-            return "나갔다 다시 들어옴 (로딩창 넘기기). 클리어했으면 새 던전, 날이 된 무리는 다시 생김";
+            return "나갔다 다시 들어옴 (로딩창 넘기기). 클리어했으면 새 던전, 무리는 지금 사는 수만큼 나타남";
         }
         #endregion
 
@@ -172,13 +177,13 @@ namespace Mage
         }
         #endregion
 
-        #region DebugMoveNextPack - 마법사·용병을 다음 무리 자리 50m 앞으로 (누를 때마다 다음 자리. 섬을 한 바퀴 둘러봄)
-        [DebugControl("숲", "다음 무리 근처로")]
+        #region DebugMoveNextPack - 마법사·용병을 누가 사는 다음 자리 50m 앞으로 (누를 때마다 다음 자리. 섬을 한 바퀴 둘러봄)
+        [DebugControl("무리", "다음 무리 근처로")]
         string DebugMoveNextPack()
         {
             if (DebugBusy) return "지금은 안 됨";
             // 다음 무리 자리
-            SpawnPointView point = _forest.DebugNextPack();
+            SpawnPointView point = _herds.DebugNext();
             return point == null ? "무리 자리 없음" : DebugMoveNear(point.transform.position, point.transform.forward, point.Id + " 무리 50m 앞으로");
         }
         #endregion
@@ -200,7 +205,7 @@ namespace Mage
         {
             if (DebugBusy) return "지금은 안 됨";
             // 의뢰에 적힌 첫 무리 자리
-            SpawnPointView point = _quest.HasQuest && _quest.Current.Packs.Length > 0 ? _forest.DebugPoint(_quest.Current.Packs[0]) : null;
+            SpawnPointView point = _quest.HasQuest && _quest.Current.Packs.Length > 0 ? _herds.DebugPoint(_quest.Current.Packs[0]) : null;
             return point == null ? "받은 의뢰에 적힌 무리 없음" : DebugMoveNear(point.transform.position, point.transform.forward, point.Id + " 무리 50m 앞으로");
         }
         #endregion
@@ -211,10 +216,11 @@ namespace Mage
         {
             if (DebugBusy) return "지금은 안 됨";
             if (!_quest.HasQuest || _quest.IsCleared) return "진행 중인 의뢰 없음 (의뢰를 못 끝낸 채로)";
-            // 남길 수를 뺀 소탕 대상
-            IReadOnlyList<EnemyController> targets = _quest.DebugTargets();
-            for (int i = targets.Count - 1; i >= DebugKeepTargets; i--) targets[i].Unit.TakeDamage(float.MaxValue, null);
-            return string.Format(CultureInfo.InvariantCulture, "{0}마리를 쓰러뜨리고 {1}마리 남김", Mathf.Max(0, targets.Count - DebugKeepTargets), Mathf.Min(targets.Count, DebugKeepTargets));
+            // 쓰러뜨리기 전의 수
+            int before = _quest.DebugRemaining;
+            foreach (string pack in _quest.Current.Packs)
+                while (_quest.DebugRemaining > DebugKeepTargets && _ecosystem.CountAt(pack) > 0) _herds.DebugKill(pack);
+            return string.Format(CultureInfo.InvariantCulture, "{0}마리를 쓰러뜨리고 {1}마리 남김", before - _quest.DebugRemaining, _quest.DebugRemaining);
         }
         #endregion
 
@@ -333,24 +339,6 @@ namespace Mage
             return "둘레에 설 데가 없음";
         }
         #endregion
-
-        #region DebugKillForest - 살아 있는 적을 쓰러져 있는 수가 goal이 될 때까지 쓰러뜨림 (때린 몸 없음 → 무리를 안 깨움, 진행 중인 의뢰의 소탕 대상은 남김)
-        /// <param name="goal">쓰러져 있는 적 수</param>
-        void DebugKillForest(int goal)
-        {
-            // 살아 있는 적
-            var alive = new List<EnemyController>();
-            _forest.DebugAlive(alive);
-            // 남길 소탕 대상
-            IReadOnlyList<EnemyController> targets = _quest.DebugTargets();
-            foreach (EnemyController enemy in alive)
-            {
-                if (_forest.DeadCount >= goal) return;
-                if (!targets.Contains(enemy)) enemy.Unit.TakeDamage(float.MaxValue, null);
-            }
-        }
-        #endregion
-
     }
 }
 #endif

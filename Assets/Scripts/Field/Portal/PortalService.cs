@@ -1,11 +1,10 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using Random = UnityEngine.Random;
 
 namespace Mage
 {
-    /// <summary>차원문 캡슐 (MonoBehaviour 아님. FieldState가 만들고 이음): 판 데이터와 차원문 표지를 받아, 처음 나갈 때 차원문마다 후보 자리 중 하나를 뽑아 그 판 동안 거기에 놓음. 마법사가 문에서 36m 안(같은 층)에 들어오면 발견: 판 데이터에 남기고 Found로 지역 번호를 알림. 지도에 보일 발견한 자리를 줌</summary>
+    /// <summary>차원문 캡슐 (MonoBehaviour 아님. FieldState가 만들고 이음): 판 데이터와 차원문 표지, 열린 자리를 묻는 함수를 받아, 차원문을 그 판에 열린 후보 자리에 놓음 (어디에 열렸는지는 생태계가 새 게임 첫날 뽑음). 마법사가 문에서 36m 안(같은 층)에 들어오면 발견: 판 데이터에 남기고 Found로 지역 번호를 알림. 지도에 보일 발견한 자리를 줌</summary>
     public sealed partial class PortalService
     {
         /// <summary>이 거리 안에 들어오면 발견 (m)</summary>
@@ -17,6 +16,9 @@ namespace Mage
         /// <summary>차원문 표지</summary>
         readonly PortalView[] _portals;
 
+        /// <summary>그 차원문이 후보 자리 가운데 몇째에 열렸는지 (차원문 id로 물음)</summary>
+        readonly Func<string, int> _openedSite;
+
         /// <summary>차원문 수 (빈 칸 뺌)</summary>
         public int Total { get; }
 
@@ -26,13 +28,15 @@ namespace Mage
         /// <summary>차원문을 발견함 (그 차원문 지역 번호)</summary>
         public event Action<int> Found;
 
-        #region PortalService - 판 데이터·차원문 표지를 받고 차원문 수를 셈
+        #region PortalService - 판 데이터·차원문 표지·열린 자리를 묻는 함수를 받고 차원문 수를 셈
         /// <param name="data">차원문 판 데이터</param>
         /// <param name="portals">차원문 표지</param>
-        public PortalService(PortalEntry data, PortalView[] portals)
+        /// <param name="openedSite">그 차원문이 후보 자리 가운데 몇째에 열렸는지</param>
+        public PortalService(PortalEntry data, PortalView[] portals, Func<string, int> openedSite)
         {
             _data = data ?? throw new ArgumentNullException(nameof(data));
             _portals = portals ?? throw new ArgumentNullException(nameof(portals));
+            _openedSite = openedSite ?? throw new ArgumentNullException(nameof(openedSite));
             // 빈 칸 뺀 차원문 수
             int total = 0;
             foreach (PortalView portal in _portals)
@@ -41,22 +45,19 @@ namespace Mage
         }
         #endregion
 
-        #region Place - 차원문을 열린 자리에 놓음 (아직 안 뽑았으면 후보 자리 중 하나를 뽑아 남김. 빈 칸·id나 후보 자리가 없는 표지는 경고 후 건너뜀)
+        #region Place - 차원문을 열린 후보 자리에 놓음 (빈 칸·id나 그 후보 자리가 없는 표지는 경고 후 건너뜀)
         public void Place()
         {
             foreach (PortalView portal in _portals)
             {
-                if (portal == null || string.IsNullOrEmpty(portal.Id) || portal.Sites == null || portal.Sites.Length == 0)
+                // 몇째 후보 자리인지
+                int index = portal != null && !string.IsNullOrEmpty(portal.Id) ? _openedSite(portal.Id) : 0;
+                if (portal == null || string.IsNullOrEmpty(portal.Id) || portal.Sites == null || index >= portal.Sites.Length)
                 {
                     Debug.LogWarning("[Portal] 비었거나 id·후보 자리가 없는 차원문 표지", portal);
                     continue;
                 }
-                if (!_data.Sites.TryGetValue(portal.Id, out int site) || site >= portal.Sites.Length)
-                {
-                    site = Random.Range(0, portal.Sites.Length);
-                    _data.Sites[portal.Id] = site;
-                }
-                portal.transform.SetPositionAndRotation(portal.Sites[site].position, portal.Sites[site].rotation);
+                portal.transform.SetPositionAndRotation(portal.Sites[index].position, portal.Sites[index].rotation);
             }
         }
         #endregion

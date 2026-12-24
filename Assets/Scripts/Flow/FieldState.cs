@@ -5,7 +5,7 @@ using UnityEngine.Localization.Tables;
 
 namespace Mage
 {
-    /// <summary>전초기지 밖. 바다로 둘러싸인 섬에 마법사·용병·적(쓰러뜨린 적은 쓰러진 곳에 시체로 있다가 며칠 뒤 자기 자리에 다시 생김), 차원문 넷(후보 자리 중 그 판에 열린 곳, 36m 안에 가면 발견), 1지역 고블린 던전(지하, 보스)을 두고 현장 시전·안개 지도·시계·하늘(때와 날씨)·12시 안내(전투 중엔 숨김)를 켬. 전초기지 정문에서 F로 귀환, 의뢰에 적힌 무리를 다 쓰러뜨리면 의뢰 목표 달성 (기간은 접수원 보고 때 따짐). 하루가 지날 때마다 원정 식량을 인원만큼 먹고 모자라면 굶음. 왼손에 든 코덱스를 C로 펼쳐 연구를 공부하고 메모라이즈 모드로 그린 주문을 단축키 칸에 넣음 (시간은 계속 흐름). 단축키(` 1~9 0)를 누르면 그 칸 주문을 HUD 양피지에 띄워 시전 (펼친 코덱스는 덮음). 죽으면 금화를 떨구고 덮개 밑에서 용병 도망을 빠르게 돌린 뒤 여관 방 침대(방값 기간이 아니면 정문)에서 부활. 땅 지도·숲 적·의뢰·원정·용병·던전·차원문·떨어진 금화·횃불·날씨·임무 일지·코덱스·연구·마나·메모라이즈는 캡슐이 맡고, 여기선 캡슐을 만들어 이음 (토스트·금화·목표·튜토리얼·화면 전환). 손에 든 코덱스·메모라이즈 칸 줄·연구 다 배움·목표 알림·상호작용 안내 글처럼 전초기지와 같은 연결은 부모 PlayStateBase(플레이 공통)에, 현장 시전 연결(시전 소리·조작 잠금·방호막·단축키·코덱스에서 누른 주문)은 하위 상태 CastSubState에, F로 하는 일(정문 귀환·금화 줍기·던전 드나들기·보관함·횃불)은 하위 상태 InteractSubState에, 바깥 세계(무리가 다시 생김·차원문 발견·던전 클리어·밟은 땅과 떨어짐·나갈 때 기록)는 하위 상태 WorldSubState에 있음</summary>
+    /// <summary>전초기지 밖. 바다로 둘러싸인 섬에 마법사·용병·무리(사는 자리에 가까이 가면 생태계가 센 수만큼 나타나고 멀어지면 사라짐. 쓰러뜨린 것은 며칠 시체로 남음), 차원문 넷(후보 자리 중 그 판에 열린 곳, 36m 안에 가면 발견), 1지역 고블린 던전(지하, 보스)을 두고 현장 시전·안개 지도·시계·하늘(때와 날씨)·12시 안내(전투 중엔 숨김)를 켬. 전초기지 정문에서 F로 귀환, 의뢰에 적힌 무리를 다 쓰러뜨리면 의뢰 목표 달성 (기간은 접수원 보고 때 따짐). 하루가 지날 때마다 원정 식량을 인원만큼 먹고 모자라면 굶음. 왼손에 든 코덱스를 C로 펼쳐 연구를 공부하고 메모라이즈 모드로 그린 주문을 단축키 칸에 넣음 (시간은 계속 흐름). 단축키(` 1~9 0)를 누르면 그 칸 주문을 HUD 양피지에 띄워 시전 (펼친 코덱스는 덮음). 죽으면 금화를 떨구고 덮개 밑에서 용병 도망을 빠르게 돌린 뒤 여관 방 침대(방값 기간이 아니면 정문)에서 부활. 땅 지도·무리·의뢰·원정·용병·던전·차원문·떨어진 금화·횃불·날씨·임무 일지·코덱스·연구·마나·메모라이즈는 캡슐이 맡고, 여기선 캡슐을 만들어 이음 (토스트·금화·목표·튜토리얼·화면 전환). 손에 든 코덱스·메모라이즈 칸 줄·연구 다 배움·목표 알림·상호작용 안내 글처럼 전초기지와 같은 연결은 부모 PlayStateBase(플레이 공통)에, 현장 시전 연결(시전 소리·조작 잠금·방호막·단축키·코덱스에서 누른 주문)은 하위 상태 CastSubState에, F로 하는 일(정문 귀환·금화 줍기·던전 드나들기·보관함·횃불)은 하위 상태 InteractSubState에, 바깥 세계(무리가 나타나고 사라짐·차원문 발견·던전 클리어·밟은 땅과 떨어짐·나갈 때 기록)는 하위 상태 WorldSubState에 있음</summary>
     public sealed partial class FieldState : PlayStateBase
     {
         /// <summary>이 상태의 씬 이름 (지역이 늘면 의뢰 데이터에서 받음)</summary>
@@ -56,8 +56,8 @@ namespace Mage
         /// <summary>지도 그림 캡슐 (미니맵과 메뉴 지도가 같이 씀)</summary>
         MapPictureService _picture;
 
-        /// <summary>숲 적 캡슐</summary>
-        ForestEnemyService _forest;
+        /// <summary>전초기지 밖 무리 캡슐 (사는 자리에 가까이 가면 나타남)</summary>
+        HerdService _herds;
 
         /// <summary>의뢰 캡슐 (숲 쪽)</summary>
         FieldQuestService _quest;
@@ -92,7 +92,7 @@ namespace Mage
         /// <summary>상호작용(F) 하위 상태 (정문 귀환·금화 줍기·던전 드나들기·보관함·횃불)</summary>
         InteractSubState _interactSubState;
 
-        /// <summary>바깥 세계 하위 상태 (무리가 다시 생김·차원문 발견·던전 클리어·나갈 때 기록)</summary>
+        /// <summary>바깥 세계 하위 상태 (무리가 나타나고 사라짐·차원문 발견·던전 클리어·나갈 때 기록)</summary>
         WorldSubState _worldSubState;
 
         /// <summary>지도 탭 입력 (Exit에서 구독 해제)</summary>
@@ -110,7 +110,7 @@ namespace Mage
         /// <summary>마법사가 마지막으로 있던 지역 번호 (바닷가 끝 칸은 바다라 지역이 없음)</summary>
         int _region = 1;
 
-        #region OnSceneReady - 현장 규칙(보관 장소 = 던전 입구 밖, 플레이어 화면 카메라, 주문 쓰는 중인지)·땅 지도·안개 지도(바다 말고 땅만 진행도)·지도 그림과 캡슐(날씨·의뢰·임무 일지·원정·차원문·숲 적·용병·던전·떨어진 금화·횃불·밟은 땅·코덱스·연구)과 현장 시전·상호작용·바깥 세계 하위 상태를 만들어 잇고(숲 적 → 의뢰에 적힌 무리, 놓은 적·시체 → 하늘의 밤 윤곽, 용병 → 해를 볼 때 앞면을 비추는 빛, 화면 밝기 → 횃불과 밤 불빛의 빛, 켜진 밤 불빛 → 하늘의 밤 어둠과 윤곽, 야영지의 산 오크 → 모닥불, 용병이 쓰러지며 놓은 횃불 → 그 자리에 떨어짐, 몬스터가 보관한 금화 → 던전, 손에 든 코덱스 판정 → 소리·튜토리얼, 메모라이즈로 누른 주문 → 칸·토스트, 메모라이즈 켬 → 칸 줄, 기회 없음 → 토스트, 연구 다 배움 → 코덱스·토스트, 메뉴 임무 일지·주문 도감·지도에 출처. 손에 든 코덱스·연구·칸 줄은 BindPlay), 차원문을 놓고, 마법사를 입구에, 용병·숲 적·던전·떨어진 금화를 놓고, 시전·안개·시계·하늘·HUD·지도(발견한 차원문 포함)를 연결, 목표를 정함 (덮개 밑)
+        #region OnSceneReady - 현장 규칙(보관 장소 = 던전 입구 밖, 플레이어 화면 카메라, 주문 쓰는 중인지)·땅 지도·안개 지도(바다 말고 땅만 진행도)·지도 그림과 캡슐(날씨·의뢰·임무 일지·원정·생태계·차원문·무리·용병·던전·떨어진 금화·횃불·밟은 땅·코덱스·연구)과 현장 시전·상호작용·바깥 세계 하위 상태를 만들어 잇고(생태계가 뽑은 후보 → 차원문이 열린 자리, 자리마다 사는 수 → 무리와 의뢰의 남은 대상, 나와 있는 무리와 받은 의뢰의 대상 → 생태계가 지킬 자리, 놓은 적·시체 → 하늘의 밤 윤곽, 용병 → 해를 볼 때 앞면을 비추는 빛, 화면 밝기 → 횃불과 밤 불빛의 빛, 켜진 밤 불빛 → 하늘의 밤 어둠과 윤곽, 야영지에 사는 오크 → 모닥불, 용병이 쓰러지며 놓은 횃불 → 그 자리에 떨어짐, 몬스터가 보관한 금화 → 던전, 손에 든 코덱스 판정 → 소리·튜토리얼, 메모라이즈로 누른 주문 → 칸·토스트, 메모라이즈 켬 → 칸 줄, 기회 없음 → 토스트, 연구 다 배움 → 코덱스·토스트, 메뉴 임무 일지·주문 도감·지도에 출처. 손에 든 코덱스·연구·칸 줄은 BindPlay), 차원문을 놓고, 마법사를 입구에, 용병·둘레의 무리·던전·떨어진 금화를 놓고, 시전·안개·시계·하늘·HUD·지도(발견한 차원문 포함)를 연결, 목표를 정함 (덮개 밑)
         protected override void OnSceneReady()
         {
             _view = FindView<FieldView>();
@@ -132,15 +132,15 @@ namespace Mage
             _land = new LandMapService(_view.LandMap);
             _fog = new FogMapService(_land.Area, run.Fog, _land.IsLand);
             _picture = new MapPictureService(_fog, _land);
-            _quest = new FieldQuestService(run.Quest);
+            _quest = new FieldQuestService(run.Quest, id => _ecosystem.CountAt(id), id => _herds.PositionOf(id));
             _quest.Cleared += OnQuestCleared;
             _journal = new JournalService(run.Journal);
             _expedition = new ExpeditionService(run.Expedition);
-            _portals = new PortalService(run.Portal, _view.Portals);
-            _forest = new ForestEnemyService(run.Forest, _view.SpawnPoints, _view.EnemyPrefab, _service, () => run.Clock.Day);
-            _forest.EnemySpawned += _quest.Track;
-            _forest.EnemyDied += _quest.Untrack;
-            _forest.CorpseSpawned += OnCorpseSpawned;
+            OpenEcosystem(_quest.IsWanted);
+            _portals = new PortalService(run.Portal, _view.Portals, _ecosystem.OpenedSite);
+            _herds = new HerdService(run.Herd, _view.SpawnPoints, _view.Herds, _view.EnemyPrefab, _service, _ecosystem.Look, () => run.Clock.Day);
+            _herds.CorpseSpawned += OnCorpseSpawned;
+            _ecosystem.IsOut = _herds.IsOut;
             _party = new FieldPartyService(run.Party, _view.MercenaryPrefab, _service, _view.Player.transform);
             _party.Lost += OnMercenaryLost;
             _dungeon = new DungeonService(run.Dungeon, _view.Dungeon, _service);
@@ -161,7 +161,7 @@ namespace Mage
             _view.PlayerUnit.SetHpRatio(_health.Player);
             _party.Spawn(_view.Entry);
             foreach (MercenaryController mercenary in _party.Mercenaries) mercenary.Unit.SetHpRatio(_health.Of(mercenary.Entry));
-            _forest.Spawn();
+            _herds.Open(_view.Entry.position);
             _dungeon.Spawn();
             _loot.Spawn();
             _ground = new GroundService(_view.PlayerUnit, _land.GroundAt, _land.IsMountain);
@@ -179,14 +179,14 @@ namespace Mage
             _interactSubState = new InteractSubState(_view.Detector, _view.Player, _view.PlayerUnit, _view.Dungeon, _party, _dungeon, _loot, _torch, () => _dying);
             _interactSubState.Returned += OnReturned;
             _interactSubState.ControlChanged += SetControl;
-            _worldSubState = new WorldSubState(_view.Player, _view.PlayerUnit, _view.Clock, _forest, _quest, _party, _dungeon, _portals, _torch, _ground, _health);
+            _worldSubState = new WorldSubState(_view.Player, _view.PlayerUnit, _view.Clock, _ecosystem, _herds, _quest, _party, _dungeon, _portals, _torch, _ground, _health);
             _view.FogReveal.Init(_fog);
             _view.Clock.Init(run.Clock);
             _view.Sky.ExposureChanged += _torch.SetExposure;
             _view.Sky.ExposureChanged += _view.NightLights.SetExposure;
             _view.Sky.Init(_view.Player.Head, Terrain.activeTerrains, HasMotes, () => _view.Clock.TimeOfDay, () => _weather.Now, IsUnderground);
             _view.Sky.SetTorches(_torch.Lit);
-            _view.NightLights.Init(() => SkyCalculator.IsSunUp(_view.Clock.TimeOfDay), _forest.HasAlive);
+            _view.NightLights.Init(() => SkyCalculator.IsSunUp(_view.Clock.TimeOfDay), id => _ecosystem.CountAt(id) > 0);
             _view.Sky.SetNightLights(_view.NightLights.Lit, () => _view.NightLights.Power);
             if (_view.Grass != null) _view.Grass.Init(Terrain.activeTerrains, IsUnderground);
             foreach (MercenaryController mercenary in _party.Mercenaries) _view.Sky.AddFill(mercenary);
@@ -201,7 +201,7 @@ namespace Mage
         }
         #endregion
 
-        #region Reveal - 커서 잠금, 지점·죽음·전투 상황 구독, 시계 하루 → 식량, M·단축키·N 구독, 바깥 세계(하루가 지남·차원문 발견·던전 클리어) 구독과 차원문 발견 확인 시작, 조작 켬, 안 배운 12시 안내(지도·코덱스) 알림, 들어올 때 목표가 바뀌었으면 알림 (로딩창을 넘길 때 누른 키는 구독 전이라 안 들어감)
+        #region Reveal - 커서 잠금, 지점·죽음·전투 상황 구독, 시계 하루 → 식량, M·단축키·N 구독, 바깥 세계(하루가 지남·무리에서 하나가 쓰러짐·차원문 발견·던전 클리어) 구독과 차원문 발견 확인 시작, 조작 켬, 안 배운 12시 안내(지도·코덱스) 알림, 들어올 때 목표가 바뀌었으면 알림 (로딩창을 넘길 때 누른 키는 구독 전이라 안 들어감)
         public override void Reveal()
         {
             if (_view == null) return;
@@ -271,19 +271,11 @@ namespace Mage
         }
         #endregion
 
-        #region Unwire - OnSceneReady에서 이은 캡슐 연결을 끊음 (안 만든 캡슐은 건너뜀. 시전 알림·단축키는 현장 시전 하위 상태가, 지점 알림은 상호작용 하위 상태가, 하루가 지남·차원문 발견·던전 클리어 알림과 차원문 발견 확인은 바깥 세계 하위 상태가 스스로 끊음. BindPlay로 이은 손에 든 코덱스·연구는 UnbindPlay)
+        #region Unwire - OnSceneReady에서 이은 캡슐 연결을 끊음 (안 만든 캡슐은 건너뜀. 시전 알림·단축키는 현장 시전 하위 상태가, 지점 알림은 상호작용 하위 상태가, 하루가 지남·무리에서 하나가 쓰러짐·차원문 발견·던전 클리어 알림과 무리·차원문 발견 확인은 바깥 세계 하위 상태가 스스로 끊음. BindPlay로 이은 손에 든 코덱스·연구는 UnbindPlay)
         void Unwire()
         {
             if (_quest != null) _quest.Cleared -= OnQuestCleared;
-            if (_forest != null)
-            {
-                if (_quest != null)
-                {
-                    _forest.EnemySpawned -= _quest.Track;
-                    _forest.EnemyDied -= _quest.Untrack;
-                }
-                _forest.CorpseSpawned -= OnCorpseSpawned;
-            }
+            if (_herds != null) _herds.CorpseSpawned -= OnCorpseSpawned;
             if (_party != null)
             {
                 _party.Lost -= OnMercenaryLost;

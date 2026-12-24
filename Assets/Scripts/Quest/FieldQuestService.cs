@@ -1,17 +1,19 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>의뢰 캡슐의 숲 쪽 (MonoBehaviour 아님. FieldState가 만들고 이음): 의뢰 판 데이터를 받아, 받은 의뢰의 소탕 대상인 적을 따라가다 다 쓰러지면 목표를 끝냄(Cleared 알림). 기간은 보고한 날 기준이라 숲에서는 안 따짐 (실패는 접수원 보고 때). 지도 목표 자리(남은 대상 집의 가운데)를 알려 줌. 숲을 나갈 때 하나도 안 남은 몬스터를 받아 적어 둠 (게시판이 그 의뢰를 안 붙임)</summary>
+    /// <summary>의뢰 캡슐의 숲 쪽 (MonoBehaviour 아님. FieldState가 만들고 이음): 의뢰 판 데이터와 사는 자리마다 몇 마리인지·어디인지 묻는 함수를 받아, 받은 의뢰에 적힌 자리에 사는 것이 하나도 없으면 목표를 끝냄(Cleared 알림). 기간은 보고한 날 기준이라 숲에서는 안 따짐 (실패는 접수원 보고 때). 지도 목표 자리(남은 무리가 사는 자리의 가운데)를 알려 줌</summary>
     public sealed partial class FieldQuestService
     {
         /// <summary>의뢰 판 데이터</summary>
         readonly QuestEntry _data;
 
-        /// <summary>살아 있는 소탕 대상</summary>
-        readonly List<EnemyController> _targets = new();
+        /// <summary>사는 자리 id로 지금 몇 마리인지 묻는 함수</summary>
+        readonly Func<string, int> _countAt;
+
+        /// <summary>사는 자리 id로 어디인지 묻는 함수 (섬에 없는 자리면 null)</summary>
+        readonly Func<string, Vector3?> _positionOf;
 
         /// <summary>받은 의뢰가 있는지</summary>
         public bool HasQuest => _data.Current != null;
@@ -28,63 +30,67 @@ namespace Mage
         /// <summary>받은 의뢰가 있고 아직 목표를 안 끝냈는지</summary>
         bool IsActive => _data.Current != null && !_data.Cleared;
 
+        #region Remaining - 남은 소탕 대상 수 (받은 의뢰에 적힌 자리에 사는 수. 의뢰가 없으면 0)
+        int Remaining
+        {
+            get
+            {
+                if (_data.Current == null) return 0;
+                // 더한 수
+                int total = 0;
+                foreach (string pack in _data.Current.Packs) total += _countAt(pack);
+                return total;
+            }
+        }
+        #endregion
+
         /// <summary>소탕 대상을 다 쓰러뜨려 목표를 끝냄 (끝낸 의뢰)</summary>
         public event Action<QuestSO> Cleared;
 
-        #region FieldQuestService - 의뢰 판 데이터를 받음
+        #region FieldQuestService - 의뢰 판 데이터와 사는 자리마다 몇 마리인지·어디인지 묻는 함수를 받음
         /// <param name="data">의뢰 판 데이터</param>
-        public FieldQuestService(QuestEntry data)
+        /// <param name="countAt">사는 자리 id로 지금 몇 마리인지 묻는 함수</param>
+        /// <param name="positionOf">사는 자리 id로 어디인지 묻는 함수 (섬에 없는 자리면 null)</param>
+        public FieldQuestService(QuestEntry data, Func<string, int> countAt, Func<string, Vector3?> positionOf)
         {
             _data = data ?? throw new ArgumentNullException(nameof(data));
+            _countAt = countAt ?? throw new ArgumentNullException(nameof(countAt));
+            _positionOf = positionOf ?? throw new ArgumentNullException(nameof(positionOf));
         }
         #endregion
 
-        #region Track - 받은 의뢰에 적힌 무리면 따라감 (아니면 무시)
-        /// <param name="enemy">놓인 적</param>
-        /// <param name="pack">무리 (적 자리 id)</param>
-        public void Track(EnemyController enemy, string pack)
-        {
-            if (!IsActive || enemy == null || Array.IndexOf(_data.Current.Packs, pack) < 0 || _targets.Contains(enemy)) return;
-            _targets.Add(enemy);
-        }
+        #region IsWanted - 받아서 아직 못 끝낸 의뢰가 그 자리의 무리를 잡으라는지 (그런 무리는 저절로 줄지 않음)
+        /// <param name="id">사는 자리 id</param>
+        public bool IsWanted(string id) => _data.Wants(id);
         #endregion
 
-        #region Untrack - 쓰러진 적을 뺌. 마지막 소탕 대상이었으면 목표를 끝내고 알림
-        /// <param name="enemy">쓰러진 적</param>
-        public void Untrack(EnemyController enemy)
+        #region Check - 하나를 잡았거나 자리가 빔: 받은 의뢰에 적힌 자리에 하나도 안 살면 목표를 끝내고 알림
+        public void Check()
         {
-            if (!_targets.Remove(enemy) || _targets.Count > 0 || !IsActive) return;
+            if (!IsActive || Remaining > 0) return;
             _data.Cleared = true;
             Cleared?.Invoke(_data.Current);
         }
         #endregion
 
-        #region SettleIfEmpty - 받은 의뢰가 진행 중인데 남은 소탕 대상이 없으면 알림 없이 목표를 끝냄 (들어올 때·리셋 뒤)
+        #region SettleIfEmpty - 받은 의뢰가 진행 중인데 남은 소탕 대상이 없으면 알림 없이 목표를 끝냄 (들어올 때)
         public void SettleIfEmpty()
         {
-            if (IsActive && _targets.Count == 0) _data.Cleared = true;
+            if (IsActive && Remaining == 0) _data.Cleared = true;
         }
         #endregion
 
-        #region SetWiped - 하나도 안 남은 무리를 적어 둠 (현장을 나갈 때. 앞에 적은 건 지움)
-        /// <param name="packs">하나도 안 남은 무리 (적 자리 id → 다시 생기기 시작하는 날)</param>
-        public void SetWiped(IReadOnlyDictionary<string, int> packs)
-        {
-            _data.Wiped.Clear();
-            foreach (KeyValuePair<string, int> pack in packs) _data.Wiped[pack.Key] = pack.Value;
-        }
-        #endregion
-
-        #region TargetCenter - 남은 소탕 대상 집의 가운데 (없으면 null)
+        #region TargetCenter - 남은 소탕 대상이 사는 자리의 가운데 (없으면 null)
         public Vector3? TargetCenter()
         {
-            // 남은 대상 집의 합과 수
+            if (_data.Current == null) return null;
+            // 자리의 합과 수
             Vector3 sum = Vector3.zero;
             int count = 0;
-            foreach (EnemyController enemy in _targets)
+            foreach (string pack in _data.Current.Packs)
             {
-                if (enemy == null) continue;
-                sum += enemy.Home;
+                if (_countAt(pack) == 0 || _positionOf(pack) is not { } at) continue;
+                sum += at;
                 count++;
             }
             return count > 0 ? sum / count : null;

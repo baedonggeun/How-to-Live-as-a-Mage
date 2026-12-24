@@ -23,8 +23,8 @@ namespace Mage
         /// <summary>놓을 자리를 NavMesh에 붙일 때 찾는 거리 (m)</summary>
         const float SampleDistance = 4f;
 
-        /// <summary>싸우다가 태어난 무리의 번호가 시작하는 값 (바깥 1부터·던전 1000부터·시험용 평지 5001부터와 안 겹치게)</summary>
-        const int FirstBornPack = 100001;
+        /// <summary>새 무리 번호가 시작하는 값 (던전 1000부터·시험용 평지 5001부터와 안 겹치게)</summary>
+        const int FirstPack = 100001;
 
         /// <summary>등록된 몸 (마법사·용병·적, 등록 순서. 죽어도 남음)</summary>
         readonly List<FieldUnitController> _units = new();
@@ -35,8 +35,8 @@ namespace Mage
         /// <summary>쫓는 중인 적 수 (0보다 크면 전투 상황)</summary>
         int _engaged;
 
-        /// <summary>싸우다가 태어날 다음 무리의 번호</summary>
-        int _nextBornPack = FirstBornPack;
+        /// <summary>다음 새 무리의 번호</summary>
+        int _nextPack = FirstPack;
 
         /// <summary>마법사 몸</summary>
         public FieldUnitController Player { get; }
@@ -201,8 +201,8 @@ namespace Mage
         }
         #endregion
 
-        #region NewPack - 싸우다가 태어나는 적들의 새 무리 번호 (족장이 부른 부하. 원래 무리에 넣으면 먼저 쓰러진 것까지 세어서 나오자마자 달아남)
-        public int NewPack() => _nextBornPack++;
+        #region NewPack - 새 무리 번호 (바깥에 나타나는 무리, 족장이 부른 부하. 부하를 원래 무리에 넣으면 먼저 쓰러진 것까지 세어서 나오자마자 달아남)
+        public int NewPack() => _nextPack++;
         #endregion
 
         #region WakePack - 같은 무리의 쉬는 적을 다 깨워 target을 쫓게 함

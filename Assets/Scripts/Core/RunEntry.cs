@@ -37,8 +37,11 @@ namespace Mage
         /// <summary>임무 일지 지금 목표 (JournalService만 만짐)</summary>
         public JournalEntry Journal { get; } = new();
 
-        /// <summary>숲에서 쓰러뜨린 적 (ForestEnemyService만 만짐)</summary>
-        public ForestEntry Forest { get; } = new();
+        /// <summary>섬 생태계: 사는 자리마다 몇 마리인지 (EcosystemService만 만짐)</summary>
+        public EcosystemEntry Ecosystem { get; } = new();
+
+        /// <summary>전초기지 밖 무리의 시체 (HerdService만 만짐)</summary>
+        public HerdEntry Herd { get; } = new();
 
         /// <summary>숲 안개 지도 (FogMapService만 만짐)</summary>
         public ForestFogEntry Fog { get; } = new();
@@ -55,7 +58,7 @@ namespace Mage
         /// <summary>가진 횃불 (TorchHandler만 만짐)</summary>
         public TorchEntry Torch { get; } = new();
 
-        /// <summary>열린 차원문 자리와 발견한 차원문 (PortalService만 만짐)</summary>
+        /// <summary>발견한 차원문 (PortalService만 만짐)</summary>
         public PortalEntry Portal { get; } = new();
 
         /// <summary>고블린 던전 (DungeonService만 만짐)</summary>

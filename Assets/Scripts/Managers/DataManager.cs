@@ -62,13 +62,19 @@ namespace Mage
         /// <summary>캐릭터 생성에서 고르는 첫 획득 코덱스 (연결 순서, 읽기 전용)</summary>
         public IReadOnlyList<OtherCodexSO> FirstCodices => _firstCodices;
 
+        /// <summary>섬의 사는 자리 (Boot에서 연결. 생태계 캡슐에 넘김)</summary>
+        [SerializeField] EcosystemSO _ecosystem;
+
+        /// <summary>섬의 사는 자리</summary>
+        public EcosystemSO Ecosystem => _ecosystem;
+
         /// <summary>시전 실패 사운드 (Boot에서 연결. 비면 무음. 지금은 쓰는 곳 없음: 마법진 칸 판정엔 실패가 없음)</summary>
         [SerializeField] SoundDataSO _castFailSound;
 
         /// <summary>시전 실패 사운드 (없으면 null)</summary>
         public SoundDataSO CastFailSound => _castFailSound;
 
-        #region InitSingleton - 팁·튜토리얼·직업·의뢰·주문·시작 주문·남의 코덱스·첫 획득 코덱스 목록 검사, 룬 목록 검사: 비었는지, 빈 칸, 빈 id, id 겹침, 룬 그림·결합 재료·띠 자리
+        #region InitSingleton - 팁·튜토리얼·직업·의뢰·주문·시작 주문·남의 코덱스·첫 획득 코덱스 목록과 섬의 사는 자리 검사, 룬 목록 검사: 비었는지, 빈 칸, 빈 id, id 겹침, 룬 그림·결합 재료·띠 자리
         protected override void InitSingleton()
         {
             ValidateTips();
@@ -79,6 +85,7 @@ namespace Mage
             ValidateStarterSpells();
             ValidateCodices();
             ValidateFirstCodices();
+            if (_ecosystem == null) Debug.LogError("[Data] 섬의 사는 자리 비어 있음. 전초기지와 섬에 못 들어감");
             if (_runes == null || _runes.Length == 0)
             {
                 Debug.LogError("[Data] 룬 목록 비어 있음");

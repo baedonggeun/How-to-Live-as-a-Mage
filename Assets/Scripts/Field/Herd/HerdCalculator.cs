@@ -1,0 +1,70 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Mage
+{
+    /// <summary>무리 계산 (순수 함수): 몇 마리를 어떤 몬스터로 나눌지, 어디에 설지, 그 땅에 서도 되는지</summary>
+    public static class HerdCalculator
+    {
+        /// <summary>다음 자리로 도는 각도 (도). 해바라기 씨처럼 서서 겹치지 않고 고르게 퍼짐</summary>
+        const float GoldenAngle = 137.50776f;
+
+        /// <summary>자리와 높이가 이만큼 달라도 같은 땅 (m)</summary>
+        const float FreeDrop = 1.5f;
+
+        /// <summary>멀어질수록 더 봐주는 높이 차이 (거리에 곱함. 걸을 수 있는 비탈)</summary>
+        const float DropSlope = 0.7f;
+
+        /// <summary>걸을 수 있는 땅에 맞추느라 이만큼 옆으로 가도 됨 (m)</summary>
+        const float FreeShift = 1.5f;
+
+        /// <summary>멀어질수록 더 봐주는 옆으로 간 거리 (거리에 곱함)</summary>
+        const float ShiftSlope = 0.25f;
+
+        #region Compose - 그 수를 몬스터로 나눔: 몇 마리마다 하나인 것부터 채우고, 나머지는 남는 수를 채우는 몬스터 (다 더하면 늘 그 수)
+        /// <param name="roles">무리를 이루는 몬스터</param>
+        /// <param name="count">무리의 수</param>
+        /// <param name="into">나눈 것 (먼저 비움)</param>
+        public static void Compose(IReadOnlyList<HerdRoleEntry> roles, int count, ICollection<HerdRoleEntry> into)
+        {
+            if (roles == null) throw new ArgumentNullException(nameof(roles));
+            if (into == null) throw new ArgumentNullException(nameof(into));
+            into.Clear();
+            // 남는 수를 채우는 몬스터
+            HerdRoleEntry rest = null;
+            foreach (HerdRoleEntry role in roles)
+            {
+                if (role.IsRest) rest = role;
+                for (int i = role.CountIn(count); i > 0 && into.Count < count; i--) into.Add(role);
+            }
+            while (rest != null && into.Count < count) into.Add(rest);
+        }
+        #endregion
+
+        #region Spot - 가운데에서 몇 번째가 설 자리까지 (평면. 0번은 가운데)
+        /// <param name="index">몇 번째인지</param>
+        /// <param name="spacing">서로 떨어져 서는 거리 (m)</param>
+        /// <param name="turn">무리를 통째로 돌리는 각도 (도)</param>
+        public static Vector3 Spot(int index, float spacing, float turn) => Quaternion.Euler(0f, turn + index * GoldenAngle, 0f) * Vector3.forward * (spacing * Mathf.Sqrt(index));
+        #endregion
+
+        #region Fits - 찾은 땅이 서려던 자리로 쓸 만한지 (너무 높거나 낮지 않고, 옆으로 너무 안 밀렸는지)
+        /// <param name="center">무리의 가운데</param>
+        /// <param name="wanted">서려던 자리</param>
+        /// <param name="ground">찾은 땅</param>
+        public static bool Fits(Vector3 center, Vector3 wanted, Vector3 ground)
+        {
+            // 가운데에서 얼마나 먼지, 옆으로 밀린 만큼
+            float distance = FlatDistance(center, wanted);
+            return Mathf.Abs(ground.y - center.y) <= FreeDrop + DropSlope * distance && FlatDistance(wanted, ground) <= FreeShift + ShiftSlope * distance;
+        }
+        #endregion
+
+        #region FlatDistance - 두 곳 사이 평면 거리 (m)
+        /// <param name="a">한 곳</param>
+        /// <param name="b">다른 곳</param>
+        public static float FlatDistance(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
+        #endregion
+    }
+}

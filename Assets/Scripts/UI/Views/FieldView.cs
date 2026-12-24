@@ -38,8 +38,11 @@ namespace Mage
         /// <summary>섬 땅 지도 데이터 (어느 땅·지역·바닥인지. 인스펙터에서만 연결)</summary>
         [SerializeField] LandMapSO _landMap;
 
-        /// <summary>적 무리 자리 (인스펙터에서만 연결)</summary>
+        /// <summary>무리가 사는 자리 (던전 자리는 뺌. 인스펙터에서만 연결)</summary>
         [SerializeField] SpawnPointView[] _spawnPoints;
+
+        /// <summary>종마다 무리가 어떻게 이루어지는지 (Data/Herds. 인스펙터에서만 연결)</summary>
+        [SerializeField] HerdSO[] _herds;
 
         /// <summary>동물이 숨는 곳 (토끼 굴·산양 절벽·비버 물가. 인스펙터에서만 연결)</summary>
         [SerializeField] HideoutView[] _hideouts;
@@ -116,8 +119,11 @@ namespace Mage
         /// <summary>섬 땅 지도 데이터</summary>
         public LandMapSO LandMap => _landMap;
 
-        /// <summary>적 무리 자리</summary>
+        /// <summary>무리가 사는 자리</summary>
         public SpawnPointView[] SpawnPoints => _spawnPoints;
+
+        /// <summary>종마다 무리 데이터</summary>
+        public HerdSO[] Herds => _herds;
 
         /// <summary>동물이 숨는 곳</summary>
         public HideoutView[] Hideouts => _hideouts;

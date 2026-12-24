@@ -134,9 +134,10 @@ namespace Mage
         }
         #endregion
 
-        #region RefreshWeek - 지금 주에 영입 캡슐이 새 후보를 아직 안 받았으면 받고, 의뢰 캡슐이 게시판을 오늘에 맞춤 (새 주면 새 의뢰. 여러 주가 지나도 한 번). 첫 주가 아니고 새 주가 왔으면 true (새 주 알림)
+        #region RefreshWeek - 전초기지에서 지난 날의 생태계를 세고, 지금 주에 영입 캡슐이 새 후보를 아직 안 받았으면 받고, 의뢰 캡슐이 게시판을 오늘에 맞춤 (새 주면 새 의뢰. 여러 주가 지나도 한 번). 첫 주가 아니고 새 주가 왔으면 true (새 주 알림)
         bool RefreshWeek()
         {
+            _ecosystem.CountTo(_clock.Day);
             // 지금 주
             int week = _clock.Week;
             // 새 후보를 뽑았는지
