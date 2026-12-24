@@ -41,7 +41,7 @@ namespace Mage
         /// <summary>조작을 막을지 (씬 준비 전·죽는 중)</summary>
         public override bool DebugBusy => _view == null || _dying;
 
-        #region DebugTargets - 조작을 붙일 곳: 기본(이 상태·튜토리얼 담당), 현장 규칙, 시계, 날씨·하늘·횃불·밤 불빛·밟은 땅·풀, 의뢰·숲 적·차원문·떨어진 금화·던전·코덱스·연구 캡슐, 현장 시전, 메모라이즈·마나 캡슐, 시험용 평지 (씬 준비 전엔 기본만)
+        #region DebugTargets - 조작을 붙일 곳: 기본(이 상태·튜토리얼 담당), 현장 규칙, 시계, 날씨·하늘·횃불·밤 불빛·밟은 땅·풀, 의뢰·생태계·숲 적·차원문·떨어진 금화·던전·코덱스·연구 캡슐, 현장 시전, 메모라이즈·마나 캡슐, 시험용 평지 (씬 준비 전엔 기본만)
         public override IEnumerable<object> DebugTargets()
         {
             foreach (object target in base.DebugTargets()) yield return target;
@@ -55,6 +55,7 @@ namespace Mage
             yield return _ground;
             if (_view.Grass != null) yield return _view.Grass;
             yield return _quest;
+            yield return _ecosystem;
             yield return _forest;
             yield return _portals;
             yield return _loot;
@@ -79,6 +80,20 @@ namespace Mage
                 if (_memorize.Memorize(spell, null) == MemorizeResult.Done) count++;
             _memorize.EndEditing();
             return string.Format(CultureInfo.InvariantCulture, "{0}칸 채움", count);
+        }
+        #endregion
+
+        #region DebugNewIsland - 생태계 캡슐에 고른 씨앗으로 섬을 새로 뽑고 오늘까지 센 뒤, 차원문을 새로 열린 자리로 옮김 (발견 기록도 지움)
+        [DebugControl("생태계", "그 씨앗으로 새 섬")]
+        string DebugNewIsland()
+        {
+            if (DebugBusy) return "지금은 안 됨";
+            // 한 일
+            string done = _ecosystem.DebugRestart(_view.Clock.Day);
+            _portals.DebugForget();
+            _portals.Place();
+            _portals.Spread(_view.Clock.Day);
+            return done + " (차원문 둘레의 무리는 나갔다 들어와야 옮겨짐)";
         }
         #endregion
 

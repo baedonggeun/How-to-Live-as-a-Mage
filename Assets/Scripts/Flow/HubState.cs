@@ -153,7 +153,7 @@ namespace Mage
         public HubState(HubArrival arrival = HubArrival.Normal) => _arrival = arrival;
         #endregion
 
-        #region OnSceneReady - 캡슐(시계·여관·원정·영입·의뢰·임무 일지·코덱스·연구·책상·마나·남은 체력·메모라이즈)과 여관·침대 하위 상태를 만들어 잇고 (방을 잡음 → 목표, 금화·식량이 바뀜 → 금화 표시, 잠 → 조작·화면 글자·설 자리·날짜 표시·목표, 연구 다 배움 → 코덱스·토스트, 책상·손에 든 코덱스의 연습·따라 그리기 판정 → 소리·튜토리얼, 메모라이즈로 누른 주문 → 칸·토스트, 장을 펼침 → 칸 줄, 기회 없음 → 토스트, 메뉴 임무 일지·주문 도감에 출처. 손에 든 코덱스·연구·칸 줄은 BindPlay), 게시판을 오늘에 맞추고 주가 바뀌었으면 새 후보·의뢰를 받음. 첫 도착이면 플레이어를 하차 지점에 두고 숨김·화면 글자 숨김(연출 뒤 켬), 숲에서 죽었으면 체력과 마나를 가득 채우고 여관 방 침대(방값 기간이 아니면 정문 안쪽), 숲에서 돌아왔으면 정문 밖, 아니면 시작 위치. 파티 수·금화·날짜 표시, 안내 글 숨김, 메모라이즈 칸 줄(첫 도착이면 연출 뒤 켬), 코덱스 표지(이름·마법진)·화면 양피지 마법진 장식, 스태미나 막대
+        #region OnSceneReady - 캡슐(시계·여관·원정·영입·의뢰·임무 일지·코덱스·연구·책상·마나·남은 체력·메모라이즈·생태계)과 여관·침대 하위 상태를 만들어 잇고 (방을 잡음 → 목표, 금화·식량이 바뀜 → 금화 표시, 잠 → 조작·화면 글자·설 자리·날짜 표시·목표, 연구 다 배움 → 코덱스·토스트, 책상·손에 든 코덱스의 연습·따라 그리기 판정 → 소리·튜토리얼, 메모라이즈로 누른 주문 → 칸·토스트, 장을 펼침 → 칸 줄, 기회 없음 → 토스트, 메뉴 임무 일지·주문 도감에 출처. 손에 든 코덱스·연구·칸 줄은 BindPlay), 게시판을 오늘에 맞추고 주가 바뀌었으면 새 후보·의뢰를 받음. 첫 도착이면 플레이어를 하차 지점에 두고 숨김·화면 글자 숨김(연출 뒤 켬), 숲에서 죽었으면 체력과 마나를 가득 채우고 여관 방 침대(방값 기간이 아니면 정문 안쪽), 숲에서 돌아왔으면 정문 밖, 아니면 시작 위치. 파티 수·금화·날짜 표시, 안내 글 숨김, 메모라이즈 칸 줄(첫 도착이면 연출 뒤 켬), 코덱스 표지(이름·마법진)·화면 양피지 마법진 장식, 스태미나 막대
         protected override void OnSceneReady()
         {
             _view = FindView<HubView>();
@@ -171,6 +171,7 @@ namespace Mage
             _mana = new ManaService(run.Mana);
             _health = new HealthService(run.Health);
             _memorize = new MemorizeService(run.Memorize, () => _clock.Day);
+            OpenEcosystem();
             _innSubState = new InnSubState(_inn, _clock, _expedition, PartySize);
             _innSubState.RoomRented += OnRoomRented;
             _innSubState.MoneyChanged += RefreshMoney;

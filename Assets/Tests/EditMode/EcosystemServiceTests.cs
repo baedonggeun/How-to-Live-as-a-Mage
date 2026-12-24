@@ -1,0 +1,210 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using UnityEditor;
+
+namespace Mage.Tests
+{
+    /// <summary>섬 생태계 확인: 기획 계산 모형이 뽑은 수와 날마다 자리마다 같은지, 잡은 만큼 줄고 우두머리를 잡으면 흩어지는지, 밀린 날을 한꺼번에 세도 같은지</summary>
+    public sealed class EcosystemServiceTests
+    {
+        /// <summary>섬의 사는 자리</summary>
+        const string MapPath = "Assets/Data/Ecosystem.asset";
+
+        /// <summary>모형이 뽑은 수 (첫 줄 = 칸 이름. 그다음 = 씨앗|하는 일|날|그날까지 뽑은 난수 수|자리마다 수. 0일 줄은 차원문이 열린 후보)</summary>
+        const string CountsPath = "Assets/Tests/EditMode/EcosystemCounts.txt";
+
+        /// <summary>난수를 하나 뽑을 때마다 늘어나는 값</summary>
+        const uint RandomStep = 0x6D2B79F5u;
+
+        /// <summary>모형이 자리마다 수를 적은 종의 차례</summary>
+        static readonly HerdKind[] Columns =
+        {
+            HerdKind.Rabbit, HerdKind.Deer, HerdKind.Goat, HerdKind.Boar, HerdKind.Beaver, HerdKind.Wolf, HerdKind.Leopard, HerdKind.Goblin, HerdKind.GoblinPost, HerdKind.Orc, HerdKind.Spider,
+            HerdKind.Owlbear, HerdKind.Wyvern, HerdKind.Eagle, HerdKind.Harpy, HerdKind.Bat, HerdKind.Duck, HerdKind.Slime,
+        };
+
+        #region MatchesTheModel - 같은 씨앗, 같은 사냥이면 150일 동안 날마다 자리마다 수와 난수를 뽑은 수가 모형과 같음
+        /// <param name="run">씨앗|하는 일</param>
+        [TestCase("1|none")]
+        [TestCase("77|gob3")]
+        [TestCase("77|raze")]
+        [TestCase("5|boss")]
+        [TestCase("5|hunt")]
+        [TestCase("5|gate")]
+        public void MatchesTheModel(string run) => Compare(File.ReadAllLines(CountsPath), run);
+        #endregion
+
+        #region CatchingUpMatchesDayByDay - 밀린 날을 한꺼번에 세나 하루씩 세나 같고, 이미 센 날은 다시 안 셈
+        [Test]
+        public void CatchingUpMatchesDayByDay()
+        {
+            // 한꺼번에 셀 섬과 하루씩 셀 섬
+            EcosystemEntry late = new(), daily = new();
+            new EcosystemService(late, Map(), 42).CountTo(60);
+            for (int day = 1; day <= 60; day++)
+            {
+                // 씬을 오갈 때마다 새로 만드는 캡슐 (판 데이터가 있으면 씨앗은 안 씀)
+                var island = new EcosystemService(daily, Map(), day == 1 ? 42u : (uint)day);
+                island.CountTo(day);
+                island.CountTo(day - 1);
+            }
+            Assert.That(daily.Day, Is.EqualTo(60));
+            Assert.That(Counts(daily), Is.EqualTo(Counts(late)));
+            Assert.That(daily.RandomState, Is.EqualTo(late.RandomState));
+        }
+        #endregion
+
+        #region KillTakesOneAndRuinsTheLastCamp - 하나 잡으면 그 자리가 하나 줄고 시체가 남고, 마지막 하나를 잡은 야영지는 불탄 자리가 되고, 빈 자리나 모르는 자리는 아무 일 없음
+        [Test]
+        public void KillTakesOneAndRuinsTheLastCamp()
+        {
+            // 첫날 섬
+            var data = new EcosystemEntry();
+            var island = new EcosystemService(data, Map(), 3);
+            // 오크가 사는 야영지
+            HabitatEntry camp = data.Of(HerdKind.Orc).First(site => site.Count > 0);
+            int start = camp.Count;
+            island.Kill(camp.Id);
+            Assert.That(island.CountAt(camp.Id), Is.EqualTo(start - 1));
+            Assert.That(data.Carcasses.Count, Is.EqualTo(1));
+            Assert.That(camp.Ruined, Is.False);
+            for (int i = 0; i < start + 3; i++) island.Kill(camp.Id);
+            Assert.That(island.CountAt(camp.Id), Is.Zero);
+            Assert.That(camp.Ruined, Is.True);
+            Assert.That(data.Carcasses.Count, Is.EqualTo(start));
+            island.Kill("nowhere");
+            Assert.That(island.CountAt("nowhere"), Is.Zero);
+        }
+        #endregion
+
+        #region ChiefOfATribeScattersHalf - 부족의 족장을 잡으면 절반이 흩어져 부족 아래로 떨어지고, 새 왕을 기다리지 않음
+        [Test]
+        public void ChiefOfATribeScattersHalf()
+        {
+            // 부족이 설 때까지 센 섬
+            var data = new EcosystemEntry();
+            var island = new EcosystemService(data, Map(), 3);
+            HabitatEntry tribe = null;
+            for (int day = 2; tribe == null && day < 60; day++)
+            {
+                island.CountTo(day);
+                tribe = data.Of(HerdKind.Goblin).Find(cave => EcosystemService.StageOf(cave.Count) == EcosystemService.TribeStage);
+            }
+            Assert.That(tribe, Is.Not.Null);
+            int before = tribe.Count;
+            island.KillLeader(tribe.Id);
+            Assert.That(tribe.Count, Is.EqualTo((int)Math.Floor(before / 2.0 + .5)));
+            Assert.That(EcosystemService.StageOf(tribe.Count), Is.LessThan(EcosystemService.TribeStage));
+            Assert.That(tribe.Kingless, Is.False);
+        }
+        #endregion
+
+        #region PortalsOpenAtOneOfThreeSites - 차원문마다 후보 셋 가운데 하나에 열리고, 씨앗이 다르면 자리도 다름
+        [Test]
+        public void PortalsOpenAtOneOfThreeSites()
+        {
+            // 차원문 이름, 씨앗마다 열린 자리
+            string[] portals = { "crystal_cave", "volcano", "sky_island", "sunken_temple" };
+            string[] opened = Enumerable.Range(1, 30).Select(seed => new EcosystemService(new EcosystemEntry(), Map(), (uint)seed)).Select(island => string.Concat(portals.Select(island.OpenedSite))).ToArray();
+            Assert.That(opened.SelectMany(sites => sites).Distinct().OrderBy(site => site), Is.EqualTo("012"));
+            Assert.That(opened.Distinct().Count(), Is.GreaterThan(10));
+        }
+        #endregion
+
+        #region Compare - 한 판을 모형과 날마다 견줌
+        /// <param name="lines">모형이 뽑은 수</param>
+        /// <param name="run">씨앗|하는 일</param>
+        public static void Compare(string[] lines, string run)
+        {
+            // 칸 이름, 이 판의 줄
+            string[] names = lines[0].Split('|')[1].Split(',');
+            string[][] days = lines.Where(line => line.StartsWith(run + "|", StringComparison.Ordinal)).Select(line => line.Split('|')).ToArray();
+            Assert.That(days.Length, Is.GreaterThan(100));
+            // 씨앗, 판 데이터, 섬
+            uint seed = uint.Parse(run.Split('|')[0], CultureInfo.InvariantCulture);
+            var data = new EcosystemEntry();
+            var island = new EcosystemService(data, Map(), seed);
+            Assert.That(string.Join(",", data.OpenCandidates), Is.EqualTo(days[0][4]), "열린 차원문");
+            // 퀸이 산 날
+            int queenDays = 0;
+            foreach (string[] line in days.Skip(1))
+            {
+                // 며칠째
+                int day = int.Parse(line[2], CultureInfo.InvariantCulture);
+                island.CountTo(day);
+                if (day > 1) Act(run.Split('|')[1], island, data, day, ref queenDays);
+                // 다른 칸
+                string[] expected = line[4].Split(',');
+                int[] counts = Counts(data);
+                Assert.That(counts.Length, Is.EqualTo(names.Length));
+                string wrong = string.Join(", ", names.Select((name, i) => (name, i)).Where(column => counts[column.i].ToString(CultureInfo.InvariantCulture) != expected[column.i]).Select(column => $"{column.name} {counts[column.i]} (모형 {expected[column.i]})"));
+                Assert.That(wrong, Is.Empty, $"{day}일째");
+                Assert.That(data.RandomState, Is.EqualTo(unchecked(seed + uint.Parse(line[3], CultureInfo.InvariantCulture) * RandomStep)), $"{day}일째까지 난수를 뽑은 수");
+            }
+        }
+        #endregion
+
+        #region Counts - 모형의 칸 차례대로 자리마다 수
+        /// <param name="data">생태계 판 데이터</param>
+        static int[] Counts(EcosystemEntry data)
+        {
+            // 퀸의 늪
+            HabitatEntry swamp = data.Of(HerdKind.Swarm)[0];
+            return Columns.SelectMany(kind => data.Of(kind)).Select(site => site.Count).Append(swamp.Count).Append(swamp.HasQueen ? 1 : 0)
+                .Concat(new[] { HerdKind.CrystalWorm, HerdKind.Salamander, HerdKind.Mutant, HerdKind.Dryad, HerdKind.Treant }.SelectMany(kind => data.Of(kind)).Select(site => site.Count)).ToArray();
+        }
+        #endregion
+
+        #region Act - 그날을 센 다음 파티가 하는 일 (모형과 같게)
+        /// <param name="what">하는 일</param>
+        /// <param name="island">섬</param>
+        /// <param name="data">생태계 판 데이터</param>
+        /// <param name="day">며칠째</param>
+        /// <param name="queenDays">퀸이 산 날</param>
+        static void Act(string what, EcosystemService island, EcosystemEntry data, int day, ref int queenDays)
+        {
+            // 깊은 동굴 가운데 큰 쪽
+            HabitatEntry cave = data.Of(HerdKind.Goblin).Skip(1).OrderByDescending(site => site.Count).First();
+            switch (what)
+            {
+                case "gob3" when day % 7 == 0:
+                    for (int i = 0; i < 3 && cave.Count > 3; i++) island.Kill(cave.Id);
+                    break;
+                case "raze" when day >= 60 && day % 7 == 0:
+                    foreach (HabitatEntry site in new[] { Nearest(data, HerdKind.GoblinPost), Nearest(data, HerdKind.Orc) })
+                        while (site is { Count: > 0 }) island.Kill(site.Id);
+                    break;
+                case "boss":
+                    if (cave.Count >= EcosystemService.KingdomCount) island.KillLeader(cave.Id);
+                    queenDays = data.Of(HerdKind.Swarm)[0].HasQueen ? queenDays + 1 : 0;
+                    if (queenDays < 10) break;
+                    island.KillLeader(data.Of(HerdKind.Swarm)[0].Id);
+                    queenDays = 0;
+                    break;
+                case "hunt":
+                    foreach (HerdKind kind in new[] { HerdKind.Rabbit, HerdKind.Deer, HerdKind.Boar, HerdKind.Wolf })
+                        if (Nearest(data, kind) is { } herd) island.Kill(herd.Id);
+                    break;
+                case "gate" when day == 7:
+                    island.Empty(data.Of(HerdKind.Goblin)[0].Id);
+                    break;
+            }
+        }
+        #endregion
+
+        #region Nearest - 정문 앞(120m)에서 가장 가까운, 누가 사는 자리 (없으면 null)
+        /// <param name="data">생태계 판 데이터</param>
+        /// <param name="kind">종</param>
+        static HabitatEntry Nearest(EcosystemEntry data, HerdKind kind) =>
+            data.Of(kind).Where(site => site.Count > 0).OrderBy(site => site.Site.East * site.Site.East + (site.Site.North - .12) * (site.Site.North - .12)).FirstOrDefault();
+        #endregion
+
+        #region Map - 섬의 사는 자리 데이터
+        static EcosystemSO Map() => AssetDatabase.LoadAssetAtPath<EcosystemSO>(MapPath);
+        #endregion
+    }
+}

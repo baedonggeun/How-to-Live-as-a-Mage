@@ -11,7 +11,7 @@ namespace Mage
         /// <summary>조작을 막을지 (씬 준비 전·첫 도착 연출 중·잠 연출 중)</summary>
         public override bool DebugBusy => _view == null || _arriving || _view.Sleep.IsPlaying;
 
-        #region DebugTargets - 조작을 붙일 곳: 기본(이 상태·튜토리얼 담당), 시계·코덱스·연구·메모라이즈·마나·남은 체력 캡슐 (씬 준비 전엔 기본만)
+        #region DebugTargets - 조작을 붙일 곳: 기본(이 상태·튜토리얼 담당), 시계·코덱스·연구·메모라이즈·마나·남은 체력·생태계 캡슐 (씬 준비 전엔 기본만)
         public override IEnumerable<object> DebugTargets()
         {
             foreach (object target in base.DebugTargets()) yield return target;
@@ -22,7 +22,13 @@ namespace Mage
             yield return _memorize;
             yield return _mana;
             yield return _health;
+            yield return _ecosystem;
         }
+        #endregion
+
+        #region DebugNewIsland - 생태계 캡슐에 고른 씨앗으로 섬을 새로 뽑고 오늘까지 셈
+        [DebugControl("생태계", "그 씨앗으로 새 섬")]
+        string DebugNewIsland() => _ecosystem.DebugRestart(_clock.Day);
         #endregion
 
         #region DebugGold - 금화 (넣으면 0 이상으로 자르고 금화·식량 표시 갱신)

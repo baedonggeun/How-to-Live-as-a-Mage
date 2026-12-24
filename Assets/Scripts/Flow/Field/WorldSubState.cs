@@ -5,7 +5,7 @@ using UnityEngine.Localization.Tables;
 
 namespace Mage
 {
-    /// <summary>바깥 세계 하위 상태 (MonoBehaviour·FSM 노드 아님. FieldState가 캡슐을 다 만든 뒤 만들고 이음): 마법사와 시계·숲 적·의뢰·용병·던전·차원문·횃불·밟은 땅·남은 체력 캡슐을 받아, 하루가 지나면 날이 된 무리를 다시 생기게 하고, 0.5초마다 차원문 발견을 확인하고, 0.25초마다 밟은 땅을 보고 (물·용암에 빠지면 서 있던 땅으로), 높은 데서 떨어지면 다치게 하고, 현장을 나갈 때 기록을 남김. 차원문 발견·던전 클리어 토스트는 여기서 끝냄. 알림 구독과 해제는 스스로 함 (조작을 시작할 때 Listen, 나갈 때 Unbind). 캡슐 만들기와 씬 바꾸기는 FieldState가 함</summary>
+    /// <summary>바깥 세계 하위 상태 (MonoBehaviour·FSM 노드 아님. FieldState가 캡슐을 다 만든 뒤 만들고 이음): 마법사와 시계·생태계·숲 적·의뢰·용병·던전·차원문·횃불·밟은 땅·남은 체력 캡슐을 받아, 하루가 지나면 생태계를 세고 날이 된 무리를 다시 생기게 하고, 던전을 깨면 정문 동굴을 비우고, 0.5초마다 차원문 발견을 확인하고, 0.25초마다 밟은 땅을 보고 (물·용암에 빠지면 서 있던 땅으로), 높은 데서 떨어지면 다치게 하고, 현장을 나갈 때 기록을 남김. 차원문 발견·던전 클리어 토스트는 여기서 끝냄. 알림 구독과 해제는 스스로 함 (조작을 시작할 때 Listen, 나갈 때 Unbind). 캡슐 만들기와 씬 바꾸기는 FieldState가 함</summary>
     public sealed class WorldSubState
     {
         /// <summary>차원문 발견을 확인하는 간격 (초, 게임 시간이라 일시정지·로딩창엔 멈춤)</summary>
@@ -16,6 +16,9 @@ namespace Mage
 
         /// <summary>던전 보스를 쓰러뜨렸을 때 토스트 키</summary>
         const string DungeonClearedKey = "field.dungeon_cleared";
+
+        /// <summary>정문 동굴의 자리 id (던전 입구가 있는 고블린 동굴. 던전을 깨면 빔)</summary>
+        const string GateCaveId = "lair_003";
 
         /// <summary>숲 문구 테이블 (FieldState와 같은 값)</summary>
         static readonly TableReference Table = "Field";
@@ -31,6 +34,9 @@ namespace Mage
 
         /// <summary>시계 (하루가 지남 알림)</summary>
         readonly FieldClockController _clock;
+
+        /// <summary>생태계 캡슐</summary>
+        readonly EcosystemService _ecosystem;
 
         /// <summary>숲 적 캡슐</summary>
         readonly ForestEnemyService _forest;
@@ -62,10 +68,11 @@ namespace Mage
         /// <summary>밟은 땅 확인 코루틴 (GameManager가 돌림. 없으면 null)</summary>
         Coroutine _groundCheck;
 
-        #region WorldSubState - 마법사와 시계·숲 적·의뢰·용병·던전·차원문·횃불·밟은 땅·남은 체력 캡슐을 받음
+        #region WorldSubState - 마법사와 시계·생태계·숲 적·의뢰·용병·던전·차원문·횃불·밟은 땅·남은 체력 캡슐을 받음
         /// <param name="player">마법사 조작</param>
         /// <param name="body">마법사 몸</param>
         /// <param name="clock">시계</param>
+        /// <param name="ecosystem">생태계 캡슐</param>
         /// <param name="forest">숲 적 캡슐</param>
         /// <param name="quest">의뢰 캡슐 (숲 쪽)</param>
         /// <param name="party">용병 파티 캡슐 (숲 쪽)</param>
@@ -74,11 +81,12 @@ namespace Mage
         /// <param name="torch">횃불 캡슐</param>
         /// <param name="ground">밟은 땅 캡슐</param>
         /// <param name="health">남은 체력 캡슐</param>
-        public WorldSubState(PlayerController player, FieldUnitController body, FieldClockController clock, ForestEnemyService forest, FieldQuestService quest, FieldPartyService party, DungeonService dungeon, PortalService portals, TorchHandler torch, GroundService ground, HealthService health)
+        public WorldSubState(PlayerController player, FieldUnitController body, FieldClockController clock, EcosystemService ecosystem, ForestEnemyService forest, FieldQuestService quest, FieldPartyService party, DungeonService dungeon, PortalService portals, TorchHandler torch, GroundService ground, HealthService health)
         {
             _player = player != null ? player : throw new ArgumentNullException(nameof(player));
             _body = body != null ? body : throw new ArgumentNullException(nameof(body));
             _clock = clock != null ? clock : throw new ArgumentNullException(nameof(clock));
+            _ecosystem = ecosystem ?? throw new ArgumentNullException(nameof(ecosystem));
             _forest = forest ?? throw new ArgumentNullException(nameof(forest));
             _quest = quest ?? throw new ArgumentNullException(nameof(quest));
             _party = party ?? throw new ArgumentNullException(nameof(party));
@@ -136,10 +144,11 @@ namespace Mage
         }
         #endregion
 
-        #region OnDayPassed - 현장에서 하루가 지남 (시계 알림): 차원문 번짐이 넓어지고, 다시 생길 날이 된 적 중 마법사에게서 먼 것을 자기 자리에 다시 놓음 (의뢰에 적힌 무리면 다시 셈)
+        #region OnDayPassed - 현장에서 하루가 지남 (시계 알림): 생태계를 하루 세고, 차원문 번짐이 넓어지고, 다시 생길 날이 된 적 중 마법사에게서 먼 것을 자기 자리에 다시 놓음 (의뢰에 적힌 무리면 다시 셈)
         /// <param name="day">새 날짜 (숲 적 캡슐은 오늘을 따로 물음)</param>
         void OnDayPassed(int day)
         {
+            _ecosystem.CountTo(day);
             _portals.Spread(day);
             _forest.Return(_player.transform.position);
         }
@@ -191,8 +200,12 @@ namespace Mage
         void OnPortalFound(int region) => UIManager.Instance.ShowToast(Table, PortalFoundKey, region);
         #endregion
 
-        #region OnDungeonCleared - 던전 보스가 쓰러짐: 토스트
-        void OnDungeonCleared() => UIManager.Instance.ShowToast(Table, DungeonClearedKey);
+        #region OnDungeonCleared - 던전 보스가 쓰러짐: 정문 동굴이 비고 토스트
+        void OnDungeonCleared()
+        {
+            _ecosystem.Empty(GateCaveId);
+            UIManager.Instance.ShowToast(Table, DungeonClearedKey);
+        }
         #endregion
     }
 }

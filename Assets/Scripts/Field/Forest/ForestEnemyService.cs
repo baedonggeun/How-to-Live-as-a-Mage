@@ -68,6 +68,9 @@ namespace Mage
         /// <summary>적이 쓰러짐</summary>
         public event Action<EnemyController> EnemyDied;
 
+        /// <summary>적이 쓰러진 자리 (자리 id. 생태계가 그 자리의 수를 줄임)</summary>
+        public event Action<string> Killed;
+
         #region ForestEnemyService - 판 데이터·적 자리·공용 적 프리팹·현장 규칙·오늘을 묻는 함수를 받음
         /// <param name="data">현장 적 판 데이터</param>
         /// <param name="points">적 무리 자리</param>
@@ -154,7 +157,11 @@ namespace Mage
             enemy.Died -= OnEnemyDied;
             // 이 적의 칸
             Slot slot = _slots.Find(s => s.Enemy == enemy);
-            if (slot != null) _data.Dead[slot.Key] = new CorpseSpec(enemy.transform.position, _today() + slot.Point.ReturnDays);
+            if (slot != null)
+            {
+                _data.Dead[slot.Key] = new CorpseSpec(enemy.transform.position, _today() + slot.Point.ReturnDays);
+                Killed?.Invoke(slot.Point.Id);
+            }
             EnemyDied?.Invoke(enemy);
         }
         #endregion

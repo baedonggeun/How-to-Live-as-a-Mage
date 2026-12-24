@@ -5270,6 +5270,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0f46f5d97ea61e14cab04ebee717d007, type: 2}
   - {fileID: 11400000, guid: 9611011602774c242b181c914a6e73ad, type: 2}
   - {fileID: 11400000, guid: 74893fa4a030c6e4db621e820f526edc, type: 2}
+  _ecosystem: {fileID: 11400000, guid: f62fdb863068ff34e9bb80ae0c54486e, type: 2}
   _castFailSound: {fileID: 0}
 --- !u!1 &619195331
 GameObject:
