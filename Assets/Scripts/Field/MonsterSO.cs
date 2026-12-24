@@ -16,7 +16,7 @@ namespace Mage
         FireBolt,
     }
 
-    /// <summary>몬스터 하나 (현장 적). 수치는 v1 값 임시. 숲 적 자리(SpawnPointView)와 의뢰 소탕 대상(QuestSO)이 가리킴</summary>
+    /// <summary>몬스터 하나 (현장 적). 수치는 v1 값 임시. 무리 데이터(HerdSO)와 던전 자리(SpawnPointView)가 가리킴</summary>
     [CreateAssetMenu(fileName = "Monster", menuName = "Mage/Monster")]
     public sealed class MonsterSO : ScriptableObject
     {

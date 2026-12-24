@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>밤 불빛 캡슐 (씬의 NightLights 오브젝트): 오크 야영지의 모닥불과 빛버섯이 해가 지면 켜지고 해가 뜨면 꺼짐. 모닥불은 켤 때 그 야영지에 산 오크가 있어야 붙고, 불이 일렁임. 비가 와도 그대로 (임시). 빛의 세기는 받은 화면 밝기를 따라가고, 켜진 불빛 목록은 멀리서도 보이게 할 때 씀</summary>
+    /// <summary>밤 불빛 캡슐 (씬의 NightLights 오브젝트): 오크 야영지의 모닥불과 빛버섯이 해가 지면 켜지고 해가 뜨면 꺼짐. 모닥불은 켤 때 그 야영지에 오크가 살아야 붙고, 불이 일렁임. 비가 와도 그대로 (임시). 빛의 세기는 받은 화면 밝기를 따라가고, 켜진 불빛 목록은 멀리서도 보이게 할 때 씀</summary>
     public sealed partial class NightLightController : MonoBehaviour
     {
         /// <summary>다 켜지거나 다 꺼지기까지 (초, 임시)</summary>
@@ -31,8 +31,8 @@ namespace Mage
         /// <summary>해가 떠 있는지 묻는 함수 (Init 전엔 null: 아무것도 안 함)</summary>
         Func<bool> _isSunUp;
 
-        /// <summary>그 자리의 무리에 산 적이 있는지 묻는 함수</summary>
-        Func<string, bool> _hasAlive;
+        /// <summary>그 자리에 누가 사는지 묻는 함수</summary>
+        Func<string, bool> _isLivedIn;
 
         /// <summary>빛에 곱하는 화면 밝기 (1 = 프리팹에 적힌 세기)</summary>
         float _exposure = 1f;
@@ -51,11 +51,11 @@ namespace Mage
 
         #region Init - 해와 무리를 묻는 함수를 받고 지금 때에 맞게 켬 (들어올 때는 천천히 안 바뀜)
         /// <param name="isSunUp">해가 떠 있는지 묻는 함수</param>
-        /// <param name="hasAlive">그 자리의 무리에 산 적이 있는지 묻는 함수</param>
-        public void Init(Func<bool> isSunUp, Func<string, bool> hasAlive)
+        /// <param name="isLivedIn">그 자리에 누가 사는지 묻는 함수</param>
+        public void Init(Func<bool> isSunUp, Func<string, bool> isLivedIn)
         {
             _isSunUp = isSunUp ?? throw new ArgumentNullException(nameof(isSunUp));
-            _hasAlive = hasAlive ?? throw new ArgumentNullException(nameof(hasAlive));
+            _isLivedIn = isLivedIn ?? throw new ArgumentNullException(nameof(isLivedIn));
             _block = new MaterialPropertyBlock();
             foreach (NightLightView light in _lights) _intensities[light] = light.Light.intensity;
             _isDark = !_isSunUp();
@@ -86,13 +86,13 @@ namespace Mage
         }
         #endregion
 
-        #region Kindle - 꺼지는 중이던 불빛이 있으면 끄고, 빛버섯과 산 오크가 있는 야영지의 모닥불을 켬
+        #region Kindle - 꺼지는 중이던 불빛이 있으면 끄고, 빛버섯과 오크가 사는 야영지의 모닥불을 켬
         void Kindle()
         {
             PutOut();
             foreach (NightLightView light in _lights)
             {
-                if (light.Camp != null && !_hasAlive(light.Camp.Id)) continue;
+                if (light.Camp != null && !_isLivedIn(light.Camp.Id)) continue;
                 light.Glow.SetActive(true);
                 _lit.Add(light);
             }

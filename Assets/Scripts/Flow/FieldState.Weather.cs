@@ -23,7 +23,7 @@ namespace Mage
         void OnEnemyRegistered(EnemyController enemy) => _view.Sky.AddSilhouette(enemy);
         #endregion
 
-        #region OnCorpseSpawned - 시체를 놓음 (숲 적 캡슐 알림): 시체도 밤에 검은 윤곽으로 보이게 함
+        #region OnCorpseSpawned - 시체를 놓음 (무리 캡슐 알림): 시체도 밤에 검은 윤곽으로 보이게 함
         /// <param name="corpse">시체</param>
         void OnCorpseSpawned(EnemyController corpse) => _view.Sky.AddSilhouette(corpse);
         #endregion

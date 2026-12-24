@@ -44,13 +44,18 @@ namespace Mage
         /// <param name="day">오늘</param>
         public void CountTo(int day)
         {
-            while (_data.Day < day) Step();
+            while (_data.Day < day) PassDay();
         }
         #endregion
 
         #region CountAt - 그 자리에 몇 마리가 사는지 (모르는 자리면 0)
         /// <param name="id">자리 id</param>
-        public int CountAt(string id) => _byId.TryGetValue(id, out HabitatEntry site) ? site.Count : 0;
+        public int CountAt(string id) => Look(id).Count;
+        #endregion
+
+        #region Look - 그 자리의 지금 모습 (모르는 자리면 IsKnown이 꺼짐)
+        /// <param name="id">자리 id</param>
+        public HabitatSpec Look(string id) => _byId.TryGetValue(id, out HabitatEntry site) ? new HabitatSpec(site.Kind, site.Count) : default;
         #endregion
 
         #region Step - 하루를 셈 (난수를 뽑는 차례가 모형과 같아야 하니 차례를 바꾸지 않음)

@@ -164,14 +164,14 @@ namespace Mage
             _inn = new InnService(run.Inn);
             _expedition = new ExpeditionService(run.Expedition);
             _recruit = new RecruitService(run.Party);
-            _quest = new QuestService(run.Quest);
+            _quest = new QuestService(run.Quest, id => _ecosystem.CountAt(id));
             _journal = new JournalService(run.Journal);
             _codex = new CodexService(run.Codex, DataManager.Instance.Spells, DataManager.Instance.Runes);
             _research = new ResearchService(run.Research, DataManager.Instance.Runes, DataManager.Instance.Codices, () => _clock.Day);
             _mana = new ManaService(run.Mana);
             _health = new HealthService(run.Health);
             _memorize = new MemorizeService(run.Memorize, () => _clock.Day);
-            OpenEcosystem();
+            OpenEcosystem(_quest.IsWanted);
             _innSubState = new InnSubState(_inn, _clock, _expedition, PartySize);
             _innSubState.RoomRented += OnRoomRented;
             _innSubState.MoneyChanged += RefreshMoney;

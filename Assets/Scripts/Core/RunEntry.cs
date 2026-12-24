@@ -40,8 +40,8 @@ namespace Mage
         /// <summary>섬 생태계: 사는 자리마다 몇 마리인지 (EcosystemService만 만짐)</summary>
         public EcosystemEntry Ecosystem { get; } = new();
 
-        /// <summary>숲에서 쓰러뜨린 적 (ForestEnemyService만 만짐)</summary>
-        public ForestEntry Forest { get; } = new();
+        /// <summary>전초기지 밖 무리의 시체 (HerdService만 만짐)</summary>
+        public HerdEntry Herd { get; } = new();
 
         /// <summary>숲 안개 지도 (FogMapService만 만짐)</summary>
         public ForestFogEntry Fog { get; } = new();

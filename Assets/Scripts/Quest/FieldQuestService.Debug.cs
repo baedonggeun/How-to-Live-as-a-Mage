@@ -1,5 +1,4 @@
 #if UNITY_EDITOR
-using System.Collections.Generic;
 using System.Globalization;
 
 namespace Mage
@@ -15,7 +14,7 @@ namespace Mage
             {
                 if (_data.Current == null) return "없음";
                 if (_data.Cleared) return string.Format(CultureInfo.InvariantCulture, "{0} · 목표 끝냄 (정문으로, 접수원에게 보고)", _data.Current.name);
-                return string.Format(CultureInfo.InvariantCulture, "{0} · 남은 소탕 대상 {1}", _data.Current.name, _targets.Count);
+                return string.Format(CultureInfo.InvariantCulture, "{0} · 남은 소탕 대상 {1}", _data.Current.name, Remaining);
             }
         }
         #endregion
@@ -30,9 +29,8 @@ namespace Mage
         }
         #endregion
 
-        #region DebugTargets - 남은 소탕 대상 (쓰러뜨리는 동안 목록이 줄어서 사본을 줌. 진행 중인 의뢰가 없으면 빔)
-        public IReadOnlyList<EnemyController> DebugTargets() => IsActive ? _targets.ToArray() : new EnemyController[0];
-        #endregion
+        /// <summary>남은 소탕 대상 수 (진행 중인 의뢰가 없으면 0)</summary>
+        public int DebugRemaining => IsActive ? Remaining : 0;
 
         #region DebugSetCleared - 받은 의뢰의 소탕을 끝냄·되돌림 (의뢰가 없으면 안 함)
         /// <param name="cleared">끝냈는지</param>

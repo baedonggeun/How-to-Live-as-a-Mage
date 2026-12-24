@@ -81,5 +81,9 @@ namespace Mage
             Count = count;
         }
         #endregion
+
+        #region Copy - 지금 값 그대로 하나 더 만듦 (하루를 세기 전의 모습)
+        public HabitatEntry Copy() => (HabitatEntry)MemberwiseClone();
+        #endregion
     }
 }

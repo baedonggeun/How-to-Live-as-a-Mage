@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adb31f619b8ef0a47a72699a5d92db03, type: 3}
+  m_Name: Swarm
+  m_EditorClassIdentifier: Mage::Mage.HerdSO
+  _kind: 18
+  _roles:
+  - _monster: {fileID: 11400000, guid: b9c68d1ddfa4df048b984a1251df6976, type: 2}
+    _prefab: {fileID: 4275834319975834495, guid: 58a1ebb65f376784a88491f398e54d34, type: 3}
+    _every: 0
+    _most: 0
+    _sight: 458
+  _spacing: 4.5
+  _packSize: 1

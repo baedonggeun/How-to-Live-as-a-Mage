@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>전초기지 상태 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 디버그 패널(DebugWindow)에 붙일 곳(이 상태·시계·코덱스·연구 캡슐)을 넘기고, 여러 캡슐·판 데이터에 걸치는 조작(금화·첫 도착 연출·방·방값 남은 날·용병·식량·첫 출발·의뢰·소탕·마감 지나게·숲에 안 남은 몬스터·게시판 다시 붙이기)을 캡슐 진입점으로 만든 뒤 화면 글자·목표를 맞춤. 어디서든 경비병·접수원과 말하기, 침대 없이 자고 일어나기 (실제 경로 그대로)</summary>
+    /// <summary>전초기지 상태 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 디버그 패널(DebugWindow)에 붙일 곳(이 상태·시계·코덱스·연구 캡슐)을 넘기고, 여러 캡슐·판 데이터에 걸치는 조작(금화·첫 도착 연출·방·방값 남은 날·용병·식량·첫 출발·의뢰·소탕·마감 지나게·잡을 무리가 없는 의뢰·게시판 다시 붙이기)을 캡슐 진입점으로 만든 뒤 화면 글자·목표를 맞춤. 어디서든 경비병·접수원과 말하기, 침대 없이 자고 일어나기 (실제 경로 그대로)</summary>
     public sealed partial class HubState
     {
         /// <summary>조작을 막을지 (씬 준비 전·첫 도착 연출 중·잠 연출 중)</summary>
@@ -203,9 +203,9 @@ namespace Mage
         }
         #endregion
 
-        #region DebugWipedStatus - 하나도 안 남은 무리 (의뢰 캡슐. 다시 생기기 전에는 이 무리를 잡는 의뢰가 게시판에 안 붙음)
-        [DebugControl("의뢰", "안 남은 무리")]
-        string DebugWipedStatus => _quest.DebugWiped;
+        #region DebugEmptyQuests - 잡을 무리가 섬에 하나도 안 사는 의뢰 (다시 살 때까지 게시판에 안 붙음)
+        [DebugControl("의뢰", "잡을 무리가 없는 의뢰")]
+        string DebugEmptyQuests => _quest.DebugEmpty(DataManager.Instance.Quests);
         #endregion
 
         #region DebugRepost - 이번 주 게시판을 다시 붙임 (받은 의뢰는 그대로)

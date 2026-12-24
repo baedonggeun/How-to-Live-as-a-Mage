@@ -133,10 +133,10 @@ namespace Mage
         /// <summary>몬스터 데이터</summary>
         public MonsterSO Monster { get; private set; }
 
-        /// <summary>적 자리 키 ({자리 id}.{번호}). 쓰러지면 판 데이터에 이 키로 남음</summary>
+        /// <summary>어디서 나왔는지: 바깥은 사는 자리 id, 던전은 {던전 번호}.{자리 id}.{번호}. 싸우다가 태어났거나 시체면 빔</summary>
         public string SpawnKey { get; private set; }
 
-        /// <summary>무리 번호 (같은 적 자리에서 나온 적끼리 같음)</summary>
+        /// <summary>무리 번호 (같이 움직이는 적끼리 같음)</summary>
         public int Pack { get; private set; }
 
         /// <summary>집 (지도 목표 표시에 씀)</summary>
@@ -153,6 +153,9 @@ namespace Mage
 
         /// <summary>들고 있는 금화 (줍는 몬스터)</summary>
         public int CarriedGold { get; private set; }
+
+        /// <summary>하던 일이 있어 치우면 안 되는지 (파티를 알아챘거나, 사람을 잡고 있거나, 금화를 들고 있음)</summary>
+        public bool IsBusy => Noticed != null || Held != null || CarriedGold > 0;
 
         /// <summary>죽음 (이 적)</summary>
         public event System.Action<EnemyController> Died;

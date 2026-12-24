@@ -103,6 +103,36 @@ namespace Mage.Tests
         }
         #endregion
 
+        #region HeldSitesStayAsTheyWere - 눈앞에 나와 있는 무리는 날이 지나도 그대로고, 의뢰가 잡으라는 무리는 저절로 안 줆. 나머지는 그대로 셈
+        [Test]
+        public void HeldSitesStayAsTheyWere()
+        {
+            // 첫날 섬 (늑대 자리 하나는 눈앞에, 나머지는 의뢰 대상)
+            var data = new EcosystemEntry();
+            var island = new EcosystemService(data, Map(), 3);
+            HabitatEntry[] packs = data.Of(HerdKind.Wolf).Where(site => site.Count > 0).ToArray();
+            string seen = packs[0].Id;
+            int start = packs[0].Count;
+            Dictionary<string, int> wanted = packs.Skip(1).ToDictionary(site => site.Id, site => site.Count);
+            island.IsOut = id => id == seen;
+            island.IsWanted = wanted.ContainsKey;
+            for (int day = 2; day <= 40; day++)
+            {
+                island.CountTo(day);
+                Assert.That(island.CountAt(seen), Is.EqualTo(start), $"{day}일째 눈앞의 무리");
+                foreach (string id in wanted.Keys.ToArray())
+                {
+                    Assert.That(island.CountAt(id), Is.GreaterThanOrEqualTo(wanted[id]), $"{day}일째 {id}");
+                    wanted[id] = island.CountAt(id);
+                }
+            }
+            Assert.That(data.Of(HerdKind.Goblin).Max(cave => cave.Count), Is.GreaterThan(6));
+            island.IsOut = island.IsWanted = _ => false;
+            island.Kill(seen);
+            Assert.That(island.CountAt(seen), Is.EqualTo(start - 1));
+        }
+        #endregion
+
         #region PortalsOpenAtOneOfThreeSites - 차원문마다 후보 셋 가운데 하나에 열리고, 씨앗이 다르면 자리도 다름
         [Test]
         public void PortalsOpenAtOneOfThreeSites()

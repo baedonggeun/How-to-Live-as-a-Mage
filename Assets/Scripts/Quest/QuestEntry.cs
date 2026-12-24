@@ -21,13 +21,15 @@ namespace Mage
         /// <summary>보고해서 끝낸 의뢰 수 (실패는 안 셈)</summary>
         public int CompletedCount { get; set; }
 
-        /// <summary>하나도 안 남은 무리 (현장을 나갈 때 적음): 적 자리 id → 다시 생기기 시작하는 날. 그날 전에는 이 무리를 잡는 의뢰가 게시판에 안 붙음</summary>
-        public Dictionary<string, int> Wiped { get; } = new(StringComparer.Ordinal);
-
         /// <summary>받은 의뢰 (없으면 null)</summary>
         public QuestSO Current => Held?.Quest;
 
         /// <summary>받은 의뢰의 마감날 (없으면 0)</summary>
         public int LastDay => Held != null ? Held.LastDay : 0;
+
+        #region Wants - 받아서 아직 못 끝낸 의뢰가 그 자리의 무리를 잡으라는지
+        /// <param name="id">사는 자리 id</param>
+        public bool Wants(string id) => Held != null && !Cleared && Array.IndexOf(Held.Quest.Packs, id) >= 0;
+        #endregion
     }
 }

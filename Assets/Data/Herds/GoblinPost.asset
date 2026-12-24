@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adb31f619b8ef0a47a72699a5d92db03, type: 3}
+  m_Name: GoblinPost
+  m_EditorClassIdentifier: Mage::Mage.HerdSO
+  _kind: 8
+  _roles:
+  - _monster: {fileID: 11400000, guid: 4048bca59e0832b4e82b40831c27ec4d, type: 2}
+    _prefab: {fileID: 6012611846591582962, guid: 7df8a7f13d5133346a923e2cce380870, type: 3}
+    _every: 2
+    _most: 2
+    _sight: 310
+  - _monster: {fileID: 11400000, guid: 6de366c9e57460c4292b7e4f3d26911d, type: 2}
+    _prefab: {fileID: 4424736505427367078, guid: 00c3f63ffe5073b4b896d69afea6ccb3, type: 3}
+    _every: 3
+    _most: 1
+    _sight: 275
+  - _monster: {fileID: 11400000, guid: e789275ac1e595a4db71d404eeed6f9f, type: 2}
+    _prefab: {fileID: 6020229028152588195, guid: 182181e4c7836954c8780e1a1874e59c, type: 3}
+    _every: 0
+    _most: 0
+    _sight: 289
+  _spacing: 2.5
+  _packSize: 0

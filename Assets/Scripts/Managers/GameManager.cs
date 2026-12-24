@@ -121,8 +121,8 @@ namespace Mage
                 if (recruit.MemberCount < RecruitService.MaxMembers) recruit.Hire(entry);
             // 의뢰 목록
             IReadOnlyList<QuestSO> quests = DataManager.Instance.Quests;
-            // 의뢰 캡슐 (전초기지 쪽)
-            var quest = new QuestService(run.Quest);
+            // 의뢰 캡슐 (전초기지 쪽. 섬을 아직 안 세서 모든 무리가 있는 것으로 침)
+            var quest = new QuestService(run.Quest, _ => 1);
             quest.RefreshBoard(run.Clock.Week, run.Clock.Day, quests, true);
             if (quests.Count > 0 && quests[0] != null) quest.Take(quests[0], run.Clock.Day);
             new InnService(run.Inn).Rent(run.Clock.Day);

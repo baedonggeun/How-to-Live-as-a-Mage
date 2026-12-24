@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adb31f619b8ef0a47a72699a5d92db03, type: 3}
+  m_Name: Goat
+  m_EditorClassIdentifier: Mage::Mage.HerdSO
+  _kind: 2
+  _roles:
+  - _monster: {fileID: 11400000, guid: 5e92cc193ef22d84491bbdbf77ded881, type: 2}
+    _prefab: {fileID: 4067294434245568011, guid: a6915b1dbb043ef478c3b08972769415, type: 3}
+    _every: 0
+    _most: 0
+    _sight: 299
+  _spacing: 2.5
+  _packSize: 0
