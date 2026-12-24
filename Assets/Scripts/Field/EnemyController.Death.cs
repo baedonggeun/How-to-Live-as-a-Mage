@@ -21,12 +21,13 @@ namespace Mage
         }
         #endregion
 
-        #region OnUnitDied - 죽음: 하던 기믹과 쫓기를 그만두고, 움직임·콜라이더 끄고 눕힘, 죽음 알림
+        #region OnUnitDied - 죽음: 하던 기믹과 쫓기를 그만두고, 잡고 있던 사람을 놓고, 움직임·콜라이더 끄고 눕힘, 죽음 알림
         /// <param name="unit">죽은 몸 (이 적)</param>
         void OnUnitDied(FieldUnitController unit)
         {
             _state = EnemyState.Dead;
             EndGimmick();
+            LetGo();
             SetEngaged(false);
             _target = null;
             _wind = 0f;
@@ -62,6 +63,8 @@ namespace Mage
         {
             t = Mathf.Clamp01(t);
             _posture = Vector3.zero;
+            _turn = 0f;
+            foreach (LimbSequence limb in _limbs) limb.Follow(EnemyPose.Stand, 1f);
             SetGirth(Vector2.one);
             _visual.localRotation = Quaternion.Slerp(Quaternion.Euler(0f, 0f, 90f), Quaternion.identity, t);
             _visual.localPosition = Vector3.up * (_unit.Radius * CorpseLift * (1f - t));

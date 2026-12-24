@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>기믹 '삼키기' (슬라임): 알아챈 사람이 닿는 거리에 있으면 부풀었다가 덮쳐서 몸속에 가둠. 가둔 사람은 1분에 정한 비율만큼 체력을 잃음. 불이나 얼음 주문에 맞으면 뱉고, 뱉은 사람도 같이 타거나 얼어붙음. 못 삼켰거나 뱉었으면 퍼져서 잠깐 빈틈이 됨. 자기가 타는 중이거나 얼었으면 못 삼킴</summary>
+    /// <summary>기믹 '삼키기' (슬라임, 슬라임 퀸): 알아챈 사람이 닿는 거리에 있으면 부풀었다가 덮쳐서 몸속에 가둠. 가둔 사람은 1분에 정한 비율만큼 체력을 잃음. 불이나 얼음 주문에 맞으면 뱉고, 뱉은 사람도 같이 타거나 얼어붙음. 못 삼켰거나 뱉었으면 퍼져서 잠깐 빈틈이 됨. 자기가 타는 중이거나 얼었으면 못 삼킴. 슬라임은 가두고 가만히 있고, 퀸은 가둔 채로 다른 기믹과 기본 행동을 함 (한 번에 한 사람만)</summary>
     public sealed partial class SwallowGimmick : EnemyGimmick
     {
         /// <summary>단계</summary>
@@ -54,17 +54,26 @@ namespace Mage
         /// <summary>퍼져 있는 시간 (초)</summary>
         [SerializeField, Min(0f)] float _spreadSeconds = 1f;
 
+        /// <summary>가둔 채로 다른 기믹과 기본 행동을 하는지 (슬라임 퀸). 끄면 뱉을 때까지 가두고 가만히 있음</summary>
+        [SerializeField] bool _fightsOn;
+
         /// <summary>지금 단계</summary>
         SwallowStep _step;
 
-        /// <summary>지금 단계의 남은 시간 (초. 가둔 동안은 다음에 체력을 잃을 때까지)</summary>
+        /// <summary>지금 단계의 남은 시간 (초)</summary>
         float _left;
+
+        /// <summary>가둔 사람이 다음에 체력을 잃을 때까지 (초)</summary>
+        float _drainLeft;
 
         /// <summary>삼키려는 사람</summary>
         FieldUnitController _prey;
 
         /// <summary>뱉으면서 그 사람에게 걸 상태 이상 (뱉을 일이 없으면 None)</summary>
         FieldStatus _spit;
+
+        /// <summary>다른 일을 하다가 뱉어서 이제 퍼질 차례인지</summary>
+        bool _spat;
 
         /// <summary>타는 중이거나 얼어서 못 삼키는지</summary>
         bool Sick => Body.Unit.HasStatus(FieldStatus.Burn) || Body.Unit.HasStatus(FieldStatus.Freeze);
@@ -76,17 +85,41 @@ namespace Mage
         {
             Unlisten();
             base.Bind(body, field);
+            _spat = false;
             body.Unit.SpellHit += OnSpellHit;
         }
         #endregion
 
-        #region CanStart - 알아챈 사람이 닿는 거리에 있고, 타거나 얼지 않았는지
-        public override bool CanStart() => Body.Noticed != null && !Sick && Body.DistanceTo(Body.Noticed.transform.position) <= Body.Reach(Body.Noticed);
+        #region Flow - 가둔 채로 다른 일을 하는 종: 뱉을 일이 생겼으면 (뛰어오른 중이면 땅에 내려선 다음에) 뱉고, 아니면 가둔 사람이 체력을 잃음
+        /// <param name="dt">프레임 시간 (초)</param>
+        public override void Flow(float dt)
+        {
+            if (!_fightsOn || !Body.StillHolds()) return;
+            if (_spit == FieldStatus.None)
+            {
+                Digest(dt);
+                return;
+            }
+            if (Body.IsAloft) return;
+            Spit();
+            _spat = true;
+            Body.Recheck();
+        }
         #endregion
 
-        #region Enter - 그 사람을 노리고 부풀기부터
+        #region CanStart - 다른 일을 하다가 뱉었거나, 알아챈 사람이 닿는 거리에 있고 아직 아무도 안 가뒀고 타거나 얼지 않았는지
+        public override bool CanStart() => _spat || (Body.Noticed != null && Body.Held == null && !Sick && Body.DistanceTo(Body.Noticed.transform.position) <= Body.Reach(Body.Noticed));
+        #endregion
+
+        #region Enter - 그 사람을 노리고 부풀기부터. 다른 일을 하다가 뱉었으면 퍼지기만
         public override void Enter()
         {
+            if (_spat)
+            {
+                _spat = false;
+                Miss();
+                return;
+            }
             _prey = Body.Noticed;
             _spit = FieldStatus.None;
             Begin(SwallowStep.Swell, EnemyPose.Swell, _swellSeconds);
@@ -105,7 +138,7 @@ namespace Mage
         }
         #endregion
 
-        #region Tick - 부풀기 → 덮쳐 삼키기 → 몸속에 가두기. 놓쳤거나 뱉었으면 퍼지기. 가둔 사람이 쓰러지거나 다른 데로 옮겨졌으면 바로 끝
+        #region Tick - 부풀기 → 덮쳐 삼키기 → 몸속에 가두기. 놓쳤거나 뱉었으면 퍼지기. 가둔 사람이 쓰러지거나 다른 데로 옮겨졌으면 바로 끝. 가둔 채로 다른 일을 하는 종은 삼키자마자 끝
         /// <param name="dt">프레임 시간 (초)</param>
         public override bool Tick(float dt)
         {
@@ -115,8 +148,7 @@ namespace Mage
                     Swell(dt);
                     return true;
                 case SwallowStep.Gulp:
-                    Gulp(dt);
-                    return true;
+                    return Gulp(dt);
                 case SwallowStep.Keep:
                     return Keep(dt);
                 default:
@@ -145,44 +177,55 @@ namespace Mage
         }
         #endregion
 
-        #region Gulp - 그 사람 위로 덮침. 두 몸이 닿으면 몸속에 가두고 (몸통끼리 부딪혀 더는 안 겹침), 시간 안에 못 닿으면 놓침
+        #region Gulp - 그 사람 위로 덮침. 두 몸이 닿으면 몸속에 가두고 (몸통끼리 부딪혀 더는 안 겹침), 시간 안에 못 닿으면 놓침. 가둔 채로 다른 일을 하는 종이 가뒀으면 false
         /// <param name="dt">프레임 시간 (초)</param>
-        void Gulp(float dt)
+        bool Gulp(float dt)
         {
             Body.Slip(FieldService.Sample(_prey.transform.position), GulpSpeed, dt);
             _left -= dt;
-            if (Body.DistanceTo(_prey.transform.position) <= Body.Unit.Radius + _prey.Radius && Body.Grab(_prey, _seat))
+            if (Body.DistanceTo(_prey.transform.position) <= Body.Unit.Radius + _prey.Radius && Body.Grab(_prey, _seat, true, _fightsOn))
             {
                 Body.Land();
-                Begin(SwallowStep.Keep, EnemyPose.Full, DrainSeconds);
-                return;
+                _drainLeft = DrainSeconds;
+                Begin(SwallowStep.Keep, EnemyPose.Full, 0f);
+                return !_fightsOn;
             }
-            if (_left > 0f && _prey.IsAlive && !_prey.IsHeld) return;
+            if (_left > 0f && _prey.IsAlive && !_prey.IsHeld) return true;
             Body.Land();
             Miss();
+            return true;
         }
         #endregion
 
-        #region Keep - 가둔 사람을 뱉을 일이 생겼으면 뱉음. 아니면 6초마다 체력을 잃게 함. 그 사람이 없어졌으면 false
+        #region Keep - 제자리에서 가두고 있음. 뱉을 일이 생겼으면 뱉고 퍼짐. 그 사람이 없어졌으면 false
         /// <param name="dt">프레임 시간 (초)</param>
         bool Keep(float dt)
         {
             Body.Halt();
             if (!Body.StillHolds()) return false;
-            if (_spit != FieldStatus.None)
+            if (_spit == FieldStatus.None)
             {
-                Spit();
+                Digest(dt);
                 return true;
             }
-            _left -= dt;
-            if (_left > 0f) return true;
-            _left += DrainSeconds;
-            Body.Held.TakeDamage(Body.Held.MaxHp * _drainPerMinute * DrainSeconds / MinuteSeconds, Body.Unit);
+            Spit();
+            Miss();
             return true;
         }
         #endregion
 
-        #region Spit - 가둔 사람을 앞으로 뱉고 같은 상태 이상을 건 다음 퍼짐
+        #region Digest - 가둔 사람이 6초마다 체력을 잃음
+        /// <param name="dt">프레임 시간 (초)</param>
+        void Digest(float dt)
+        {
+            _drainLeft -= dt;
+            if (_drainLeft > 0f) return;
+            _drainLeft += DrainSeconds;
+            Body.Held.TakeDamage(Body.Held.MaxHp * _drainPerMinute * DrainSeconds / MinuteSeconds, Body.Unit);
+        }
+        #endregion
+
+        #region Spit - 가둔 사람을 앞으로 뱉고 같은 상태 이상을 걺
         void Spit()
         {
             // 뱉을 사람
@@ -190,7 +233,7 @@ namespace Mage
             Body.LetGo();
             person.ApplyStatus(_spit, Body.Unit);
             person.Push(Body.transform.forward * _spitDistance);
-            Miss();
+            _spit = FieldStatus.None;
         }
         #endregion
 
@@ -198,7 +241,7 @@ namespace Mage
         void Miss() => Begin(SwallowStep.Spread, EnemyPose.Puddle, _spreadSeconds);
         #endregion
 
-        #region Exit - 덮치던 중이면 길찾기 바닥으로 돌아옴 (가둔 사람은 몸이 놓음)
+        #region Exit - 덮치던 중이면 길찾기 바닥으로 돌아옴 (슬라임이 가둔 사람은 몸이 놓음)
         public override void Exit()
         {
             if (_step == SwallowStep.Gulp) Body.Land();

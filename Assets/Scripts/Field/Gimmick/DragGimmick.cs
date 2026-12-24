@@ -40,6 +40,9 @@ namespace Mage
         /// <summary>떨어지다가 이보다 가까워지면 방향을 못 바꿈 (m)</summary>
         const float CommitDistance = 2.5f;
 
+        /// <summary>걷는 사람은 떨어지는 동안 갈 거리에서 이만큼 앞을 겨눔 (반이면 그대로 걸어가도, 멈춰 서도 감김)</summary>
+        const float LeadPart = 0.5f;
+
         /// <summary>묶는 자리에 다 온 것으로 칠 거리 (m)</summary>
         const float ArriveDistance = 1.2f;
 
@@ -60,6 +63,9 @@ namespace Mage
 
         /// <summary>떨어지는 속도 (m/s)</summary>
         [SerializeField, Min(0.1f)] float _fallSpeed = 9f;
+
+        /// <summary>이보다 빨리 움직이는 사람은 떨어지면서 못 따라감 (m/s. 걸으면 감기고 뛰면 피함)</summary>
+        [SerializeField, Min(0f)] float _leadSpeed = 7f;
 
         /// <summary>떨어진 자리에서 이 안에 있으면 감김 (m)</summary>
         [SerializeField, Min(0f)] float _grabRadius = 1.3f;
@@ -85,6 +91,9 @@ namespace Mage
         /// <summary>어귀 둘레 사람과 무리를 담는 목록 (다시 씀)</summary>
         readonly List<FieldUnitController> _people = new();
         readonly List<EnemyController> _pack = new();
+
+        /// <summary>덮칠 사람의 걸음을 잼</summary>
+        readonly WalkDetector _walk = new();
 
         /// <summary>지금 단계</summary>
         DragStep _step;
@@ -164,6 +173,7 @@ namespace Mage
             _reached = false;
             _prey = PickPrey();
             _goal = _prey.transform.position;
+            _walk.Begin(_prey);
             Begin(DragStep.Ready, EnemyPose.Low, _readySeconds);
         }
         #endregion
@@ -185,10 +195,13 @@ namespace Mage
         public override bool Tick(float dt)
         {
             _left -= dt * Body.Unit.AttackRate;
+            if (_prey != null && _step is DragStep.Ready or DragStep.Fall) _walk.Look(_prey, Body.Sensing, dt);
             switch (_step)
             {
                 case DragStep.Ready:
-                    if (_left <= 0f) Begin(DragStep.Fall, EnemyPose.Leap, 0f);
+                    if (_left > 0f) return true;
+                    if (_prey != null) _goal = _prey.transform.position;
+                    Begin(DragStep.Fall, EnemyPose.Leap, 0f);
                     return true;
                 case DragStep.Fall:
                     Fall(dt);
@@ -206,8 +219,8 @@ namespace Mage
         /// <param name="dt">이번 프레임 시간 (초)</param>
         void Fall(float dt)
         {
-            if (_prey != null && (_goal - Body.transform.position).sqrMagnitude > CommitDistance * CommitDistance) _goal = _prey.transform.position;
-            _reached = _reached || Body.Fly(_goal, _fallSpeed, dt);
+            if (_prey != null && (_goal - Body.transform.position).sqrMagnitude > CommitDistance * CommitDistance) Aim();
+            _reached = _reached || Body.Pounce(_goal, _fallSpeed, dt);
             if (!_reached || !Body.Drop(dt)) return;
             if (_prey == null || _prey.IsHeld || Body.FlatDistance(_prey.transform.position) > _grabRadius)
             {
@@ -217,6 +230,17 @@ namespace Mage
             _prey.Wrap(_cocoon, Field);
             Body.Grab(_prey, _seat, false);
             Begin(DragStep.Wrap, EnemyPose.Strike, _wrapSeconds);
+        }
+        #endregion
+
+        #region Aim - 떨어질 자리를 그 사람 발밑 땅으로 맞춤. 걷고 있으면 떨어지는 동안 갈 거리의 반만큼 앞 (그대로 걸어가도, 멈춰 서도 감김). 뛰고 있으면 못 따라가서 마지막에 겨눈 자리 그대로
+        void Aim()
+        {
+            // 그 사람 자리와 걸음
+            Vector3 at = _prey.transform.position;
+            Vector3 walk = _walk.Velocity;
+            if (walk.sqrMagnitude > _leadSpeed * _leadSpeed) return;
+            _goal = FieldService.Below(at + walk * (LeadPart * Vector3.Distance(at, Body.transform.position) / _fallSpeed));
         }
         #endregion
 

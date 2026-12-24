@@ -261,12 +261,12 @@ namespace Mage
         }
         #endregion
 
-        #region Lunge - 달려들기: 닿을 때까지 뛰고, 닿았고 준비가 끝났으면 뭄. 그 사람이 돌아보거나 쓰러지거나 너무 오래 못 닿으면 안 물고 빠짐
+        #region Lunge - 달려들기: 닿을 때까지 뛰고, 닿았고 준비가 끝났으면 뭄. 그 사람이 돌아보거나 쓰러지거나 다른 몬스터에게 잡혀 숨겨지거나 너무 오래 못 닿으면 안 물고 빠짐
         /// <param name="dt">프레임 시간 (초)</param>
         void Lunge(float dt)
         {
             _lunged += dt;
-            if (_prey == null || !_prey.IsAlive || _lunged > _lungeSeconds || GimmickCalculator.IsWithin(_prey.transform.position, _prey.transform.forward, Body.transform.position, _openAngle))
+            if (_prey == null || !_prey.IsAlive || _prey.Cover == FieldCover.Inside || _lunged > _lungeSeconds || GimmickCalculator.IsWithin(_prey.transform.position, _prey.transform.forward, Body.transform.position, _openAngle))
             {
                 Begin(EncircleStep.Back, EnemyPose.Recover, _recoverSeconds);
                 return;

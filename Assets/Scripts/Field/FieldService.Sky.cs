@@ -68,7 +68,7 @@ namespace Mage
         public bool IsUnderTree(Vector3 point)
         {
             foreach (TreeView tree in _trees)
-                if (tree != null && SameLevel(tree.transform.position, point) && Flat(tree.transform.position - point).sqrMagnitude <= tree.Shade * tree.Shade) return true;
+                if (tree != null && tree.isActiveAndEnabled && SameLevel(tree.transform.position, point) && Flat(tree.transform.position - point).sqrMagnitude <= tree.Shade * tree.Shade) return true;
             return ShadeSource(point);
         }
         #endregion

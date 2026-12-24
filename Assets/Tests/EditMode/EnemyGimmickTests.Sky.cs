@@ -148,6 +148,51 @@ namespace Mage.Tests
         }
         #endregion
 
+        #region TailSweepsThroughTheFront - 와이번 꼬리: 준비하는 동안 몸 위로 치켜들고, 맞는 순간 앞쪽을 지나고, 다 돌고 나면 뒤에서 아래로 늘어짐
+        [Test]
+        public void TailSweepsThroughTheFront()
+        {
+            EnemyController wyvern = GroundedWyvern();
+            // 꼬리 끝, 가만히 있을 때의 높이
+            Transform blade = wyvern.GetComponentsInChildren<Transform>().Single(part => part.name == "TailBlade");
+            float rest = blade.position.y;
+            _person.transform.position = wyvern.transform.position + Vector3.back * 2.5f;
+            AddPerson(wyvern.transform.position + Vector3.forward * 2.5f);
+            RunUntil(wyvern, "후려치기 · 치켜들기", 2f);
+            Run(0.45f);
+            Assert.That(blade.position.y, Is.GreaterThan(rest + 1f), "치켜들기");
+            // 맞기 전 체력
+            float before = _person.Hp;
+            for (float time = 0f; time < 0.5f && _person.Hp == before; time += Frame) Run(Frame);
+            Assert.That(_person.Hp, Is.EqualTo(before - 24f));
+            // 몸 가운데에서 꼬리 끝까지 (평면)
+            Vector3 reach = Vector3.ProjectOnPlane(blade.position - wyvern.transform.position, Vector3.up);
+            Assert.That(Vector3.Angle(wyvern.transform.forward, reach), Is.LessThan(60f), "앞을 지남");
+            Assert.That(reach.magnitude, Is.GreaterThan(3f), "뻗음");
+            Run(0.9f);
+            reach = Vector3.ProjectOnPlane(blade.position - wyvern.transform.position, Vector3.up);
+            Assert.That(Vector3.Angle(-wyvern.transform.forward, reach), Is.LessThan(1f), "뒤로 돌아옴");
+            Assert.That(blade.position.y, Is.LessThan(rest), "늘어뜨림");
+        }
+        #endregion
+
+        #region KilledWyvernLowersItsTail - 꼬리를 치켜든 채 쓰러지면 꼬리도 바로 내려감
+        [Test]
+        public void KilledWyvernLowersItsTail()
+        {
+            EnemyController wyvern = GroundedWyvern();
+            // 꼬리 마디
+            LimbSequence[] tail = wyvern.GetComponentsInChildren<LimbSequence>();
+            _person.transform.position = wyvern.transform.position + Vector3.back * 2.5f;
+            AddPerson(wyvern.transform.position + Vector3.forward * 2.5f);
+            RunUntil(wyvern, "후려치기 · 치켜들기", 2f);
+            Run(0.3f);
+            Assert.That(tail.Count(limb => limb.transform.localRotation == Quaternion.identity), Is.EqualTo(0));
+            Kill(wyvern);
+            Assert.That(tail.Count(limb => limb.transform.localRotation != Quaternion.identity), Is.EqualTo(0));
+        }
+        #endregion
+
         #region SongCharmsTwoMercenaries - 하피 하나만 노래해서 모험가 셋 가운데 둘을 홀리고 마법사는 안 홀림. 노래하는 하피가 맞으면 다 깨고, 무리는 다시 안 부름
         [Test]
         public void SongCharmsTwoMercenaries()

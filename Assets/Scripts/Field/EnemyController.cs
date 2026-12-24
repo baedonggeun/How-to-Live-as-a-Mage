@@ -209,18 +209,10 @@ namespace Mage
             SpawnKey = spawnKey ?? string.Empty;
             Pack = pack;
             _gimmicks = GetComponents<EnemyGimmick>();
-            // 이 적의 몸 반지름·높이 (m)
-            float radius = BaseRadius * monster.Size;
-            float height = BaseHeight * monster.Size;
-            _unit.SetRadius(radius);
-            _agent.radius = radius;
-            _agent.height = height;
-            _moveSpeed = monster.Speed * WanderSpeedScale;
+            _limbs = GetComponentsInChildren<LimbSequence>(true);
+            FitSize();
+            _moveSpeed = Speed * WanderSpeedScale;
             _agent.speed = _moveSpeed;
-            _collider.radius = BaseColliderRadius * monster.Size;
-            _collider.height = height;
-            _collider.center = Vector3.up * (height * 0.5f);
-            _visual.localScale = Vector3.one * monster.Size;
             _unit.SetArmed(monster.Armed);
             Paint();
         }

@@ -39,7 +39,7 @@ namespace Mage
             // 집 둘레에서 고른 곳
             Vector2 offset = Random.insideUnitCircle * _wanderRadius;
             if (NavMesh.SamplePosition(_home + new Vector3(offset.x, 0f, offset.y), out NavMeshHit hit, SampleDistance, NavMesh.AllAreas))
-                MoveTo(hit.position, Monster.Speed * WanderSpeedScale);
+                MoveTo(hit.position, Speed * WanderSpeedScale);
         }
         #endregion
 

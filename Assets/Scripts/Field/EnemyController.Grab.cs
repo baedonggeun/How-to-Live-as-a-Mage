@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    // 잡기: 사람 하나를 잡아 몸의 한 자리에 붙이고 놓음. 잡은 뒤로 크게 다쳤는지도 셈 (기믹이 시키고 물음). 기믹이 끝나거나 다른 기믹으로 넘어가거나 쓰러지거나 치워지면 저절로 놓음
+    // 잡기: 사람 하나를 잡아 몸의 한 자리에 붙이고 놓음. 잡은 뒤로 크게 다쳤는지도 셈 (기믹이 시키고 물음). 기믹이 끝나거나 다른 기믹으로 넘어가거나 쓰러지거나 치워지면 저절로 놓음 (잡은 채로 다른 기믹도 하는 종은 쓰러지거나 치워질 때만)
     public sealed partial class EnemyController
     {
         /// <summary>잡은 뒤로 이만큼 잃으면 크게 다친 것 (최대 체력 대비)</summary>
@@ -17,6 +17,9 @@ namespace Mage
         /// <summary>잡을 때의 체력</summary>
         float _hpWhenGrabbed;
 
+        /// <summary>잡은 채로 다른 기믹도 하는지 (슬라임 퀸. 잡을 때 정함)</summary>
+        bool _carries;
+
         /// <summary>잡고 있는 사람 (없으면 null)</summary>
         public FieldUnitController Held { get; private set; }
 
@@ -27,10 +30,12 @@ namespace Mage
         /// <param name="person">잡을 사람</param>
         /// <param name="seat">붙일 자리 (이 몸의 한 곳)</param>
         /// <param name="inside">몸속에 가두는지 (삼키기). 아니면 발에 매달고 감</param>
-        public bool Grab(FieldUnitController person, Transform seat, bool inside = true)
+        /// <param name="carries">잡은 채로 다른 기믹도 하는지. 켜면 그 사람을 놓을 때는 기믹이 LetGo를 불러야 함</param>
+        public bool Grab(FieldUnitController person, Transform seat, bool inside = true, bool carries = false)
         {
             if (Held != null || person == null || !person.Hold(_unit, seat, inside)) return false;
             Held = person;
+            _carries = carries;
             _hpWhenGrabbed = _unit.Hp;
             return true;
         }

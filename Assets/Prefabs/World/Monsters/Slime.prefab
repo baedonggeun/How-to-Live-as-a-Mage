@@ -171,6 +171,9 @@ PrefabInstance:
       addedObject: {fileID: 5804084325909276078}
     - targetCorrespondingSourceObject: {fileID: 6988504071054112116, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 4826100544606494037}
+    - targetCorrespondingSourceObject: {fileID: 6988504071054112116, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 5201349774443315533}
     - targetCorrespondingSourceObject: {fileID: 6988504071054112116, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
       insertIndex: -1
@@ -202,6 +205,19 @@ MonoBehaviour:
   _pieceMonster: {fileID: 11400000, guid: 6d30b297b6585ac47841eead3501e1e9, type: 2}
   _wobbleSeconds: 0.5
   _apart: 0.9
+--- !u!114 &4826100544606494037
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5431143643056499148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09b9602da4d819a4f8d3b93c27d2d40e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.JoinGimmick
+  _speed: 5
 --- !u!114 &5201349774443315533
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -220,6 +236,7 @@ MonoBehaviour:
   _drainPerMinute: 0.1
   _spitDistance: 1.5
   _spreadSeconds: 1
+  _fightsOn: 0
 --- !u!114 &7710829155589162968
 MonoBehaviour:
   m_ObjectHideFlags: 0
