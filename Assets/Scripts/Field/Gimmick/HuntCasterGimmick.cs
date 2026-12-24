@@ -42,8 +42,8 @@ namespace Mage
         /// <summary>지금 단계의 남은 시간 (초)</summary>
         float _left;
 
-        #region CanStart - 파티를 알아챘고, 플레이어가 같은 층의 쫓을 수 있는 거리(46m) 안에서 주문을 쓰는 중인지
-        public override bool CanStart() => Body.Noticed != null && Field.IsPlayerCasting
+        #region CanStart - 파티를 알아챘고, 플레이어가 같은 층의 쫓을 수 있는 거리(46m) 안에서 주문을 쓰는 중인지 (다른 몬스터에게 잡혀 숨겨졌으면 아님)
+        public override bool CanStart() => Body.Noticed != null && Field.IsPlayerCasting && Field.Player.Cover != FieldCover.Inside
             && FieldService.SameLevel(Field.Player.transform.position, Body.transform.position) && Body.DistanceTo(Field.Player.transform.position) <= EnemyController.GiveUpDistance;
         #endregion
 
@@ -104,7 +104,7 @@ namespace Mage
         }
         #endregion
 
-        #region Wind - 플레이어를 보며 준비하다가 때림 (그사이 멀어졌으면 헛침)
+        #region Wind - 플레이어를 보며 준비하다가 때림 (그사이 멀어졌거나 다른 몬스터에게 잡혀 숨겨졌으면 헛침)
         /// <param name="dt">프레임 시간 (초)</param>
         void Wind(float dt)
         {
@@ -113,7 +113,7 @@ namespace Mage
             Body.Halt();
             Body.Turn(caster.transform.position - Body.transform.position, TurnSpeed, dt);
             if (_left > 0f) return;
-            if (Body.DistanceTo(caster.transform.position) <= Body.Reach(caster) + _missMargin) caster.TakeDamage(Body.Monster.Damage, Body.Unit);
+            if (caster.Cover != FieldCover.Inside && Body.DistanceTo(caster.transform.position) <= Body.Reach(caster) + _missMargin) caster.TakeDamage(Body.Monster.Damage, Body.Unit);
             Begin(HuntStep.Strike, EnemyPose.Strike, StrikeSeconds);
         }
         #endregion

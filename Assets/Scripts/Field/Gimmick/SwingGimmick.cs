@@ -170,11 +170,11 @@ namespace Mage
         }
         #endregion
 
-        #region Hit - 그 사람이 아직 닿으면 때리고, 밀어내는 종이면 뒤로 밀어냄
+        #region Hit - 그 사람이 아직 닿으면 때리고, 밀어내는 종이면 뒤로 밀어냄. 그사이 다른 몬스터에게 잡혀 숨겨졌으면 헛침
         /// <param name="person">맞을 사람</param>
         void Hit(FieldUnitController person)
         {
-            if (Body.DistanceTo(person.transform.position) > Body.Reach(person) + _missMargin) return;
+            if (person.Cover == FieldCover.Inside || Body.DistanceTo(person.transform.position) > Body.Reach(person) + _missMargin) return;
             person.TakeDamage(Body.Monster.Damage, Body.Unit);
             if (_pushDistance > 0f) person.Push(Vector3.ProjectOnPlane(person.transform.position - Body.transform.position, Vector3.up).normalized * _pushDistance);
         }

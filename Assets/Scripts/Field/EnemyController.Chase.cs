@@ -64,7 +64,7 @@ namespace Mage
         }
         #endregion
 
-        #region UpdateChase - 쫓을 대상이 있으면: 닿으면 멈춰서 준비 → 때림 (준비는 상태 이상 공격 빠르기로 흐르고 빙결이면 안 돌아봄. 준비를 시작하기 바로 전에 할 기믹이 있으면 그것부터), 아니면 쫓아감. 남은 대상이 잡고 있는 사람뿐이면 제자리에 있음 (몸속에 있는 사람은 못 때림)
+        #region UpdateChase - 쫓을 대상이 있으면: 닿으면 멈춰서 준비 → 때림 (준비는 상태 이상 공격 빠르기로 흐르고 빙결이면 안 돌아봄. 준비를 시작하기 바로 전에 할 기믹이 있으면 그것부터), 아니면 쫓아감. 때리는 순간 그 사람이 다른 몬스터에게 잡혀 숨겨졌으면 헛침. 남은 대상이 잡고 있는 사람뿐이면 제자리에 있음 (몸속에 있는 사람은 못 때림)
         /// <param name="dt">프레임 시간 (초)</param>
         void UpdateChase(float dt)
         {
@@ -92,7 +92,7 @@ namespace Mage
                     if (_wind > 0f) return;
                     _wind = 0f;
                     _cooldown = Monster.AttackInterval;
-                    _target.TakeDamage(Monster.Damage, _unit);
+                    if (_target.Cover != FieldCover.Inside) _target.TakeDamage(Monster.Damage, _unit);
                 }
                 else if (_cooldown <= 0f)
                 {
@@ -113,12 +113,12 @@ namespace Mage
         public float Reach(FieldUnitController target) => Monster.AttackRange + target.Radius + _unit.Radius * SelfReachRatio;
         #endregion
 
-        #region PickTarget - 마법사를 노리는 적이고 마법사가 26m 안이면 마법사, 아니면 가장 가까운 파티 몸 (46m 안. 번짐에 사는 몬스터는 번짐 안에서만). 없으면 null
+        #region PickTarget - 마법사를 노리는 적이고 마법사가 26m 안에 있으면 마법사, 아니면 가장 가까운 파티 몸 (46m 안. 번짐에 사는 몬스터는 번짐 안에서만). 없으면 null. 다른 몬스터에게 잡혀 숨겨진 사람은 마법사든 모험가든 안 고름
         FieldUnitController PickTarget()
         {
             // 마법사 몸
             FieldUnitController player = _service.Player;
-            if (_focusMage && player.IsAlive && (player.transform.position - transform.position).sqrMagnitude <= MageFocusDistance * MageFocusDistance)
+            if (_focusMage && player.IsAlive && player.Cover != FieldCover.Inside && (player.transform.position - transform.position).sqrMagnitude <= MageFocusDistance * MageFocusDistance)
                 return player;
             return _service.Nearest(FieldTeam.Party, transform.position, GiveUpDistance, OnlyInSpread);
         }
