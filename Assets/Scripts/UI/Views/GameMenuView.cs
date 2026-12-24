@@ -71,7 +71,7 @@ namespace Mage
         /// <summary>주문 도감: 코덱스 이름 머리글 (Codex/codex.name, {0} 플레이어 이름. 인스펙터에서만 연결)</summary>
         [SerializeField] LocalizeStringEvent _codexName;
 
-        /// <summary>주문 도감: 주문 목록 자리 (VerticalLayoutGroup. 인스펙터에서만 연결)</summary>
+        /// <summary>주문 도감: 주문 목록 자리 (휠로 내려 보는 List/Viewport/Content, VerticalLayoutGroup. 인스펙터에서만 연결)</summary>
         [SerializeField] RectTransform _spellList;
 
         /// <summary>주문 도감: 고른 주문 자세히 (인스펙터에서만 연결)</summary>
