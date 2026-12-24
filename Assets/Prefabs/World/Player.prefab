@@ -1135,6 +1135,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7839754226206257551}
   - component: {fileID: 6824451950946945458}
+  - component: {fileID: 2884246211985955533}
   m_Layer: 0
   m_Name: Hands
   m_TagString: Untagged
@@ -1177,6 +1178,22 @@ MonoBehaviour:
   _readPoint: {fileID: 3682601760809328630}
   _book: {fileID: 4464464131742486035}
   _raiseSeconds: 0.4
+--- !u!114 &2884246211985955533
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5797185961641839379}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9429f83c352d1f647921dc022e94dd90, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.HandsStageController
+  _eye: {fileID: 1074219383259848041}
+  _held: {fileID: 1950631538328020037}
+  _book: {fileID: 1896363205442526375}
+  _shader: {fileID: 4800000, guid: ba15c2be7bfefbe43a7599a8bd81d1dc, type: 3}
 --- !u!1 &6336440063873038438
 GameObject:
   m_ObjectHideFlags: 0
@@ -2008,6 +2025,11 @@ RectTransform:
 --- !u!224 &1811284706851436084 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 362216424649623103, guid: c02e66ebdb4806d4f920a43088a2b8a9, type: 3}
+  m_PrefabInstance: {fileID: 2027781137416826891}
+  m_PrefabAsset: {fileID: 0}
+--- !u!223 &1896363205442526375 stripped
+Canvas:
+  m_CorrespondingSourceObject: {fileID: 465309450311462060, guid: c02e66ebdb4806d4f920a43088a2b8a9, type: 3}
   m_PrefabInstance: {fileID: 2027781137416826891}
   m_PrefabAsset: {fileID: 0}
 --- !u!114 &4464464131742486035 stripped
