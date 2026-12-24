@@ -1,4 +1,4 @@
-// 비치는 몸 (슬라임): 앞뒤 면을 다 그려서 밖에서는 몸속이, 몸속에서는 바깥이 그 색으로 물들어 보임. 해·달·하늘빛과 횃불 빛을 받음. 화면 마무리(SkyScreen) 뒤에 그려지니 먼 곳의 안개, 밤의 어둠, 화면 밝기 곡선을 같은 식으로 여기서 넣음
+// 비치는 몸 (슬라임): 앞뒤 면을 다 그려서 밖에서는 몸속이, 몸속에서는 바깥이 그 색으로 물들어 보임. 해·달·하늘빛과 횃불 빛과 구름 그늘을 받음. 화면 마무리(SkyScreen) 뒤에 그려지니 먼 곳의 안개, 밤의 어둠, 화면 밝기 곡선을 같은 식으로 여기서 넣음
 Shader "Mage/Jelly"
 {
     Properties
@@ -28,6 +28,7 @@ Shader "Mage/Jelly"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Sky.hlsl"
+            #include "CloudShade.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseColor;
@@ -71,7 +72,7 @@ Shader "Mage/Jelly"
                 direction /= distance;
                 float3 normal = normalize(input.normalWS) * (front ? 1.0 : -1.0);
 
-                float3 light = SampleSH(normal) + Through(GetMainLight(), normal);
+                float3 light = SampleSH(normal) + Through(GetMainLight(), normal) * CloudShade(input.positionWS);
                 #if defined(_ADDITIONAL_LIGHTS) || USE_CLUSTER_LIGHT_LOOP
                 InputData inputData = (InputData)0;
                 inputData.positionWS = input.positionWS;
@@ -87,7 +88,11 @@ Shader "Mage/Jelly"
                 float edge = 1.0 - abs(dot(normal, direction));
                 float thick = saturate(_Thickness * (1.0 + edge * edge));
                 UNITY_BRANCH
-                if (_SkyOn > 0.0) color = SkyTone(lerp(SkyVeil(direction), color, SkyLeft(direction, distance, _SkyGlow.w)));
+                if (_SkyOn > 0.0)
+                {
+                    float4 fog = SkyFog(direction, distance, _SkyGlow.w);
+                    color = SkyTone(color * fog.a + fog.rgb);
+                }
                 return float4(color, thick);
             }
             ENDHLSL

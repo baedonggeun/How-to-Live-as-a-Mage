@@ -23,7 +23,7 @@ namespace Mage
         /// <summary>이보다 기울면 내리막을 봄 (높이 차이 / 거리)</summary>
         const float SiteTilt = 0.15f;
 
-        #region AlignSites - 이름이 도면 자리 id인 오브젝트를 그 자리의 땅 위로 옮김. 앞(+Z)은 기운 땅이면 내리막, 아니면 정문 쪽. 던전 밖 자리도 땅 위로 맞춤
+        #region AlignSites - 이름이 도면 자리 id인 오브젝트를 그 자리의 땅 위로 옮김 (넓은 것은 뜨지 않게 둘레의 가장 낮은 땅, 모닥불처럼 작은 것은 딱 그 자리). 앞(+Z)은 기운 땅이면 내리막, 아니면 정문 쪽. 던전 밖 자리도 땅 위로 맞춤
         void AlignSites()
         {
             Scene scene = SceneManager.GetActiveScene();
@@ -36,14 +36,15 @@ namespace Mage
                 if (!sites.TryGetValue(place.name, out SiteEntry site))
                     continue;
 
-                // 가장 낮은 둘레 높이, 오르막 쪽 (기운 만큼 긺)
+                // 가장 낮은 둘레 높이, 둘레를 안 보는 작은 것인지, 오르막 쪽 (기운 만큼 긺)
                 float low = HeightAt(site.x, site.z);
+                bool small = place.GetComponent<NightLightView>() != null;
                 Vector3 uphill = Vector3.zero;
                 for (int i = 0; i < SiteTurns; i++)
                 {
                     // 자리에서 볼 쪽
                     Vector3 side = Quaternion.Euler(0f, 360f / SiteTurns * i, 0f) * Vector3.forward;
-                    low = Mathf.Min(low, HeightAt(site.x + side.x * SiteWidth, site.z + side.z * SiteWidth));
+                    if (!small) low = Mathf.Min(low, HeightAt(site.x + side.x * SiteWidth, site.z + side.z * SiteWidth));
                     uphill += side * (HeightAt(site.x + side.x * SiteSlope, site.z + side.z * SiteSlope) / SiteSlope);
                 }
 

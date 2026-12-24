@@ -62,15 +62,6 @@ Shader "Mage/Sky"
                 return output;
             }
 
-            // 매끄러운 얼룩
-            float Noise(float2 p)
-            {
-                float2 cell = floor(p);
-                float2 f = frac(p);
-                f = f * f * (3.0 - 2.0 * f);
-                return lerp(lerp(SkyHash(cell), SkyHash(cell + float2(1, 0)), f.x), lerp(SkyHash(cell + float2(0, 1)), SkyHash(cell + float2(1, 1)), f.x), f.y);
-            }
-
             // 크고 작은 얼룩을 겹친 것 (구름, 달 무늬, 은하수)
             float Clouds(float2 p)
             {
@@ -78,7 +69,7 @@ Shader "Mage/Sky"
                 float weight = 0.5;
                 for (int i = 0; i < 5; i++)
                 {
-                    sum += weight * Noise(p);
+                    sum += weight * SkyNoise(p);
                     p = float2(1.6 * p.x - 1.2 * p.y, 1.2 * p.x + 1.6 * p.y);
                     weight *= 0.5;
                 }
@@ -224,7 +215,7 @@ Shader "Mage/Sky"
                 float direct = lerp(1.0, 0.05, rain) * lerp(1.0, 0.22, fog);
 
                 // 땅이 끝나는 곳부터 지평선 조금 위까지는 먼 숲
-                if (_Treeline > 0.0 && direction.y < _Treeline * (1.0 + 0.5 * Noise(float2(atan2(direction.z, direction.x) * 70.0, 3.0))))
+                if (_Treeline > 0.0 && direction.y < _Treeline * (1.0 + 0.5 * SkyNoise(float2(atan2(direction.z, direction.x) * 70.0, 3.0))))
                     return float4(Treeline(direction, direct), 1.0);
 
                 // 맑은 하늘과 해·달·별

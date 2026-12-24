@@ -30,6 +30,7 @@ Shader "Mage/Water"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
             #include "Sky.hlsl"
+            #include "CloudShade.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseColor;
@@ -74,12 +75,10 @@ Shader "Mage/Water"
                 return output;
             }
 
-            // 물에 닿는 빛 (해·달과 하늘. 하늘 값이 없는 데(씬 창)서는 씬의 조명)
-            float3 WaterLight()
+            // 물에 닿는 빛 (땅과 같은 조명과 주변광)
+            float3 WaterLight(float3 position)
             {
-                if (_SkyOn <= 0.0) return _MainLightColor.rgb * saturate(_MainLightPosition.y) + SampleSH(float3(0.0, 1.0, 0.0));
-                float direct = lerp(1.0, 0.05, _SkyWeather.x) * lerp(1.0, 0.22, _SkyWeather.y);
-                return _SkyLightColor.rgb * (direct * saturate(_SkyLight.y)) + lerp(_SkyAmbient.rgb, SkyGrey(), SkyDull());
+                return _MainLightColor.rgb * (saturate(_MainLightPosition.y) * CloudShade(position)) + SampleSH(float3(0.0, 1.0, 0.0));
             }
 
             // 비친 하늘: 맑은 하늘에 흐르는 구름 얼룩, 흐리면 회색, 밤에는 남은 밤하늘 빛
@@ -133,7 +132,11 @@ Shader "Mage/Water"
                 }
                 if (found <= 0.0) return 0.0;
                 float3 color = SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, spot, 0).rgb;
-                if (_SkyOn > 0.0) color = lerp(SkyVeil(ray), color, SkyLeft(ray, travelled, _SkyGlow.w));
+                if (_SkyOn > 0.0)
+                {
+                    float4 far = SkyFar(ray, travelled, _SkyGlow.w);
+                    color = color * far.a + far.rgb;
+                }
                 return float4(color, found);
             }
 
@@ -199,7 +202,7 @@ Shader "Mage/Water"
                 float deep = max(position.y - bottom.y, 0.0);
 
                 // 물속으로 들어갈수록 바닥 대신 물색
-                float3 light = WaterLight();
+                float3 light = WaterLight(position);
                 float3 keep = exp(-_Murk.rgb * path);
                 float3 color = SampleSceneColor(bent) * keep + _BaseColor.rgb * light * (1.0 - keep);
 
@@ -237,8 +240,10 @@ Shader "Mage/Water"
 
                 if (_SkyOn > 0.0)
                 {
-                    color = SkyNight(SkyTone(lerp(SkyVeil(view), color, SkyLeft(view, distance, _SkyGlow.w))), 0.0);
-                    color = SRGBToLinear(saturate(LinearToSRGB(color) + (SkyHash(input.positionCS.xy + frac(_Time.y) * 61.0) - 0.5) / 200.0));
+                    float4 fog = SkyFog(view, distance, _SkyGlow.w);
+                    float3 raw = color * fog.a + fog.rgb;
+                    color = SkyNight(SkyTone(raw), 0.0);
+                    color = SRGBToLinear(saturate(LinearToSRGB(color) + (SkyHash(input.positionCS.xy + frac(_Time.y) * 61.0) - 0.5) / 200.0)) + SkyOver(raw);
                 }
                 return float4(color, 1.0);
             }

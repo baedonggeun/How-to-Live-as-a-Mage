@@ -68,6 +68,9 @@ namespace Mage
         /// <summary>풀 (섬 지형에만 있음. 없으면 비움)</summary>
         [SerializeField] GrassController _grass;
 
+        /// <summary>밤 불빛 (모닥불·빛버섯. NightLights 오브젝트. 인스펙터에서만 연결)</summary>
+        [SerializeField] NightLightController _nightLights;
+
         /// <summary>고블린 던전 씬 참조 (Dungeon 오브젝트. 인스펙터에서만 연결)</summary>
         [SerializeField] DungeonView _dungeon;
 
@@ -142,6 +145,9 @@ namespace Mage
 
         /// <summary>풀 (없으면 null)</summary>
         public GrassController Grass => _grass;
+
+        /// <summary>밤 불빛 (모닥불·빛버섯)</summary>
+        public NightLightController NightLights => _nightLights;
 
         /// <summary>고블린 던전 씬 참조</summary>
         public DungeonView Dungeon => _dungeon;

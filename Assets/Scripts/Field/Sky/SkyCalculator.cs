@@ -3,7 +3,7 @@ using UnityEngine.Rendering;
 
 namespace Mage
 {
-    /// <summary>하늘과 빛 계산 (순수 함수): 그날 시각과 날씨 → 해·달 자리, 빛과 주변광, 화면 밝기, 밤이 된 정도, 빛줄기. 시작값은 기획의 '낮밤 모형'에서 옴. 빛이 공기에 흩어지는 계산은 SkyCalculator.Air.cs</summary>
+    /// <summary>하늘과 빛 계산 (순수 함수): 그날 시각과 날씨 → 해·달 자리, 빛과 주변광, 화면 밝기, 밤이 된 정도, 빛줄기. 시작값은 기획의 '낮밤 모형'과 '낮밤 연출 모형'에서 옴. 빛이 공기에 흩어지는 계산은 SkyCalculator.Air.cs, 땅을 비추는 조명과 낮 그늘은 SkyCalculator.Lamp.cs, 분위기 연출은 SkyCalculator.Mood.cs</summary>
     public static partial class SkyCalculator
     {
         /// <summary>해가 도는 길이 머리 위에서 남쪽으로 기운 각도 (라디안. 35도)</summary>
@@ -17,6 +17,9 @@ namespace Mage
 
         /// <summary>달빛의 세기 (달이 높이 떴을 때)</summary>
         const float MoonPower = 0.2f;
+
+        /// <summary>비가 다 올 때 화면 밝기에 더 곱하는 배율 (구름에 해가 가려서)</summary>
+        const float RainExposure = 1.45f;
 
         /// <summary>밤에 보이는 거리에서 남는 정도가 6%가 되는 값: exp(-1.677²) = 0.06</summary>
         const float SightReach = 1.677f;
@@ -55,16 +58,24 @@ namespace Mage
             bool isSun = look.SunHeight > SwapHeight;
             look.LightFrom = isSun ? look.Sun : -look.Sun;
             look.Night = Smooth(2f, -9f, look.SunHeight);
-            look.Exposure = Along(Exposures, look.SunHeight) * Mathf.Lerp(1f, 1.45f, rain) * Mathf.Lerp(1f, nightPower, look.Night);
+            look.Exposure = Along(Exposures, look.SunHeight) * Mathf.Lerp(1f, RainExposure, rain) * Mathf.Lerp(1f, nightPower, look.Night);
             look.Scatter = (isSun ? SunPower : MoonPower * Smooth(10f, 19f, -look.SunHeight)) * look.Exposure;
             look.Dust = 1f + 2.2f * fog + 1.2f * rain;
             look.Glow = NightGlow * look.Exposure;
             look.Light = Through(EyeHeight, look.LightFrom.y) * (look.Scatter / Mathf.PI * Smooth(-0.012f, 0.05f, look.LightFrom.y));
             look.Direct = Mathf.Lerp(1f, 0.05f, rain) * Mathf.Lerp(1f, 0.22f, fog);
             look.Shafts = ShaftsAt(look);
+            AddLamp(ref look, isSun);
             AddAmbient(ref look, nightPower);
+            AddShade(ref look);
+            AddMood(ref look, timeOfDay);
             return look;
         }
+        #endregion
+
+        #region IsSunUp - 그날 시각에 해가 지평선 위에 있는지
+        /// <param name="timeOfDay">그날 흐른 시간 (초)</param>
+        public static bool IsSunUp(float timeOfDay) => Mathf.Repeat(Along(Orbit, timeOfDay), 360f) < 180f;
         #endregion
 
         #region AddAmbient - 하늘 네 곳(머리 위, 빛 쪽, 반대쪽, 옆)의 빛을 모아 주변광을 셈함. 흐리면 회색이 되고, 밤에는 어둑하게 보이도록 조금 더함
@@ -154,7 +165,7 @@ namespace Mage
         }
         #endregion
 
-        #region Tone - 화면 밝기 곡선 (Sky.hlsl의 SkyTone과 같음). 곡선 뒤에 그리는 빗줄기의 밝기를 맞출 때 씀
+        #region Tone - 화면 밝기 곡선 (Sky.hlsl의 SkyTone에서 색 보정을 뺀 것). 곡선 뒤에 그리는 빗줄기의 밝기를 맞출 때 씀
         /// <param name="level">밝기 (선형)</param>
         public static float Tone(float level) => Mathf.GammaToLinearSpace(Mathf.Pow(Mathf.Clamp01(level * (2.51f * level + 0.03f) / (level * (2.43f * level + 0.59f) + 0.14f)), 1f / 2.2f));
         #endregion

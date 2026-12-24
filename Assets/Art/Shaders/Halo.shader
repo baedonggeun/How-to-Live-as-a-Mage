@@ -1,4 +1,4 @@
-// 횃불 불꽃 둘레로 번지는 빛: 늘 카메라를 보는 사각형에, 가운데가 밝고 둘레로 옅어지는 빛을 더함. 화면 마무리(SkyScreen) 뒤에 그려서 화면 밝기 곡선을 여기서 먹임. 안개에만 묻히고, 땅속에서는 안 그림
+// 불꽃(횃불, 모닥불) 둘레로 번지는 빛: 늘 카메라를 보는 사각형에, 가운데가 밝고 둘레로 옅어지는 빛을 더함. 화면 마무리(SkyScreen) 뒤에 그려서 화면 밝기 곡선을 여기서 먹임. 안개에만 묻히고, 땅속에서는 안 그림
 Shader "Mage/Halo"
 {
     Properties
@@ -6,6 +6,7 @@ Shader "Mage/Halo"
         [MainColor] _BaseColor("빛의 색", Color) = (1, 0.683, 0.351, 1)
         _Core("가운데 밝은 빛의 반지름 (m)", Range(0.01, 1)) = 0.09
         _Spread("둘레로 번지며 옅어지는 거리 (m)", Range(0.01, 2)) = 0.35
+        _Least("멀어도 이보다 작아지지 않는 옅어지는 거리 (화면 높이의 몫, 0 = 그냥 작아짐)", Range(0, 0.02)) = 0
     }
 
     SubShader
@@ -15,7 +16,7 @@ Shader "Mage/Halo"
         Pass
         {
             Name "Halo"
-            Blend One OneMinusSrcColor
+            Blend One OneMinusSrcAlpha
             ZWrite Off
             Cull Off
 
@@ -29,6 +30,7 @@ Shader "Mage/Halo"
                 float4 _BaseColor;
                 float _Core;
                 float _Spread;
+                float _Least;
             CBUFFER_END
 
             // 불꽃에 안 가리게 카메라 쪽으로 당기는 거리 (m)
@@ -54,8 +56,10 @@ Shader "Mage/Halo"
                 float3 center = TransformWorldToView(TransformObjectToWorld(float3(0.0, 0.0, 0.0)));
                 float distance = length(center);
                 float3 toward = center / max(distance, 1e-3);
-                output.positionCS = TransformWViewToHClip(center - toward * min(HALO_PULL, distance * 0.5) + float3(offset, 0.0));
-                output.place = float4(offset, size * 0.5, SkyLeft(mul((float3x3)UNITY_MATRIX_I_V, toward), distance, 0.0));
+                // 멀어서 너무 작아지면 그만큼 키움 (멀리서도 불빛이 보이게)
+                float grow = max(_Least * distance * 2.0 / (abs(UNITY_MATRIX_P._m11) * _Spread), 1.0);
+                output.positionCS = TransformWViewToHClip(center - toward * min(HALO_PULL, distance * 0.5) + float3(offset * grow, 0.0));
+                output.place = float4(offset, size * 0.5, SkyFog(mul((float3x3)UNITY_MATRIX_I_V, toward), distance, 0.0).a);
                 // 바깥 하늘이 꺼졌으면 (땅속) 한 점으로 모아 안 그림
                 if (_SkyOn <= 0.0) output.positionCS = float4(0.0, 0.0, 0.0, 1.0);
                 return output;
@@ -68,7 +72,9 @@ Shader "Mage/Halo"
                 // 가운데 밝은 빛과 둘레의 옅은 빛. 사각형 끝에서는 0
                 float glow = exp(-core * core) * 2.2 + exp(-r / _Spread) * 0.035;
                 float edge = saturate(1.0 - r / input.place.z);
-                return float4(SkyTone(_BaseColor.rgb * (glow * edge * _SkySun.w)) * input.place.w, 1.0);
+                float3 color = _BaseColor.rgb * (glow * edge * _SkySun.w);
+                float3 toned = SkyTone(color);
+                return float4(toned + SkyOver(color), Max3(toned.r, toned.g, toned.b)) * input.place.w;
             }
             ENDHLSL
         }

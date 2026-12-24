@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 
 namespace Mage
 {
-    /// <summary>숲 상태 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 디버그 패널(DebugWindow)에 붙일 곳(이 상태·현장 규칙·시계·캡슐)을 넘기고, 캡슐 여럿에 걸치는 조작(금화·무적·식량·소탕 끝냄·숲 적 쓰러뜨린 수·죽기·나갔다 다시 들어오기·파티 옮기기(차원문 근처·시험용 평지 포함)·의뢰 마감날·숲 적 쓰러뜨리기·코덱스 주문으로 단축키 칸 채우기)을 캡슐 진입점과 실제 경로(OnPlayerDied·MarkLeaving·MoveParty·피해)로 만듦</summary>
+    /// <summary>숲 상태 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 디버그 패널(DebugWindow)에 붙일 곳(이 상태·현장 규칙·시계·캡슐)을 넘기고, 캡슐 여럿에 걸치는 조작(금화·무적·식량·소탕 끝냄·숲 적 쓰러뜨린 수·죽기·나갔다 다시 들어오기·파티 옮기기(차원문·밤 불빛 근처, 시험용 평지 포함)·의뢰 마감날·숲 적 쓰러뜨리기·코덱스 주문으로 단축키 칸 채우기)을 캡슐 진입점과 실제 경로(OnPlayerDied·MarkLeaving·MoveParty·피해)로 만듦</summary>
     public sealed partial class FieldState
     {
         /// <summary>보스방 앞에서 보스까지 거리 (m)</summary>
@@ -38,7 +38,7 @@ namespace Mage
         /// <summary>조작을 막을지 (씬 준비 전·죽는 중)</summary>
         public override bool DebugBusy => _view == null || _dying;
 
-        #region DebugTargets - 조작을 붙일 곳: 기본(이 상태·튜토리얼 담당), 현장 규칙, 시계, 날씨·하늘·횃불·밟은 땅·풀, 의뢰·숲 적·차원문·떨어진 금화·던전·코덱스·연구 캡슐, 현장 시전, 메모라이즈·마나 캡슐, 시험용 평지 (씬 준비 전엔 기본만)
+        #region DebugTargets - 조작을 붙일 곳: 기본(이 상태·튜토리얼 담당), 현장 규칙, 시계, 날씨·하늘·횃불·밤 불빛·밟은 땅·풀, 의뢰·숲 적·차원문·떨어진 금화·던전·코덱스·연구 캡슐, 현장 시전, 메모라이즈·마나 캡슐, 시험용 평지 (씬 준비 전엔 기본만)
         public override IEnumerable<object> DebugTargets()
         {
             foreach (object target in base.DebugTargets()) yield return target;
@@ -48,6 +48,7 @@ namespace Mage
             yield return _weather;
             yield return _view.Sky;
             yield return _torch;
+            yield return _view.NightLights;
             yield return _ground;
             if (_view.Grass != null) yield return _view.Grass;
             yield return _quest;
@@ -164,6 +165,17 @@ namespace Mage
             // 다음 무리 자리
             SpawnPointView point = _forest.DebugNextPack();
             return point == null ? "무리 자리 없음" : DebugMoveNear(point.transform.position, point.transform.forward, point.Id + " 무리 50m 앞으로");
+        }
+        #endregion
+
+        #region DebugMoveNextNightLight - 마법사·용병을 다음 밤 불빛(모닥불·빛버섯) 50m 앞으로 (누를 때마다 다음 불빛)
+        [DebugControl("숲", "다음 밤 불빛 근처로")]
+        string DebugMoveNextNightLight()
+        {
+            if (DebugBusy) return "지금은 안 됨";
+            // 다음 밤 불빛
+            NightLightView light = _view.NightLights.DebugNext();
+            return light == null ? "밤 불빛 없음" : DebugMoveNear(light.transform.position, light.transform.forward, light.name + " 불빛 50m 앞으로 (밤에만 켜짐)");
         }
         #endregion
 

@@ -5171,6 +5171,55 @@ Transform:
   - {fileID: 2180211204093449874}
   m_Father: {fileID: 1376229102597124353}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7181243093553200646
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7917692844505248210}
+  - component: {fileID: 1827076388672310888}
+  m_Layer: 0
+  m_Name: Post
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7917692844505248210
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7181243093553200646}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1376229102597124353}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1827076388672310888
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7181243093553200646}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: 0
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: cdc451a092ef7df43a1d366f2e3d3e59, type: 2}
 --- !u!1 &7662554472742344632
 GameObject:
   m_ObjectHideFlags: 0
@@ -5205,6 +5254,7 @@ Transform:
   - {fileID: 3870759305077422340}
   - {fileID: 1136324921621591697}
   - {fileID: 9155557507252762508}
+  - {fileID: 7917692844505248210}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1816303458909361238
@@ -5219,15 +5269,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3418b1fa7e0ef6648b485d48e27541fd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Mage::Mage.SkyController
+  _cloudMaterial: {fileID: 2100000, guid: 154649e7881d53547b6f1f8b41a5c99f, type: 2}
+  _cloudSize: 200
+  _cloudSpeed: 8
+  _cloudStrength: 1
   _light: {fileID: 818095521207159137}
   _rain: {fileID: 5511646151321708605}
   _follow: {fileID: 3870759305077422340}
   _skybox: {fileID: 2100000, guid: e28ee46e016466a46825f8c90c18c2f5, type: 2}
   _glare: 0.15
   _nightPower: 1
+  _bounceStrength: 1
   _weatherSeconds: 20
   _fill: {fileID: 3004546923204722026}
+  _hazeStrength: 1
+  _mistStrength: 1
+  _moteMaterial: {fileID: 2100000, guid: f2927732488e91346957aaad0c569fcb, type: 2}
+  _moteStrength: 1
+  _post: {fileID: 1827076388672310888}
+  _bloomStrength: 1
   _nightSight: 30
+  _gradeStrength: 1
   _shafts: {fileID: 7586905526606407170}
   _torchRange: 15
   _torchFade: 3
