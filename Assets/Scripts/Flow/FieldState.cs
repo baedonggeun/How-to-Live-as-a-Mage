@@ -156,8 +156,11 @@ namespace Mage
             foreach (PortalView portal in _view.Portals) _service.RegisterSpread(portal != null ? portal.Spread : null);
             _service.ShadeSource = new TreeShadeService(Terrain.activeTerrains).Covers;
             _view.Player.PlaceAt(_view.Entry);
+            _health = new HealthService(run.Health);
             _view.PlayerUnit.Init(PlayerMaxHp);
+            _view.PlayerUnit.SetHpRatio(_health.Player);
             _party.Spawn(_view.Entry);
+            foreach (MercenaryController mercenary in _party.Mercenaries) mercenary.Unit.SetHpRatio(_health.Of(mercenary.Entry));
             _forest.Spawn();
             _dungeon.Spawn();
             _loot.Spawn();
@@ -176,7 +179,7 @@ namespace Mage
             _interactSubState = new InteractSubState(_view.Detector, _view.Player, _view.PlayerUnit, _view.Dungeon, _party, _dungeon, _loot, _torch, () => _dying);
             _interactSubState.Returned += OnReturned;
             _interactSubState.ControlChanged += SetControl;
-            _worldSubState = new WorldSubState(_view.Player, _view.PlayerUnit, _view.Clock, _forest, _quest, _party, _dungeon, _portals, _torch, _ground);
+            _worldSubState = new WorldSubState(_view.Player, _view.PlayerUnit, _view.Clock, _forest, _quest, _party, _dungeon, _portals, _torch, _ground, _health);
             _view.FogReveal.Init(_fog);
             _view.Clock.Init(run.Clock);
             _view.Sky.ExposureChanged += _torch.SetExposure;

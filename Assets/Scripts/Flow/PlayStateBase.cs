@@ -18,6 +18,9 @@ namespace Mage
         /// <summary>마나 캡슐 (자식 상태가 OnSceneReady에서 만듦. 메모라이즈 칸 줄, 숲에선 현장 시전에도 넘김. 전초기지에서 자고 일어나거나 죽었다 깨어나면 가득)</summary>
         protected ManaService _mana;
 
+        /// <summary>남은 체력 캡슐 (마법사·모험가. 자식 상태가 OnSceneReady에서 만듦. 숲에 들어갈 때 몸에 넣고 나갈 때 적음. 전초기지에서 자고 일어나거나 죽었다 깨어나면 모두 가득)</summary>
+        protected HealthService _health;
+
         /// <summary>메모라이즈 캡슐 (단축키 칸·기회. 자식 상태가 OnSceneReady에서 만듦. 메모라이즈 칸 줄에 넘김)</summary>
         protected MemorizeService _memorize;
 

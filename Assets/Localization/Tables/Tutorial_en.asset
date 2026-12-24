@@ -103,11 +103,11 @@ MonoBehaviour:
       spell \u2192 trace the runes one by one until all are lit \u2192 aim by the
       target rune (no time limit) \u2192 left-click to cast. There's no penalty for
       failing. Right-click cancels: while drawing you recover for one second per
-      rune; while aiming you also spend the mana. Esc pauses. Mana doesn't refill
-      on its own: sleep in a bed or use Mana Recovery. Fill your slots in your codex's
-      Memorize mode on your first day or after you sleep. Companions fight on their
-      own and die if they fall. If you fall, you drop your gold and wake up at the
-      inn with full mana."
+      rune; while aiming you also spend the mana. Esc pauses. Health and mana don't
+      refill on their own: sleep in a bed to fill both. Mana Recovery also restores
+      mana. Fill your slots in your codex's Memorize mode on your first day or after
+      you sleep. Companions fight on their own and die if they fall. If you fall,
+      you drop your gold and wake up at the inn with full health and mana."
     m_Metadata:
       m_Items: []
   - m_Id: 1321611907727361
@@ -143,11 +143,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1321611907727365
-    m_Localized: Mana doesn't refill on its own. It fills up when you sleep in the
-      inn bed or wake up after falling; in the field, use the Mana Recovery spell.
-      Mana Recovery keeps filling until you walk or do anything else. Among rune
-      spells, only runes that create something, like Fire and Water, work on their
-      own.
+    m_Localized: Health and mana don't refill on their own. They fill up when you
+      sleep in the inn bed or wake up after falling; in the field, use the Mana Recovery
+      spell to restore mana. Mana Recovery keeps filling until you walk or do anything
+      else. Among rune spells, only runes that create something, like Fire and Water,
+      work on their own.
     m_Metadata:
       m_Items: []
   - m_Id: 1321611907727366

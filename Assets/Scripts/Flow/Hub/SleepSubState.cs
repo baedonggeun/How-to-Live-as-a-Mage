@@ -4,7 +4,7 @@ using UnityEngine.Localization.Tables;
 
 namespace Mage
 {
-    /// <summary>침대·잠 하위 상태 (MonoBehaviour·FSM 노드 아님. HubState가 캡슐을 다 만든 뒤 만들고 이음): 전초기지 화면 참조(잠 연출·잠 깬 글)와 여관·시계·마나·메모라이즈 캡슐, 주가 바뀌었으면 새 후보·게시판을 받는 함수를 받아 침대 대화(잘지 묻기, 방값 기간이 끝났으면 못 잔다는 줄)와 잠(덮이면 다음 날 아침·마나 가득·그날 메모라이즈 기회·잠 깬 글)을 맡음. 다른 곳에 영향 가는 결과(잠들기 시작함, 다음 날 아침이 됨, 다 걷힘)만 이벤트로 알림. 조작·화면 글자·설 자리·날짜 표시·목표는 HubState가 맞춤</summary>
+    /// <summary>침대·잠 하위 상태 (MonoBehaviour·FSM 노드 아님. HubState가 캡슐을 다 만든 뒤 만들고 이음): 전초기지 화면 참조(잠 연출·잠 깬 글)와 여관·시계·마나·남은 체력·메모라이즈 캡슐, 주가 바뀌었으면 새 후보·게시판을 받는 함수를 받아 침대 대화(잘지 묻기, 방값 기간이 끝났으면 못 잔다는 줄)와 잠(덮이면 다음 날 아침·체력과 마나 가득·그날 메모라이즈 기회·잠 깬 글)을 맡음. 다른 곳에 영향 가는 결과(잠들기 시작함, 다음 날 아침이 됨, 다 걷힘)만 이벤트로 알림. 조작·화면 글자·설 자리·날짜 표시·목표는 HubState가 맞춤</summary>
     public sealed class SleepSubState
     {
         /// <summary>침대 이름 키 (지점 이름·말한 사람)</summary>
@@ -40,6 +40,9 @@ namespace Mage
         /// <summary>마나 캡슐</summary>
         readonly ManaService _mana;
 
+        /// <summary>남은 체력 캡슐 (마법사·모험가)</summary>
+        readonly HealthService _health;
+
         /// <summary>메모라이즈 캡슐</summary>
         readonly MemorizeService _memorize;
 
@@ -55,19 +58,21 @@ namespace Mage
         /// <summary>잠 연출이 다 걷힘. 전초기지 상태가 조작·화면 글자·메모라이즈 칸 줄을 켬</summary>
         public event Action Woke;
 
-        #region SleepSubState - 전초기지 화면 참조와 여관·시계·마나·메모라이즈 캡슐, 새 후보·게시판을 받는 함수를 받음
+        #region SleepSubState - 전초기지 화면 참조와 여관·시계·마나·남은 체력·메모라이즈 캡슐, 새 후보·게시판을 받는 함수를 받음
         /// <param name="view">전초기지 화면 참조</param>
         /// <param name="inn">여관 캡슐</param>
         /// <param name="clock">판 시계 캡슐 (기지 쪽)</param>
         /// <param name="mana">마나 캡슐</param>
+        /// <param name="health">남은 체력 캡슐</param>
         /// <param name="memorize">메모라이즈 캡슐</param>
         /// <param name="refreshWeek">주가 바뀌었으면 새 후보·게시판을 받는 함수 (받았으면 true)</param>
-        public SleepSubState(HubView view, InnService inn, ClockService clock, ManaService mana, MemorizeService memorize, Func<bool> refreshWeek)
+        public SleepSubState(HubView view, InnService inn, ClockService clock, ManaService mana, HealthService health, MemorizeService memorize, Func<bool> refreshWeek)
         {
             _view = view != null ? view : throw new ArgumentNullException(nameof(view));
             _inn = inn ?? throw new ArgumentNullException(nameof(inn));
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             _mana = mana ?? throw new ArgumentNullException(nameof(mana));
+            _health = health ?? throw new ArgumentNullException(nameof(health));
             _memorize = memorize ?? throw new ArgumentNullException(nameof(memorize));
             _refreshWeek = refreshWeek ?? throw new ArgumentNullException(nameof(refreshWeek));
         }
@@ -101,7 +106,7 @@ namespace Mage
         }
         #endregion
 
-        #region OnBlack - 잠 연출이 다 덮음: 시계 캡슐로 다음 날 아침, 마나 가득·그날 메모라이즈 기회, 주가 바뀌었으면 새 후보·게시판, 잠 깬 글(날짜·주·새 주·그날로 방값이 끝났는지)을 맞추고 알림
+        #region OnBlack - 잠 연출이 다 덮음: 시계 캡슐로 다음 날 아침, 체력(모험가도)과 마나 가득·그날 메모라이즈 기회, 주가 바뀌었으면 새 후보·게시판, 잠 깬 글(날짜·주·새 주·그날로 방값이 끝났는지)을 맞추고 알림
         void OnBlack()
         {
             if (_view == null) return;
@@ -110,6 +115,7 @@ namespace Mage
             // 새 날짜
             int day = _clock.Sleep();
             _mana.Refill();
+            _health.Refill();
             _memorize.GrantChance(day);
             // 새 주가 와서 후보·게시판을 받았는지
             bool newWeek = _refreshWeek();

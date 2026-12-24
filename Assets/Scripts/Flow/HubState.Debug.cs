@@ -11,7 +11,7 @@ namespace Mage
         /// <summary>조작을 막을지 (씬 준비 전·첫 도착 연출 중·잠 연출 중)</summary>
         public override bool DebugBusy => _view == null || _arriving || _view.Sleep.IsPlaying;
 
-        #region DebugTargets - 조작을 붙일 곳: 기본(이 상태·튜토리얼 담당), 시계·코덱스·연구·메모라이즈·마나 캡슐 (씬 준비 전엔 기본만)
+        #region DebugTargets - 조작을 붙일 곳: 기본(이 상태·튜토리얼 담당), 시계·코덱스·연구·메모라이즈·마나·남은 체력 캡슐 (씬 준비 전엔 기본만)
         public override IEnumerable<object> DebugTargets()
         {
             foreach (object target in base.DebugTargets()) yield return target;
@@ -21,6 +21,7 @@ namespace Mage
             yield return _research;
             yield return _memorize;
             yield return _mana;
+            yield return _health;
         }
         #endregion
 

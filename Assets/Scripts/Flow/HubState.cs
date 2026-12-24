@@ -19,7 +19,7 @@ namespace Mage
         FromDeath,
     }
 
-    /// <summary>전초기지. 첫 도착이면 역마차 연출부터. 1인칭으로 돌아다니며 상호작용 키(F)로 여관(방값 7일치·식량)·여관 방 책상(코덱스: 룬 주문·다중 룬 마법·주문 연습·연구. 방 밖에선 왼손에 든 코덱스를 C로 펼침. 주문 연습은 코덱스를 편 채 화면 양피지에 그림, 메모라이즈 N은 방에선 책상으로 가서 펼침)·여관 방 침대(자면 다음 날 아침, 마나가 가득 차고 그날 메모라이즈 기회)·길드(영입·게시판·의뢰 보고)·정문(경비병)을 씀 → 숲. 숲에서 죽어 깨어나면 마나가 가득. 들어올 때와 잠 깰 때 주가 바뀌었으면 새 영입 후보·게시판 의뢰가 옴 (여러 주가 지나도 한 번). 시계·여관·원정·영입·의뢰·연구·임무 일지·코덱스·책상·마나·메모라이즈는 캡슐이 맡고, 여기선 캡슐을 만들어 이음 (대화 선택지·금화·보상·토스트·목표·화면 글자·메모라이즈 칸 줄·화면 전환·잠 연출·주문 연습 소리). 손에 든 코덱스·메모라이즈 칸 줄·연구 다 배움·목표 알림·상호작용 안내 글처럼 숲과 같은 연결은 부모 PlayStateBase(플레이 공통)에, 여관 주인 대화는 하위 상태 InnSubState에, 침대와 잠은 하위 상태 SleepSubState에 있음. 단축키 칸은 보이기만 하고 시전은 안 됨</summary>
+    /// <summary>전초기지. 첫 도착이면 역마차 연출부터. 1인칭으로 돌아다니며 상호작용 키(F)로 여관(방값 7일치·식량)·여관 방 책상(코덱스: 룬 주문·다중 룬 마법·주문 연습·연구. 방 밖에선 왼손에 든 코덱스를 C로 펼침. 주문 연습은 코덱스를 편 채 화면 양피지에 그림, 메모라이즈 N은 방에선 책상으로 가서 펼침)·여관 방 침대(자면 다음 날 아침, 체력과 마나가 가득 차고 그날 메모라이즈 기회)·길드(영입·게시판·의뢰 보고)·정문(경비병)을 씀 → 숲. 숲에서 죽어 깨어나면 체력과 마나가 가득. 들어올 때와 잠 깰 때 주가 바뀌었으면 새 영입 후보·게시판 의뢰가 옴 (여러 주가 지나도 한 번). 시계·여관·원정·영입·의뢰·연구·임무 일지·코덱스·책상·마나·남은 체력·메모라이즈는 캡슐이 맡고, 여기선 캡슐을 만들어 이음 (대화 선택지·금화·보상·토스트·목표·화면 글자·메모라이즈 칸 줄·화면 전환·잠 연출·주문 연습 소리). 손에 든 코덱스·메모라이즈 칸 줄·연구 다 배움·목표 알림·상호작용 안내 글처럼 숲과 같은 연결은 부모 PlayStateBase(플레이 공통)에, 여관 주인 대화는 하위 상태 InnSubState에, 침대와 잠은 하위 상태 SleepSubState에 있음. 단축키 칸은 보이기만 하고 시전은 안 됨</summary>
     public sealed partial class HubState : PlayStateBase
     {
         /// <summary>이 상태의 씬 이름</summary>
@@ -153,7 +153,7 @@ namespace Mage
         public HubState(HubArrival arrival = HubArrival.Normal) => _arrival = arrival;
         #endregion
 
-        #region OnSceneReady - 캡슐(시계·여관·원정·영입·의뢰·임무 일지·코덱스·연구·책상·마나·메모라이즈)과 여관·침대 하위 상태를 만들어 잇고 (방을 잡음 → 목표, 금화·식량이 바뀜 → 금화 표시, 잠 → 조작·화면 글자·설 자리·날짜 표시·목표, 연구 다 배움 → 코덱스·토스트, 책상·손에 든 코덱스의 연습·따라 그리기 판정 → 소리·튜토리얼, 메모라이즈로 누른 주문 → 칸·토스트, 장을 펼침 → 칸 줄, 기회 없음 → 토스트, 메뉴 임무 일지·주문 도감에 출처. 손에 든 코덱스·연구·칸 줄은 BindPlay), 게시판을 오늘에 맞추고 주가 바뀌었으면 새 후보·의뢰를 받음. 첫 도착이면 플레이어를 하차 지점에 두고 숨김·화면 글자 숨김(연출 뒤 켬), 숲에서 죽었으면 마나를 가득 채우고 여관 방 침대(방값 기간이 아니면 정문 안쪽), 숲에서 돌아왔으면 정문 밖, 아니면 시작 위치. 파티 수·금화·날짜 표시, 안내 글 숨김, 메모라이즈 칸 줄(첫 도착이면 연출 뒤 켬), 코덱스 표지(이름·마법진)·화면 양피지 마법진 장식, 스태미나 막대
+        #region OnSceneReady - 캡슐(시계·여관·원정·영입·의뢰·임무 일지·코덱스·연구·책상·마나·남은 체력·메모라이즈)과 여관·침대 하위 상태를 만들어 잇고 (방을 잡음 → 목표, 금화·식량이 바뀜 → 금화 표시, 잠 → 조작·화면 글자·설 자리·날짜 표시·목표, 연구 다 배움 → 코덱스·토스트, 책상·손에 든 코덱스의 연습·따라 그리기 판정 → 소리·튜토리얼, 메모라이즈로 누른 주문 → 칸·토스트, 장을 펼침 → 칸 줄, 기회 없음 → 토스트, 메뉴 임무 일지·주문 도감에 출처. 손에 든 코덱스·연구·칸 줄은 BindPlay), 게시판을 오늘에 맞추고 주가 바뀌었으면 새 후보·의뢰를 받음. 첫 도착이면 플레이어를 하차 지점에 두고 숨김·화면 글자 숨김(연출 뒤 켬), 숲에서 죽었으면 체력과 마나를 가득 채우고 여관 방 침대(방값 기간이 아니면 정문 안쪽), 숲에서 돌아왔으면 정문 밖, 아니면 시작 위치. 파티 수·금화·날짜 표시, 안내 글 숨김, 메모라이즈 칸 줄(첫 도착이면 연출 뒤 켬), 코덱스 표지(이름·마법진)·화면 양피지 마법진 장식, 스태미나 막대
         protected override void OnSceneReady()
         {
             _view = FindView<HubView>();
@@ -169,11 +169,12 @@ namespace Mage
             _codex = new CodexService(run.Codex, DataManager.Instance.Spells, DataManager.Instance.Runes);
             _research = new ResearchService(run.Research, DataManager.Instance.Runes, DataManager.Instance.Codices, () => _clock.Day);
             _mana = new ManaService(run.Mana);
+            _health = new HealthService(run.Health);
             _memorize = new MemorizeService(run.Memorize, () => _clock.Day);
             _innSubState = new InnSubState(_inn, _clock, _expedition, PartySize);
             _innSubState.RoomRented += OnRoomRented;
             _innSubState.MoneyChanged += RefreshMoney;
-            _sleepSubState = new SleepSubState(_view, _inn, _clock, _mana, _memorize, RefreshWeek);
+            _sleepSubState = new SleepSubState(_view, _inn, _clock, _mana, _health, _memorize, RefreshWeek);
             _sleepSubState.Started += OnSleepStarted;
             _sleepSubState.Slept += OnSlept;
             _sleepSubState.Woke += OnWoke;
@@ -186,7 +187,11 @@ namespace Mage
             BindPlay(_view.Hands, _view.MemorizeBar, _view.Detector, _view.Draw, false);
             _arriving = !run.HasArrived;
             _respawning = !_arriving && _arrival == HubArrival.FromDeath;
-            if (_respawning) _mana.Refill();
+            if (_respawning)
+            {
+                _mana.Refill();
+                _health.Refill();
+            }
             _returning = !_arriving && _arrival == HubArrival.FromField;
             _newWeek = RefreshWeek();
             PlacePlayer(_arriving ? _view.ArrivalPoint : _respawning ? RespawnPoint() : _returning ? _view.ReturnPoint : _view.Spawn);
