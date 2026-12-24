@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Mage
 {
@@ -28,6 +29,13 @@ namespace Mage
         }
         #endregion
 
+        #region Flow - 이 기믹을 하는 중이든 아니든 매 프레임 흐름 (다음에 또 하기까지의 시간). 고르기 바로 전에 부름. 보통은 없음
+        /// <param name="dt">프레임 시간 (초)</param>
+        public virtual void Flow(float dt)
+        {
+        }
+        #endregion
+
         #region CanStart - 지금 할 수 있는지 (기획 표의 '이럴 때'). 0.2초마다, 깨어날 때, 기믹이 끝난 다음 프레임에 물음. 아무것도 바꾸지 않음
         public abstract bool CanStart();
         #endregion
@@ -44,6 +52,22 @@ namespace Mage
         #region Exit - 끝났거나, 더 위의 기믹으로 넘어가거나, 죽음 (잡고 있던 것을 놓는 곳)
         public virtual void Exit()
         {
+        }
+        #endregion
+
+        #region Spawn - 싸우다가 태어나는 몬스터 하나를 그 자리에 가까운 걸을 수 있는 땅에 놓고 시작시킴 (갈라진 슬라임, 족장의 부하). 이 몸이 알아챈 사람이 있으면 바로 쫓음
+        /// <param name="prefab">몬스터 프리팹</param>
+        /// <param name="monster">몬스터 데이터</param>
+        /// <param name="at">놓을 자리</param>
+        /// <param name="pack">무리 번호</param>
+        protected EnemyController Spawn(EnemyController prefab, MonsterSO monster, Vector3 at, int pack)
+        {
+            // 태어난 몬스터
+            EnemyController born = Instantiate(prefab, FieldService.Sample(at), Body.transform.rotation);
+            SceneManager.MoveGameObjectToScene(born.gameObject, gameObject.scene);
+            born.Init(monster, Field, string.Empty, pack);
+            if (Body.Noticed != null) born.Wake(Body.Noticed);
+            return born;
         }
         #endregion
     }

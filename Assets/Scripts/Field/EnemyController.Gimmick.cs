@@ -50,10 +50,11 @@ namespace Mage
         }
         #endregion
 
-        #region UpdateGimmick - 살필 차례면 기믹을 고름. 하는 기믹이 있으면 대상을 다시 고르거나 알아채기를 한 뒤 기믹을 돌림 (숨어 다가가다 덮치면 그때부터 싸우는 중). 기믹을 했으면 true (기본 행동을 안 함)
+        #region UpdateGimmick - 붙은 기믹마다 늘 흐르는 것을 돌리고, 살필 차례면 기믹을 고름. 하는 기믹이 있으면 대상을 다시 고르거나 알아채기를 한 뒤 기믹을 돌림 (숨어 다가가다 덮치면 그때부터 싸우는 중). 기믹을 했으면 true (기본 행동을 안 함)
         /// <param name="dt">프레임 시간 (초)</param>
         bool UpdateGimmick(float dt)
         {
+            foreach (EnemyGimmick gimmick in _gimmicks) gimmick.Flow(dt);
             if (Sensing) Choose();
             if (_gimmick == null) return false;
             if (_state == EnemyState.Chase) KeepTarget(dt);

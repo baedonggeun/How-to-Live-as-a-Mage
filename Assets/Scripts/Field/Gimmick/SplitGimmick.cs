@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace Mage
 {
@@ -99,20 +98,11 @@ namespace Mage
         #region Part - 원래 몸을 숨기고 양옆에 작은 몬스터를 하나씩 놓음. 알아챈 사람이 있으면 바로 쫓음
         void Part()
         {
-            // 알아챈 사람 (없으면 null)
-            FieldUnitController target = Body.Noticed;
             _step = SplitStep.Parted;
             Body.SetCover(FieldCover.Inside);
             Body.Leave();
             for (int side = -1; side <= 1; side += 2)
-            {
-                // 갈라진 하나
-                EnemyController piece = Instantiate(_piecePrefab, FieldService.Sample(Body.transform.position + Body.transform.right * (side * _apart)), Body.transform.rotation);
-                SceneManager.MoveGameObjectToScene(piece.gameObject, gameObject.scene);
-                piece.Init(_pieceMonster, Field, string.Empty, Body.Pack);
-                if (target != null) piece.Wake(target);
-                _pieces.Add(piece);
-            }
+                _pieces.Add(Spawn(_piecePrefab, _pieceMonster, Body.transform.position + Body.transform.right * (side * _apart), Body.Pack));
         }
         #endregion
 

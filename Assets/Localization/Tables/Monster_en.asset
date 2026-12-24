@@ -146,6 +146,10 @@ MonoBehaviour:
     m_Localized: Treant
     m_Metadata:
       m_Items: []
+  - m_Id: 11046549405204480
+    m_Localized: Goblin Chief
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
