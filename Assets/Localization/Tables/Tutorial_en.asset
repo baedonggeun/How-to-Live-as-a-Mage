@@ -39,7 +39,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49090822148
-    m_Localized: Move the mouse to look around.
+    m_Localized: Move the mouse or press the arrow keys to look around.
     m_Metadata:
       m_Items: []
   - m_Id: 49090822149

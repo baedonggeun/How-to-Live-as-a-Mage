@@ -4,7 +4,7 @@
 "tutorial.move.body","튜토리얼 탭 설명 (임시)","W·A·S·D로 걷는다.","Walk with W, A, S and D.","","","","","","","","","","",""
 "tutorial.look.prompt","화면 12시 둘러보기 안내","마우스로 둘러보기","Look around with the mouse","","","","","","","","","","",""
 "tutorial.look.title","튜토리얼 탭 제목","시점","Looking Around","","","","","","","","","","",""
-"tutorial.look.body","튜토리얼 탭 설명 (임시)","마우스를 움직여 둘러본다.","Move the mouse to look around.","","","","","","","","","","",""
+"tutorial.look.body","튜토리얼 탭 설명 (임시)","마우스를 움직이거나 방향키를 눌러 둘러본다.","Move the mouse or press the arrow keys to look around.","","","","","","","","","","",""
 "tutorial.sprint.prompt","화면 12시 달리기 안내 (키 글자 임시)","Shift 달리기","Shift Sprint","","","","","","","","","","",""
 "tutorial.sprint.title","튜토리얼 탭 제목","달리기","Sprinting","","","","","","","","","","",""
 "tutorial.sprint.body","튜토리얼 탭 설명 (임시)","걷는 중에 Shift를 누르고 있으면 달린다.","Hold Shift while walking to sprint.","","","","","","","","","","",""
