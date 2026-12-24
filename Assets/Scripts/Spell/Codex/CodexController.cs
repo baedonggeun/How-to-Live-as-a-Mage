@@ -13,7 +13,7 @@ namespace Mage
 {
     /// <summary>코덱스 (마법사가 늘 들고 다니는 책이자 주문 도감. 방에선 책상 위에 덮어 두고 앉으면 쓰고, 밖에선 왼손에 들고 펼쳐 봄): 책상에선 덮인 표지를 누르면 왼쪽으로 펼치고, 손에선 바로 펼침. 탭은 룬 주문·다중 룬 마법(장마다 하나, 완성된 마법진, 장 바깥 끝 띠로 넘김, 다중 룬 마법은 묶음 드롭다운)·주문 연습(왼쪽 장에서 오른쪽 장으로 이어지는 목록, 넘치면 끝 띠로 넘김, 맨 위 메모라이즈 버튼)·연구(가진 연구를 읽고 따라 그려 한 부분씩 익힘, CodexController.Research.cs). 익힌 룬·등록한 마법만 나옴. <br/>
     /// 주문 연습에서 주문을 누르면: 메모라이즈를 켰으면 MemorizePicked (상태가 단축키 칸에 넣음), 전초기지 밖이면 MagicCast (상태가 덮고 현장 시전 양피지에 띄움), 전초기지 안이면 연습 (펼친 채 화면 양피지에 그리고, 완성하면 PracticeCompleted 뒤 잠깐 있다 양피지를 닫음. 우클릭·Esc 취소, 갈무리 없음). 연구 따라 그리기도 연습처럼 화면 양피지에 그림. <br/>
-    /// 메모라이즈 버튼(N은 상태가 StartMemorize로)은 오늘 기회가 있거나 바꾸는 중일 때만 켜지고, 아니면 MemorizeNoChance로 알림 (토스트는 상태가). 켰는지는 MemorizeModeChanged로 알림 (상태가 메모라이즈 칸 줄에). 연구 인정은 연구 캡슐이 함. 표지 마법진은 CodexEmblemCalculator, 장·양피지 마법진은 MagicCircleLayoutCalculator</summary>
+    /// 메모라이즈 버튼(N은 상태가 StartMemorize로)은 오늘 기회가 있거나 바꾸는 중일 때만 켜지고, 아니면 MemorizeNoChance로 알림 (토스트는 상태가). 펼친 장을 볼 수 있는지는 PagesOpenChanged로 알림 (상태가 메모라이즈 칸 줄에). 연구 인정은 연구 캡슐이 함. 표지 마법진은 CodexEmblemCalculator, 장·양피지 마법진은 MagicCircleLayoutCalculator</summary>
     public sealed partial class CodexController : MonoBehaviour
     {
         /// <summary>펼친 책 탭</summary>
@@ -127,8 +127,11 @@ namespace Mage
         /// <summary>지금 펼침 번호 (0부터, 왼쪽 장 = 2×펼침)</summary>
         int _spread;
 
-        /// <summary>책이 펼쳐져 있는지</summary>
+        /// <summary>책이 펼쳐져 있는지 (펼치는 연출이 끝나면 켜지고, 덮기 시작하면 꺼짐)</summary>
         bool _bookOpen;
+
+        /// <summary>마지막으로 알린 '펼친 장을 볼 수 있음'</summary>
+        bool _pagesOpenShown;
 
         /// <summary>여닫기·장 넘김 연출이나 양피지를 닫기 전 기다림 중인지 (그동안 입력 무시)</summary>
         bool _busy;
@@ -175,8 +178,8 @@ namespace Mage
         /// <summary>메모라이즈를 켠 채 주문 연습의 주문을 누름 (다중 룬 마법, 룬 주문의 룬. 둘 중 하나). 상태가 메모라이즈 캡슐에 넣음</summary>
         public event Action<SpellSO, RuneSO> MemorizePicked;
 
-        /// <summary>메모라이즈를 켰는지가 바뀜 (쓰는 동안 켰으면 true). 상태가 메모라이즈 칸 줄에 넣음</summary>
-        public event Action<bool> MemorizeModeChanged;
+        /// <summary>펼친 장을 볼 수 있는지가 바뀜 (다 펼치면 true, 덮기 시작하거나 양피지를 띄우면 false). 상태가 메모라이즈 칸 줄에 넣음</summary>
+        public event Action<bool> PagesOpenChanged;
 
         /// <summary>오늘 기회가 없는데 메모라이즈 버튼을 누름. 상태가 토스트를 띄움</summary>
         public event Action MemorizeNoChance;
@@ -247,7 +250,6 @@ namespace Mage
             _view.MemorizeButton.SetIsOnWithoutNotify(false);
             BuildPages();
             SetSeated(true);
-            NotifyMemorizeMode();
         }
         #endregion
 
@@ -301,7 +303,6 @@ namespace Mage
             _researchItem = null;
             _onLeave = null;
             _canMemorize = null;
-            NotifyMemorizeMode();
         }
         #endregion
 
@@ -316,11 +317,23 @@ namespace Mage
         }
         #endregion
 
-        #region RefreshInput - 입력을 맞춤: 쓰는 중이면 누를 수 있고, 현장 시전이 막는 중·양피지를 띄운 중이면 클릭이 안 닿음 (커서를 잠근 채 그리는 동안 가운데 버튼이 눌리지 않게)
+        #region RefreshInput - 입력을 맞춤: 쓰는 중이면 누를 수 있고, 현장 시전이 막는 중·양피지를 띄운 중이면 클릭이 안 닿음 (커서를 잠근 채 그리는 동안 가운데 버튼이 눌리지 않게). 펼친 장을 볼 수 있는지도 알림
         void RefreshInput()
         {
             _view.Group.interactable = _seated;
             _view.Group.blocksRaycasts = _seated && !_castBlocked && !_drawing;
+            NotifyPagesOpen();
+        }
+        #endregion
+
+        #region NotifyPagesOpen - 펼친 장을 볼 수 있는지(쓰는 중이고 펼쳤고, 양피지나 현장 시전이 안 막음)가 바뀌었으면 알림
+        void NotifyPagesOpen()
+        {
+            // 지금 볼 수 있는지
+            bool open = _seated && _bookOpen && !_castBlocked && !_drawing;
+            if (open == _pagesOpenShown) return;
+            _pagesOpenShown = open;
+            PagesOpenChanged?.Invoke(open);
         }
         #endregion
 
@@ -385,6 +398,7 @@ namespace Mage
             _routine = null;
             RefreshTabs();
             RefreshSpreadControls();
+            NotifyPagesOpen();
         }
         #endregion
 
@@ -393,16 +407,17 @@ namespace Mage
         IEnumerator CloseBookRoutine(Action onDone)
         {
             _busy = true;
+            _bookOpen = false;
             HideCategories();
             EndTrace();
             EndDraw();
+            NotifyPagesOpen();
             _view.Tabs.SetActive(false);
             yield return StartCoroutine(_flip.Fold(_view.LeftHalf, 1f, 0f, _flip.CoverHalf));
             _view.Cover.gameObject.SetActive(true);
             yield return StartCoroutine(_flip.Fold(_view.Cover, 0f, 1f, _flip.CoverHalf));
             _view.OpenBook.SetActive(false);
             PageFlipSequence.SetWidth(_view.LeftHalf, 1f);
-            _bookOpen = false;
             _busy = false;
             _routine = null;
             onDone?.Invoke();

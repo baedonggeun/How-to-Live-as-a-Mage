@@ -50,12 +50,12 @@ namespace Mage
         }
         #endregion
 
-        #region OnMemorizeModeChanged - 손에 든 코덱스(전초기지는 책상 코덱스도)에서 메모라이즈를 켰는지가 바뀜 (코덱스 알림): 메모라이즈 칸 줄에 넣음 (씬이 내려갔으면 무시)
-        /// <param name="on">메모라이즈를 켰는지</param>
-        protected void OnMemorizeModeChanged(bool on)
+        #region OnPagesOpenChanged - 손에 든 코덱스(전초기지는 책상 코덱스도)의 펼친 장을 볼 수 있는지가 바뀜 (코덱스 알림): 메모라이즈 칸 줄에 넣음 (그동안 칸을 옮기고 비움. 씬이 내려갔으면 무시)
+        /// <param name="open">볼 수 있는지</param>
+        protected void OnPagesOpenChanged(bool open)
         {
             if (IsSceneGone) return;
-            _memorizeBar.SetEditMode(on);
+            _memorizeBar.SetPagesOpen(open);
         }
         #endregion
 

@@ -1,11 +1,8 @@
 namespace Mage
 {
-    // 코덱스 메모라이즈: N·버튼으로 켜고 끄기, 오늘 기회가 없으면 알림, 켰는지 바뀌면 알림
+    // 코덱스 메모라이즈: N·버튼으로 켜고 끄기, 오늘 기회가 없으면 알림
     public sealed partial class CodexController
     {
-        /// <summary>마지막으로 알린 '메모라이즈를 켬'</summary>
-        bool _memorizeShown;
-
         #region StartMemorize - 메모라이즈를 켜고 주문 연습 탭으로 (N. 덮여 있으면 펼침). 쓰는 중이 아니거나 연출·양피지 중이면 무시, 기회가 없으면 알림만
         public void StartMemorize()
         {
@@ -42,24 +39,12 @@ namespace Mage
         }
         #endregion
 
-        #region SetMemorize - 메모라이즈를 켜거나 끄고 버튼을 맞춘 뒤 바뀌었으면 알림
+        #region SetMemorize - 메모라이즈를 켜거나 끄고 버튼을 맞춤
         /// <param name="on">켤지</param>
         void SetMemorize(bool on)
         {
             _memorizing = on;
             _view.MemorizeButton.SetIsOnWithoutNotify(on);
-            NotifyMemorizeMode();
-        }
-        #endregion
-
-        #region NotifyMemorizeMode - 쓰는 동안 메모라이즈를 켰는지가 바뀌었으면 알림
-        void NotifyMemorizeMode()
-        {
-            // 지금 메모라이즈를 켰는지
-            bool on = IsMemorizing;
-            if (on == _memorizeShown) return;
-            _memorizeShown = on;
-            MemorizeModeChanged?.Invoke(on);
         }
         #endregion
     }

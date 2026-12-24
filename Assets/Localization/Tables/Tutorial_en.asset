@@ -75,9 +75,9 @@ MonoBehaviour:
       is complete when every rune is lit. Inside the outpost it''s practice: no mana
       is spent, and you return to your codex when it''s done. Outside, your codex
       closes as you click, and the rest works just like a hotkey cast. On your first
-      day and after you sleep, turn on Memorize (N) and click a spell to put it in
-      a hotkey slot (meanwhile you can drag slots to move them and right-click to
-      empty them). Right-click cancels (outside, if you''ve drawn anything, you recover
+      day and after you sleep, open your codex to change hotkey slots: turn on Memorize
+      (N) and click a spell to add it, drag a slot to move it, or right-click it
+      to empty it. Right-click cancels (outside, if you''ve drawn anything, you recover
       for one second per rune). While practicing, Esc also cancels.'
     m_Metadata:
       m_Items: []

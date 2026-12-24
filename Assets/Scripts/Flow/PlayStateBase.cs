@@ -42,7 +42,7 @@ namespace Mage
         /// <summary>화면 글자(HUD)가 지워졌는지 (Play를 끌 때처럼 씬이 내려가는 중이면 true). 자식 상태가 채움</summary>
         protected abstract bool IsHudGone { get; }
 
-        #region BindPlay - 자식 상태가 OnSceneReady에서 캡슐을 다 만든 뒤 부름: 손·칸 줄·지점 찾기를 받아 잇고 (연구 다 배움 → 코덱스·토스트, 손에 든 코덱스에 캡슐·화면 양피지·표지 이름을 넣고 그 연습·따라 그리기 판정 → 소리·튜토리얼, 메모라이즈로 누른 주문 → 칸·토스트, 메모라이즈 켬 → 칸 줄, 기회 없음 → 토스트, 펼침·덮음 → 숨길 것·튜토리얼·메모라이즈 바꾸기 끝), 메모라이즈 칸 줄에 메모라이즈·마나 캡슐을 넘김
+        #region BindPlay - 자식 상태가 OnSceneReady에서 캡슐을 다 만든 뒤 부름: 손·칸 줄·지점 찾기를 받아 잇고 (연구 다 배움 → 코덱스·토스트, 손에 든 코덱스에 캡슐·화면 양피지·표지 이름을 넣고 그 연습·따라 그리기 판정 → 소리·튜토리얼, 메모라이즈로 누른 주문 → 칸·토스트, 장을 펼침 → 칸 줄, 기회 없음 → 토스트, 펼침·덮음 → 숨길 것·튜토리얼·메모라이즈 바꾸기 끝), 메모라이즈 칸 줄에 메모라이즈·마나 캡슐을 넘김
         /// <param name="hands">두 손 (왼손 코덱스, 오른손 지팡이)</param>
         /// <param name="memorizeBar">메모라이즈 칸 줄</param>
         /// <param name="detector">바라본 지점 찾기 (상호작용 안내 글의 키 이름)</param>
@@ -58,7 +58,7 @@ namespace Mage
             _hands.Init(_codex, _research, pad, Game.Run.PlayerName, DataManager.Instance.Runes, canCast, () => _memorize.CanEdit);
             _hands.PracticeCompleted += OnPracticeCompleted;
             _hands.MemorizePicked += OnMemorizePicked;
-            _hands.MemorizeModeChanged += OnMemorizeModeChanged;
+            _hands.PagesOpenChanged += OnPagesOpenChanged;
             _hands.MemorizeNoChance += OnMemorizeNoChance;
             _hands.ReadingChanged += OnReadingChanged;
             _memorizeBar.Bind(_memorize, _mana);
@@ -81,7 +81,7 @@ namespace Mage
             {
                 _hands.PracticeCompleted -= OnPracticeCompleted;
                 _hands.MemorizePicked -= OnMemorizePicked;
-                _hands.MemorizeModeChanged -= OnMemorizeModeChanged;
+                _hands.PagesOpenChanged -= OnPagesOpenChanged;
                 _hands.MemorizeNoChance -= OnMemorizeNoChance;
                 _hands.ReadingChanged -= OnReadingChanged;
                 _memorizeBar.Unbind();

@@ -92,11 +92,11 @@ namespace Mage
             remove => _book.MemorizePicked -= value;
         }
 
-        /// <summary>손에 든 코덱스에서 메모라이즈를 켰는지가 바뀜. 상태가 메모라이즈 칸 줄에 넣음</summary>
-        public event Action<bool> MemorizeModeChanged
+        /// <summary>손에 든 코덱스의 펼친 장을 볼 수 있는지가 바뀜 (덮거나 양피지를 띄우면 false). 상태가 메모라이즈 칸 줄에 넣음</summary>
+        public event Action<bool> PagesOpenChanged
         {
-            add => _book.MemorizeModeChanged += value;
-            remove => _book.MemorizeModeChanged -= value;
+            add => _book.PagesOpenChanged += value;
+            remove => _book.PagesOpenChanged -= value;
         }
 
         /// <summary>손에 든 코덱스에서 오늘 기회가 없는데 메모라이즈 버튼을 누름. 상태가 토스트를 띄움</summary>
