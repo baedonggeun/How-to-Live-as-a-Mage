@@ -66,7 +66,7 @@ Shader "Mage/Lava"
                     float3 direction = input.positionWS - _WorldSpaceCameraPos;
                     float distance = length(direction);
                     direction /= distance;
-                    color = lerp(SkyTone(SkyVeil(direction)), color, SkyLeft(direction, distance, 0.0));
+                    color = SkyFogToned(color, SkyFog(direction, distance, 0.0));
                 }
                 return float4(color, 1.0);
             }

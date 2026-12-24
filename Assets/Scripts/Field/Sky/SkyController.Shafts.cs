@@ -3,7 +3,7 @@ using UnityEngine.Rendering;
 
 namespace Mage
 {
-    // 빛줄기: 해가 낮을 때 나무 사이로 보이는 빛 (Packages의 URP Volumetric Fog. 해·달 그림자를 따라 안개를 밝힘). 해를 볼 때 앞을 덮지 않게 밝기에 한계를 둠
+    // 빛줄기: 해가 낮을 때 나무 사이로 보이는 빛 (Packages의 URP Volumetric Fog. 땅을 비추는 조명의 그림자를 따라 안개를 밝힘). 해를 볼 때 앞을 덮지 않게 밝기에 한계를 둠
     public sealed partial class SkyController
     {
         /// <summary>모형의 빛줄기 진하기를 패키지 값으로 바꾸는 배율</summary>
@@ -34,16 +34,18 @@ namespace Mage
         }
         #endregion
 
-        #region ApplyShafts - 빛줄기 진하기·퍼짐·높이를 맞춤 (안개로 줄어든 햇빛만큼 되돌려 곱함). 없을 때는 꺼서 그리지 않음
+        #region ApplyShafts - 빛줄기 진하기·빛·퍼짐·높이를 맞춤 (안개로 줄어든 햇빛과, 안개 낀 날 해가 낮을 때 서서히 켜느라 줄인 조명을 되돌려 곱함). 없을 때는 꺼서 그리지 않음
         /// <param name="look">하늘과 빛</param>
         void ApplyShafts(in SkySpec look)
         {
             if (_shaftFog == null) return;
-            // 빛줄기 진하기
-            float density = look.Light.maxColorComponent > 0f ? look.Shafts / look.Direct * ShaftScale : 0f;
+            // 조명의 빛, 빛줄기 진하기
+            float lamp = look.LampLight.maxColorComponent;
+            float density = lamp > 0f ? look.Shafts / look.Direct * ShaftScale : 0f;
             _shaftFog.enabled.value = density > 0f;
             if (density <= 0f) return;
             _shaftFog.density.value = density;
+            _shaftFog.tint.value = Color.white * Mathf.Lerp(1f, look.Light.maxColorComponent / lamp, look.Fog);
             _shaftFog.anisotropy.value = Mathf.Lerp(0.2f, 0.6f, _glare);
             _shaftFog.baseHeight.value = _eye.position.y;
             _shaftFog.maximumHeight.value = _eye.position.y + ShaftHeight;

@@ -26,6 +26,7 @@ Shader "Mage/Steam"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Sky.hlsl"
+            #include "CloudShade.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseColor;
@@ -92,11 +93,13 @@ Shader "Mage/Steam"
                 clip(thick - 0.003);
 
                 // 햇빛과 하늘빛 (짙은 데는 속이 어두움)
-                float3 light = _SkyOn > 0.0
-                    ? _SkyLightColor.rgb * (0.34 * lerp(1.0, 0.05, _SkyWeather.x) * lerp(1.0, 0.22, _SkyWeather.y)) + lerp(_SkyAmbient.rgb, SkyGrey(), SkyDull())
-                    : _MainLightColor.rgb * 0.34 + SampleSH(float3(0.0, 1.0, 0.0));
+                float3 light = _MainLightColor.rgb * (0.34 * CloudShade(input.positionWS)) + SampleSH(float3(0.0, 1.0, 0.0));
                 float3 color = _BaseColor.rgb * light * lerp(0.7, 1.05, fine);
-                if (_SkyOn > 0.0) color = SkyNight(SkyTone(lerp(SkyVeil(view), color, SkyLeft(view, distance, _SkyGlow.w))), 0.0);
+                if (_SkyOn > 0.0)
+                {
+                    float4 fog = SkyFog(view, distance, _SkyGlow.w);
+                    color = SkyNight(SkyTone(color * fog.a + fog.rgb), 0.0);
+                }
                 color += _Ember.rgb * (pow(1.0 - high, 6.0) * cloud);
                 return float4(color, thick);
             }

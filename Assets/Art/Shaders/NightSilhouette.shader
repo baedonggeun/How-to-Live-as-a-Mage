@@ -1,5 +1,5 @@
 // 밤의 검은 윤곽: 적을 제 재질로 그린 뒤 그 위에 검은색을 덧그림 (PC_Renderer의 Render Objects가 Silhouette 레이어만 이 재질로 다시 그림. 적의 재질·프리팹은 안 건드림).
-// 횃불 둘레는 비워서 제 색이 보임. 안개와 밤의 어둠은 다음에 그리는 화면 마무리(SkyScreen)가 윤곽까지 덮음. 값은 SkyController가 전역으로 넣음
+// 횃불과 밤 불빛(모닥불, 빛버섯) 둘레는 비워서 제 색이 보임. 안개와 밤의 어둠은 다음에 그리는 화면 마무리(SkyScreen)가 윤곽까지 덮음. 값은 SkyController가 전역으로 넣음
 Shader "Mage/NightSilhouette"
 {
     SubShader
@@ -19,6 +19,7 @@ Shader "Mage/NightSilhouette"
             #pragma fragment Frag
             #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Sky.hlsl"
 
             // 횃불 최대 수 (SkyController.MaxTorches와 같음)
             #define MAX_TORCHES 8
@@ -56,8 +57,8 @@ Shader "Mage/NightSilhouette"
 
             half4 Frag(Varyings input) : SV_Target
             {
-                // 가장 가까운 횃불이 비추는 정도 (0 = 안 닿음, 1 = 제 색)
-                float lit = 0.0;
+                // 가장 잘 비추는 불이 비추는 정도 (0 = 안 닿음, 1 = 제 색)
+                float lit = SkyLit(input.positionWS);
                 for (int i = 0; i < _SilhouetteTorchCount; i++)
                     lit = max(lit, 1.0 - smoothstep(_SilhouetteTorchRange.x - _SilhouetteTorchRange.y, _SilhouetteTorchRange.x, distance(input.positionWS, _SilhouetteTorches[i].xyz)));
                 return half4(0.0h, 0.0h, 0.0h, _SilhouetteAmount * (1.0 - lit));

@@ -14,11 +14,20 @@ namespace Mage
         /// <summary>해가 하늘을 돈 각도 (도). 별 하늘도 같이 돎</summary>
         public float Turn;
 
-        /// <summary>땅을 비추는 빛(해 또는 달)이 있는 쪽</summary>
+        /// <summary>지금 비추는 해나 달이 하늘에 보이는 쪽 (하늘색·구름·물에 비친 해가 따름)</summary>
         public Vector3 LightFrom;
 
-        /// <summary>해·달빛 (비구름·안개에 가리기 전)</summary>
+        /// <summary>거기서 오는 해·달빛 (비구름·안개에 가리기 전)</summary>
         public Color Light;
+
+        /// <summary>땅을 비추고 그림자를 만드는 조명이 있는 쪽 (해·달과 같은 방위, 30도 아래로 안 내려감)</summary>
+        public Vector3 LampFrom;
+
+        /// <summary>그 조명의 빛 (비구름·안개에 가리기 전)</summary>
+        public Color LampLight;
+
+        /// <summary>그림자가 그 빛을 가리는 비율 (0~1)</summary>
+        public float Shadow;
 
         /// <summary>해·달빛이 비구름·안개를 뚫고 땅에 닿는 비율 (0~1)</summary>
         public float Direct;
@@ -58,5 +67,35 @@ namespace Mage
 
         /// <summary>빛줄기 진하기 (0 = 없음)</summary>
         public float Shafts;
+
+        /// <summary>구름 그늘이 지는 정도 (0 = 없음, 1 = 맑은 낮)</summary>
+        public float Cloudy;
+
+        /// <summary>먼 곳 안개가 가장 짙을 때 덮는 비율 (0~1)</summary>
+        public float Haze;
+
+        /// <summary>땅에 깔린 낮은 안개가 가장 짙을 때 덮는 비율 (0~1)</summary>
+        public float Mist;
+
+        /// <summary>낮은 안개가 어느 쪽에서나 내는 빛 (여기에 그쪽 하늘색이 더해짐)</summary>
+        public Color MistLight;
+
+        /// <summary>낮은 안개가 해·달 쪽에서 더 내는 빛</summary>
+        public Color MistGlow;
+
+        /// <summary>꽃가루가 떠다니는 정도 (0~1)</summary>
+        public float Pollen;
+
+        /// <summary>반딧불이가 떠다니는 정도 (0~1)</summary>
+        public float Fireflies;
+
+        /// <summary>색 보정: 어두운 데에 곱하는 색 (rgb), 색의 짙기 (w)</summary>
+        public Vector4 GradeLow;
+
+        /// <summary>색 보정: 밝은 데에 곱하는 색 (rgb), 또렷함 (w)</summary>
+        public Vector4 GradeHigh;
+
+        /// <summary>화면 가장자리를 어둡게 하는 정도 (1 = 맑은 날)</summary>
+        public float Edge;
     }
 }

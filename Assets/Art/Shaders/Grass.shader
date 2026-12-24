@@ -19,6 +19,7 @@ Shader "Mage/Grass"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "Land.hlsl"
+        #include "CloudShade.hlsl"
 
         float4 _Root;
         float4 _Tip;
@@ -155,11 +156,11 @@ Shader "Mage/Grass"
                 {
                     output.positionCS = TransformWorldToHClip(blade.position);
 
-                    // 해·달빛 (잎을 비추고 조금은 비쳐 나옴), 하늘빛, 횃불
+                    // 해·달빛 (잎을 비추고 조금은 비쳐 나옴. 구름 그늘에서는 줄어듦), 하늘빛, 횃불
                     Light sun = GetMainLight(TransformWorldToShadowCoord(blade.position), blade.position, 1.0);
                     float3 view = GetWorldSpaceNormalizeViewDir(blade.position);
                     float through = pow(saturate(dot(-view, sun.direction)), 3.0) * 0.6 * input.positionOS.y;
-                    float3 light = sun.color * (sun.shadowAttenuation * (saturate(dot(blade.normal, sun.direction)) + through)) + SampleSH(blade.normal) * lerp(0.55, 1.0, input.positionOS.y);
+                    float3 light = sun.color * (sun.shadowAttenuation * CloudShade(blade.position) * (saturate(dot(blade.normal, sun.direction)) + through)) + SampleSH(blade.normal) * lerp(0.55, 1.0, input.positionOS.y);
                     #if defined(_ADDITIONAL_LIGHTS)
                         InputData inputData = (InputData)0;
                         inputData.positionWS = blade.position;

@@ -110,7 +110,7 @@ namespace Mage
         /// <summary>마법사가 마지막으로 있던 지역 번호 (바닷가 끝 칸은 바다라 지역이 없음)</summary>
         int _region = 1;
 
-        #region OnSceneReady - 현장 규칙(보관 장소 = 던전 입구 밖, 플레이어 화면 카메라, 주문 쓰는 중인지)·땅 지도·안개 지도(바다 말고 땅만 진행도)·지도 그림과 캡슐(날씨·의뢰·임무 일지·원정·차원문·숲 적·용병·던전·떨어진 금화·횃불·밟은 땅·코덱스·연구)과 현장 시전·상호작용·바깥 세계 하위 상태를 만들어 잇고(숲 적 → 의뢰에 적힌 무리, 놓은 적·시체 → 하늘의 밤 윤곽, 용병 → 해를 볼 때 앞면을 비추는 빛, 화면 밝기 → 횃불 빛, 용병이 쓰러지며 놓은 횃불 → 그 자리에 떨어짐, 몬스터가 보관한 금화 → 던전, 손에 든 코덱스 판정 → 소리·튜토리얼, 메모라이즈로 누른 주문 → 칸·토스트, 메모라이즈 켬 → 칸 줄, 기회 없음 → 토스트, 연구 다 배움 → 코덱스·토스트, 메뉴 임무 일지·주문 도감·지도에 출처. 손에 든 코덱스·연구·칸 줄은 BindPlay), 차원문을 놓고, 마법사를 입구에, 용병·숲 적·던전·떨어진 금화를 놓고, 시전·안개·시계·하늘·HUD·지도(발견한 차원문 포함)를 연결, 목표를 정함 (덮개 밑)
+        #region OnSceneReady - 현장 규칙(보관 장소 = 던전 입구 밖, 플레이어 화면 카메라, 주문 쓰는 중인지)·땅 지도·안개 지도(바다 말고 땅만 진행도)·지도 그림과 캡슐(날씨·의뢰·임무 일지·원정·차원문·숲 적·용병·던전·떨어진 금화·횃불·밟은 땅·코덱스·연구)과 현장 시전·상호작용·바깥 세계 하위 상태를 만들어 잇고(숲 적 → 의뢰에 적힌 무리, 놓은 적·시체 → 하늘의 밤 윤곽, 용병 → 해를 볼 때 앞면을 비추는 빛, 화면 밝기 → 횃불과 밤 불빛의 빛, 켜진 밤 불빛 → 하늘의 밤 어둠과 윤곽, 야영지의 산 오크 → 모닥불, 용병이 쓰러지며 놓은 횃불 → 그 자리에 떨어짐, 몬스터가 보관한 금화 → 던전, 손에 든 코덱스 판정 → 소리·튜토리얼, 메모라이즈로 누른 주문 → 칸·토스트, 메모라이즈 켬 → 칸 줄, 기회 없음 → 토스트, 연구 다 배움 → 코덱스·토스트, 메뉴 임무 일지·주문 도감·지도에 출처. 손에 든 코덱스·연구·칸 줄은 BindPlay), 차원문을 놓고, 마법사를 입구에, 용병·숲 적·던전·떨어진 금화를 놓고, 시전·안개·시계·하늘·HUD·지도(발견한 차원문 포함)를 연결, 목표를 정함 (덮개 밑)
         protected override void OnSceneReady()
         {
             _view = FindView<FieldView>();
@@ -183,8 +183,11 @@ namespace Mage
             _view.FogReveal.Init(_fog);
             _view.Clock.Init(run.Clock);
             _view.Sky.ExposureChanged += _torch.SetExposure;
-            _view.Sky.Init(_view.Player.Head, () => _view.Clock.TimeOfDay, () => _weather.Now, IsUnderground);
+            _view.Sky.ExposureChanged += _view.NightLights.SetExposure;
+            _view.Sky.Init(_view.Player.Head, Terrain.activeTerrains, HasMotes, () => _view.Clock.TimeOfDay, () => _weather.Now, IsUnderground);
             _view.Sky.SetTorches(_torch.Lit);
+            _view.NightLights.Init(() => SkyCalculator.IsSunUp(_view.Clock.TimeOfDay), _forest.HasAlive);
+            _view.Sky.SetNightLights(_view.NightLights.Lit, () => _view.NightLights.Power);
             if (_view.Grass != null) _view.Grass.Init(Terrain.activeTerrains, IsUnderground);
             foreach (MercenaryController mercenary in _party.Mercenaries) _view.Sky.AddFill(mercenary);
             _view.HudBinder.Bind(_view.PlayerUnit, _view.Player, _view.Cast, _party.Mercenaries, _service, _fog, RegionAt, () => _view.Clock.Day);
@@ -292,6 +295,7 @@ namespace Mage
             }
             if (_service != null && _torch != null) _service.TorchesBlownOut -= _torch.BlowOut;
             if (_view != null && _torch != null) _view.Sky.ExposureChanged -= _torch.SetExposure;
+            if (_view != null) _view.Sky.ExposureChanged -= _view.NightLights.SetExposure;
             if (_dungeon != null && _service != null) _service.LootStored -= _dungeon.AddStash;
             _castSubState?.Unbind();
             _worldSubState?.Unbind();

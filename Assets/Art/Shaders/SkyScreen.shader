@@ -25,7 +25,7 @@ Shader "Mage/SkyScreen"
 
         Pass
         {
-            // 거리에 따른 밤의 어둠과 안개, 비에 젖은 땅. 결과 = 이미 그린 색 × a + rgb
+            // 거리에 따른 안개와 밤의 어둠, 땅에 깔린 낮은 안개, 비에 젖은 땅. 결과 = 이미 그린 색 × a + rgb
             Name "SkyFog"
             Blend One SrcAlpha, Zero One
 
@@ -49,12 +49,12 @@ Shader "Mage/SkyScreen"
             {
                 float2 uv = input.texcoord;
                 float depth = SampleSceneDepth(uv);
-                // 하늘은 그대로 둠
-                if (depth == UNITY_RAW_FAR_CLIP_VALUE) return float4(0.0, 0.0, 0.0, 1.0);
                 float3 position = ComputeWorldSpacePosition(uv, depth, UNITY_MATRIX_I_VP);
                 float3 direction = position - _WorldSpaceCameraPos;
                 float distance = length(direction);
                 direction /= distance;
+                // 하늘은 지평선에 깔린 낮은 안개만 덮음
+                if (depth == UNITY_RAW_FAR_CLIP_VALUE) return SkyMisted(float4(0.0, 0.0, 0.0, 1.0), direction, distance);
 
                 float3 add = 0.0;
                 float keep = 1.0;
@@ -68,15 +68,15 @@ Shader "Mage/SkyScreen"
                 }
 
                 // 멀수록 안개나 밤의 어둠에 묻힘
-                float left = SkyLeft(direction, distance, _SkyGlow.w);
-                return float4(add * left + SkyVeil(direction) * (1.0 - left), keep * left);
+                float4 fog = SkyFog(direction, distance, _SkyGlow.w);
+                return float4(add * fog.a + fog.rgb, keep * fog.a);
             }
             ENDHLSL
         }
 
         Pass
         {
-            // 화면 밝기 곡선과 밤의 색
+            // 화면 밝기 곡선, 때마다의 색 보정, 밤의 색. 아주 밝은 것은 1을 넘겨 남김 (빛 번짐)
             Name "SkyTone"
 
             HLSLPROGRAM
@@ -92,16 +92,18 @@ Shader "Mage/SkyScreen"
             float4 Frag(Varyings input) : SV_Target
             {
                 float2 uv = input.texcoord;
-                float3 color = SkyTone(SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_PointClamp, uv, 0).rgb);
+                float3 raw = SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_PointClamp, uv, 0).rgb;
+                float3 color = SkyTone(raw);
                 UNITY_BRANCH
                 if (_SkyWeather.z > 0.0)
                 {
-                    // 밤의 색. 횃불 둘레는 제 색
+                    // 밤의 색. 횃불과 밤 불빛 둘레는 제 색
                     float lit = 0.0;
                     float depth = SampleSceneDepth(uv);
-                    if (depth != UNITY_RAW_FAR_CLIP_VALUE && _SilhouetteTorchCount > 0)
+                    if (depth != UNITY_RAW_FAR_CLIP_VALUE && _SilhouetteTorchCount + _SkyNightLightCount > 0)
                     {
                         float3 position = ComputeWorldSpacePosition(uv, depth, UNITY_MATRIX_I_VP);
+                        lit = SkyLit(position);
                         for (int i = 0; i < _SilhouetteTorchCount; i++)
                             lit = max(lit, 1.0 - smoothstep(_SilhouetteTorchRange.x - _SilhouetteTorchRange.y, _SilhouetteTorchRange.x, distance(position, _SilhouetteTorches[i].xyz)));
                     }
@@ -109,7 +111,7 @@ Shader "Mage/SkyScreen"
                 }
                 // 어두운 하늘에 띠가 안 보이게 아주 작은 얼룩을 섞음
                 color = LinearToSRGB(color) + (SkyHash(input.positionCS.xy + frac(_Time.y) * 61.0) - 0.5) / 200.0;
-                return float4(SRGBToLinear(saturate(color)), 1.0);
+                return float4(SRGBToLinear(saturate(color)) + SkyOver(raw), 1.0);
             }
             ENDHLSL
         }

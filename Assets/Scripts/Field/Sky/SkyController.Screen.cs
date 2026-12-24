@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    // 셰이더에 넣는 하늘 값 (Sky.hlsl의 전역 값): 하늘(Sky), 거리에 따른 어둠·안개와 젖은 땅과 밝기 곡선(SkyScreen, PC_Renderer의 SkyFog·SkyTone), 스스로 빛나는 재질(Glow)이 같이 읽음
+    // 셰이더에 넣는 하늘 값 (Sky.hlsl의 전역 값): 하늘(Sky), 거리에 따른 어둠·안개와 젖은 땅과 밝기 곡선·색 보정(SkyScreen, PC_Renderer의 SkyFog·SkyTone), 스스로 빛나는 재질(Glow)이 같이 읽음
     public sealed partial class SkyController
     {
         /// <summary>지평선 하늘색을 나눈 칸 수 (Sky.hlsl의 SKY_HORIZON_STEPS와 같음)</summary>
@@ -32,11 +32,17 @@ namespace Mage
         /// <summary>전역 셰이더 값: 지평선 하늘색</summary>
         static readonly int SkyHorizonId = Shader.PropertyToID("_SkyHorizonColors");
 
+        /// <summary>전역 셰이더 값: 색 보정 (어두운 데의 색과 색의 짙기, 밝은 데의 색과 또렷함)</summary>
+        static readonly int SkyGradeLowId = Shader.PropertyToID("_SkyGradeLow"), SkyGradeHighId = Shader.PropertyToID("_SkyGradeHigh");
+
         /// <summary>전역 셰이더 값: 별 하늘이 돈 정도</summary>
         static readonly int SkySpinId = Shader.PropertyToID("_SkySpin");
 
         /// <summary>밤에 횃불 없이 보이는 거리 (m, 기획 시작값. 여기서 6%만 보임)</summary>
         [SerializeField, Min(1f)] float _nightSight = 30f;
+
+        /// <summary>색 보정의 세기 (0 = 끔, 1 = 정한 만큼)</summary>
+        [SerializeField, Min(0f)] float _gradeStrength = 1f;
 
         /// <summary>지평선 하늘색 (매 프레임 다시 씀)</summary>
         readonly Vector4[] _horizon = new Vector4[HorizonSteps];
@@ -54,6 +60,8 @@ namespace Mage
             Shader.SetGlobalVector(SkyGlowId, With(look.Glow, SkyCalculator.NightDensity(_nightSight, look.Night)));
             Shader.SetGlobalVector(SkyWeatherId, new Vector4(look.Rain, look.Fog, look.Night, _glare));
             Shader.SetGlobalVectorArray(SkyHorizonId, _horizon);
+            Shader.SetGlobalVector(SkyGradeLowId, Vector4.LerpUnclamped(SkyCalculator.PlainLow, look.GradeLow, _gradeStrength));
+            Shader.SetGlobalVector(SkyGradeHighId, Vector4.LerpUnclamped(SkyCalculator.PlainHigh, look.GradeHigh, _gradeStrength));
             Shader.SetGlobalMatrix(SkySpinId, SkyCalculator.Spin(look));
         }
         #endregion

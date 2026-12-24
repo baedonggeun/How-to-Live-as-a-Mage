@@ -159,6 +159,11 @@ namespace Mage
         }
         #endregion
 
+        #region HasAlive - 그 자리의 무리에 산 적이 있는지
+        /// <param name="id">자리 id</param>
+        public bool HasAlive(string id) => _slots.Exists(s => s.Point.Id == id && !_data.Dead.ContainsKey(s.Key));
+        #endregion
+
         #region EmptyPacks - 하나도 안 남은 무리: 자리 id → 그 무리가 다시 생기기 시작하는 날
         public Dictionary<string, int> EmptyPacks()
         {
