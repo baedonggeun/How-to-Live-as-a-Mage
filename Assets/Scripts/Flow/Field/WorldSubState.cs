@@ -5,7 +5,7 @@ using UnityEngine.Localization.Tables;
 
 namespace Mage
 {
-    /// <summary>바깥 세계 하위 상태 (MonoBehaviour·FSM 노드 아님. FieldState가 캡슐을 다 만든 뒤 만들고 이음): 마법사와 시계·생태계·무리·의뢰·용병·던전·차원문·횃불·밟은 땅·남은 체력 캡슐을 받아, 매 프레임 가까운 무리를 나타내고 먼 무리를 치우고, 하나가 쓰러지면 그 자리에 사는 수를 줄이고 의뢰를 보고, 하루가 지나면 생태계를 세고, 던전을 깨면 정문 동굴을 비우고, 0.5초마다 차원문 발견을 확인하고, 0.25초마다 밟은 땅을 보고 (물·용암에 빠지면 서 있던 땅으로), 높은 데서 떨어지면 다치게 하고, 현장을 나갈 때 기록을 남김. 차원문 발견·던전 클리어 토스트는 여기서 끝냄. 알림 구독과 해제는 스스로 함 (조작을 시작할 때 Listen, 나갈 때 Unbind). 캡슐 만들기와 씬 바꾸기는 FieldState가 함</summary>
+    /// <summary>바깥 세계 하위 상태 (MonoBehaviour·FSM 노드 아님. FieldState가 캡슐을 다 만든 뒤 만들고 이음): 마법사와 시계·생태계·무리·의뢰·용병·던전·차원문·횃불·밟은 땅·남은 체력 캡슐을 받아, 매 프레임 가까운 무리를 나타내고 먼 무리를 치우고 마법사가 낮은 턱을 뛰어내렸는지 보고 (용병이 따라 뛰어내림), 하나가 쓰러지면 그 자리에 사는 수를 줄이고 의뢰를 보고, 하루가 지나면 생태계를 세고, 던전을 깨면 정문 동굴을 비우고, 0.5초마다 차원문 발견을 확인하고, 0.25초마다 밟은 땅을 보고 (물·용암에 빠지면 서 있던 땅으로), 높은 데서 떨어지면 다치게 하고, 현장을 나갈 때 기록을 남김. 차원문 발견·던전 클리어 토스트는 여기서 끝냄. 알림 구독과 해제는 스스로 함 (조작을 시작할 때 Listen, 나갈 때 Unbind). 캡슐 만들기와 씬 바꾸기는 FieldState가 함</summary>
     public sealed class WorldSubState
     {
         /// <summary>차원문 발견을 확인하는 간격 (초, 게임 시간이라 일시정지·로딩창엔 멈춤)</summary>
@@ -44,7 +44,7 @@ namespace Mage
         /// <summary>의뢰 캡슐 (숲 쪽)</summary>
         readonly FieldQuestService _quest;
 
-        /// <summary>용병 파티 캡슐 (숲 쪽. 나갈 때 들고 있던 횃불을 거둠)</summary>
+        /// <summary>용병 파티 캡슐 (숲 쪽. 마법사가 뛰어내린 턱을 따라 뛰어내림, 나갈 때 들고 있던 횃불을 거둠)</summary>
         readonly FieldPartyService _party;
 
         /// <summary>고블린 던전 캡슐</summary>
@@ -172,14 +172,16 @@ namespace Mage
         }
         #endregion
 
-        #region HerdRoutine - 매 프레임(게임 시간이 흐를 때) 마법사 둘레의 무리를 나타내고 먼 것을 치움 (Unbind에서 멈춤, 씬이 내려가면 끝)
+        #region HerdRoutine - 매 프레임(게임 시간이 흐를 때) 마법사 둘레의 무리를 나타내고 먼 것을 치우고, 마법사가 턱을 내려갔는지 봄 (Unbind에서 멈춤, 씬이 내려가면 끝)
         IEnumerator HerdRoutine()
         {
             while (_player != null)
             {
                 yield return null;
                 if (_player == null) yield break;
-                if (Time.deltaTime > 0f) _herds.Step(_player.transform.position, Time.deltaTime);
+                if (Time.deltaTime <= 0f) continue;
+                _herds.Step(_player.transform.position, Time.deltaTime);
+                _party.WatchLeader();
             }
         }
         #endregion

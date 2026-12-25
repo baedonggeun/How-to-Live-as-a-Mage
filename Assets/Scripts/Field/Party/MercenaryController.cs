@@ -3,7 +3,7 @@ using UnityEngine.AI;
 
 namespace Mage
 {
-    /// <summary>숲 용병 하나: 명령 없이 마법사 뒤 대형을 따라오다가, 자기 13m 안·마법사 22m 안의 적과 싸움 (v1 따라와 규칙). 마법사가 서면 등 뒤에 자리를 잡고 서서, 마법사가 멀어지거나 부딪칠 만큼 걸어올 때까지 안 움직임 (돌아보면 마주 봄). 레인저는 13m에서 활(횃불을 들면 붙어서), 나머지는 붙어서. 체력 0이면 죽은 시체. 마법사가 죽으면 Flee로 숲 입구까지 도망 (닿으면 무사)</summary>
+    /// <summary>숲 용병 하나: 명령 없이 마법사 뒤 대형을 따라오다가(마법사가 뛰어내린 5m 안쪽 턱은 따라 뛰어내림), 자기 13m 안·마법사 22m 안의 적과 싸움 (v1 따라와 규칙). 마법사가 서면 등 뒤에 자리를 잡고 서서, 마법사가 멀어지거나 부딪칠 만큼 걸어올 때까지 안 움직임 (돌아보면 마주 봄). 레인저는 13m에서 활(횃불을 들면 붙어서), 나머지는 붙어서. 체력 0이면 죽은 시체. 마법사가 죽으면 Flee로 숲 입구까지 도망 (닿으면 무사)</summary>
     [RequireComponent(typeof(NavMeshAgent))]
     public sealed partial class MercenaryController : MonoBehaviour
     {
@@ -188,6 +188,11 @@ namespace Mage
                 UpdateFall(dt);
                 return;
             }
+            if (_leapSeconds > 0f)
+            {
+                UpdateLeap(dt);
+                return;
+            }
             _cooldown -= dt * _unit.AttackRate;
             _repath -= dt;
             Slide(dt);
@@ -212,7 +217,7 @@ namespace Mage
                 _foe = PickFoe();
             }
             if (_foe != null && _bramble == null) Fight();
-            else if (!JumpDown(dt) && !BurnWebs(dt) && !CutBrambles(dt) && !FreeWebbed()) Follow(leaderWalks);
+            else if (!JumpDown(dt) && !BurnWebs(dt) && !CutBrambles(dt) && !FreeWebbed() && !JumpAfter(_leader.position)) Follow(leaderWalks);
         }
         #endregion
 
@@ -234,7 +239,7 @@ namespace Mage
             float reach = Shoots ? RangedReach : MeleeReach + _unit.Radius + _foe.Radius;
             if (FieldService.Distance(transform.position, _foe.transform.position) > reach)
             {
-                MoveTo(_foe.transform.position, _walkSpeed);
+                if (!JumpAfter(_foe.transform.position)) MoveTo(_foe.transform.position, _walkSpeed);
                 return;
             }
             Halt();
@@ -292,7 +297,7 @@ namespace Mage
                 return;
             }
             // 대형 자리 (월드)
-            Vector3 slot = _leader.position + _leader.rotation * _offset;
+            Vector3 slot = Slot();
             // 대형 자리까지 평면 거리
             float distance = Vector3.ProjectOnPlane(slot - transform.position, Vector3.up).magnitude;
             if (distance <= FollowSlack)
@@ -387,7 +392,7 @@ namespace Mage
         }
         #endregion
 
-        #region OnUnitDied - 죽음: 싸움·도망 그만, 움직임·콜라이더 끄고 눕힘, 죽음 알림
+        #region OnUnitDied - 죽음: 싸움·도망 그만, 움직임·콜라이더 끄고 눕힘 (떠 있었으면 바로 아래 땅에), 죽음 알림
         /// <param name="unit">죽은 몸 (이 용병)</param>
         void OnUnitDied(FieldUnitController unit)
         {
@@ -396,6 +401,7 @@ namespace Mage
             _fleeTarget = null;
             Halt();
             _agent.enabled = false;
+            if (_falling || _leapSeconds > 0f) transform.position = FieldService.Below(transform.position);
             _collider.enabled = false;
             _visual.localRotation = Quaternion.Euler(0f, 0f, 90f);
             _visual.localPosition = Vector3.up * CorpseLift;

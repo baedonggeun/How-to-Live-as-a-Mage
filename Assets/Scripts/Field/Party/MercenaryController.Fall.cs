@@ -74,10 +74,11 @@ namespace Mage
         }
         #endregion
 
-        #region StandUp - 떨어지던 것을 그만두고 가까운 걸을 수 있는 자리에 섬
+        #region StandUp - 떨어지거나 뛰어내리던 것을 그만두고 가까운 걸을 수 있는 자리에 섬
         void StandUp()
         {
             _falling = false;
+            _leapSeconds = 0f;
             _ledgeOut = Vector3.zero;
             transform.position = FieldService.Sample(transform.position);
             _agent.enabled = true;
@@ -88,6 +89,7 @@ namespace Mage
         void LeaveGround()
         {
             _falling = false;
+            _leapSeconds = 0f;
             _ledgeOut = Vector3.zero;
             _agent.enabled = false;
         }

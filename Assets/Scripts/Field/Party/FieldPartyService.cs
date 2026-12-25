@@ -5,7 +5,7 @@ using Object = UnityEngine.Object;
 
 namespace Mage
 {
-    /// <summary>용병 파티 캡슐의 숲 쪽 (MonoBehaviour 아님. FieldState가 만들고 이음): 파티 판 데이터·용병 프리팹·현장 규칙·따라갈 마법사를 받아, 파티 용병을 자리 뒤 양옆에 놓고 따라오게 함. 살아 있는 용병을 한 자리로 옮기고(던전 드나들기), 마법사가 죽으면 숲 입구로 도망치게 해 쫓는 적 없이 3초면 무사로 정함. 용병이 죽으면 파티에서 빼고 Lost로 알리고, 들고 있던 횃불은 TorchDropped로 넘김. 숲을 나갈 때 산 용병이 든 횃불을 거둠</summary>
+    /// <summary>용병 파티 캡슐의 숲 쪽 (MonoBehaviour 아님. FieldState가 만들고 이음): 파티 판 데이터·용병 프리팹·현장 규칙·따라갈 마법사를 받아, 파티 용병을 자리 뒤 양옆에 놓고 따라오게 함. 마법사가 낮은 턱을 뛰어내리면 용병에게 알려 따라 뛰어내리게 하고, 살아 있는 용병을 한 자리로 옮기고(던전 드나들기), 마법사가 죽으면 숲 입구로 도망치게 해 쫓는 적 없이 3초면 무사로 정함. 용병이 죽으면 파티에서 빼고 Lost로 알리고, 들고 있던 횃불은 TorchDropped로 넘김. 숲을 나갈 때 산 용병이 든 횃불을 거둠</summary>
     public sealed class FieldPartyService
     {
         /// <summary>용병을 자리 둘레에 놓는 간격 (m)</summary>
@@ -28,6 +28,9 @@ namespace Mage
 
         /// <summary>놓은 용병 (파티 순서. 죽어도 남음)</summary>
         readonly List<MercenaryController> _mercs = new();
+
+        /// <summary>마법사가 턱을 내려갔는지 봄</summary>
+        readonly LedgeDetector _ledge = new();
 
         /// <summary>도망 중 용병마다 쫓는 적 없이 지난 시간 (게임 초)</summary>
         readonly Dictionary<MercenaryController, float> _calm = new();
@@ -75,6 +78,15 @@ namespace Mage
                 merc.Unit.HeldChanged += OnHeldChanged;
                 _mercs.Add(merc);
             }
+        }
+        #endregion
+
+        #region WatchLeader - 마법사가 걸어서는 한참 도는 낮은 턱을 내려갔는지 보고 (매 프레임 부름. 몬스터에게 잡혀 있으면 안 봄), 내려갔으면 용병이 따라 뛰어내리게 함
+        public void WatchLeader()
+        {
+            if (_field.Player.IsHeld || !_ledge.Watch(_leader.position, out LedgeSpec ledge)) return;
+            foreach (MercenaryController merc in _mercs)
+                if (merc != null) merc.AddLedge(ledge);
         }
         #endregion
 
