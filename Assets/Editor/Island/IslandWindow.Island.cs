@@ -16,7 +16,7 @@ namespace Mage
         const string IslandRoot = "Assets/Scenes/Island";
 
         /// <summary>섬 씬 (현장)</summary>
-        const string IslandScene = IslandRoot + "/Island.unity";
+        const string IslandScene = "Assets/Scenes/Island.unity";
 
         /// <summary>깐 것(지형·물)을 담는 씬 뿌리 이름. 다시 깔 때 이것만 지우고 새로 만듦</summary>
         const string LandName = "Land";

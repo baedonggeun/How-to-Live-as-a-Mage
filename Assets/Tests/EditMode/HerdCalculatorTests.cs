@@ -10,7 +10,7 @@ namespace Mage.Tests
     public sealed class HerdCalculatorTests
     {
         /// <summary>섬 씬</summary>
-        const string IslandPath = "Assets/Scenes/Island/Island.unity";
+        const string IslandPath = "Assets/Scenes/Island.unity";
 
         /// <summary>무리 데이터 폴더</summary>
         const string HerdFolder = "Assets/Data/Herds";
