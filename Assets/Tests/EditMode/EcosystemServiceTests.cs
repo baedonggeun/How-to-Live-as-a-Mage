@@ -85,7 +85,79 @@ namespace Mage.Tests
         [Test]
         public void ChiefOfATribeScattersHalf()
         {
-            // 부족이 설 때까지 센 섬
+            (_, EcosystemService island, HabitatEntry tribe) = Tribe();
+            int before = tribe.Count;
+            island.KillLeader(tribe.Id);
+            Assert.That(tribe.Count, Is.EqualTo((int)Math.Floor(before / 2.0 + .5)));
+            Assert.That(EcosystemService.StageOf(tribe.Count), Is.LessThan(EcosystemService.TribeStage));
+            Assert.That(tribe.Kingless, Is.False);
+        }
+        #endregion
+
+        #region ChiefStaysUntilKilled - 족장은 부족이 되면 서고, 고블린을 잡아 부족보다 작아져도 그대로 있음 (갔다 왔다고 사라지지 않게). 그때 잡아도 남은 절반이 흩어지고, 혼자 남은 족장을 잡으면 동굴이 빔
+        [Test]
+        public void ChiefStaysUntilKilled()
+        {
+            (EcosystemEntry data, EcosystemService island, HabitatEntry tribe) = Tribe();
+            Assert.That(island.Look(tribe.Id).HasLeader, Is.True);
+            Assert.That(data.Of(HerdKind.Goblin).Count(cave => island.Look(cave.Id).HasLeader), Is.EqualTo(1));
+            while (tribe.Count > 7) island.Kill(tribe.Id);
+            island.CountTo(data.Day + 1);
+            Assert.That(tribe.Count, Is.InRange(7, 8));
+            Assert.That(island.Look(tribe.Id).HasLeader, Is.True);
+            Assert.That(island.Look(tribe.Id).Stage, Is.EqualTo(EcosystemService.TribeStage));
+            int before = tribe.Count;
+            island.KillLeader(tribe.Id);
+            Assert.That(tribe.Count, Is.EqualTo((before + 1) / 2));
+            Assert.That(island.Look(tribe.Id).HasLeader, Is.False);
+            Assert.That(island.Look(tribe.Id).Stage, Is.Zero);
+            tribe.HasChief = true;
+            while (tribe.Count > 1) island.Kill(tribe.Id);
+            island.KillLeader(tribe.Id);
+            Assert.That(island.Look(tribe.Id).Count, Is.Zero);
+            Assert.That(island.Look(tribe.Id).HasLeader, Is.False);
+        }
+        #endregion
+
+        #region LostKingIsForgotten - 왕국의 왕을 잡으면 부족만큼 남아 새 왕을 기다리고, 그 부족을 더 잡아 줄이면 기다리지 않음 (비운 동굴에 이튿날 열여섯이 돌아오지 않음)
+        [Test]
+        public void LostKingIsForgotten()
+        {
+            (EcosystemEntry data, EcosystemService island, HabitatEntry cave) = Tribe();
+            cave.Count = EcosystemService.KingdomCount;
+            island.KillLeader(cave.Id);
+            Assert.That(cave.Count, Is.EqualTo(EcosystemService.TribeCount));
+            Assert.That(cave.Kingless, Is.True);
+            Assert.That(island.Look(cave.Id).HasLeader, Is.False);
+            island.CountTo(data.Day + 1);
+            Assert.That(cave.Kingless, Is.True);
+            Assert.That(island.Look(cave.Id).HasLeader, Is.False);
+            while (cave.Count > 0) island.Kill(cave.Id);
+            Assert.That(cave.Kingless, Is.False);
+            island.CountTo(data.Day + 1);
+            Assert.That(cave.Count, Is.LessThanOrEqualTo(5));
+        }
+        #endregion
+
+        #region LookShowsRuins - 다 잡은 야영지는 불탄 자리로 보이고, 고블린 동굴은 비어도 안 탐
+        [Test]
+        public void LookShowsRuins()
+        {
+            var data = new EcosystemEntry();
+            var island = new EcosystemService(data, Map(), 3);
+            HabitatEntry camp = data.Of(HerdKind.Orc).First(site => site.Count > 0);
+            Assert.That(island.Look(camp.Id).IsRuined, Is.False);
+            while (camp.Count > 0) island.Kill(camp.Id);
+            Assert.That(island.Look(camp.Id).IsRuined, Is.True);
+            HabitatEntry gate = data.Of(HerdKind.Goblin)[0];
+            island.Empty(gate.Id);
+            Assert.That(island.Look(gate.Id).IsRuined, Is.False);
+        }
+        #endregion
+
+        #region Tribe - 부족이 설 때까지 센 섬과 그 동굴
+        static (EcosystemEntry data, EcosystemService island, HabitatEntry tribe) Tribe()
+        {
             var data = new EcosystemEntry();
             var island = new EcosystemService(data, Map(), 3);
             HabitatEntry tribe = null;
@@ -95,11 +167,7 @@ namespace Mage.Tests
                 tribe = data.Of(HerdKind.Goblin).Find(cave => EcosystemService.StageOf(cave.Count) == EcosystemService.TribeStage);
             }
             Assert.That(tribe, Is.Not.Null);
-            int before = tribe.Count;
-            island.KillLeader(tribe.Id);
-            Assert.That(tribe.Count, Is.EqualTo((int)Math.Floor(before / 2.0 + .5)));
-            Assert.That(EcosystemService.StageOf(tribe.Count), Is.LessThan(EcosystemService.TribeStage));
-            Assert.That(tribe.Kingless, Is.False);
+            return (data, island, tribe);
         }
         #endregion
 

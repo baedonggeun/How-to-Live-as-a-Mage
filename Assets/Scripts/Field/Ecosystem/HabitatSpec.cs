@@ -12,14 +12,29 @@ namespace Mage
         /// <summary>몇 마리가 사는지</summary>
         public int Count { get; }
 
-        #region HabitatSpec - 아는 자리의 종과 수를 받음
+        /// <summary>무리의 단계 (고블린 동굴: 무리 0·큰 무리 1·부족 2·왕국 3, 오크: 야영지 0·부락 1·군락 2, 나머지 0)</summary>
+        public int Stage { get; }
+
+        /// <summary>우두머리가 있는지 (고블린 족장, 늪의 퀸)</summary>
+        public bool HasLeader { get; }
+
+        /// <summary>불탄 자리인지 (부순 초소와 야영지. 누가 다시 살면 꺼짐)</summary>
+        public bool IsRuined { get; }
+
+        #region HabitatSpec - 아는 자리의 종과 수, 단계, 우두머리가 있는지, 불탔는지를 받음
         /// <param name="kind">여기 사는 종</param>
         /// <param name="count">몇 마리가 사는지</param>
-        public HabitatSpec(HerdKind kind, int count)
+        /// <param name="stage">무리의 단계</param>
+        /// <param name="hasLeader">우두머리가 있는지</param>
+        /// <param name="isRuined">불탄 자리인지</param>
+        public HabitatSpec(HerdKind kind, int count, int stage = 0, bool hasLeader = false, bool isRuined = false)
         {
             IsKnown = true;
             Kind = kind;
             Count = count;
+            Stage = stage;
+            HasLeader = hasLeader;
+            IsRuined = isRuined;
         }
         #endregion
     }

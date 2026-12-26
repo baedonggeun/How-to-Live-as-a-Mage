@@ -9,14 +9,14 @@ using Object = UnityEngine.Object;
 
 namespace Mage.Tests
 {
-    /// <summary>무리 나타내기 확인 (진짜 무리 데이터로 파티 자리를 옮겨 가며 봄): 가까우면 사는 수만큼 나오고 멀면 사라짐, 잡은 만큼 줄고 다시 가면 남은 수만큼, 시체는 며칠 남음. 편집 화면에서는 치울 때마다 'Destroy' 에러가 남아서 로그를 무시함</summary>
+    /// <summary>무리 나타내기 확인 (진짜 무리 데이터로 파티 자리를 옮겨 가며 봄): 가까우면 사는 수만큼 나오고 멀면 사라짐, 잡은 만큼 줄고 다시 가면 남은 수만큼, 우두머리가 쓰러지면 줄어든 만큼 흩어짐, 시체는 며칠 남음. 편집 화면에서는 치울 때마다 'Destroy' 에러가 남아서 로그를 무시함</summary>
     public sealed class HerdServiceTests
     {
         /// <summary>한 프레임으로 치는 시간 (초)</summary>
         const float Frame = 0.05f;
 
-        /// <summary>자리마다 사는 종과 수</summary>
-        readonly Dictionary<string, (HerdKind kind, int count)> _homes = new(StringComparer.Ordinal);
+        /// <summary>자리마다 지금 모습</summary>
+        readonly Dictionary<string, HabitatSpec> _homes = new(StringComparer.Ordinal);
 
         /// <summary>시험이 만든 것</summary>
         readonly List<GameObject> _made = new();
@@ -36,16 +36,20 @@ namespace Mage.Tests
         /// <summary>오늘</summary>
         int _day;
 
+        /// <summary>우두머리가 쓰러지면 그 자리가 다 비는지 (퀸의 늪. 아니면 절반)</summary>
+        bool _emptied;
+
         #region SetUp - 원점에서 북쪽 1000m에 늑대, 동쪽 1000m에 슬라임, 서쪽 1000m에 토끼
         [SetUp]
         public void SetUp()
         {
             UnityEngine.Random.InitState(7);
             _day = 1;
+            _emptied = false;
             _homes.Clear();
-            _homes["wolf"] = (HerdKind.Wolf, 6);
-            _homes["slime"] = (HerdKind.Slime, 4);
-            _homes["rabbit"] = (HerdKind.Rabbit, 0);
+            _homes["wolf"] = new HabitatSpec(HerdKind.Wolf, 6);
+            _homes["slime"] = new HabitatSpec(HerdKind.Slime, 4);
+            _homes["rabbit"] = new HabitatSpec(HerdKind.Rabbit, 0);
             FieldUnitController person = Make("Person").AddComponent<FieldUnitController>();
             person.Init(1000f);
             _field = new FieldService(person);
@@ -112,12 +116,12 @@ namespace Mage.Tests
             LogAssert.ignoreFailingMessages = true;
             _herds.Open(Vector3.forward * 990f);
             Kill("wolf", 2);
-            Assert.That(_homes["wolf"].count, Is.EqualTo(4));
+            Assert.That(_homes["wolf"].Count, Is.EqualTo(4));
             _herds.Step(Vector3.zero, Frame);
             _herds.Step(Vector3.forward * 990f, Frame);
             Assert.That(Alive(), Is.EqualTo(4));
             Kill("wolf", 4);
-            Assert.That(_homes["wolf"].count, Is.Zero);
+            Assert.That(_homes["wolf"].Count, Is.Zero);
             Assert.That(_herds.IsOut("wolf"), Is.False);
             _herds.Step(Vector3.zero, Frame);
             _herds.Step(Vector3.forward * 990f, Frame);
@@ -131,17 +135,17 @@ namespace Mage.Tests
         {
             LogAssert.ignoreFailingMessages = true;
             _herds.Open(Vector3.left * 990f);
-            _homes["rabbit"] = (HerdKind.Rabbit, 5);
+            _homes["rabbit"] = new HabitatSpec(HerdKind.Rabbit, 5);
             for (int i = 0; i < 20; i++) _herds.Step(Vector3.left * 990f, Frame);
             Assert.That(Alive(), Is.Zero);
             _herds.Step(Vector3.zero, Frame);
             _herds.Step(Vector3.left * 990f, Frame);
             Assert.That(Alive(), Is.EqualTo(5));
-            _homes["rabbit"] = (HerdKind.Rabbit, 3);
+            _homes["rabbit"] = new HabitatSpec(HerdKind.Rabbit, 3);
             Kill("rabbit", 2);
-            Assert.That(_homes["rabbit"].count, Is.EqualTo(3));
+            Assert.That(_homes["rabbit"].Count, Is.EqualTo(3));
             Kill("rabbit", 1);
-            Assert.That(_homes["rabbit"].count, Is.EqualTo(2));
+            Assert.That(_homes["rabbit"].Count, Is.EqualTo(2));
         }
         #endregion
 
@@ -157,9 +161,80 @@ namespace Mage.Tests
                 Object.DestroyImmediate(merged.gameObject);
             }
             Kill("slime", 1);
-            Assert.That(_homes["slime"].count, Is.EqualTo(3));
+            Assert.That(_homes["slime"].Count, Is.EqualTo(3));
             Kill("slime", 1);
-            Assert.That(_homes["slime"].count, Is.Zero);
+            Assert.That(_homes["slime"].Count, Is.Zero);
+        }
+        #endregion
+
+        #region ChiefFallsAndHalfScatters - 족장이 쓰러지면 우두머리가 쓰러졌다고만 알리고, 이제 거기 안 사는 만큼은 무리에서 빠져 잡아도 안 셈. 남은 것은 잡은 만큼 줄고, 갔다 오면 족장 없이 남은 수만큼
+        [Test]
+        public void ChiefFallsAndHalfScatters()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            _homes["wolf"] = new HabitatSpec(HerdKind.Goblin, 20, 2, true);
+            _herds = Create(new[] { Point("wolf", Vector3.forward * 1000f) });
+            _herds.Open(Vector3.forward * 990f);
+            Assert.That(Alive(), Is.EqualTo(20));
+            // 조의 수 (족장의 조와 나머지 열다섯)
+            Assert.That(_bodies.Select(body => body.Pack).Distinct().Count(), Is.EqualTo(5));
+            // 첫 번째로 놓은 것이 족장
+            EnemyController chief = _bodies[0];
+            Assert.That(chief.Monster.name, Is.EqualTo("GoblinChief"));
+            Kill("wolf", 1);
+            Assert.That(chief.Unit.IsAlive, Is.False);
+            Assert.That(_homes["wolf"].Count, Is.EqualTo(10));
+            Assert.That(Alive(), Is.EqualTo(19));
+            // 흩어진 아홉과 남은 열
+            Kill("wolf", 19);
+            Assert.That(_homes["wolf"].Count, Is.Zero);
+            Assert.That(_herds.IsOut("wolf"), Is.False);
+            _homes["wolf"] = new HabitatSpec(HerdKind.Goblin, 10, 1);
+            _herds.Step(Vector3.zero, Frame);
+            _herds.Step(Vector3.forward * 990f, Frame);
+            Assert.That(Alive(), Is.EqualTo(10));
+            Assert.That(_bodies.Any(body => body != null && body.Unit.IsAlive && _field.PackOf(body).Total > 0 && body.Monster.name == "GoblinChief"), Is.False);
+        }
+        #endregion
+
+        #region ScatteredOnesAreNotCounted - 족장이 쓰러진 뒤 흩어진 아홉을 다 잡아도 남은 열은 그대로
+        [Test]
+        public void ScatteredOnesAreNotCounted()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            _homes["wolf"] = new HabitatSpec(HerdKind.Goblin, 20, 2, true);
+            _herds = Create(new[] { Point("wolf", Vector3.forward * 1000f) });
+            _herds.Open(Vector3.forward * 990f);
+            Kill("wolf", 1);
+            // 흩어지라는 말을 들은 것
+            EnemyController[] scattered = _bodies.Where(body => body.Unit.IsAlive && body.TryGetComponent(out FleeGimmick flee) && flee.IsLost).ToArray();
+            Assert.That(scattered.Length, Is.EqualTo(9));
+            foreach (EnemyController body in scattered) body.Unit.TakeDamage(float.MaxValue, null);
+            Assert.That(_homes["wolf"].Count, Is.EqualTo(10));
+            Assert.That(_herds.IsOut("wolf"), Is.True);
+        }
+        #endregion
+
+        #region QueenFallsAndSwampEmpties - 퀸이 쓰러져 늪이 비면 남은 슬라임은 안 세고, 파티가 멀어지면 다 사라져 다시 안 나옴
+        [Test]
+        public void QueenFallsAndSwampEmpties()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            _homes["slime"] = new HabitatSpec(HerdKind.Swarm, 24, 0, true);
+            _herds = Create(new[] { Point("slime", Vector3.right * 1000f) });
+            _emptied = true;
+            _herds.Open(Vector3.right * 990f);
+            Assert.That(_bodies[0].Monster.name, Is.EqualTo("SlimeQueen"));
+            Kill("slime", 1);
+            Assert.That(_homes["slime"].Count, Is.Zero);
+            Assert.That(_herds.IsOut("slime"), Is.False);
+            Assert.That(Alive(), Is.EqualTo(23));
+            Kill("slime", 5);
+            Assert.That(_homes["slime"].Count, Is.Zero);
+            _herds.Step(Vector3.zero, Frame);
+            Assert.That(Registered(), Is.Zero);
+            _herds.Step(Vector3.right * 990f, Frame);
+            Assert.That(Alive(), Is.Zero);
         }
         #endregion
 
@@ -218,7 +293,7 @@ namespace Mage.Tests
         {
             LogAssert.ignoreFailingMessages = true;
             _herds.Open(Vector3.forward * 990f);
-            _homes["wolf"] = (HerdKind.Wolf, 0);
+            _homes["wolf"] = new HabitatSpec(HerdKind.Wolf, 0);
             _herds.Clear("wolf");
             Assert.That(_herds.IsOut("wolf"), Is.False);
             Assert.That(Registered(), Is.Zero);
@@ -226,13 +301,14 @@ namespace Mage.Tests
         }
         #endregion
 
-        #region Create - 무리 캡슐을 만들고, 쓰러졌다는 알림이 오면 사는 수를 줄임
+        #region Create - 무리 캡슐을 만들고, 하나가 쓰러졌다는 알림이 오면 사는 수를 하나 줄이고, 우두머리면 절반(또는 다) 줄임
         /// <param name="points">사는 자리</param>
         HerdService Create(SpawnPointView[] points)
         {
             HerdSO[] kinds = AssetDatabase.FindAssets("t:HerdSO").Select(guid => AssetDatabase.LoadAssetAtPath<HerdSO>(AssetDatabase.GUIDToAssetPath(guid))).ToArray();
-            var herds = new HerdService(_data, points, kinds, AssetDatabase.LoadAssetAtPath<EnemyController>("Assets/Prefabs/World/Enemy.prefab"), _field, id => new HabitatSpec(_homes[id].kind, _homes[id].count), () => _day);
-            herds.Killed += id => _homes[id] = (_homes[id].kind, _homes[id].count - 1);
+            var herds = new HerdService(_data, points, kinds, AssetDatabase.LoadAssetAtPath<EnemyController>("Assets/Prefabs/World/Enemy.prefab"), _field, id => _homes[id], () => _day);
+            herds.Killed += id => _homes[id] = new HabitatSpec(_homes[id].Kind, _homes[id].Count - 1, _homes[id].Stage, _homes[id].HasLeader);
+            herds.LeaderKilled += id => _homes[id] = new HabitatSpec(_homes[id].Kind, _emptied ? 0 : _homes[id].Count / 2);
             return herds;
         }
         #endregion

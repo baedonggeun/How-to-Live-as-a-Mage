@@ -17,15 +17,21 @@ namespace Mage
         /// <summary>가운데에서 멀수록 더 멀리 찾는 만큼 (거리에 곱함. 비탈이라 높이가 다름)</summary>
         const float SpotReachSlope = 0.5f;
 
-        #region Meet - 파티가 가까이 옴: 지금 사는 수만큼 몬스터로 나눠 놓을 차례에 넣음 (아무도 안 살아도 만난 것으로 침)
+        /// <summary>무리를 몬스터로 나눌 때 쓰는 목록 (다시 씀)</summary>
+        readonly List<HerdRoleEntry> _members = new();
+
+        #region Meet - 파티가 가까이 옴: 지금 사는 수만큼 몬스터로 나누고 조로 묶어 놓을 차례에 넣음 (아무도 안 살아도 만난 것으로 침)
         /// <param name="herd">무리</param>
-        void Meet(Herd herd)
+        /// <param name="habitat">그 자리의 지금 모습</param>
+        void Meet(Herd herd, HabitatSpec habitat)
         {
             herd.IsMet = true;
+            herd.Sight = herd.Data.SightOf(habitat);
+            herd.Pack = -1;
             herd.NextSpot = 0;
-            herd.Packed = 0;
             herd.Turn = Random.Range(0f, 360f);
-            HerdCalculator.Compose(herd.Data.Roles, _look(herd.Point.Id).Count, herd.Waiting);
+            HerdCalculator.Compose(herd.Data.Roles, habitat, _members);
+            HerdCalculator.Arrange(_members, herd.Data.PackSize, herd.Waiting);
         }
         #endregion
 
@@ -42,37 +48,38 @@ namespace Mage
         }
         #endregion
 
-        #region Place - 무리의 다음 몬스터를 놓음 (앞에 적은 것이 가운데)
+        #region Place - 무리의 다음 몬스터를 놓음 (조마다 앞에 적은 것이 가운데)
         /// <param name="herd">무리</param>
         void Place(Herd herd)
         {
             // 놓을 몬스터
-            HerdRoleEntry role = herd.Waiting[0];
+            HerdSlotSpec slot = herd.Waiting[0];
             herd.Waiting.RemoveAt(0);
-            if (herd.Packed == 0 || herd.Packed == herd.Data.PackSize)
+            if (slot.Pack != herd.Pack)
             {
-                herd.Pack = _field.NewPack();
-                herd.Packed = 0;
+                herd.Pack = slot.Pack;
+                herd.PackId = _field.NewPack();
+                if (herd.Data.PackSpots.Count > 0) herd.NextSpot = 0;
             }
-            herd.Packed++;
             // 놓은 몬스터
-            EnemyController body = Object.Instantiate(role.Prefab != null ? role.Prefab : _prefab, NextSpot(herd), Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
-            body.Init(role.Monster, _field, herd.Point.Id, herd.Pack);
+            EnemyController body = Object.Instantiate(slot.Role.Prefab != null ? slot.Role.Prefab : _prefab, NextSpot(herd), Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+            body.Init(slot.Role.Monster, _field, herd.Point.Id, herd.PackId);
             body.Died += OnDied;
-            herd.Alive.Add(body, role);
+            herd.Alive.Add(body, slot.Role);
         }
         #endregion
 
-        #region NextSpot - 무리의 다음 자리 (가운데부터 고르게 퍼짐). 물속이나 벼랑 아래면 건너뛰고, 못 찾으면 가운데
+        #region NextSpot - 무리의 다음 자리 (조마다 모이는 자리나 사는 자리의 가운데부터 고르게 퍼짐). 물속이나 벼랑 아래면 건너뛰고, 못 찾으면 가운데
         /// <param name="herd">무리</param>
         static Vector3 NextSpot(Herd herd)
         {
-            // 무리의 가운데
+            // 무리의 가운데, 거기서 지금 조가 모이는 자리까지
             Vector3 center = herd.Point.transform.position;
+            Vector3 pack = herd.Data.PackSpots.Count > 0 ? herd.Point.transform.TransformDirection(herd.Data.PackSpots[herd.Pack % herd.Data.PackSpots.Count]) : Vector3.zero;
             for (int i = 0; i < SpotTries; i++)
             {
                 // 가운데에서 서려는 자리까지
-                Vector3 offset = HerdCalculator.Spot(herd.NextSpot++, herd.Data.Spacing, herd.Turn);
+                Vector3 offset = pack + HerdCalculator.Spot(herd.NextSpot++, herd.Data.Spacing, herd.Turn);
                 if (NavMesh.SamplePosition(center + offset, out NavMeshHit hit, SpotReach + SpotReachSlope * offset.magnitude, NavMesh.AllAreas) && HerdCalculator.Fits(center, center + offset, hit.position)) return hit.position;
             }
             return FieldService.Sample(center);

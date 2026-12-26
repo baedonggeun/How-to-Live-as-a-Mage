@@ -147,6 +147,21 @@ namespace Mage.Tests
         }
         #endregion
 
+        #region LostGoblinsScatter - 족장을 잃고 흩어지라는 말을 들은 고블린: 아직 싸울 수 있는 무리에서 그 고블린만 달아나고, 나머지는 그대로 싸움
+        [Test]
+        public void LostGoblinsScatter()
+        {
+            List<EnemyController> pack = Enumerable.Range(0, 4).Select(i => SpawnGoblin("Goblin", new Vector3(i - 1.5f, 0f, 9f))).ToList();
+            Run(Notice);
+            Assert.That(Doings(), Has.None.StartsWith("달아나기"));
+            pack[1].GetComponent<FleeGimmick>().Scatter();
+            Run(Notice);
+            Assert.That(pack[1].DebugDoing, Does.StartWith("달아나기"));
+            Assert.That(pack.Where(goblin => goblin != pack[1]).Select(goblin => goblin.DebugDoing), Has.None.StartsWith("달아나기"));
+            Assert.That(_field.InCombat, Is.True);
+        }
+        #endregion
+
         #region SoldierSwingsThreeTimes - 전투병: 0.5초 치켜들었다가 0.3초마다 세 번 휘두르고(4씩) 0.5초 숨을 고른 뒤 다시 치켜듦
         [Test]
         public void SoldierSwingsThreeTimes()

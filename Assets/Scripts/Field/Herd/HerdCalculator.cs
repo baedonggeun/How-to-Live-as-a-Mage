@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>무리 계산 (순수 함수): 몇 마리를 어떤 몬스터로 나눌지, 어디에 설지, 그 땅에 서도 되는지</summary>
+    /// <summary>무리 계산 (순수 함수): 몇 마리를 어떤 몬스터로 나눌지, 누가 한 조인지, 어디에 설지, 그 땅에 서도 되는지</summary>
     public static class HerdCalculator
     {
         /// <summary>다음 자리로 도는 각도 (도). 해바라기 씨처럼 서서 겹치지 않고 고르게 퍼짐</summary>
@@ -22,11 +22,11 @@ namespace Mage
         /// <summary>멀어질수록 더 봐주는 옆으로 간 거리 (거리에 곱함)</summary>
         const float ShiftSlope = 0.25f;
 
-        #region Compose - 그 수를 몬스터로 나눔: 몇 마리마다 하나인 것부터 채우고, 나머지는 남는 수를 채우는 몬스터 (다 더하면 늘 그 수)
+        #region Compose - 그 무리를 몬스터로 나눔: 우두머리와 몇 마리마다 하나인 것부터 채우고, 나머지는 남는 수를 채우는 몬스터 (다 더하면 늘 사는 수)
         /// <param name="roles">무리를 이루는 몬스터</param>
-        /// <param name="count">무리의 수</param>
+        /// <param name="habitat">무리의 지금 모습</param>
         /// <param name="into">나눈 것 (먼저 비움)</param>
-        public static void Compose(IReadOnlyList<HerdRoleEntry> roles, int count, ICollection<HerdRoleEntry> into)
+        public static void Compose(IReadOnlyList<HerdRoleEntry> roles, HabitatSpec habitat, ICollection<HerdRoleEntry> into)
         {
             if (roles == null) throw new ArgumentNullException(nameof(roles));
             if (into == null) throw new ArgumentNullException(nameof(into));
@@ -36,9 +36,39 @@ namespace Mage
             foreach (HerdRoleEntry role in roles)
             {
                 if (role.IsRest) rest = role;
-                for (int i = role.CountIn(count); i > 0 && into.Count < count; i--) into.Add(role);
+                for (int i = role.CountIn(habitat); i > 0 && into.Count < habitat.Count; i--) into.Add(role);
             }
-            while (rest != null && into.Count < count) into.Add(rest);
+            while (rest != null && into.Count < habitat.Count) into.Add(rest);
+        }
+        #endregion
+
+        #region Arrange - 나눈 몬스터를 조로 묶음: 우두머리가 있으면 첫 조는 우두머리와 남는 수를 채우는 몬스터 한 조. 나머지는 카드를 돌리듯 조마다 하나씩 나눠 조마다 고르게 섞임
+        /// <param name="members">나눈 몬스터</param>
+        /// <param name="size">한 조의 수 (0이면 다 한 조, 1이면 저마다 따로)</param>
+        /// <param name="into">조를 정한 것 (먼저 비움. 조 차례)</param>
+        public static void Arrange(IReadOnlyList<HerdRoleEntry> members, int size, ICollection<HerdSlotSpec> into)
+        {
+            if (members == null) throw new ArgumentNullException(nameof(members));
+            if (into == null) throw new ArgumentNullException(nameof(into));
+            into.Clear();
+            if (size <= 1)
+            {
+                foreach (HerdRoleEntry member in members) into.Add(new HerdSlotSpec(member, size == 0 ? 0 : into.Count));
+                return;
+            }
+            // 우두머리의 조가 있으면 1, 우두머리 곁에 더 설 수, 나머지
+            int first = members.Count > 0 && members[0].IsLeader ? 1 : 0;
+            int guards = first * size;
+            var others = new List<HerdRoleEntry>();
+            foreach (HerdRoleEntry member in members)
+            {
+                if (member.IsLeader || (member.IsRest && guards-- > 0)) into.Add(new HerdSlotSpec(member, 0));
+                else others.Add(member);
+            }
+            // 나머지로 만들 조의 수
+            int packs = (others.Count + size - 1) / size;
+            for (int pack = 0; pack < packs; pack++)
+                for (int i = pack; i < others.Count; i += packs) into.Add(new HerdSlotSpec(others[i], first + pack));
         }
         #endregion
 
