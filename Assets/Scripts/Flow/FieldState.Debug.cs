@@ -190,6 +190,17 @@ namespace Mage
         }
         #endregion
 
+        #region DebugMoveNextSquad - 마법사·용병을 가장 가까운 무리의 다음 조 50m 앞으로 (누를 때마다 다음 조. 멀리 나간 정찰조를 보러 감)
+        [DebugControl("무리", "가까운 무리의 다음 조 근처로")]
+        string DebugMoveNextSquad()
+        {
+            if (DebugBusy) return "지금은 안 됨";
+            // 다음 조가 있는 곳과 번호
+            (Vector3 at, int number)? squad = _herds.DebugNextSquad();
+            return squad == null ? "무리 없음" : DebugMoveNear(squad.Value.at, Vector3.forward, string.Format(CultureInfo.InvariantCulture, "{0}조 50m 앞으로", squad.Value.number));
+        }
+        #endregion
+
         #region DebugMoveNextNightLight - 마법사·용병을 다음 밤 불빛(모닥불·빛버섯) 50m 앞으로 (누를 때마다 다음 불빛)
         [DebugControl("숲", "다음 밤 불빛 근처로")]
         string DebugMoveNextNightLight()

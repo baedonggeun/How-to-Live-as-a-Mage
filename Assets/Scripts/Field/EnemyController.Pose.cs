@@ -88,6 +88,9 @@ namespace Mage
 
         /// <summary>움츠림: 옆으로 퍼지며 반쯤 눌림 (슬라임 퀸이 뛰어오르기 바로 전)</summary>
         Crouch,
+
+        /// <summary>쉼: 고개를 조금 숙이고 웅크려 앉음 (굴이나 모닥불 곁에서 쉬기)</summary>
+        Rest,
     }
 
     // 자세: 기믹 단계와 때리기 준비를 도형의 기울기·높이·들썩임·몸집으로 보임. 모델이 생기면 여기만 애니메이션으로 바꿈
@@ -142,6 +145,7 @@ namespace Mage
             (0f, 0f, 0f, 0f, 0f, 1f, 1f),
             (0f, 0f, 0f, 0.05f, 0.06f, 1.05f, 1.05f),
             (0f, 0f, 0f, 0f, 0f, 1.35f, 0.55f),
+            (4f, 0f, 0f, 0f, 0f, 1.12f, 0.6f),
         };
 
         /// <summary>지을 자세 (기믹 단계가 정함)</summary>
@@ -162,13 +166,13 @@ namespace Mage
         /// <summary>들썩임 시간 (초)</summary>
         float _shakeTime;
 
-        #region UpdatePose - 지금 단계의 자세로 부드럽게 바꿈 (기본 행동으로 때릴 준비 중이면 준비 자세, 숨어 있으면 엎드린 자세). 따로 움직이는 부분도 같이 맞춤. 상태 이상 공격 빠르기로 흘러서 빙결이면 그대로 굳음
+        #region UpdatePose - 지금 단계의 자세로 부드럽게 바꿈 (기본 행동으로 때릴 준비 중이면 준비 자세, 숨어 있으면 엎드린 자세, 떠나기 전에 울면 고개를 든 자세, 쉬면 웅크린 자세). 따로 움직이는 부분도 같이 맞춤. 상태 이상 공격 빠르기로 흘러서 빙결이면 그대로 굳음
         /// <param name="dt">프레임 시간 (초)</param>
         void UpdatePose(float dt)
         {
             dt *= _unit.AttackRate;
             // 지을 자세와 그 모양
-            EnemyPose pose = _wind > 0f ? EnemyPose.Ready : IsLurking ? EnemyPose.Low : _pose;
+            EnemyPose pose = _wind > 0f ? EnemyPose.Ready : IsLurking ? EnemyPose.Low : IsCrying ? EnemyPose.Warn : IsResting ? EnemyPose.Rest : _pose;
             var goal = Poses[(int)pose];
             // 이번 프레임에 줄어드는 남은 차이의 비율
             float closing = 1f - Mathf.Exp(-PoseSpeed * dt);

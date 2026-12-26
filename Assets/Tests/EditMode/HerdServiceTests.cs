@@ -10,7 +10,7 @@ using Object = UnityEngine.Object;
 namespace Mage.Tests
 {
     /// <summary>무리 나타내기 확인 (진짜 무리 데이터로 파티 자리를 옮겨 가며 봄): 가까우면 사는 수만큼 나오고 멀면 사라짐, 잡은 만큼 줄고 다시 가면 남은 수만큼, 우두머리가 쓰러지면 줄어든 만큼 흩어짐, 시체는 며칠 남음. 편집 화면에서는 치울 때마다 'Destroy' 에러가 남아서 로그를 무시함</summary>
-    public sealed class HerdServiceTests
+    public sealed partial class HerdServiceTests
     {
         /// <summary>한 프레임으로 치는 시간 (초)</summary>
         const float Frame = 0.05f;
@@ -36,6 +36,9 @@ namespace Mage.Tests
         /// <summary>오늘</summary>
         int _day;
 
+        /// <summary>지금 때</summary>
+        DayPart _part;
+
         /// <summary>우두머리가 쓰러지면 그 자리가 다 비는지 (퀸의 늪. 아니면 절반)</summary>
         bool _emptied;
 
@@ -45,6 +48,7 @@ namespace Mage.Tests
         {
             UnityEngine.Random.InitState(7);
             _day = 1;
+            _part = DayPart.Day;
             _emptied = false;
             _homes.Clear();
             _homes["wolf"] = new HabitatSpec(HerdKind.Wolf, 6);
@@ -306,7 +310,7 @@ namespace Mage.Tests
         HerdService Create(SpawnPointView[] points)
         {
             HerdSO[] kinds = AssetDatabase.FindAssets("t:HerdSO").Select(guid => AssetDatabase.LoadAssetAtPath<HerdSO>(AssetDatabase.GUIDToAssetPath(guid))).ToArray();
-            var herds = new HerdService(_data, points, kinds, AssetDatabase.LoadAssetAtPath<EnemyController>("Assets/Prefabs/World/Enemy.prefab"), _field, id => _homes[id], () => _day);
+            var herds = new HerdService(_data, points, kinds, AssetDatabase.LoadAssetAtPath<EnemyController>("Assets/Prefabs/World/Enemy.prefab"), _field, id => _homes[id], () => _day, () => _part);
             herds.Killed += id => _homes[id] = new HabitatSpec(_homes[id].Kind, _homes[id].Count - 1, _homes[id].Stage, _homes[id].HasLeader);
             herds.LeaderKilled += id => _homes[id] = new HabitatSpec(_homes[id].Kind, _emptied ? 0 : _homes[id].Count / 2);
             return herds;

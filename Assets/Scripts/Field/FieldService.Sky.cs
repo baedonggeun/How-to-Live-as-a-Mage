@@ -14,6 +14,9 @@ namespace Mage
         /// <summary>아래로 땅을 찾는 거리 (m)</summary>
         const float ProbeDepth = 80f;
 
+        /// <summary>바깥에서 가장 높은 봉우리(471m)보다 높은 곳 (m). 여기서 내려다보면 어디든 땅이 보임</summary>
+        const float AbovePeaks = 520f;
+
         /// <summary>벼랑 끝을 찾는 쪽의 수 (둘레를 이만큼 나눔)</summary>
         const int BrinkDirections = 16;
 
@@ -37,9 +40,21 @@ namespace Mage
 
         #region Below - 그 자리 바로 아래 땅 (사람과 몬스터는 안 셈). 못 찾으면 그 자리
         /// <param name="point">떠 있는 자리</param>
-        public static Vector3 Below(Vector3 point)
+        public static Vector3 Below(Vector3 point) => LookDown(point, point.y + ProbeLift, ProbeLift + ProbeDepth);
+        #endregion
+
+        #region GroundAt - 그 자리의 땅 (바깥만. 높이를 모르는 먼 자리를 하늘에서 내려다봄). 못 찾으면 그 자리
+        /// <param name="point">볼 자리 (높이는 안 봄)</param>
+        public static Vector3 GroundAt(Vector3 point) => LookDown(point, AbovePeaks, AbovePeaks - DungeonTop);
+        #endregion
+
+        #region LookDown - 그 높이에서 곧게 내려다봐서 가장 위에 있는 땅 (사람과 몬스터는 안 셈). 못 찾으면 그 자리
+        /// <param name="point">볼 자리</param>
+        /// <param name="from">내려다보기 시작하는 높이 (m)</param>
+        /// <param name="depth">내려다보는 거리 (m)</param>
+        static Vector3 LookDown(Vector3 point, float from, float depth)
         {
-            int count = Physics.RaycastNonAlloc(point + Vector3.up * ProbeLift, Vector3.down, Hits, ProbeLift + ProbeDepth, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            int count = Physics.RaycastNonAlloc(new Vector3(point.x, from, point.z), Vector3.down, Hits, depth, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             // 가장 위의 땅
             float top = float.NegativeInfinity;
             for (int i = 0; i < count; i++)

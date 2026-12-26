@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>무리 계산 (순수 함수): 몇 마리를 어떤 몬스터로 나눌지, 누가 한 조인지, 어디에 설지, 그 땅에 서도 되는지</summary>
+    /// <summary>무리 계산 (순수 함수): 몇 마리를 어떤 몬스터로 나눌지, 누가 한 조인지, 조마다 무슨 일을 맡을지, 어디에 설지, 그 땅에 서도 되는지</summary>
     public static class HerdCalculator
     {
         /// <summary>다음 자리로 도는 각도 (도). 해바라기 씨처럼 서서 겹치지 않고 고르게 퍼짐</summary>
@@ -45,8 +45,9 @@ namespace Mage
         #region Arrange - 나눈 몬스터를 조로 묶음: 우두머리가 있으면 첫 조는 우두머리와 남는 수를 채우는 몬스터 한 조. 나머지는 카드를 돌리듯 조마다 하나씩 나눠 조마다 고르게 섞임
         /// <param name="members">나눈 몬스터</param>
         /// <param name="size">한 조의 수 (0이면 다 한 조, 1이면 저마다 따로)</param>
+        /// <param name="least">수가 적어도 이만큼의 조로 나눔 (한 조에 둘은 있게. 0이면 안 나눔)</param>
         /// <param name="into">조를 정한 것 (먼저 비움. 조 차례)</param>
-        public static void Arrange(IReadOnlyList<HerdRoleEntry> members, int size, ICollection<HerdSlotSpec> into)
+        public static void Arrange(IReadOnlyList<HerdRoleEntry> members, int size, int least, ICollection<HerdSlotSpec> into)
         {
             if (members == null) throw new ArgumentNullException(nameof(members));
             if (into == null) throw new ArgumentNullException(nameof(into));
@@ -66,9 +67,58 @@ namespace Mage
                 else others.Add(member);
             }
             // 나머지로 만들 조의 수
-            int packs = (others.Count + size - 1) / size;
+            int packs = Mathf.Max((others.Count + size - 1) / size, Mathf.Min(least, others.Count / 2));
             for (int pack = 0; pack < packs; pack++)
                 for (int i = pack; i < others.Count; i += packs) into.Add(new HerdSlotSpec(others[i], first + pack));
+        }
+        #endregion
+
+        #region Assign - 조마다 맡을 일을 정함: 일을 차례로 돌려 맡을 조의 수를 고르게 나눈 다음, 이끄는 몬스터가 있는 일은 그 몬스터가 많이 든 조부터 맡음 (같으면 뒤의 조). 우두머리의 조는 늘 사는 자리에 있어서 첫째 일을 맡은 것으로 치고 비워 둠
+        /// <param name="slots">조를 정한 몬스터 (조 차례)</param>
+        /// <param name="duties">맡을 일 (비었으면 다 비워 둠)</param>
+        /// <param name="into">조마다 맡은 일 (먼저 비움. 맡은 일이 없으면 null)</param>
+        public static void Assign(IReadOnlyList<HerdSlotSpec> slots, IReadOnlyList<DutyEntry> duties, IList<DutyEntry> into)
+        {
+            if (slots == null) throw new ArgumentNullException(nameof(slots));
+            if (duties == null) throw new ArgumentNullException(nameof(duties));
+            if (into == null) throw new ArgumentNullException(nameof(into));
+            into.Clear();
+            // 조의 수
+            int packs = slots.Count > 0 ? slots[slots.Count - 1].Pack + 1 : 0;
+            for (int pack = 0; pack < packs; pack++) into.Add(null);
+            if (packs == 0 || duties.Count == 0) return;
+            // 일을 맡을 첫 조, 일마다 맡을 조의 수
+            int first = slots[0].Role.IsLeader ? 1 : 0;
+            var shares = new int[duties.Count];
+            for (int pack = first; pack < packs; pack++) shares[pack % duties.Count]++;
+            for (int duty = 0; duty < duties.Count; duty++)
+                for (; duties[duty].Lead != null && shares[duty] > 0; shares[duty]--)
+                {
+                    // 이끄는 몬스터가 가장 많이 든, 아직 일이 없는 조
+                    int best = -1;
+                    int most = -1;
+                    for (int pack = first; pack < packs; pack++)
+                    {
+                        if (into[pack] != null) continue;
+                        // 이 조에 든 이끄는 몬스터의 수
+                        int leads = 0;
+                        foreach (HerdSlotSpec slot in slots)
+                            if (slot.Pack == pack && slot.Role.Monster == duties[duty].Lead) leads++;
+                        if (leads < most) continue;
+                        best = pack;
+                        most = leads;
+                    }
+                    into[best] = duties[duty];
+                }
+            // 남은 일
+            int next = 0;
+            for (int pack = first; pack < packs; pack++)
+            {
+                if (into[pack] != null) continue;
+                while (shares[next] == 0) next++;
+                shares[next]--;
+                into[pack] = duties[next];
+            }
         }
         #endregion
 

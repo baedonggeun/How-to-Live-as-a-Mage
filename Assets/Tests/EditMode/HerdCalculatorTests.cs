@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Mage.Tests
 {
-    /// <summary>무리 계산 확인: 종마다 어떤 수든 몬스터로 다 나뉘고, 단계마다 새 역할이 나오고, 조마다 고르게 섞이고, 서는 자리가 안 겹치고, 나타나는 거리가 몸집에 맞고, 섬 씬의 자리와 생태계의 자리가 맞는지</summary>
+    /// <summary>무리 계산 확인: 종마다 어떤 수든 몬스터로 다 나뉘고, 단계마다 새 역할이 나오고, 조마다 고르게 섞이고, 조마다 일을 고르게 맡고, 서는 자리가 안 겹치고, 나타나는 거리가 몸집에 맞고, 섬 씬의 자리와 생태계의 자리가 맞는지</summary>
     public sealed class HerdCalculatorTests
     {
         /// <summary>섬 씬</summary>
@@ -92,7 +92,7 @@ namespace Mage.Tests
                     for (int stage = 0; stage <= 3; stage++)
                     {
                         HerdCalculator.Compose(herd.Roles, new HabitatSpec(kind, count, stage, stage >= 2), members);
-                        HerdCalculator.Arrange(members, herd.PackSize, slots);
+                        HerdCalculator.Arrange(members, herd.PackSize, herd.LeastPacks, slots);
                         Assert.That(slots.Select(slot => slot.Role), Is.EquivalentTo(members));
                         Assert.That(slots.Select(slot => slot.Pack), Is.Ordered);
                         // 조마다 든 것
@@ -114,6 +114,45 @@ namespace Mage.Tests
         }
         #endregion
 
+        #region DutiesAreShared - 고블린과 오크: 수가 적어도 둘씩 조가 나뉘고, 우두머리의 조는 맡은 일이 없고, 나머지는 일을 고르게 맡고, 홉고블린이 든 조가 정찰을, 사냥꾼이 든 조가 사냥을 맡음
+        [Test]
+        public void DutiesAreShared()
+        {
+            foreach ((HerdKind kind, int most) in new[] { (HerdKind.Goblin, 40), (HerdKind.Orc, 8) })
+            {
+                HerdSO herd = Herd(kind);
+                var members = new List<HerdRoleEntry>();
+                var slots = new List<HerdSlotSpec>();
+                var shares = new List<DutyEntry>();
+                for (int count = 1; count <= most; count++)
+                    for (int stage = 0; stage <= 3; stage++)
+                    {
+                        HerdCalculator.Compose(herd.Roles, new HabitatSpec(kind, count, stage, stage >= 2), members);
+                        HerdCalculator.Arrange(members, herd.PackSize, herd.LeastPacks, slots);
+                        HerdCalculator.Assign(slots, herd.Duties, shares);
+                        // 조의 수, 우두머리의 조가 있는지
+                        int packs = slots[^1].Pack + 1;
+                        bool led = slots[0].Role.IsLeader;
+                        Assert.That(shares.Count, Is.EqualTo(packs));
+                        if (!led && count >= herd.LeastPacks * 2) Assert.That(packs, Is.GreaterThanOrEqualTo(herd.LeastPacks), $"{kind} {count}");
+                        if (led) Assert.That(shares[0], Is.Null);
+                        Assert.That(shares.Skip(led ? 1 : 0), Has.None.Null);
+                        // 일마다 맡은 조의 수 (우두머리의 조는 첫째 일)
+                        int[] taken = herd.Duties.Select(duty => shares.Count(share => share == duty) + (led && duty == herd.Duties[0] ? 1 : 0)).ToArray();
+                        Assert.That(taken.Max() - taken.Min(), Is.LessThanOrEqualTo(1), $"{kind} {count} {stage}");
+                        foreach (DutyEntry duty in herd.Duties.Where(duty => duty.Lead != null))
+                        {
+                            // 조마다 이끄는 몬스터의 수
+                            int[] leads = Enumerable.Range(0, packs).Select(pack => slots.Count(slot => slot.Pack == pack && slot.Role.Monster == duty.Lead)).ToArray();
+                            int[] mine = Enumerable.Range(0, packs).Where(pack => shares[pack] == duty).Select(pack => leads[pack]).ToArray();
+                            int[] others = Enumerable.Range(led ? 1 : 0, packs - (led ? 1 : 0)).Where(pack => shares[pack] != duty).Select(pack => leads[pack]).ToArray();
+                            if (mine.Length > 0 && others.Length > 0) Assert.That(mine.Min(), Is.GreaterThanOrEqualTo(others.Max()), $"{kind} {count} {stage}");
+                        }
+                    }
+            }
+        }
+        #endregion
+
         #region SwarmStandsApart - 늪의 슬라임은 저마다 따로고 퀸이 맨 앞 (가운데에 섬)
         [Test]
         public void SwarmStandsApart()
@@ -121,7 +160,7 @@ namespace Mage.Tests
             var members = new List<HerdRoleEntry>();
             var slots = new List<HerdSlotSpec>();
             HerdCalculator.Compose(Herd(HerdKind.Swarm).Roles, new HabitatSpec(HerdKind.Swarm, 30, 0, true), members);
-            HerdCalculator.Arrange(members, Herd(HerdKind.Swarm).PackSize, slots);
+            HerdCalculator.Arrange(members, Herd(HerdKind.Swarm).PackSize, 0, slots);
             Assert.That(slots[0].Role.IsLeader, Is.True);
             Assert.That(slots.Select(slot => slot.Pack), Is.EqualTo(Enumerable.Range(0, 30)));
         }

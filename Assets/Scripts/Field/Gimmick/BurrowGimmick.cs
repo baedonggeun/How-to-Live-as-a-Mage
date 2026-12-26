@@ -120,9 +120,14 @@ namespace Mage
         public override bool CanStart() => _heard && Time.time - _heardTime <= FreshSeconds;
         #endregion
 
-        #region Enter - 땅속에서 쫓아가기부터 (걷는 쪽은 처음부터 다시 잼)
+        #region Enter - 땅속에서 쫓아가기부터 (걷는 쪽은 처음부터 다시 잼). 비가 와서 땅 위에 올라와 있었으면 파고들기부터 하고, 아직 소리가 들리면 다시 시작함
         public override void Enter()
         {
+            if (Body.IsWild && Body.Unit.Cover == FieldCover.Open)
+            {
+                Begin(BurrowStep.Dig, EnemyPose.Sunk, _digSeconds);
+                return;
+            }
             _silence = 0f;
             if (_walker != null) _walk.Begin(_walker);
             Body.SetCover(FieldCover.Inside);
@@ -241,7 +246,7 @@ namespace Mage
         }
         #endregion
 
-        #region OnStepHeard - 파티의 발소리가 남: 살아 있고 들리는 거리 안(같은 층)이면 기억하고, 아직 아무도 못 알아챘으면 그 사람을 알아챔. 땅울림을 쫓는 중이거나, 더 가까운 사람의 발소리를 쫓는 중이면 무시
+        #region OnStepHeard - 파티의 발소리가 남: 살아 있고 들리는 거리 안(같은 층. 깊이 숨는 때면 짧아짐)이면 기억하고, 아직 아무도 못 알아챘으면 그 사람을 알아챔. 땅울림을 쫓는 중이거나, 더 가까운 사람의 발소리를 쫓는 중이면 무시
         /// <param name="walker">걸은 사람</param>
         /// <param name="distance">그 소리가 들리는 거리 (m)</param>
         void OnStepHeard(FieldUnitController walker, float distance)
@@ -249,7 +254,7 @@ namespace Mage
             if (!Body.Unit.IsAlive || !FieldService.SameLevel(walker.transform.position, Body.transform.position)) return;
             // 그 사람까지 거리 (m)
             float gap = Body.DistanceTo(walker.transform.position);
-            if (gap > distance) return;
+            if (gap > distance * Body.Sense) return;
             // 앞서 들은 소리가 아직 남아 있는지
             bool fresh = Time.time - _heardTime <= FreshSeconds;
             if (_walker == null && (_step == BurrowStep.Crawl || (_heard && fresh))) return;

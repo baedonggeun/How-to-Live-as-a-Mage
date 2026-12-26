@@ -13,9 +13,9 @@ namespace Mage
         public bool Spotted { get; private set; }
 
         /// <summary>엎드려 숨어 있는지 (안 돌아다니는 종이 쉬는 중)</summary>
-        bool IsLurking => _wanderRadius <= 0f && _state == EnemyState.Idle && _gimmick == null;
+        bool IsLurking => _haunt == null && _wanderRadius <= 0f && _state == EnemyState.Idle && _gimmick == null;
 
-        #region UpdateIdle - 알아채면 무리를 깨움. 들고 있는 금화가 있으면 가져가기, 줍는 몬스터면 알아채는 거리 안 떨어진 금화로. 아니면 가끔 집 둘레를 천천히 걸음 (안 돌아다니는 종은 그대로 있음)
+        #region UpdateIdle - 알아채면 무리를 깨움. 들고 있는 금화가 있으면 가져가기, 줍는 몬스터면 알아채는 거리 안 떨어진 금화로. 때마다 있을 곳이 있으면 거기로 가서 쉬거나, 아니면 가끔 집 둘레를 천천히 걸음 (안 돌아다니는 종은 그대로 있음)
         /// <param name="dt">프레임 시간 (초)</param>
         void UpdateIdle(float dt)
         {
@@ -32,12 +32,15 @@ namespace Mage
                 _repath = 0f;
                 return;
             }
-            if (_wanderRadius <= 0f) return;
+            if (_haunt != null && Arrive(dt)) return;
+            // 돌아다니는 반지름
+            float radius = _haunt != null ? _haunt.Radius : _wanderRadius;
+            if (radius <= 0f) return;
             _wanderWait -= dt;
             if (_wanderWait > 0f) return;
             _wanderWait = Random.Range(WanderWaitMin, WanderWaitMax);
             // 집 둘레에서 고른 곳
-            Vector2 offset = Random.insideUnitCircle * _wanderRadius;
+            Vector2 offset = Random.insideUnitCircle * radius;
             if (NavMesh.SamplePosition(_home + new Vector3(offset.x, 0f, offset.y), out NavMeshHit hit, SampleDistance, NavMesh.AllAreas))
                 MoveTo(hit.position, Speed * WanderSpeedScale);
         }
@@ -47,8 +50,8 @@ namespace Mage
         bool TryNotice()
         {
             if (!Sensing) return false;
-            // 알아챈 파티 몸 (알아채는 거리 안 가장 가까운 것. 안개면 그 거리가 짧아짐. 번짐에 사는 몬스터는 번짐 안에서만)
-            FieldUnitController seen = _service.Nearest(FieldTeam.Party, transform.position, Monster.AggroRange * _service.NoticeScale, OnlyInSpread);
+            // 알아챈 파티 몸 (알아채는 거리 안 가장 가까운 것. 안개면 그 거리가 짧아지고, 정찰하는 때면 길어짐. 번짐에 사는 몬스터는 번짐 안에서만)
+            FieldUnitController seen = _service.Nearest(FieldTeam.Party, transform.position, Monster.AggroRange * _service.NoticeScale * Sense, OnlyInSpread);
             if (seen == null) return false;
             if (IsPerched) Wake(seen);
             else Spot(seen);

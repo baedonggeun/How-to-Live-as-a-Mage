@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>기믹 '날아오르기' (와이번·하피): 땅에 떨어진 지 정한 시간이 지나면 날개를 펴고 하늘로 날아오름. 태어나서 아직 안 날았으면 바로 함</summary>
+    /// <summary>기믹 '날아오르기' (와이번·하피): 땅에 떨어진 지 정한 시간이 지나면 날개를 펴고 하늘로 날아오름. 태어나서 아직 안 날았으면 바로 함. 둥지에서 쉬는 때면 안 함</summary>
     public sealed partial class TakeOffGimmick : EnemyGimmick
     {
         /// <summary>단계</summary>
@@ -36,8 +36,8 @@ namespace Mage
         /// <summary>다 오른 자리</summary>
         Vector3 _top;
 
-        #region CanStart - 땅에 있고, 내려선 지 정한 시간이 지났는지
-        public override bool CanStart() => !Body.IsAloft && Body.GroundedSeconds >= _groundSeconds;
+        #region CanStart - 땅에 있고, 내려선 지 정한 시간이 지났고, 쉬는 때가 아닌지
+        public override bool CanStart() => !Body.IsAloft && Body.GroundedSeconds >= _groundSeconds && !Body.WantsRest;
         #endregion
 
         #region Enter - 날개 펴기부터

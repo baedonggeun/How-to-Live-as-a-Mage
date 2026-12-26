@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>한 종의 무리가 어떻게 이루어지는지: 섞이는 몬스터, 떨어져 서는 거리, 몇 마리가 한 조로 같이 움직이는지와 조마다 모이는 자리. 몇 마리인지와 어느 단계인지는 생태계가 정함</summary>
+    /// <summary>한 종의 무리가 어떻게 이루어지고 하루를 어떻게 보내는지: 섞이는 몬스터, 떨어져 서는 거리, 몇 마리가 한 조로 같이 움직이는지와 조마다 모이는 자리, 조마다 맡는 일. 몇 마리인지와 어느 단계인지는 생태계가 정함</summary>
     [CreateAssetMenu(fileName = "Herd", menuName = "Mage/Herd")]
     public sealed class HerdSO : ScriptableObject
     {
@@ -22,6 +22,15 @@ namespace Mage
         /// <summary>조마다 모이는 자리 (사는 자리에서 본 m, +Z가 앞. 조 차례). 비우면 조와 상관없이 다 사는 자리 둘레에 섬</summary>
         [SerializeField] Vector3[] _packSpots = { };
 
+        /// <summary>수가 적어도 이만큼의 조로 나눔 (한 조에 둘은 있게). 0이면 안 나눔</summary>
+        [SerializeField, Min(0)] int _leastPacks;
+
+        /// <summary>날아다니는 종인지 (걸어서 못 가는 곳으로도 나감)</summary>
+        [SerializeField] bool _flies;
+
+        /// <summary>조가 맡는 일 (조마다 차례로 하나씩 돌아가며 맡음. 우두머리의 조는 늘 사는 자리에 있음). 비우면 하루 내내 사는 자리 둘레를 돎</summary>
+        [SerializeField] DutyEntry[] _duties = { };
+
         /// <summary>어느 종의 무리인지</summary>
         public HerdKind Kind => _kind;
 
@@ -37,6 +46,15 @@ namespace Mage
         /// <summary>조마다 모이는 자리 (비었으면 다 사는 자리 둘레)</summary>
         public IReadOnlyList<Vector3> PackSpots => _packSpots;
 
+        /// <summary>수가 적어도 이만큼의 조로 나눔 (0이면 안 나눔)</summary>
+        public int LeastPacks => _leastPacks;
+
+        /// <summary>날아다니는 종인지</summary>
+        public bool Flies => _flies;
+
+        /// <summary>조가 맡는 일 (비었으면 하루 내내 사는 자리 둘레)</summary>
+        public IReadOnlyList<DutyEntry> Duties => _duties;
+
         #region SightOf - 그 무리가 나타나는 거리 (지금 나올 몬스터 가운데 가장 큰 것에 맞춤)
         /// <param name="habitat">무리의 지금 모습</param>
         public float SightOf(HabitatSpec habitat)
@@ -46,6 +64,16 @@ namespace Mage
             foreach (HerdRoleEntry role in _roles)
                 if (role.IsRest || role.CountIn(habitat) > 0) sight = Mathf.Max(sight, role.Sight);
             return sight;
+        }
+        #endregion
+
+        #region FindReach - 어느 조든 사는 자리에서 가장 멀리 나가는 거리 (m)
+        public float FindReach()
+        {
+            // 지금까지 가장 먼 거리
+            float reach = 0f;
+            foreach (DutyEntry duty in _duties) reach = Mathf.Max(reach, duty.Reach);
+            return reach;
         }
         #endregion
     }

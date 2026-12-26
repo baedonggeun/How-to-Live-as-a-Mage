@@ -38,3 +38,6 @@ MonoBehaviour:
   _spacing: 2.5
   _packSize: 0
   _packSpots: []
+  _leastPacks: 0
+  _flies: 0
+  _duties: []

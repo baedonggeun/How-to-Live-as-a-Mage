@@ -117,9 +117,6 @@ namespace Mage
         /// <summary>채 갈 사람</summary>
         FieldUnitController _prey;
 
-        /// <summary>둥지 (태어난 자리)</summary>
-        Vector3 _nest;
-
         /// <summary>이번 싸움에서 했는지</summary>
         bool _done;
 
@@ -132,14 +129,13 @@ namespace Mage
         /// <summary>매달린 사람의 발에서 몸까지 높이 (m)</summary>
         float Hang => Body.transform.position.y - _seat.position.y;
 
-        #region Bind - 태어난 자리를 둥지로 삼고, 싸움이 끝나는지 듣기 시작
+        #region Bind - 싸움이 끝나는지 듣기 시작
         /// <param name="body">이 기믹을 하는 몸</param>
         /// <param name="field">현장 규칙</param>
         public override void Bind(EnemyController body, FieldService field)
         {
             Unlisten();
             base.Bind(body, field);
-            _nest = body.transform.position;
             _done = false;
             field.CombatChanged += OnCombatChanged;
         }
@@ -185,7 +181,7 @@ namespace Mage
         bool CanTake(FieldUnitController person)
         {
             if (person == null || !person.IsAlive || person.IsHeld || Field.IsUnderTree(person.transform.position)) return false;
-            return !_toNest || (person.transform.position - _nest).sqrMagnitude > _nestRadius * _nestRadius;
+            return !_toNest || (person.transform.position - Body.Lair).sqrMagnitude > _nestRadius * _nestRadius;
         }
         #endregion
 
@@ -330,12 +326,12 @@ namespace Mage
                         StartRise();
                         return;
                     }
-                    _goal = _nest + Vector3.up * (Hang + NestLift);
+                    _goal = Body.Lair + Vector3.up * (Hang + NestLift);
                     Begin(SnatchStep.Carry, EnemyPose.Stand, 0f);
                     return;
                 case SnatchStep.Carry:
                     if (!Body.Fly(_goal, _carrySpeed, dt)) return;
-                    _goal = _nest + Vector3.up * Hang;
+                    _goal = Body.Lair + Vector3.up * Hang;
                     Begin(SnatchStep.SetDown, EnemyPose.Stand, 0f);
                     return;
                 default:

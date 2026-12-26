@@ -54,3 +54,90 @@ MonoBehaviour:
   _packSpots:
   - {x: -5.5, y: 0, z: 3}
   - {x: 5.5, y: 0, z: 3}
+  _leastPacks: 2
+  _flies: 0
+  _duties:
+  - _lead: {fileID: 0}
+    _day:
+      _near: 0
+      _far: 0
+      _radius: 6
+      _pace: 0.3
+      _stay: 0
+      _sense: 1
+      _habits: 0
+    _evening:
+      _near: 0
+      _far: 0
+      _radius: 6
+      _pace: 0.3
+      _stay: 0
+      _sense: 1
+      _habits: 0
+    _night:
+      _near: 0
+      _far: 0
+      _radius: 3
+      _pace: 0.4
+      _stay: 0
+      _sense: 1
+      _habits: 3
+    _dawn:
+      _near: 0
+      _far: 0
+      _radius: 6
+      _pace: 0.3
+      _stay: 0
+      _sense: 1
+      _habits: 0
+    _mindsRain: 0
+    _rain:
+      _near: 0
+      _far: 0
+      _radius: 0
+      _pace: 0.3
+      _stay: 0
+      _sense: 1
+      _habits: 0
+  - _lead: {fileID: 11400000, guid: 90dcaa8cf5a2f964391b442cc345d4b7, type: 2}
+    _day:
+      _near: 110
+      _far: 160
+      _radius: 20
+      _pace: 0.5
+      _stay: 75
+      _sense: 1
+      _habits: 0
+    _evening:
+      _near: 0
+      _far: 0
+      _radius: 6
+      _pace: 0.5
+      _stay: 0
+      _sense: 1
+      _habits: 0
+    _night:
+      _near: 0
+      _far: 0
+      _radius: 3
+      _pace: 0.4
+      _stay: 0
+      _sense: 1
+      _habits: 3
+    _dawn:
+      _near: 0
+      _far: 0
+      _radius: 6
+      _pace: 0.3
+      _stay: 0
+      _sense: 1
+      _habits: 0
+    _mindsRain: 0
+    _rain:
+      _near: 0
+      _far: 0
+      _radius: 0
+      _pace: 0.3
+      _stay: 0
+      _sense: 1
+      _habits: 0

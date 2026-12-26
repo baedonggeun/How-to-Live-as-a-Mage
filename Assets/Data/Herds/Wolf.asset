@@ -31,3 +31,48 @@ MonoBehaviour:
   _spacing: 2.5
   _packSize: 0
   _packSpots: []
+  _leastPacks: 0
+  _flies: 0
+  _duties:
+  - _lead: {fileID: 0}
+    _day:
+      _near: 0
+      _far: 0
+      _radius: 5
+      _pace: 0.5
+      _stay: 0
+      _sense: 1
+      _habits: 1
+    _evening:
+      _near: 60
+      _far: 110
+      _radius: 15
+      _pace: 0.5
+      _stay: 0
+      _sense: 1
+      _habits: 4
+    _night:
+      _near: 90
+      _far: 130
+      _radius: 20
+      _pace: 0.5
+      _stay: 60
+      _sense: 1
+      _habits: 0
+    _dawn:
+      _near: 60
+      _far: 110
+      _radius: 15
+      _pace: 0.5
+      _stay: 0
+      _sense: 1
+      _habits: 4
+    _mindsRain: 0
+    _rain:
+      _near: 0
+      _far: 0
+      _radius: 0
+      _pace: 0.3
+      _stay: 0
+      _sense: 1
+      _habits: 0

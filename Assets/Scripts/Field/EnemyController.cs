@@ -174,6 +174,7 @@ namespace Mage
             BindGimmicks();
             _senseLeft = Random.Range(0f, SenseSeconds);
             _home = transform.position;
+            Lair = _home;
             _unit.Init(monster.MaxHp);
             _focusMage = Random.value < monster.MageFocusChance;
             _wanderWait = Random.Range(0f, WanderWaitMax);

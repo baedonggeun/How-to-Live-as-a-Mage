@@ -141,7 +141,10 @@ namespace Mage
             _expedition = new ExpeditionService(run.Expedition);
             OpenEcosystem(_quest.IsWanted);
             _portals = new PortalService(run.Portal, _view.Portals, _ecosystem.OpenedSite);
-            _herds = new HerdService(run.Herd, _view.SpawnPoints, _view.Herds, _view.EnemyPrefab, _service, _ecosystem.Look, () => run.Clock.Day);
+            _herds = new HerdService(run.Herd, _view.SpawnPoints, _view.Herds, _view.EnemyPrefab, _service, _ecosystem.Look, () => run.Clock.Day, () => DayPartCalculator.PartAt(DayPartCalculator.TimeOfDay(run.Clock.PlaySeconds)))
+            {
+                IsWanted = _quest.IsWanted,
+            };
             _herds.CorpseSpawned += OnCorpseSpawned;
             _camps = new CampService(_view.Camps, _ecosystem.Look);
             _ecosystem.IsOut = _herds.IsOut;

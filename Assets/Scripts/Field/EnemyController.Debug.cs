@@ -12,7 +12,7 @@ namespace Mage
             ? _gimmick.DebugName + " · " + _gimmick.DebugStep
             : _state switch
             {
-                EnemyState.Idle => IsLurking ? "기본 행동 · 숨어 있기" : "기본 행동 · 돌아다니기",
+                EnemyState.Idle => "기본 행동 · " + (IsLurking ? "숨어 있기" : IsCrying ? "울기" : IsResting ? "쉬기" : _haunt != null && !_settled ? "옮겨 가기" : "돌아다니기"),
                 EnemyState.Chase => _wind > 0f ? "기본 행동 · 때릴 준비" : "기본 행동 · 쫓기",
                 EnemyState.Dead => "쓰러짐",
                 _ => "기본 행동 · 물건 가져가기",
