@@ -53,15 +53,18 @@ namespace Mage
         }
         #endregion
 
-        #region IsBlocked - 두 점 사이를 바위·나무·벽이 가리는지 (사람과 몬스터는 안 가림). 화살·주문을 쏘는 몬스터도 물음
+        #region IsBlocked - 두 점 사이를 바위·나무·벽이 가리는지 (사람과 몬스터는 안 가림). 화살·주문을 쏘는 몬스터와 활을 쏘는 모험가도 물음
         /// <param name="from">보는 점</param>
         /// <param name="to">볼 점</param>
-        public bool IsBlocked(Vector3 from, Vector3 to)
+        /// <param name="radius">그 사이를 지나갈 것의 반지름 (m, 0이면 시선)</param>
+        public bool IsBlocked(Vector3 from, Vector3 to, float radius = 0f)
         {
             // 보는 점에서 볼 점까지
             Vector3 way = to - from;
             // 시선에 걸린 수
-            int count = Physics.RaycastNonAlloc(from, way.normalized, _sightHits, way.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            int count = radius > 0f
+                ? Physics.SphereCastNonAlloc(from, radius, way.normalized, _sightHits, way.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                : Physics.RaycastNonAlloc(from, way.normalized, _sightHits, way.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
                 if (_sightHits[i].collider.GetComponentInParent<FieldUnitController>() == null) return true;
             return false;
