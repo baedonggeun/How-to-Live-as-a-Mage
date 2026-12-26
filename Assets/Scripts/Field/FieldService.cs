@@ -112,7 +112,8 @@ namespace Mage
         /// <param name="from">기준점</param>
         /// <param name="maxDistance">최대 거리 (m)</param>
         /// <param name="inSpread">차원문 번짐 안에 있는 몸만 찾을지</param>
-        public FieldUnitController Nearest(FieldTeam team, Vector3 from, float maxDistance, bool inSpread = false)
+        /// <param name="only">여기에 맞는 몸만 찾음 (없으면 다)</param>
+        public FieldUnitController Nearest(FieldTeam team, Vector3 from, float maxDistance, bool inSpread = false, Predicate<FieldUnitController> only = null)
         {
             // 찾은 몸과 거리
             FieldUnitController best = null;
@@ -122,7 +123,7 @@ namespace Mage
                 if (unit == null || !unit.IsAlive || unit.Cover != FieldCover.Open || unit.Team != team || !SameLevel(unit.transform.position, from)) continue;
                 // 거리
                 float distance = Distance(from, unit.transform.position);
-                if (distance > bestDistance || (inSpread && !InSpread(unit.transform.position))) continue;
+                if (distance > bestDistance || (inSpread && !InSpread(unit.transform.position)) || (only != null && !only(unit))) continue;
                 bestDistance = distance;
                 best = unit;
             }

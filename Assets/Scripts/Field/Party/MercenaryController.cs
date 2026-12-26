@@ -130,6 +130,9 @@ namespace Mage
         /// <summary>싸우는 적 (없으면 null)</summary>
         FieldUnitController _foe;
 
+        /// <summary>화살이 닿는 적인지 묻기 (적을 고를 때마다 새로 안 만들게 담아 둠)</summary>
+        System.Predicate<FieldUnitController> _canHit;
+
         /// <summary>도망칠 곳 (도망 중이 아니면 null)</summary>
         Transform _fleeTarget;
 
@@ -162,6 +165,7 @@ namespace Mage
             _leaderLast = leader.position;
             _offset = FormationOffsets[Mathf.Abs(index) % FormationOffsets.Length];
             _walkSpeed = _agent.speed;
+            _canHit = CanHit;
             _unit.Init(HpBase + entry.Combat * HpPerCombat);
             _unit.SetArmed(true);
             _unit.Died += OnUnitDied;
@@ -221,11 +225,11 @@ namespace Mage
         }
         #endregion
 
-        #region PickFoe - 자기 13m 안 가장 가까운 적이 마법사 22m 안이면 그 적 (v1). 없으면 null
+        #region PickFoe - 자기 13m 안 가장 가까운 적이 마법사 22m 안이면 그 적 (v1). 활을 쏘면 화살이 닿는 적만 침 (다 가려졌으면 싸울 적이 없는 것이라 마법사를 따라감). 없으면 null
         FieldUnitController PickFoe()
         {
             // 가장 가까운 적
-            FieldUnitController foe = _service.Nearest(FieldTeam.Enemy, transform.position, FoeRange);
+            FieldUnitController foe = _service.Nearest(FieldTeam.Enemy, transform.position, FoeRange, only: Shoots ? _canHit : null);
             if (foe == null) return null;
             return (foe.transform.position - _leader.position).sqrMagnitude <= LeaderGuardRange * LeaderGuardRange ? foe : null;
         }
@@ -253,6 +257,18 @@ namespace Mage
             float damage = DamageBase + Entry.Combat * DamagePerCombat;
             if (Shoots) Shoot(damage);
             else _foe.TakeCut(damage, _unit);
+        }
+        #endregion
+
+        #region CanHit - 이 자리에서 그 적을 보고 쏘면 화살이 땅·바위·나무에 안 막히고 적 몸에 닿는지
+        /// <param name="foe">쏠 적</param>
+        bool CanHit(FieldUnitController foe)
+        {
+            // 적까지 평면 벡터, 적을 보고 섰을 때 화살이 나가는 곳
+            Vector3 to = Vector3.ProjectOnPlane(foe.transform.position - transform.position, Vector3.up);
+            Vector3 from = _unit.AimPoint;
+            if (_muzzle != null) from = transform.position + (to.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(to) : transform.rotation) * transform.InverseTransformPoint(_muzzle.position);
+            return !_service.IsBlocked(from, Vector3.MoveTowards(foe.AimPoint, from, foe.Radius), _arrowPrefab != null ? _arrowPrefab.Radius : 0f);
         }
         #endregion
 
