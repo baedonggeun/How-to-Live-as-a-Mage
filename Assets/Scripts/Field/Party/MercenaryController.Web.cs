@@ -75,7 +75,7 @@ namespace Mage
             _settled = false;
             if (FieldService.Distance(transform.position, person.transform.position) > HelpReach)
             {
-                MoveTo(Beside(person.transform.position, HelpGap), _walkSpeed * CatchUpScale);
+                if (!JumpAfter(person.transform.position)) MoveTo(Beside(person.transform.position, HelpGap), _walkSpeed * CatchUpScale);
                 return true;
             }
             Halt();
