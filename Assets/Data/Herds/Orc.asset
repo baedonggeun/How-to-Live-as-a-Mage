@@ -14,15 +14,43 @@ MonoBehaviour:
   m_EditorClassIdentifier: Mage::Mage.HerdSO
   _kind: 9
   _roles:
+  - _monster: {fileID: 11400000, guid: 7d0d373c72d06cd4181ff2aa00b898b0, type: 2}
+    _prefab: {fileID: 1788283186174316271, guid: 863b7964f56bfb843b3a010e7e534a53, type: 3}
+    _isLeader: 0
+    _every: 4
+    _most: 1
+    _fromStage: 2
+    _sight: 405
+  - _monster: {fileID: 11400000, guid: 842c9cf6b172abf4198f7e9c89b8e607, type: 2}
+    _prefab: {fileID: 5276318633251881371, guid: 2588bcdf4b7186b44bd0bbd7306b1b14, type: 3}
+    _isLeader: 0
+    _every: 4
+    _most: 1
+    _fromStage: 2
+    _sight: 500
+  - _monster: {fileID: 11400000, guid: aed2c4b2a8fa9544b99f31936a43c38d, type: 2}
+    _prefab: {fileID: 8752879262672325241, guid: 56e729823640f154496302d1af6b23a2, type: 3}
+    _isLeader: 0
+    _every: 4
+    _most: 0
+    _fromStage: 1
+    _sight: 440
   - _monster: {fileID: 11400000, guid: 90dcaa8cf5a2f964391b442cc345d4b7, type: 2}
     _prefab: {fileID: 4108375442011536836, guid: b8a3c10a0c9ac864f8a58512d7e8a0f2, type: 3}
+    _isLeader: 0
     _every: 3
     _most: 0
+    _fromStage: 0
     _sight: 405
   - _monster: {fileID: 11400000, guid: d245a19cebdc9c04eabf10c5641bbeb1, type: 2}
     _prefab: {fileID: 7733646436042545076, guid: c3d9d41418ef75c4e9502f77c1575ed7, type: 3}
+    _isLeader: 0
     _every: 0
     _most: 0
+    _fromStage: 0
     _sight: 440
-  _spacing: 3
-  _packSize: 0
+  _spacing: 2.5
+  _packSize: 4
+  _packSpots:
+  - {x: -5.5, y: 0, z: 3}
+  - {x: 5.5, y: 0, z: 3}

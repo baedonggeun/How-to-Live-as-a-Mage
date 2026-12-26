@@ -84,7 +84,7 @@ namespace Mage
         int CountPosts() => _data.Of(HerdKind.GoblinPost).Count(post => post.Count > 0);
         #endregion
 
-        #region GrowGoblins - 고블린의 하루: 먹은 만큼 늘고, 부족이 하나 생기면 다른 동굴은 못 커지고, 왕을 잃은 동굴은 새 왕을 기다림
+        #region GrowGoblins - 고블린의 하루: 먹은 만큼 늘고, 부족이 하나 생기면 다른 동굴은 못 커지고, 왕을 잃은 동굴은 새 왕을 기다리고, 부족이 된 동굴에는 족장이 섬
         void GrowGoblins()
         {
             // 고블린 동굴
@@ -117,6 +117,7 @@ namespace Mage
             HabitatEntry head = caves.Find(cave => cave.Count >= KingdomCount) ?? Least(caves, cave => cave.Count >= TribeCount, cave => -cave.Count);
             foreach (HabitatEntry cave in caves) cave.Cap = head != null && cave != head ? CaveCap : FullCap(cave);
             CrownKing(caves.Find(cave => cave.Kingless));
+            foreach (HabitatEntry cave in caves) cave.HasChief = cave.Count > 0 && !cave.Kingless && (cave.HasChief || cave.Count >= TribeCount);
         }
         #endregion
 

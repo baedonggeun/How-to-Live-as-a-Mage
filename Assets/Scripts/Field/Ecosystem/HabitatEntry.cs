@@ -53,6 +53,9 @@ namespace Mage
         /// <summary>왕을 잃고 새 왕을 기다리는지 (고블린)</summary>
         public bool Kingless { get; set; }
 
+        /// <summary>족장이 있는지 (고블린. 부족이 되면 서고, 수가 줄어도 잡을 때까지 남음. 수를 세는 데는 안 씀)</summary>
+        public bool HasChief { get; set; }
+
         /// <summary>불탄 자리인지 (고블린 초소, 오크 야영지)</summary>
         public bool Ruined { get; set; }
 

@@ -44,6 +44,9 @@ namespace Mage
         /// <summary>종마다 무리가 어떻게 이루어지는지 (Data/Herds. 인스펙터에서만 연결)</summary>
         [SerializeField] HerdSO[] _herds;
 
+        /// <summary>무리가 세운 건물 (고블린 동굴·초소·오크 야영지. SpawnPoints 자리의 자식. 인스펙터에서만 연결)</summary>
+        [SerializeField] CampView[] _camps;
+
         /// <summary>동물이 숨는 곳 (토끼 굴·산양 절벽·비버 물가. 인스펙터에서만 연결)</summary>
         [SerializeField] HideoutView[] _hideouts;
 
@@ -124,6 +127,9 @@ namespace Mage
 
         /// <summary>종마다 무리 데이터</summary>
         public HerdSO[] Herds => _herds;
+
+        /// <summary>무리가 세운 건물</summary>
+        public CampView[] Camps => _camps;
 
         /// <summary>동물이 숨는 곳</summary>
         public HideoutView[] Hideouts => _hideouts;

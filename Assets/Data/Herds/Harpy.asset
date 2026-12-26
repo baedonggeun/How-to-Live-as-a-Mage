@@ -16,8 +16,11 @@ MonoBehaviour:
   _roles:
   - _monster: {fileID: 11400000, guid: 755fab654d3ef0f4a81efbaff302f3f4, type: 2}
     _prefab: {fileID: 3829756339999397334, guid: 62c3f545fbf7f5f4bb1bced98ecbf40f, type: 3}
+    _isLeader: 0
     _every: 0
     _most: 0
+    _fromStage: 0
     _sight: 480
   _spacing: 3
   _packSize: 0
+  _packSpots: []

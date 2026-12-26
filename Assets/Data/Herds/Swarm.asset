@@ -14,10 +14,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Mage::Mage.HerdSO
   _kind: 18
   _roles:
-  - _monster: {fileID: 11400000, guid: b9c68d1ddfa4df048b984a1251df6976, type: 2}
-    _prefab: {fileID: 4275834319975834495, guid: 58a1ebb65f376784a88491f398e54d34, type: 3}
+  - _monster: {fileID: 11400000, guid: 2bd40caa3a83fa14589500ca476ebb75, type: 2}
+    _prefab: {fileID: 9209993004740162732, guid: 70c0f4b224ef8c44cbc8c2ce04c7d288, type: 3}
+    _isLeader: 1
     _every: 0
     _most: 0
+    _fromStage: 0
+    _sight: 500
+  - _monster: {fileID: 11400000, guid: b9c68d1ddfa4df048b984a1251df6976, type: 2}
+    _prefab: {fileID: 4275834319975834495, guid: 58a1ebb65f376784a88491f398e54d34, type: 3}
+    _isLeader: 0
+    _every: 0
+    _most: 0
+    _fromStage: 0
     _sight: 458
   _spacing: 4.5
   _packSize: 1
+  _packSpots: []

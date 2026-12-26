@@ -5,7 +5,7 @@ using UnityEngine.Localization.Tables;
 
 namespace Mage
 {
-    /// <summary>바깥 세계 하위 상태 (MonoBehaviour·FSM 노드 아님. FieldState가 캡슐을 다 만든 뒤 만들고 이음): 마법사와 시계·생태계·무리·의뢰·용병·던전·차원문·횃불·밟은 땅·남은 체력 캡슐을 받아, 매 프레임 가까운 무리를 나타내고 먼 무리를 치우고 마법사가 낮은 턱을 뛰어내렸는지 보고 (용병이 따라 뛰어내림), 하나가 쓰러지면 그 자리에 사는 수를 줄이고 의뢰를 보고, 하루가 지나면 생태계를 세고, 던전을 깨면 정문 동굴을 비우고, 0.5초마다 차원문 발견을 확인하고, 0.25초마다 밟은 땅을 보고 (물·용암에 빠지면 서 있던 땅으로), 높은 데서 떨어지면 다치게 하고, 현장을 나갈 때 기록을 남김. 차원문 발견·던전 클리어 토스트는 여기서 끝냄. 알림 구독과 해제는 스스로 함 (조작을 시작할 때 Listen, 나갈 때 Unbind). 캡슐 만들기와 씬 바꾸기는 FieldState가 함</summary>
+    /// <summary>바깥 세계 하위 상태 (MonoBehaviour·FSM 노드 아님. FieldState가 캡슐을 다 만든 뒤 만들고 이음): 마법사와 시계·생태계·무리·무리의 건물·의뢰·용병·던전·차원문·횃불·밟은 땅·남은 체력 캡슐을 받아, 매 프레임 가까운 무리를 나타내고 먼 무리를 치우고, 무리의 건물을 지금 모습에 맞추고, 마법사가 낮은 턱을 뛰어내렸는지 보고 (용병이 따라 뛰어내림), 하나나 우두머리가 쓰러지면 그 자리에 사는 수를 줄이고 의뢰를 보고, 하루가 지나면 생태계를 세고, 던전을 깨면 정문 동굴을 비우고, 0.5초마다 차원문 발견을 확인하고, 0.25초마다 밟은 땅을 보고 (물·용암에 빠지면 서 있던 땅으로), 높은 데서 떨어지면 다치게 하고, 현장을 나갈 때 기록을 남김. 차원문 발견·던전 클리어 토스트는 여기서 끝냄. 알림 구독과 해제는 스스로 함 (조작을 시작할 때 Listen, 나갈 때 Unbind). 캡슐 만들기와 씬 바꾸기는 FieldState가 함</summary>
     public sealed class WorldSubState
     {
         /// <summary>차원문 발견을 확인하는 간격 (초, 게임 시간이라 일시정지·로딩창엔 멈춤)</summary>
@@ -41,6 +41,9 @@ namespace Mage
         /// <summary>전초기지 밖 무리 캡슐</summary>
         readonly HerdService _herds;
 
+        /// <summary>무리의 건물 캡슐</summary>
+        readonly CampService _camps;
+
         /// <summary>의뢰 캡슐 (숲 쪽)</summary>
         readonly FieldQuestService _quest;
 
@@ -62,7 +65,7 @@ namespace Mage
         /// <summary>남은 체력 캡슐 (나갈 때 적음)</summary>
         readonly HealthService _health;
 
-        /// <summary>무리를 나타내고 치우는 코루틴 (GameManager가 돌림. 없으면 null)</summary>
+        /// <summary>무리와 무리의 건물을 나타내고 치우는 코루틴 (GameManager가 돌림. 없으면 null)</summary>
         Coroutine _herdCheck;
 
         /// <summary>차원문 발견 확인 코루틴 (GameManager가 돌림. 없으면 null)</summary>
@@ -71,12 +74,13 @@ namespace Mage
         /// <summary>밟은 땅 확인 코루틴 (GameManager가 돌림. 없으면 null)</summary>
         Coroutine _groundCheck;
 
-        #region WorldSubState - 마법사와 시계·생태계·무리·의뢰·용병·던전·차원문·횃불·밟은 땅·남은 체력 캡슐을 받음
+        #region WorldSubState - 마법사와 시계·생태계·무리·무리의 건물·의뢰·용병·던전·차원문·횃불·밟은 땅·남은 체력 캡슐을 받음
         /// <param name="player">마법사 조작</param>
         /// <param name="body">마법사 몸</param>
         /// <param name="clock">시계</param>
         /// <param name="ecosystem">생태계 캡슐</param>
         /// <param name="herds">전초기지 밖 무리 캡슐</param>
+        /// <param name="camps">무리의 건물 캡슐</param>
         /// <param name="quest">의뢰 캡슐 (숲 쪽)</param>
         /// <param name="party">용병 파티 캡슐 (숲 쪽)</param>
         /// <param name="dungeon">고블린 던전 캡슐</param>
@@ -84,13 +88,14 @@ namespace Mage
         /// <param name="torch">횃불 캡슐</param>
         /// <param name="ground">밟은 땅 캡슐</param>
         /// <param name="health">남은 체력 캡슐</param>
-        public WorldSubState(PlayerController player, FieldUnitController body, FieldClockController clock, EcosystemService ecosystem, HerdService herds, FieldQuestService quest, FieldPartyService party, DungeonService dungeon, PortalService portals, TorchHandler torch, GroundService ground, HealthService health)
+        public WorldSubState(PlayerController player, FieldUnitController body, FieldClockController clock, EcosystemService ecosystem, HerdService herds, CampService camps, FieldQuestService quest, FieldPartyService party, DungeonService dungeon, PortalService portals, TorchHandler torch, GroundService ground, HealthService health)
         {
             _player = player != null ? player : throw new ArgumentNullException(nameof(player));
             _body = body != null ? body : throw new ArgumentNullException(nameof(body));
             _clock = clock != null ? clock : throw new ArgumentNullException(nameof(clock));
             _ecosystem = ecosystem ?? throw new ArgumentNullException(nameof(ecosystem));
             _herds = herds ?? throw new ArgumentNullException(nameof(herds));
+            _camps = camps ?? throw new ArgumentNullException(nameof(camps));
             _quest = quest ?? throw new ArgumentNullException(nameof(quest));
             _party = party ?? throw new ArgumentNullException(nameof(party));
             _dungeon = dungeon ?? throw new ArgumentNullException(nameof(dungeon));
@@ -101,11 +106,12 @@ namespace Mage
         }
         #endregion
 
-        #region Listen - 하루가 지남·무리에서 하나가 쓰러짐·차원문 발견·던전 클리어·떨어짐·물에 빠짐 알림 구독, 무리와 차원문 발견과 밟은 땅 확인 시작 (FieldState가 조작을 시작할 때 부름. 다 그 뒤에만 나오는 알림이라 놓치는 게 없음)
+        #region Listen - 하루가 지남·무리에서 하나나 우두머리가 쓰러짐·차원문 발견·던전 클리어·떨어짐·물에 빠짐 알림 구독, 무리와 차원문 발견과 밟은 땅 확인 시작 (FieldState가 조작을 시작할 때 부름. 다 그 뒤에만 나오는 알림이라 놓치는 게 없음)
         public void Listen()
         {
             _clock.DayPassed += OnDayPassed;
             _herds.Killed += OnHerdKilled;
+            _herds.LeaderKilled += OnLeaderKilled;
             _portals.Found += OnPortalFound;
             _dungeon.Cleared += OnDungeonCleared;
             _player.Landed += OnLanded;
@@ -116,7 +122,7 @@ namespace Mage
         }
         #endregion
 
-        #region Unbind - 무리와 차원문 발견과 밟은 땅 확인을 멈추고 하루가 지남·무리에서 하나가 쓰러짐·차원문 발견·던전 클리어·떨어짐·물에 빠짐 알림 구독 해제 (FieldState가 Exit에서 부름)
+        #region Unbind - 무리와 차원문 발견과 밟은 땅 확인을 멈추고 하루가 지남·무리에서 하나나 우두머리가 쓰러짐·차원문 발견·던전 클리어·떨어짐·물에 빠짐 알림 구독 해제 (FieldState가 Exit에서 부름)
         public void Unbind()
         {
             if (_herdCheck != null)
@@ -136,6 +142,7 @@ namespace Mage
             }
             if (_clock != null) _clock.DayPassed -= OnDayPassed;
             _herds.Killed -= OnHerdKilled;
+            _herds.LeaderKilled -= OnLeaderKilled;
             _portals.Found -= OnPortalFound;
             _dungeon.Cleared -= OnDungeonCleared;
             if (_player != null) _player.Landed -= OnLanded;
@@ -172,7 +179,16 @@ namespace Mage
         }
         #endregion
 
-        #region HerdRoutine - 매 프레임(게임 시간이 흐를 때) 마법사 둘레의 무리를 나타내고 먼 것을 치우고, 마법사가 턱을 내려갔는지 봄 (Unbind에서 멈춤, 씬이 내려가면 끝)
+        #region OnLeaderKilled - 사는 자리의 우두머리가 쓰러짐 (무리 캡슐 알림): 그 자리의 절반이 흩어지고, 의뢰의 마지막 대상이었으면 목표를 끝냄
+        /// <param name="id">사는 자리 id</param>
+        void OnLeaderKilled(string id)
+        {
+            _ecosystem.KillLeader(id);
+            _quest.Check();
+        }
+        #endregion
+
+        #region HerdRoutine - 매 프레임(게임 시간이 흐를 때) 마법사 둘레의 무리를 나타내고 먼 것을 치우고, 안 보이는 데 있는 무리의 건물을 지금 모습에 맞추고, 마법사가 턱을 내려갔는지 봄 (Unbind에서 멈춤, 씬이 내려가면 끝)
         IEnumerator HerdRoutine()
         {
             while (_player != null)
@@ -180,6 +196,7 @@ namespace Mage
                 yield return null;
                 if (_player == null) yield break;
                 if (Time.deltaTime <= 0f) continue;
+                _camps.Step(_player.Head, Time.deltaTime);
                 _herds.Step(_player.transform.position, Time.deltaTime);
                 _party.WatchLeader();
             }
