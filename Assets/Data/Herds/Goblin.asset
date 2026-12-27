@@ -80,7 +80,8 @@ MonoBehaviour:
       _pace: 0.3
       _stay: 0
       _sense: 1
-      _habits: 0
+      _habits: 64
+      _visit: 0
     _evening:
       _near: 0
       _far: 0
@@ -88,7 +89,8 @@ MonoBehaviour:
       _pace: 0.3
       _stay: 0
       _sense: 1
-      _habits: 0
+      _habits: 64
+      _visit: 0
     _night:
       _near: 140
       _far: 180
@@ -96,7 +98,8 @@ MonoBehaviour:
       _pace: 0.5
       _stay: 0
       _sense: 1
-      _habits: 8
+      _habits: 72
+      _visit: 0
     _dawn:
       _near: 0
       _far: 0
@@ -104,7 +107,8 @@ MonoBehaviour:
       _pace: 0.7
       _stay: 0
       _sense: 1
-      _habits: 0
+      _habits: 64
+      _visit: 0
     _mindsRain: 0
     _rain:
       _near: 0
@@ -114,6 +118,7 @@ MonoBehaviour:
       _stay: 0
       _sense: 1
       _habits: 0
+      _visit: 0
   - _lead: {fileID: 11400000, guid: 8cb110bd586b7274ab6b0ca5de7e6539, type: 2}
     _day:
       _near: 90
@@ -122,7 +127,8 @@ MonoBehaviour:
       _pace: 0.4
       _stay: 60
       _sense: 2.2
-      _habits: 0
+      _habits: 64
+      _visit: 550
     _evening:
       _near: 140
       _far: 180
@@ -130,7 +136,8 @@ MonoBehaviour:
       _pace: 0.5
       _stay: 0
       _sense: 2.2
-      _habits: 0
+      _habits: 64
+      _visit: 850
     _night:
       _near: 140
       _far: 180
@@ -138,7 +145,8 @@ MonoBehaviour:
       _pace: 0.4
       _stay: 75
       _sense: 2.2
-      _habits: 0
+      _habits: 64
+      _visit: 850
     _dawn:
       _near: 0
       _far: 0
@@ -146,7 +154,8 @@ MonoBehaviour:
       _pace: 0.7
       _stay: 0
       _sense: 1
-      _habits: 0
+      _habits: 64
+      _visit: 0
     _mindsRain: 0
     _rain:
       _near: 0
@@ -156,6 +165,7 @@ MonoBehaviour:
       _stay: 0
       _sense: 1
       _habits: 0
+      _visit: 0
   - _lead: {fileID: 0}
     _day:
       _near: 30
@@ -164,7 +174,8 @@ MonoBehaviour:
       _pace: 0.3
       _stay: 40
       _sense: 1
-      _habits: 32
+      _habits: 96
+      _visit: 0
     _evening:
       _near: 0
       _far: 0
@@ -172,7 +183,8 @@ MonoBehaviour:
       _pace: 0.3
       _stay: 0
       _sense: 1
-      _habits: 1
+      _habits: 65
+      _visit: 0
     _night:
       _near: 0
       _far: 0
@@ -180,7 +192,8 @@ MonoBehaviour:
       _pace: 0.3
       _stay: 0
       _sense: 1
-      _habits: 1
+      _habits: 65
+      _visit: 0
     _dawn:
       _near: 0
       _far: 0
@@ -188,7 +201,8 @@ MonoBehaviour:
       _pace: 0.3
       _stay: 0
       _sense: 1
-      _habits: 1
+      _habits: 65
+      _visit: 0
     _mindsRain: 0
     _rain:
       _near: 0
@@ -198,8 +212,11 @@ MonoBehaviour:
       _stay: 0
       _sense: 1
       _habits: 0
+      _visit: 0
   _huntReach: 550
   _scavenges: 0
   _fears: 050000000b000000
   _rivals: 
   _braveSize: 9
+  _hoards: 0
+  _avenges: 0

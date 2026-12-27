@@ -5,7 +5,7 @@ using Object = UnityEngine.Object;
 
 namespace Mage
 {
-    /// <summary>전초기지 밖 무리 캡슐 (MonoBehaviour 아님. FieldState가 만들고 이음): 사는 자리와 무리 데이터, 그 자리에 지금 몇 마리가 사는지 묻는 함수를 받아, 파티가 가까이 가면 그 수를 조로 나누고, 조마다 때에 맞는 곳에 보내고, 파티 눈에 들어올 거리에 있는 조만 몸을 놓음 (안 놓은 조는 지도 위의 점으로 걸어 다님). 멀어지면 치움. 한 번 만난 자리에는 파티가 멀어질 때까지 새로 안 나옴. 사는 수는 스스로 안 고치고, 하나나 우두머리가 쓰러졌다고 알리기만 함. 놓기는 HerdService.Place.cs, 때마다 있는 곳은 HerdService.Roam.cs, 사냥하러 가는 곳은 HerdService.Trip.cs, 눈앞의 사냥과 다툼은 HerdService.Hunt.cs, 겁은 HerdService.Fear.cs, 시체는 HerdService.Corpse.cs</summary>
+    /// <summary>전초기지 밖 무리 캡슐 (MonoBehaviour 아님. FieldState가 만들고 이음): 사는 자리와 무리 데이터, 그 자리에 지금 몇 마리가 사는지 묻는 함수를 받아, 파티가 가까이 가면 그 수를 조로 나누고, 조마다 때에 맞는 곳에 보내고, 파티 눈에 들어올 거리에 있는 조만 몸을 놓음 (안 놓은 조는 지도 위의 점으로 걸어 다님). 멀어지면 치움. 한 번 만난 자리에는 파티가 멀어질 때까지 새로 안 나옴. 사는 수는 스스로 안 고치고, 하나나 우두머리가 쓰러졌다고 알리기만 함. 놓기는 HerdService.Place.cs, 때마다 있는 곳은 HerdService.Roam.cs, 사냥하러 가는 곳은 HerdService.Trip.cs, 눈앞의 사냥과 다툼은 HerdService.Hunt.cs, 겁은 HerdService.Fear.cs, 시체는 HerdService.Corpse.cs, 파티를 찾아오는 무리는 HerdService.Visit.cs</summary>
     public sealed partial class HerdService
     {
         /// <summary>나타나는 거리의 몇 배 멀어지면 치우는지 (그 거리에 서 있을 때 나타났다 사라졌다 하지 않게)</summary>
@@ -145,6 +145,10 @@ namespace Mage
             /// <summary>오늘 사냥하러 나가면 다투는 종에게 가는지</summary>
             public bool IsFeuding;
 
+            /// <summary>파티를 찾아가는 일 (아니면 null), 마지막으로 찾아간 날 (N일째)</summary>
+            public Visit Visit;
+            public int VisitDay;
+
             /// <summary>놓은 산 몬스터 → 조의 하나</summary>
             public readonly Dictionary<EnemyController, Member> Alive = new();
 
@@ -246,6 +250,8 @@ namespace Mage
                 _byId[point.Id] = herd;
             }
             _field.EnemyRegistered += OnEnemyRegistered;
+            _field.Alarmed += OnAlarmed;
+            _field.TrailFound += OnTrailFound;
         }
         #endregion
 
@@ -255,6 +261,7 @@ namespace Mage
         {
             _party = party;
             _wait = CheckSeconds;
+            ResetVisits();
             Check();
             while (SendNext(true)) { }
             foreach (Herd herd in _herds)
@@ -275,12 +282,8 @@ namespace Mage
                 return;
             }
             _party = party;
-            _wait -= dt;
-            if (_wait <= 0f)
-            {
-                _wait = CheckSeconds;
-                Check();
-            }
+            // 긴 프레임이면 밀린 만큼 이어 셈 (시간이 안 밀리게)
+            for (_wait -= dt; _wait <= 0f; _wait += CheckSeconds) Check();
             SendNext(false);
             PlaceNext();
         }
@@ -329,6 +332,7 @@ namespace Mage
             }
             CheckFears();
             CheckHunts();
+            CheckVisits();
             CheckCorpses();
         }
         #endregion
@@ -436,7 +440,7 @@ namespace Mage
         }
         #endregion
 
-        #region OnDied - 하나가 쓰러짐: 시체를 적고, 우두머리였으면 알린 다음 무리가 흩어짐. 아니면 나와 있는 것이 사는 수보다 적어졌을 때 그 자리에서 하나 잡은 것으로 알림 (다른 종이 잡았으면 누가 잡았는지도). 나온 것을 다 잡았으면 그 자리는 빔 (합쳐져 없어진 슬라임까지)
+        #region OnDied - 하나가 쓰러짐: 시체를 적고, 우두머리였으면 알린 다음 무리가 흩어짐. 아니면 나와 있는 것이 사는 수보다 적어졌을 때 그 자리에서 하나 잡은 것으로 알림 (다른 종이 잡았으면 누가 잡았는지도). 나온 것을 다 잡았으면 그 자리는 빔 (합쳐져 없어진 슬라임까지). 짝을 갚는 종이 남았으면 적어 둠
         /// <param name="enemy">쓰러진 몬스터</param>
         void OnDied(EnemyController enemy)
         {
@@ -462,6 +466,8 @@ namespace Mage
                 if (count > herd.Left) Slain?.Invoke(enemy.SpawnKey, hunter.SpawnKey);
                 return;
             }
+            if (herd.Left == 0) _data.Grudges.Remove(enemy.SpawnKey);
+            else if (herd.Data.Avenges) _data.Grudges.Add(enemy.SpawnKey);
             int kills = herd.Left == 0 ? count : Mathf.Min(1, count - herd.Left);
             for (int i = 0; i < kills; i++) Killed?.Invoke(enemy.SpawnKey);
         }

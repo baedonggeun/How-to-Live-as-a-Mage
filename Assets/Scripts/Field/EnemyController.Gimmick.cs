@@ -39,8 +39,8 @@ namespace Mage
         /// <summary>길을 다시 구할 때인지 (0.25초마다. 단계를 막 시작했으면 바로)</summary>
         public bool WalkDue => _repath <= 0f;
 
-        /// <summary>파티와 싸우는 중인지 (쫓는 중. 달아나기처럼 안 싸우는 기믹을 하는 중이면 아님)</summary>
-        bool Fighting => _state == EnemyState.Chase && (_gimmick == null || _gimmick.Fights);
+        /// <summary>파티와 싸우는 중인지 (쫓는 중. 달아나기처럼 안 싸우는 기믹을 하는 중이거나 꾀를 부리는 중이면 아님)</summary>
+        bool Fighting => _state == EnemyState.Chase && (_gimmick == null ? Scheme == WildScheme.None : _gimmick.Fights);
 
         #region BindGimmicks - 붙은 기믹에 몸과 현장 규칙을 넘김 (태어날 때, 다시 일어날 때)
         void BindGimmicks()
@@ -111,12 +111,13 @@ namespace Mage
         }
         #endregion
 
-        #region BeginStep - 기믹이 단계 하나를 시작함: 그 단계의 자세를 짓고, 길을 바로 다시 구하게 함
+        #region BeginStep - 기믹이 단계 하나를 시작함: 그 단계의 자세를 짓고, 길과 나는 높이를 바로 다시 구하게 함
         /// <param name="pose">이 단계의 자세</param>
         public void BeginStep(EnemyPose pose)
         {
             _pose = pose;
             _repath = 0f;
+            _floor = float.NegativeInfinity;
         }
         #endregion
 

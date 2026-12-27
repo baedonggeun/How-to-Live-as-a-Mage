@@ -40,12 +40,12 @@ namespace Mage
         }
         #endregion
 
-        #region FindCarrion - 시체를 먹는 종이 갈 시체: 아직 안 먹은 것 가운데 걸어갈 수 있는 가장 가까운 것 (제 종의 시체는 안 먹음). 없으면 null
+        #region FindCarrion - 시체를 먹거나 둥지로 가져가는 종이 갈 시체: 아직 안 먹은 것 가운데 갈 수 있는 가장 가까운 것 (제 종의 시체는 안 건드림). 없으면 null
         /// <param name="herd">무리</param>
         /// <param name="from">조가 지금 있는 곳</param>
         Vector3? FindCarrion(Herd herd, Vector3 from)
         {
-            if (!herd.Data.Scavenges) return null;
+            if (!herd.Data.Scavenges && !herd.Data.Hoards) return null;
             // 가장 가까운 시체와 거리
             CorpseEntry best = null;
             float bestDistance = herd.Data.HuntReach;
@@ -59,16 +59,16 @@ namespace Mage
             if (best == null) return null;
             // 시체 옆의 걸을 수 있는 땅
             Vector3 at = Footing(best.At);
-            return CanWalk(from, at) ? at : null;
+            return herd.Data.Flies || CanWalk(from, at) ? at : null;
         }
         #endregion
 
-        #region IsFood - 그 무리가 먹을 시체인지 (다른 종이고, 아직 안 먹었음)
+        #region IsFood - 그 무리가 먹거나 가져갈 시체인지 (다른 종이고, 아직 안 먹었음. 가져가는 종이면 제 몸보다 안 큼)
         /// <param name="herd">무리</param>
         /// <param name="corpse">시체</param>
         static bool IsFood(Herd herd, CorpseEntry corpse)
         {
-            if (corpse.IsEaten) return false;
+            if (corpse.IsEaten || (herd.Data.Hoards && corpse.Role.Monster.Size > herd.Data.Roles[0].Monster.Size)) return false;
             foreach (HerdRoleEntry role in herd.Data.Roles)
                 if (role == corpse.Role) return false;
             return true;
@@ -139,7 +139,13 @@ namespace Mage
 
         #region Footing - 그 자리의 걸을 수 있는 땅 (지도 위의 점으로 걷는 조는 높이를 모름). 못 찾으면 그 자리
         /// <param name="at">자리</param>
-        static Vector3 Footing(Vector3 at) => NavMesh.SamplePosition(FieldService.GroundAt(at), out NavMeshHit hit, AppearReach, NavMesh.AllAreas) ? hit.position : at;
+        static Vector3 Footing(Vector3 at) => Footing(at, at);
+        #endregion
+
+        #region Footing - 그 자리의 걸을 수 있는 땅. 못 찾으면 대신할 곳
+        /// <param name="at">자리</param>
+        /// <param name="fallback">못 찾았을 때 쓸 곳</param>
+        static Vector3 Footing(Vector3 at, Vector3 fallback) => NavMesh.SamplePosition(FieldService.GroundAt(at), out NavMeshHit hit, AppearReach, NavMesh.AllAreas) ? hit.position : fallback;
         #endregion
 
         #region PlaceOf - 조가 지금 있는 곳 (놓였으면 첫 몬스터 자리)

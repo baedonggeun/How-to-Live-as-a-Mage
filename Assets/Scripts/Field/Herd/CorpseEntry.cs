@@ -15,7 +15,7 @@ namespace Mage
         /// <summary>누워 있는 곳 (하늘에서 쓰러졌으면 떨어진 다음 고침)</summary>
         public Vector3 At { get; set; }
 
-        /// <summary>시체를 먹는 짐승이 벌써 먹었는지 (다시 안 찾아옴)</summary>
+        /// <summary>시체를 먹는 짐승이 벌써 먹었거나 둥지로 가져갔는지 (다시 안 찾아옴)</summary>
         public bool IsEaten { get; set; }
 
         #region CorpseEntry - 쓰러진 몬스터와 날과 곳을 받음

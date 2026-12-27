@@ -13,7 +13,7 @@ namespace Mage.Tests
     public sealed partial class HerdServiceTests
     {
         /// <summary>평지 한 변 (m)</summary>
-        const float PlainSize = 1400f;
+        const float PlainSize = 2000f;
 
         /// <summary>평지의 길찾기 자료 (처음 쓸 때 한 번 만듦)</summary>
         static NavMeshData _plain;

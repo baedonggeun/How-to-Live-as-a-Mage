@@ -7,6 +7,9 @@ namespace Mage
     [Serializable]
     public sealed class HauntEntry
     {
+        /// <summary>파티를 찾아가는 동안 도는 반지름 (m)</summary>
+        const float VisitRadius = 6f;
+
         /// <summary>사는 자리에서 가장 가까운 거리 (m)</summary>
         [SerializeField, Min(0f)] float _near;
 
@@ -28,6 +31,9 @@ namespace Mage
         /// <summary>하는 일</summary>
         [SerializeField] HauntHabit _habits;
 
+        /// <summary>파티가 조에게서 이만큼 안에 있으면 찾아가 덤빌 수 있음 (m). 0이면 안 찾아감</summary>
+        [SerializeField, Min(0f)] float _visit;
+
         /// <summary>사는 자리에서 가장 가까운 거리 (m)</summary>
         public float Near => _near;
 
@@ -46,9 +52,16 @@ namespace Mage
         /// <summary>알아채는 거리와 듣는 거리 배율</summary>
         public float Sense => _sense;
 
+        /// <summary>파티가 조에게서 이만큼 안에 있으면 찾아가 덤빌 수 있음 (m). 0이면 안 찾아감</summary>
+        public float Visit => _visit;
+
         #region Has - 그 일을 하는지
         /// <param name="habit">일</param>
         public bool Has(HauntHabit habit) => (_habits & habit) != 0;
+        #endregion
+
+        #region ForVisit - 이 때에 파티를 찾아가면 하는 일: 쉬거나 사냥하지 않고 파티 둘레를 봄. 꾀를 쓰는 종은 찾아가서도 씀
+        public HauntEntry ForVisit() => new() { _radius = VisitRadius, _pace = 1f, _sense = Mathf.Max(1f, _sense), _habits = _habits & HauntHabit.Schemes };
         #endregion
     }
 }

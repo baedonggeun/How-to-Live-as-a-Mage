@@ -182,6 +182,7 @@ namespace Mage
             _unit.Damaged += OnDamaged;
             _unit.Died += OnUnitDied;
             _unit.StatusChanged += OnStatusChanged;
+            _unit.SpellHit += OnSpellHit;
             _unit.Pushed += Push;
             service.RegisterEnemy(this);
         }
@@ -265,19 +266,21 @@ namespace Mage
         void Update() => Tick(Time.deltaTime);
         #endregion
 
-        #region Tick - 멈췄거나(로딩창·메뉴) 죽었으면 안 함. 공격 간격은 상태 이상 공격 빠르기로 흐름. 할 기믹이 있으면 그것만 하고, 없으면 기본 행동을 상태마다: 쉼(알아채기·줍기·돌아다니기), 줍기, 가져가기, 쫓기·때리기
+        #region Tick - 멈췄거나(로딩창·메뉴) 죽었으면 안 함 (하늘에 있던 시체는 떨어짐). 공격 간격은 상태 이상 공격 빠르기로 흐름. 할 기믹이 있으면 그것만 하고, 없으면 기본 행동을 상태마다: 쉼(알아채기·줍기·돌아다니기), 줍기, 가져가기, 쫓기·때리기
         /// <param name="dt">프레임 시간 (초)</param>
         void Tick(float dt)
         {
-            if (_service == null || dt <= 0f) return;
+            if (dt <= 0f) return;
             if (_state == EnemyState.Dead)
             {
                 if (IsAloft) Drop(dt);
                 return;
             }
+            if (_service == null) return;
             if (!IsAloft) GroundedSeconds += dt;
             _cooldown -= dt * _unit.AttackRate;
             _repath -= dt;
+            _bored -= dt;
             _senseLeft -= dt;
             Sensing = _senseLeft <= 0f;
             if (Sensing)
@@ -344,6 +347,7 @@ namespace Mage
             _unit.Damaged -= OnDamaged;
             _unit.Died -= OnUnitDied;
             _unit.StatusChanged -= OnStatusChanged;
+            _unit.SpellHit -= OnSpellHit;
             _unit.Pushed -= Push;
         }
         #endregion

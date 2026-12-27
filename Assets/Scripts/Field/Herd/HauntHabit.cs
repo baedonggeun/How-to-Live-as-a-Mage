@@ -26,5 +26,8 @@ namespace Mage
 
         /// <summary>사냥하러 나감: 갈 수 있는 거리에 사냥감이 살면 사는 자리 둘레 대신 그리로 감</summary>
         Hunts = 32,
+
+        /// <summary>파티를 먼저 보면 바로 안 덤비고 무리와 수를 견줘 꾀를 고름 (고블린)</summary>
+        Schemes = 64,
     }
 }

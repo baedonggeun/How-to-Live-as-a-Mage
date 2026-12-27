@@ -333,6 +333,14 @@ namespace Mage
         }
         #endregion
 
+        #region LayCarried - 몬스터가 들고 가던 금화를 그 자리에 떨굼 (파티가 현장을 나갈 때. 안 그러면 몬스터와 같이 없어짐)
+        public void LayCarried()
+        {
+            foreach (EnemyController enemy in _enemies)
+                if (enemy != null) enemy.LayLoot();
+        }
+        #endregion
+
         #region StoreLoot - 금화를 던전에 보관함 알림
         /// <param name="gold">금화</param>
         public void StoreLoot(int gold)

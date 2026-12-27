@@ -287,6 +287,15 @@ PrefabInstance:
       addedObject: {fileID: 5373808102161162390}
     - targetCorrespondingSourceObject: {fileID: 6988504071054112116, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 3902143894009442401}
+    - targetCorrespondingSourceObject: {fileID: 6988504071054112116, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6963401791844922319}
+    - targetCorrespondingSourceObject: {fileID: 6988504071054112116, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4038929219666911393}
+    - targetCorrespondingSourceObject: {fileID: 6988504071054112116, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 2942890288473849036}
     - targetCorrespondingSourceObject: {fileID: 6988504071054112116, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
       insertIndex: -1
@@ -318,6 +327,55 @@ MonoBehaviour:
   _whenLeadersDown: 0
   _whenHpBelow: 0
   _digSeconds: 0
+--- !u!114 &3902143894009442401
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4673576571469351258}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cefd7364d07e9a149bfe4bb9a0d135d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.TailGimmick
+  _near: 25
+  _far: 35
+  _speed: 6.2
+  _seconds: 90
+  _runScale: 1.4
+  _tellRest: 120
+--- !u!114 &6963401791844922319
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4673576571469351258}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ddc647545963761458309b9edfb3b68d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.AmbushGimmick
+  _runScale: 1.5
+  _runSeconds: 12
+  _springDistance: 9
+  _passDistance: 22
+  _waitSeconds: 40
+  _birds: {fileID: 8548999070296173034, guid: 3135e625f3a39af4d8e9cbc56f30b8a1, type: 3}
+--- !u!114 &4038929219666911393
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4673576571469351258}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8187c96573eb30c408186bc6a72b0a14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.HornGimmick
+  _blowSeconds: 2
 --- !u!114 &2942890288473849036
 MonoBehaviour:
   m_ObjectHideFlags: 0

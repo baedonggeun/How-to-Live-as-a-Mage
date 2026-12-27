@@ -4,7 +4,7 @@ using Object = UnityEngine.Object;
 
 namespace Mage
 {
-    /// <summary>떨어진 금화 캡슐 (MonoBehaviour 아님. FieldState가 만들고 이음): 금화 판 데이터·현장 규칙·금화 지점 프리팹을 받아, 떨어진 금화가 있으면 그 자리에 지점을 놓고 현장 규칙에 알림(줍는 몬스터가 찾음). 누가 주우면(마법사·몬스터) 지점과 데이터를 지우고, 들고 가던 몬스터가 쓰러지면 그 자리에 다시 놓음. 마법사가 죽으면 지금 지점을 지우고 다음 진입 때 놓을 금화를 적어 둠</summary>
+    /// <summary>떨어진 금화 캡슐 (MonoBehaviour 아님. FieldState가 만들고 이음): 금화 판 데이터·현장 규칙·금화 지점 프리팹을 받아, 떨어진 금화가 있으면 그 자리에 지점을 놓고 현장 규칙에 알림(줍는 몬스터가 찾음). 누가 주우면(마법사·몬스터) 지점과 데이터를 지우고, 들고 가던 몬스터가 쓰러지면 그 자리에 다시 놓음. 마법사가 죽으면 지금 지점을 지우고 다음 진입 때 놓을 금화를 적어 둠. 현장을 나가면 몬스터가 들고 가던 금화도 그 자리에 남음</summary>
     public sealed partial class FieldLootHandler
     {
         /// <summary>떨어진 금화 판 데이터</summary>
@@ -53,6 +53,13 @@ namespace Mage
             _field.SetLoot(null, 0);
             _data.Gold = Mathf.Max(0, gold);
             _data.Position = position;
+        }
+        #endregion
+
+        #region Leave - 현장을 나감: 몬스터가 들고 가던 금화를 그 자리에 떨어진 것으로 남김 (다음 진입 때 거기 놓임). 방금 죽어서 남긴 금화가 있으면 그것만 남음
+        public void Leave()
+        {
+            if (_data.Gold == 0) _field.LayCarried();
         }
         #endregion
 

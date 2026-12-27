@@ -49,19 +49,46 @@ namespace Mage
             _orcLand.Clear();
             // 고블린의 본거지 (부족부터)
             HabitatEntry home = FindHome();
-            if (home != null)
-            {
-                _goblinLand.Add((home, StageOf(home.Count) == KingdomStage ? KingdomLand : TribeLand));
-                foreach (HabitatEntry cave in _data.Of(HerdKind.Goblin))
-                    if (cave != home && !IsGateCave(cave) && cave.Count > 2) _goblinLand.Add((cave, PostLand));
-                foreach (HabitatEntry post in _data.Of(HerdKind.GoblinPost))
-                    if (post.Count > 0) _goblinLand.Add((post, PostLand));
-            }
+            Claim(HerdKind.Goblin, home, _goblinLand);
+            Claim(HerdKind.GoblinPost, home, _goblinLand);
             UpdateOrcStage();
-            if (_data.OrcStage == 0) return;
-            foreach (HabitatEntry camp in _data.Of(HerdKind.Orc))
-                if (camp.Count > 1) _orcLand.Add((camp, _data.OrcStage == ColonyStage ? ColonyLand : CampLand));
+            Claim(HerdKind.Orc, home, _orcLand);
         }
+        #endregion
+
+        #region Claim - 그 종의 자리마다 차지한 둥근 땅을 적음
+        /// <param name="kind">종</param>
+        /// <param name="home">고블린의 본거지 (없으면 null)</param>
+        /// <param name="land">적을 곳</param>
+        void Claim(HerdKind kind, HabitatEntry home, List<(HabitatEntry Center, double Reach)> land)
+        {
+            foreach (HabitatEntry site in _data.Of(kind))
+            {
+                double reach = ReachOf(site, home);
+                if (reach > 0) land.Add((site, reach));
+            }
+        }
+        #endregion
+
+        #region ReachOf - 그 자리의 고블린이나 오크가 지금 차지한 땅의 반지름 (모형 단위. 못 차지했거나 다른 종이면 0)
+        /// <param name="site">자리</param>
+        /// <param name="home">고블린의 본거지 (없으면 null)</param>
+        double ReachOf(HabitatEntry site, HabitatEntry home) => site.Kind switch
+        {
+            HerdKind.Goblin when home != null && site == home => StageOf(home.Count) == KingdomStage ? KingdomLand : TribeLand,
+            HerdKind.Goblin when home != null && !IsGateCave(site) && site.Count > 2 => PostLand,
+            HerdKind.GoblinPost when home != null && site.Count > 0 => PostLand,
+            HerdKind.Orc when _data.OrcStage > 0 && site.Count > 1 => _data.OrcStage == ColonyStage ? ColonyLand : CampLand,
+            _ => 0,
+        };
+        #endregion
+
+        #region IsLandOf - 그 자리에서 그만큼 떨어진 곳이 그 자리의 고블린이나 오크가 지금 차지한 땅인지 (고블린은 1지역, 오크는 2지역만)
+        /// <param name="id">자리 id</param>
+        /// <param name="region">그곳의 지역 번호</param>
+        /// <param name="distance">자리에서 그곳까지 (m)</param>
+        public bool IsLandOf(string id, int region, float distance) =>
+            _byId.TryGetValue(id, out HabitatEntry site) && region == (site.Kind == HerdKind.Orc ? OrcRegion : GoblinRegion) && distance / 1000.0 * Km < ReachOf(site, FindHome());
         #endregion
 
         #region IsClaimed - 고블린이나 오크가 차지한 땅의 자리인지 (고블린은 1지역, 오크는 2지역만. 정문 둘레와 아무도 못 차지하는 땅, 차원문이 번진 땅은 아님)

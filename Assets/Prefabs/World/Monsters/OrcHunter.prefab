@@ -578,7 +578,13 @@ PrefabInstance:
       addedObject: {fileID: 2915776896411291199}
     - targetCorrespondingSourceObject: {fileID: 6988504071054112116, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 2626862878695101334}
+    - targetCorrespondingSourceObject: {fileID: 6988504071054112116, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 5261871115710346789}
+    - targetCorrespondingSourceObject: {fileID: 6988504071054112116, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8274940358144774967}
     - targetCorrespondingSourceObject: {fileID: 6988504071054112116, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5467132485345514250}
@@ -609,6 +615,21 @@ MonoBehaviour:
   _whenLeadersDown: 0
   _whenHpBelow: 0
   _digSeconds: 0
+--- !u!114 &2626862878695101334
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5263156847042148215}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bee03fea69489194c8d2293005c3496b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.RallyGimmick
+  _inhaleSeconds: 1
+  _roarSeconds: 1.2
+  _hearDistance: 200
 --- !u!114 &5261871115710346789
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -631,6 +652,21 @@ MonoBehaviour:
   _damage: 16
   _missAngle: 3
   _leads: 1
+--- !u!114 &8274940358144774967
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5263156847042148215}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2953a5d780612049acb7358bd5adf3e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.TrackGimmick
+  _sight: 12
+  _lookSeconds: 2
+  _restSeconds: 120
 --- !u!114 &5467132485345514250
 MonoBehaviour:
   m_ObjectHideFlags: 0

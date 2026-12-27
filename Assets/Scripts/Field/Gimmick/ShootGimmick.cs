@@ -75,6 +75,9 @@ namespace Mage
         /// <summary>겨누는 사람</summary>
         FieldUnitController _mark;
 
+        /// <summary>태어나서 지금까지 쏘거나 던진 수 (이번 싸움에서 던졌는지 다른 기믹이 봄)</summary>
+        public int Shots { get; private set; }
+
         #region CanStart - 알아챈 사람을 쏠 수 있는지
         public override bool CanStart() => Body.Noticed != null && CanShoot(Body.Noticed, _range);
         #endregion
@@ -144,6 +147,7 @@ namespace Mage
             // 쏜 화살이나 던진 창
             SpellProjectileController arrow = Instantiate(_arrowPrefab, from, Quaternion.LookRotation(direction));
             arrow.Launch(direction, _arrowSpeed, ArrowLifeSeconds, _damage, 0f, 0f, FieldTeam.Party, Body.Unit, Field, ArrowColor);
+            Shots++;
             Hold(false);
             Begin(ShootStep.Shoot, EnemyPose.Recover, ShootSeconds);
         }

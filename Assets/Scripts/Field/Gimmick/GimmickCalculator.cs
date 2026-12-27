@@ -2,11 +2,20 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>기믹이 쓰는 셈 (static, 높이를 뺀 평면만 봄): 부채꼴 안인지, 둘레의 각도와 자리, 걷는 사람에게 뛰어서 닿는 때</summary>
+    /// <summary>기믹이 쓰는 셈 (static, 높이를 뺀 평면만 봄): 부채꼴 안인지, 둘레의 각도와 자리, 사람을 돌아서 가는 길, 걷는 사람에게 뛰어서 닿는 때, 수를 견줘 고르는 꾀</summary>
     public static class GimmickCalculator
     {
         /// <summary>방향이 없다고 칠 길이 제곱</summary>
         const float MinSqr = 0.0001f;
+
+        /// <summary>사람을 돌아서 갈 때 한 번에 나아가는 각도의 끝 (도)</summary>
+        const float MaxAround = 50f;
+
+        /// <summary>파티의 이만큼보다 적으면 덤비지 않고 뒤를 밟음 (비율, 임시)</summary>
+        const float FewShare = 0.75f;
+
+        /// <summary>파티의 이만큼부터는 훨씬 많은 것 (비율, 임시)</summary>
+        const float ManyShare = 1.5f;
 
         #region Orbit - 가운데를 돌려고 지금 가야 할 자리: 그 각도만큼 앞선 쪽 (평면. 높이는 가운데와 같음). 앞선 자리로 곧게 가면 원 안쪽으로 파고드니, 그만큼 멀리 잡아서 도는 반지름이 맞게 함
         /// <param name="center">도는 가운데</param>
@@ -57,7 +66,34 @@ namespace Mage
         public static float RingSlot(float start, int rank, int count) => start + 360f * rank / Mathf.Max(1, count);
         #endregion
 
-        #region MeetSeconds - 곧게 뛰면 걷고 있는 사람에게 몇 초 뒤에 닿는지 (그 사람이 그대로 걸어간다고 봄). 이미 닿아 있으면 0, 뛰는 쪽이 더 빠르지 않으면 무한대
+        #region Around - 가운데에 반지름보다 가까이 안 가면서 goal로 가려고 지금 가야 할 자리: 곧게 가도 안 스치면 goal 그대로, 스치면 둘레를 따라 그쪽으로 50도까지 앞선 자리 (곧게 가면 원 안쪽으로 파고드니, 그만큼 멀리 잡음)
+        /// <param name="from">지금 자리</param>
+        /// <param name="goal">가려는 곳</param>
+        /// <param name="center">피해서 돌 가운데</param>
+        /// <param name="radius">가까이 안 갈 반지름 (m)</param>
+        public static Vector3 Around(Vector3 from, Vector3 goal, Vector3 center, float radius)
+        {
+            // 가려는 쪽, 가운데 쪽 (평면)
+            Vector3 way = Vector3.ProjectOnPlane(goal - from, Vector3.up);
+            Vector3 inward = Vector3.ProjectOnPlane(center - from, Vector3.up);
+            // 곧게 갈 때 가운데에 가장 가까워지는 곳 (0 지금 자리 ~ 1 가려는 곳)
+            float along = way.sqrMagnitude > MinSqr ? Mathf.Clamp01(Vector3.Dot(inward, way) / way.sqrMagnitude) : 0f;
+            if (along <= 0f || (way * along - inward).sqrMagnitude >= radius * radius) return goal;
+            // 둘레에서 지금 각도, 이번에 돌 각도 (도)
+            float angle = AngleOf(-inward);
+            float turn = Mathf.Clamp(Mathf.DeltaAngle(angle, AngleOf(goal - center)), -MaxAround, MaxAround);
+            return OnRing(center, angle + turn, Mathf.Max(radius, inward.magnitude) / Mathf.Cos(turn * Mathf.Deg2Rad));
+        }
+        #endregion
+
+        #region PickScheme - 파티를 먼저 본 무리가 수를 견줘 고르는 꾀: 적으면 뒤밟기, 훨씬 많으면 습격, 비슷하면 길목에 숨기 (다섯 명이면 셋까지 / 여덟부터 / 그 사이)
+        /// <param name="pack">무리 수</param>
+        /// <param name="people">파티 수</param>
+        public static WildScheme PickScheme(int pack, int people) =>
+            pack < people * FewShare ? WildScheme.Tail : pack >= people * ManyShare ? WildScheme.Raid : WildScheme.Ambush;
+        #endregion
+
+        #region MeetSeconds - 곧게 뛰면 걷고 있는 사람에게 몇 초 뒤에 닿는지 (그 사람이 그대로 걸어간다고 봄. 뛰는 쪽이 느려도 마주 오면 닿음). 이미 닿아 있으면 0, 못 닿으면 무한대
         /// <param name="to">뛰는 쪽에서 그 사람까지</param>
         /// <param name="walk">그 사람이 걷는 속도 (m/s, 방향 포함)</param>
         /// <param name="speed">뛰는 속도 (m/s)</param>
@@ -71,7 +107,10 @@ namespace Mage
             float b = Vector3.Dot(to, walk) - speed * touch;
             float c = to.sqrMagnitude - touch * touch;
             if (c <= 0f) return 0f;
-            return a > 0f ? (b + Mathf.Sqrt(b * b + a * c)) / a : float.PositiveInfinity;
+            // 근호 안 (0보다 작으면 못 닿음), 1초에 가까워지는 만큼
+            float root = b * b + a * c;
+            float gain = Mathf.Sqrt(Mathf.Max(0f, root)) - b;
+            return root >= 0f && gain > 0f ? c / gain : float.PositiveInfinity;
         }
         #endregion
     }

@@ -1304,6 +1304,9 @@ PrefabInstance:
       addedObject: {fileID: 7333710030366228059}
     - targetCorrespondingSourceObject: {fileID: 6988504071054112116, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 2879328848802898232}
+    - targetCorrespondingSourceObject: {fileID: 6988504071054112116, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 8070101002963116085}
   m_SourcePrefab: {fileID: 100100000, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
 --- !u!4 &2290837919571542115 stripped
@@ -1448,6 +1451,22 @@ MonoBehaviour:
   _height: 1.2
   _readySeconds: 0.5
   _backSeconds: 0.8
+--- !u!114 &2879328848802898232
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4985374765433970533}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d5bfdbcaf051f84b9026364a86228a7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.HoardGimmick
+  _height: 10
+  _takeSpeed: 10
+  _carrySpeed: 8
+  _setDownSpeed: 3
 --- !u!114 &8070101002963116085
 MonoBehaviour:
   m_ObjectHideFlags: 0

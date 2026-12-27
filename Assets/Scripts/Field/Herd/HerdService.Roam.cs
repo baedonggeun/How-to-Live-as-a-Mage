@@ -69,14 +69,14 @@ namespace Mage
         }
         #endregion
 
-        #region SendNext - 갈 곳을 정할 차례인 조 하나를 보냄 (사냥하던 조는 끝나고 나서). 더 없으면 false
+        #region SendNext - 갈 곳을 정할 차례인 조 하나를 보냄 (사냥하거나 파티를 찾아가던 조는 끝나고 나서). 더 없으면 false
         /// <param name="arrive">안 놓은 조가 바로 가 있게 할지 (화면이 덮여 있는 동안)</param>
         bool SendNext(bool arrive)
         {
             foreach (Herd herd in _herds)
                 foreach (Squad squad in herd.Squads)
                 {
-                    if (!squad.IsDue || squad.Hunt != null) continue;
+                    if (!squad.IsDue || squad.Hunt != null || squad.Visit != null) continue;
                     Send(herd, squad, arrive);
                     return true;
                 }
@@ -116,7 +116,7 @@ namespace Mage
         }
         #endregion
 
-        #region FindMate - 지금 때에 따라갈 조: 사는 자리에서 나가는 첫 조 (없으면 null)
+        #region FindMate - 지금 때에 따라갈 조: 사는 자리에서 나가는 첫 조 (파티를 찾아간 조는 뺌. 없으면 null)
         /// <param name="herd">무리</param>
         Squad FindMate(Herd herd)
         {
@@ -124,7 +124,7 @@ namespace Mage
             {
                 // 그 조가 지금 때에 하는 일
                 HauntEntry haunt = squad.Duty?.At(_hour, _isRaining);
-                if (haunt != null && haunt.Far > 0f && !haunt.Has(HauntHabit.Follows)) return squad;
+                if (squad.Visit == null && haunt != null && haunt.Far > 0f && !haunt.Has(HauntHabit.Follows)) return squad;
             }
             return null;
         }

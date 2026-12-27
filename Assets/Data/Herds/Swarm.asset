@@ -39,3 +39,5 @@ MonoBehaviour:
   _fears: 
   _rivals: 
   _braveSize: 0
+  _hoards: 0
+  _avenges: 0

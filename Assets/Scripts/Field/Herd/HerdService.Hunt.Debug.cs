@@ -34,6 +34,7 @@ namespace Mage
             HuntStage.Chase => "쫓기",
             HuntStage.Eat => "먹기",
             HuntStage.Yield => "물러나 기다리기",
+            HuntStage.Haul => "둥지로 가져가기",
             _ => "다투기",
         };
         #endregion
@@ -65,6 +66,16 @@ namespace Mage
             foreach (CorpseEntry corpse in _bodies.Keys.OrderBy(next => HerdCalculator.FlatDistance(next.At, _party)))
                 if (_herds.Where(herd => herd.Data.Scavenges && _look(herd.Point.Id).Count > 0 && IsFood(herd, corpse)).OrderBy(herd => HerdCalculator.FlatDistance(herd.Point.transform.position, corpse.At)).FirstOrDefault() is { } eater) return DebugBring(eater, corpse.At, true);
             return "놓인 시체가 없음";
+        }
+        #endregion
+
+        #region DebugHaul - 놓인 시체 가운데 가장 가까운 것 옆으로, 그것을 둥지로 가져갈 만큼 큰 하피를 데려옴
+        [DebugControl("무리", "가까운 시체 옆으로 하피 데려오기")]
+        string DebugHaul()
+        {
+            foreach (CorpseEntry corpse in _bodies.Keys.OrderBy(next => HerdCalculator.FlatDistance(next.At, _party)))
+                if (_herds.Where(herd => herd.Data.Hoards && _look(herd.Point.Id).Count > 0 && IsFood(herd, corpse)).OrderBy(herd => HerdCalculator.FlatDistance(herd.Point.transform.position, corpse.At)).FirstOrDefault() is { } hoarder) return DebugBring(hoarder, corpse.At, true);
+            return "놓인 시체 가운데 하피가 들 만한 것이 없음";
         }
         #endregion
 

@@ -89,7 +89,7 @@ namespace Mage
         /// <summary>움츠림: 옆으로 퍼지며 반쯤 눌림 (슬라임 퀸이 뛰어오르기 바로 전)</summary>
         Crouch,
 
-        /// <summary>쉼: 고개를 조금 숙이고 웅크려 앉음 (굴이나 모닥불 곁에서 쉬기)</summary>
+        /// <summary>쉼: 고개를 조금 숙이고 웅크려 앉음 (굴이나 모닥불 곁에서 쉬기, 길목에 숨기, 발자국 살피기)</summary>
         Rest,
 
         /// <summary>먹음: 고개를 땅까지 숙이고 뜯음 (시체 먹기)</summary>

@@ -4,7 +4,7 @@ using UnityEngine.AI;
 
 namespace Mage
 {
-    /// <summary>기믹 '둘러싸기' (늑대): 파티를 알아채면 서서 울고(예고), 무리가 자리를 고르게 나눠 둘레를 돌다가, 등을 보인 사람에게 달려들어(준비) 물고(때리기) 빠진(후딜) 다음 다시 돎. 틈이 없으면 계속 돎. 달려드는 중에 그 사람이 돌아보면 안 물고 빠짐. 등 뒤여도 나무나 바위에 막혀 곧게 못 가면 틈이 아님</summary>
+    /// <summary>기믹 '둘러싸기' (늑대): 파티를 알아채면 서서 울고(예고. 사람이 새끼가 있는 굴 옆에 있으면 안 욺), 무리가 자리를 고르게 나눠 둘레를 돌다가, 등을 보인 사람에게 달려들어(준비) 물고(때리기) 빠진(후딜) 다음 다시 돎. 틈이 없으면 계속 돎. 달려드는 중에 그 사람이 돌아보면 안 물고 빠짐. 등 뒤여도 나무나 바위에 막혀 곧게 못 가면 틈이 아님</summary>
     public sealed partial class EncircleGimmick : EnemyGimmick
     {
         /// <summary>단계</summary>
@@ -68,6 +68,9 @@ namespace Mage
         /// <summary>우는 시간 (초)</summary>
         [SerializeField, Min(0f)] float _howlSeconds = 2.5f;
 
+        /// <summary>알아챈 사람이 굴에서 이만큼 안에 있으면 안 울고 바로 틈을 봄 (m. 전초기지 밖 무리만)</summary>
+        [SerializeField, Min(0f)] float _denDistance = 25f;
+
         /// <summary>도는 둘레의 반지름 (m)</summary>
         [SerializeField, Min(1f)] float _ringRadius = 8f;
 
@@ -117,8 +120,12 @@ namespace Mage
         public override bool CanStart() => Body.Noticed != null;
         #endregion
 
-        #region Enter - 울기부터
-        public override void Enter() => Begin(EncircleStep.Howl, EnemyPose.Warn, _howlSeconds);
+        #region Enter - 울기부터. 알아챈 사람이 새끼가 있는 굴 옆에 있으면 안 울고 바로 틈 보기부터
+        public override void Enter()
+        {
+            if (Body.IsWild && HerdCalculator.FlatDistance(Body.Noticed.transform.position, Body.Lair) <= _denDistance) Begin(EncircleStep.Watch, EnemyPose.Low, 0f);
+            else Begin(EncircleStep.Howl, EnemyPose.Warn, _howlSeconds);
+        }
         #endregion
 
         #region Begin - 단계를 시작함

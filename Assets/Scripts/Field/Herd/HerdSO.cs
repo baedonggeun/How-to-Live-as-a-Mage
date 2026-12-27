@@ -32,7 +32,7 @@ namespace Mage
         /// <summary>조가 맡는 일 (조마다 차례로 하나씩 돌아가며 맡음. 우두머리의 조는 늘 사는 자리에 있음). 비우면 하루 내내 사는 자리 둘레를 돎</summary>
         [SerializeField] DutyEntry[] _duties = { };
 
-        /// <summary>사냥하러 가는 가장 먼 거리 (m, 사는 자리에서. 하는 일에 사냥이 있는 때만)</summary>
+        /// <summary>사냥하거나 시체를 찾으러 가는 가장 먼 거리 (m. 하는 일에 사냥이 있는 때만)</summary>
         [SerializeField, Min(0f)] float _huntReach;
 
         /// <summary>다른 종이 잡았거나 파티가 남긴 시체를 찾아가 먹는지 (먹던 짐승은 물러남)</summary>
@@ -46,6 +46,12 @@ namespace Mage
 
         /// <summary>무리가 이만큼 모이면 겁내던 종을 안 피함. 0이면 늘 겁냄</summary>
         [SerializeField, Min(0)] int _braveSize;
+
+        /// <summary>제 몸보다 안 큰 시체를 둥지로 가져가 모아 두는지 (사냥하는 때에만)</summary>
+        [SerializeField] bool _hoards;
+
+        /// <summary>파티가 하나만 잡으면 남은 것이 밤에 파티를 찾아가는지</summary>
+        [SerializeField] bool _avenges;
 
         /// <summary>어느 종의 무리인지</summary>
         public HerdKind Kind => _kind;
@@ -71,7 +77,7 @@ namespace Mage
         /// <summary>조가 맡는 일 (비었으면 하루 내내 사는 자리 둘레)</summary>
         public IReadOnlyList<DutyEntry> Duties => _duties;
 
-        /// <summary>사냥하러 가는 가장 먼 거리 (m)</summary>
+        /// <summary>사냥하거나 시체를 찾으러 가는 가장 먼 거리 (m)</summary>
         public float HuntReach => _huntReach;
 
         /// <summary>시체를 찾아가 먹는지</summary>
@@ -82,6 +88,12 @@ namespace Mage
 
         /// <summary>겁내던 종을 안 피하게 되는 수 (0이면 늘 겁냄)</summary>
         public int BraveSize => _braveSize;
+
+        /// <summary>시체를 둥지로 가져가 모아 두는지</summary>
+        public bool Hoards => _hoards;
+
+        /// <summary>파티가 하나만 잡으면 남은 것이 밤에 파티를 찾아가는지</summary>
+        public bool Avenges => _avenges;
 
         #region SightOf - 그 무리가 나타나는 거리 (지금 나올 몬스터 가운데 가장 큰 것에 맞춤)
         /// <param name="habitat">무리의 지금 모습</param>
@@ -105,7 +117,7 @@ namespace Mage
         public bool IsRival(HerdKind kind) => Array.IndexOf(_rivals, kind) >= 0;
         #endregion
 
-        #region FindReach - 어느 조든 사는 자리에서 가장 멀리 나가는 거리 (m, 사냥하러 가는 거리까지)
+        #region FindReach - 어느 조든 사는 자리에서 가장 멀리 나가는 거리 (m, 사냥하러 가고 파티를 찾아가는 거리까지)
         public float FindReach()
         {
             // 지금까지 가장 먼 거리

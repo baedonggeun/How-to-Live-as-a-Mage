@@ -11,10 +11,14 @@ namespace Mage
         /// <summary>파티의 몸이 한 걸음 걸음 (걸은 몸, 그 소리가 들리는 거리 m)</summary>
         public event Action<FieldUnitController, float> StepHeard;
 
-        #region OnStepped - 등록된 파티의 몸이 한 걸음 걸음 (몸 알림): 들리는 거리를 정해 알림
+        #region OnStepped - 등록된 파티의 몸이 한 걸음 걸음 (몸 알림): 들리는 거리를 정해 알림. 마법사면 발자국도 남김
         /// <param name="walker">걸은 몸</param>
         /// <param name="speed">걷는 빠르기 (m/s)</param>
-        void OnStepped(FieldUnitController walker, float speed) => StepHeard?.Invoke(walker, StepLoudness * speed * speed);
+        void OnStepped(FieldUnitController walker, float speed)
+        {
+            StepHeard?.Invoke(walker, StepLoudness * speed * speed);
+            if (walker == Player) LeavePrint(walker.transform.position);
+        }
         #endregion
     }
 }

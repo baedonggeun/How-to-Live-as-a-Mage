@@ -145,6 +145,8 @@ namespace Mage
             {
                 IsWanted = _quest.IsWanted,
                 CanHunt = _ecosystem.CanHunt,
+                Region = RegionAt,
+                IsClaimed = (id, distance) => _ecosystem.IsLandOf(id, RegionAt(), distance),
             };
             _herds.CorpseSpawned += OnCorpseSpawned;
             _camps = new CampService(_view.Camps, _ecosystem.Look);
@@ -242,7 +244,7 @@ namespace Mage
         }
         #endregion
 
-        #region Exit - 도망 시뮬을 멈추고 게임 속도를 되돌림, 구독·캡슐 연결 해제, 조작 끔, HUD·메모라이즈 칸 줄·지도·임무 일지·주문 도감 출처를 놓음 (손 알림·메모라이즈 키·칸 줄·연구 알림은 조작을 끈 뒤 UnbindPlay), 안내 숨김 풀고 정리, 자막 숨김, 커서 풂
+        #region Exit - 도망 시뮬을 멈추고 게임 속도를 되돌림, 몬스터가 들고 가던 금화를 그 자리에 남김, 구독·캡슐 연결 해제, 조작 끔, HUD·메모라이즈 칸 줄·지도·임무 일지·주문 도감 출처를 놓음 (손 알림·메모라이즈 키·칸 줄·연구 알림은 조작을 끈 뒤 UnbindPlay), 안내 숨김 풀고 정리, 자막 숨김, 커서 풂
         public override void Exit()
         {
             if (_death != null)
@@ -251,6 +253,7 @@ namespace Mage
                 _death = null;
             }
             Game.SetGameSpeed(1f);
+            _loot?.Leave();
             if (_view != null)
             {
                 _view.Detector.TargetChanged -= OnTargetChanged;

@@ -25,7 +25,7 @@ namespace Mage
                 RunAway();
                 return;
             }
-            if (CarriedGold > 0 && Stash != null)
+            if (Monster.PicksUpItems && CarriedGold > 0 && Stash != null)
             {
                 _state = EnemyState.Carry;
                 _repath = 0f;
@@ -51,25 +51,30 @@ namespace Mage
         }
         #endregion
 
-        #region TryNotice - 살필 차례(0.2초마다)에 알아채는 거리 안에 파티가 있으면 무리를 깨움. 나무 위에 숨어 있으면 무리는 안 깨우고 혼자만 앎 (알아챘으면 true)
+        #region TryNotice - 살필 차례(0.2초마다)에 알아채는 거리 안에 파티가 있으면 무리를 깨움. 나무 위에 숨어 있으면 무리는 안 깨우고 혼자만 앎. 꾀를 쓰는 무리가 멀리서 먼저 봤으면 무리와 꾀를 고름 (알아챘으면 true)
         bool TryNotice()
         {
             if (!Sensing) return false;
-            // 알아챈 파티 몸 (알아채는 거리 안 가장 가까운 것. 안개면 그 거리가 짧아지고, 정찰하는 때면 길어짐. 번짐에 사는 몬스터는 번짐 안에서만)
-            FieldUnitController seen = _service.Nearest(FieldTeam.Party, transform.position, Monster.AggroRange * _service.NoticeScale * Sense, OnlyInSpread);
+            // 알아채는 거리 (안개면 짧아지고, 정찰하는 때면 길어짐. 꾀를 그만둔 지 얼마 안 됐으면 맞닥뜨릴 때만)
+            float range = Monster.AggroRange * _service.NoticeScale * Sense;
+            if (_bored > 0f) range = Mathf.Min(range, MeetDistance);
+            // 알아챈 파티 몸 (알아채는 거리 안 가장 가까운 것. 번짐에 사는 몬스터는 번짐 안에서만)
+            FieldUnitController seen = _service.Nearest(FieldTeam.Party, transform.position, range, OnlyInSpread);
             if (seen == null) return false;
             if (IsPerched) Wake(seen);
+            else if (CanScheme(seen)) _service.Plot(this, seen);
             else Spot(seen);
             return true;
         }
         #endregion
 
-        #region Spot - 이 적이 스스로 알아챔 (봤거나, 맞았거나, 주문에 놀람): 무리를 다 깨워 그 사람을 알아채게 함
+        #region Spot - 이 적이 스스로 알아챔 (봤거나, 맞았거나, 주문에 놀람): 무리를 다 깨워 그 사람을 알아채게 함. 둘레에서 꾀를 부리던 동료도 같이 싸움
         /// <param name="target">알아챈 사람</param>
         public void Spot(FieldUnitController target)
         {
             Spotted = true;
             _service.WakePack(Pack, target);
+            if (Schemes) _service.Reveal(this);
         }
         #endregion
     }

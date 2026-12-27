@@ -69,6 +69,16 @@ namespace Mage
         }
         #endregion
 
+        #region Shift - 있을 곳만 옮김 (파티를 찾아가는 조가 파티를 따라 쪽을 고칠 때). 걸음을 안 멈추고 바로 그쪽으로 감
+        /// <param name="home">옮긴 곳</param>
+        public void Shift(Vector3 home)
+        {
+            _home = _look = home;
+            _settled = false;
+            if (_state == EnemyState.Idle && _gimmick == null && !IsAfraid) MoveTo(home, Speed * _pace);
+        }
+        #endregion
+
         #region Depart - 있을 곳으로 다시 감 (갈 길을 새로 구하게 함)
         void Depart()
         {

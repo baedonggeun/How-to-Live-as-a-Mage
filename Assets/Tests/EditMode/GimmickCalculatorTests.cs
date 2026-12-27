@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Mage.Tests
 {
-    /// <summary>기믹 셈 확인: 등 뒤 부채꼴(120도), 둘레의 각도와 자리, 무리가 나눠 맡는 자리, 걷는 사람에게 뛰어서 닿는 때</summary>
+    /// <summary>기믹 셈 확인: 등 뒤 부채꼴(120도), 둘레의 각도와 자리, 무리가 나눠 맡는 자리, 사람을 돌아서 가는 길, 수를 견줘 고르는 꾀, 걷는 사람에게 뛰어서 닿는 때</summary>
     public sealed class GimmickCalculatorTests
     {
         #region BackIsWithin120 - +z를 보는 사람의 등 뒤 120도: 가운데에서 60도까지는 등 뒤, 옆과 앞은 아님. 높이는 안 봄
@@ -57,6 +57,44 @@ namespace Mage.Tests
         }
         #endregion
 
+        #region GoesAroundTheParty - 곧게 가면 스치는 데서는 둘레를 따라 돌아가고, 스치지 않으면 곧게 감. 다 돌 때까지 한 번도 반지름 안으로 안 들어감
+        [Test]
+        public void GoesAroundTheParty()
+        {
+            // 피할 사람, 그 뒤쪽에서 떠나 앞쪽으로 가려는 곳
+            Vector3 person = new(5f, 0f, 5f);
+            Vector3 goal = person + Vector3.forward * 34f;
+            Vector3 at = person + new Vector3(3f, 0f, -30f);
+            Assert.That(GimmickCalculator.Around(person + new Vector3(30f, 0f, 0f), goal, person, 22f), Is.EqualTo(goal));
+            Assert.That(GimmickCalculator.Around(goal + Vector3.forward, goal + Vector3.forward * 9f, person, 22f), Is.EqualTo(goal + Vector3.forward * 9f));
+            // 걸은 수, 가장 가까웠던 거리
+            int steps = 0;
+            float nearest = float.MaxValue;
+            while (at != goal && steps++ < 400)
+            {
+                at = Vector3.MoveTowards(at, GimmickCalculator.Around(at, goal, person, 22f), 0.5f);
+                nearest = Mathf.Min(nearest, Vector3.Distance(at, person));
+            }
+            Assert.That(at, Is.EqualTo(goal));
+            Assert.That(nearest, Is.GreaterThan(21.5f));
+        }
+        #endregion
+
+        #region SchemeFollowsTheOdds - 파티보다 적으면 뒤를 밟고, 비슷하면 숨고, 훨씬 많으면 습격함
+        /// <param name="pack">무리 수</param>
+        /// <param name="people">파티 수</param>
+        /// <param name="expected">고를 꾀</param>
+        [TestCase(1, 5, WildScheme.Tail)]
+        [TestCase(3, 5, WildScheme.Tail)]
+        [TestCase(4, 5, WildScheme.Ambush)]
+        [TestCase(7, 5, WildScheme.Ambush)]
+        [TestCase(8, 5, WildScheme.Raid)]
+        [TestCase(1, 1, WildScheme.Ambush)]
+        [TestCase(2, 1, WildScheme.Raid)]
+        [TestCase(1, 2, WildScheme.Tail)]
+        public void SchemeFollowsTheOdds(int pack, int people, WildScheme expected) => Assert.That(GimmickCalculator.PickScheme(pack, people), Is.EqualTo(expected));
+        #endregion
+
         #region MeetsTheWalker - 닿는다고 한 때에 그 사람까지 거리가 뛴 거리 + 닿는 거리와 같음 (서 있음·멀어짐·옆으로 감·다가옴). 높이는 안 봄
         /// <param name="walkX">걷는 속도의 옆 (m/s)</param>
         /// <param name="walkZ">걷는 속도의 앞 (m/s, +면 멀어짐)</param>
@@ -87,6 +125,10 @@ namespace Mage.Tests
             Assert.That(GimmickCalculator.MeetSeconds(Vector3.forward * 0.9f, Vector3.forward * 5f, 14f, 1f), Is.EqualTo(0f));
             Assert.That(GimmickCalculator.MeetSeconds(Vector3.forward * 4f, Vector3.forward * 14f, 14f, 1f), Is.EqualTo(float.PositiveInfinity));
             Assert.That(GimmickCalculator.MeetSeconds(Vector3.forward * 4f, Vector3.zero, 0f, 1f), Is.EqualTo(float.PositiveInfinity));
+            Assert.That(GimmickCalculator.MeetSeconds(Vector3.forward * 4f, Vector3.forward * 5f, 3f, 0f), Is.EqualTo(float.PositiveInfinity));
+            Assert.That(GimmickCalculator.MeetSeconds(Vector3.forward * 40f, new Vector3(5f, 0f, -1f), 3f, 0f), Is.EqualTo(float.PositiveInfinity));
+            Assert.That(GimmickCalculator.MeetSeconds(Vector3.forward * 20f, Vector3.back * 5f, 5f, 0f), Is.EqualTo(2f).Within(0.001f));
+            Assert.That(GimmickCalculator.MeetSeconds(Vector3.forward * 17f, Vector3.back * 5f, 3f, 1f), Is.EqualTo(2f).Within(0.001f));
         }
         #endregion
     }

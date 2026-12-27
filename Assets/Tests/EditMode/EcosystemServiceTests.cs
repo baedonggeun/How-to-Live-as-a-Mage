@@ -201,6 +201,28 @@ namespace Mage.Tests
         }
         #endregion
 
+        #region LandOpensWithTheTribe - 차지한 땅: 부족이면 본거지 둘레 500m가 고블린의 땅이고 (1지역에서만), 부족이 아니면 아무 데도 아님. 오크는 부락부터 야영지 둘레 500m, 군락이면 700m (2지역에서만)
+        [Test]
+        public void LandOpensWithTheTribe()
+        {
+            (EcosystemEntry data, EcosystemService island, HabitatEntry tribe) = Tribe();
+            Assert.That(island.IsLandOf(tribe.Id, 1, 490f), Is.True);
+            Assert.That(new[] { island.IsLandOf(tribe.Id, 1, 510f), island.IsLandOf(tribe.Id, 2, 100f), island.IsLandOf(data.Of(HerdKind.Deer)[0].Id, 1, 0f), island.IsLandOf("nowhere", 1, 0f) }, Is.All.False);
+            tribe.Count = EcosystemService.TribeCount - 1;
+            Assert.That(island.IsLandOf(tribe.Id, 1, 100f), Is.False);
+            // 오크 야영지
+            HabitatEntry camp = data.Of(HerdKind.Orc)[0];
+            camp.Count = 6;
+            data.OrcStage = 0;
+            Assert.That(island.IsLandOf(camp.Id, 2, 100f), Is.False);
+            data.OrcStage = 1;
+            Assert.That(island.IsLandOf(camp.Id, 2, 490f), Is.True);
+            Assert.That(new[] { island.IsLandOf(camp.Id, 2, 600f), island.IsLandOf(camp.Id, 1, 100f) }, Is.All.False);
+            data.OrcStage = 2;
+            Assert.That(island.IsLandOf(camp.Id, 2, 690f), Is.True);
+        }
+        #endregion
+
         #region SeenHuntsFollowTheDailyDiet - 눈앞에서도 하루 셈에서 먹는 종만 잡음: 숨을 만큼만 남은 무리, 많이 모인 고블린, 의뢰 자리는 못 잡고, 오크는 부락이 되면 사냥을 안 함
         [Test]
         public void SeenHuntsFollowTheDailyDiet()

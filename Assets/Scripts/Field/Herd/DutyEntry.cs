@@ -31,7 +31,7 @@ namespace Mage
         /// <summary>이 몬스터가 든 조가 먼저 맡음 (없으면 null)</summary>
         public MonsterSO Lead => _lead;
 
-        /// <summary>사는 자리에서 가장 멀리 나가는 거리 (m, 때를 다 봐서)</summary>
+        /// <summary>사는 자리에서 가장 멀리 나가는 거리 (m, 때를 다 봐서. 파티를 찾아가는 거리까지)</summary>
         public float Reach
         {
             get
@@ -39,7 +39,7 @@ namespace Mage
                 // 지금까지 가장 먼 거리
                 float reach = 0f;
                 foreach (HauntEntry haunt in new[] { _day, _evening, _night, _dawn, _rain })
-                    if (haunt.Far > 0f && (haunt != _rain || _mindsRain)) reach = Mathf.Max(reach, haunt.Far + haunt.Radius);
+                    if (haunt != _rain || _mindsRain) reach = Mathf.Max(reach, haunt.Far > 0f ? haunt.Far + haunt.Radius : 0f, haunt.Visit);
                 return reach;
             }
         }

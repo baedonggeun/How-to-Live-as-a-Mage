@@ -165,6 +165,97 @@ namespace Mage.Tests
         });
         #endregion
 
+        #region HarpyStoresTheCorpse - 하피는 살아 있는 것은 안 잡고, 떠 있는 하나가 가까운 시체를 둥지로 가져감. 내려놓으면 모아 둔 것이라 아무도 안 건드리고, 그날은 더 안 가져감. 오래 못 가져가면 놓았다가 조금 뒤에 다시 함
+        [Test]
+        public void HarpyStoresTheCorpse() => OnPlain(() =>
+        {
+            Vector3 nest = GameSite + Vector3.right * 200f;
+            Meet(HerdKind.Harpy, 3, HerdKind.Rabbit, 6, DayPart.Day, true, false, nest);
+            Fly("hunter", GameSite + Vector3.right * 30f);
+            Wait(2f);
+            Assert.That(Of("hunter").All(harpy => harpy.Errand == WildErrand.None), Is.True);
+            EnemyController first = Of("prey")[0];
+            Kill("prey", 1);
+            CorpseEntry corpse = _data.Corpses.Single();
+            Wait(Beat);
+            // 시체를 맡은 하피
+            EnemyController carrier = Of("hunter").Single(harpy => harpy.Errand == WildErrand.Haul);
+            Assert.That(carrier.Quarry, Is.EqualTo(first));
+            first.transform.position = nest + Vector3.left * 60f;
+            Wait(Beat);
+            Assert.That(corpse.IsEaten, Is.False);
+            first.transform.position = nest + Vector3.left * 3f;
+            Wait(Beat);
+            Assert.That(corpse.IsEaten, Is.True);
+            Assert.That(HerdCalculator.FlatDistance(corpse.At, nest), Is.LessThan(4f));
+            Assert.That(carrier.Errand, Is.EqualTo(WildErrand.None));
+            Kill("prey", 1);
+            Wait(10f);
+            Assert.That(Of("hunter").All(harpy => harpy.Errand == WildErrand.None), Is.True);
+            _day = 2;
+            Wait(Beat);
+            Assert.That(Of("hunter").Count(harpy => harpy.Errand == WildErrand.Haul), Is.EqualTo(1));
+            Wait(61f);
+            Assert.That(Of("hunter").All(harpy => harpy.Errand == WildErrand.None), Is.True);
+            Wait(41f);
+            Assert.That(Of("hunter").Count(harpy => harpy.Errand == WildErrand.Haul), Is.EqualTo(1));
+        });
+        #endregion
+
+        #region HarpySearchesForCorpses - 둥지에서 150m 안에 놓인 시체가 있으면 그 위로 돌러 감 (제 몸보다 큰 시체나 더 먼 시체는 안 찾아감)
+        /// <param name="prey">시체가 될 종</param>
+        /// <param name="distance">둥지에서 시체까지 (m)</param>
+        /// <param name="goes">가는지</param>
+        [TestCase(HerdKind.Rabbit, 130f, true)]
+        [TestCase(HerdKind.Rabbit, 260f, false)]
+        [TestCase(HerdKind.Owlbear, 130f, false)]
+        public void HarpySearchesForCorpses(HerdKind prey, float distance, bool goes) => OnPlain(() =>
+        {
+            Meet(HerdKind.Harpy, 3, prey, 2, DayPart.Dawn, false, false, GameSite + Vector3.right * distance);
+            Kill("prey", 1);
+            _part = DayPart.Day;
+            Wait(Beat);
+            Assert.That(Of("hunter").All(harpy => HerdCalculator.FlatDistance(harpy.Home, _data.Corpses.Single().At) < 15f), Is.EqualTo(goes));
+        });
+        #endregion
+
+        #region HarpyWaitsForTheLeftovers - 늑대가 먹는 동안은 안 건드리고, 다 먹고 가면 가져감
+        [Test]
+        public void HarpyWaitsForTheLeftovers() => OnPlain(() =>
+        {
+            _homes["nest"] = new HabitatSpec(HerdKind.Harpy, 1);
+            Meet(HerdKind.Wolf, 6, HerdKind.Deer, 8, DayPart.Evening, true, false, default, Point("nest", GameSite + Vector3.right * 200f));
+            Bring("hunter", GameSite + Vector3.right * 40f);
+            Wait(Beat);
+            Of("prey").Single(deer => deer.IsQuarry).Unit.TakeDamage(float.MaxValue, Of("hunter")[0].Unit);
+            Wait(Beat);
+            Fly("nest", _data.Corpses.Single().At + Vector3.right * 20f);
+            Wait(30f);
+            Assert.That(Of("hunter").All(wolf => wolf.Errand == WildErrand.Eat), Is.True);
+            Assert.That(Of("nest").Single().Errand, Is.EqualTo(WildErrand.None));
+            Wait(11f);
+            Assert.That(Of("nest").Single().Errand, Is.EqualTo(WildErrand.Haul));
+        });
+        #endregion
+
+        #region HarpyLeavesTheBigOnes - 제 몸보다 큰 시체는 안 가져가고, 내려앉아 있는 하피는 아무것도 안 가져감
+        /// <param name="prey">시체가 될 종</param>
+        /// <param name="flies">하피가 떠 있는지</param>
+        /// <param name="takes">가져가는지</param>
+        [TestCase(HerdKind.Deer, true, true)]
+        [TestCase(HerdKind.Owlbear, true, false)]
+        [TestCase(HerdKind.Deer, false, false)]
+        public void HarpyLeavesTheBigOnes(HerdKind prey, bool flies, bool takes) => OnPlain(() =>
+        {
+            Meet(HerdKind.Harpy, 2, prey, 2, DayPart.Day, false, false, GameSite + Vector3.right * 200f);
+            Bring("hunter", GameSite + Vector3.right * 20f);
+            if (flies) Fly("hunter", GameSite + Vector3.right * 20f);
+            Kill("prey", 1);
+            Wait(2f);
+            Assert.That(Of("hunter").Any(harpy => harpy.Errand == WildErrand.Haul), Is.EqualTo(takes));
+        });
+        #endregion
+
         #region SmallPackAvoidsWolves - 적은 고블린은 늑대를 보면 조가 다 달아나고, 늑대도 안 덤빔. 많이 모인 고블린과 늑대는 싸움이 붙어서 한쪽이 한둘 쓰러지면 달아나고, 그날은 더 안 싸움. 의뢰가 잡으라는 무리면 안 싸움
         /// <param name="goblins">고블린의 수</param>
         /// <param name="isWanted">의뢰가 잡으라는 무리인지</param>
@@ -285,6 +376,16 @@ namespace Mage.Tests
         {
             List<EnemyController> pack = Of(id);
             for (int i = 0; i < pack.Count; i++) pack[i].transform.position = at + HerdCalculator.Spot(i, 1f, 0f);
+        }
+        #endregion
+
+        #region Fly - 그 자리에서 나온 나는 종을 다 그 둘레 하늘에 띄움
+        /// <param name="id">자리 id</param>
+        /// <param name="at">띄울 데 (땅)</param>
+        void Fly(string id, Vector3 at)
+        {
+            List<EnemyController> pack = Of(id);
+            for (int i = 0; i < pack.Count; i++) pack[i].Hang(at + Vector3.up * 10f + HerdCalculator.Spot(i, 3f, 0f));
         }
         #endregion
 

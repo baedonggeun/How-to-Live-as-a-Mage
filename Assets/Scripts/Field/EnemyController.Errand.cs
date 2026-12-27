@@ -16,15 +16,18 @@ namespace Mage
 
         /// <summary>더 센 짐승에게 먹던 것을 내주고 물러나 기다림</summary>
         Yield,
+
+        /// <summary>시체를 둥지로 가져감</summary>
+        Haul,
     }
 
-    // 시킨 일 (전초기지 밖 무리만): 무리 캡슐이 쫓을 몬스터나 먹을 시체를 알려 주면 사냥 기믹이 그대로 함
+    // 시킨 일 (전초기지 밖 무리만): 무리 캡슐이 쫓을 몬스터나 먹을 시체를 알려 주면 사냥 기믹이, 둥지로 가져갈 시체를 알려 주면 물건 가져가기 기믹이 그대로 함
     public sealed partial class EnemyController
     {
         /// <summary>시킨 일</summary>
         public WildErrand Errand { get; private set; }
 
-        /// <summary>쫓을 몬스터 (쫓는 일이 아니면 null)</summary>
+        /// <summary>쫓을 몬스터, 가져갈 시체 (다른 일이면 null)</summary>
         public EnemyController Quarry { get; private set; }
 
         /// <summary>먹을 시체가 있는 곳 (먹거나 물러나 기다리는 일일 때)</summary>
@@ -56,6 +59,15 @@ namespace Mage
             Errand = WildErrand.Yield;
             Quarry = null;
             Meal = meal;
+        }
+        #endregion
+
+        #region Haul - 이 시체를 둥지로 가져가게 함
+        /// <param name="corpse">가져갈 시체</param>
+        public void Haul(EnemyController corpse)
+        {
+            Errand = WildErrand.Haul;
+            Quarry = corpse;
         }
         #endregion
 
