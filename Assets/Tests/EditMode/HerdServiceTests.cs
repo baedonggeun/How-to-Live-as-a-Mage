@@ -194,6 +194,7 @@ namespace Mage.Tests
             Assert.That(_homes["wolf"].Count, Is.Zero);
             Assert.That(_herds.IsOut("wolf"), Is.False);
             _homes["wolf"] = new HabitatSpec(HerdKind.Goblin, 10, 1);
+            _day = 2;
             _herds.Step(Vector3.zero, Frame);
             _herds.Step(Vector3.forward * 990f, Frame);
             Assert.That(Alive(), Is.EqualTo(10));
@@ -305,13 +306,14 @@ namespace Mage.Tests
         }
         #endregion
 
-        #region Create - 무리 캡슐을 만들고, 하나가 쓰러졌다는 알림이 오면 사는 수를 하나 줄이고, 우두머리면 절반(또는 다) 줄임
+        #region Create - 무리 캡슐을 만들고, 하나가 쓰러졌거나 다른 종에게 잡혔다는 알림이 오면 사는 수를 하나 줄이고, 우두머리면 절반(또는 다) 줄임
         /// <param name="points">사는 자리</param>
         HerdService Create(SpawnPointView[] points)
         {
             HerdSO[] kinds = AssetDatabase.FindAssets("t:HerdSO").Select(guid => AssetDatabase.LoadAssetAtPath<HerdSO>(AssetDatabase.GUIDToAssetPath(guid))).ToArray();
             var herds = new HerdService(_data, points, kinds, AssetDatabase.LoadAssetAtPath<EnemyController>("Assets/Prefabs/World/Enemy.prefab"), _field, id => _homes[id], () => _day, () => _part);
             herds.Killed += id => _homes[id] = new HabitatSpec(_homes[id].Kind, _homes[id].Count - 1, _homes[id].Stage, _homes[id].HasLeader);
+            herds.Slain += (id, _) => _homes[id] = new HabitatSpec(_homes[id].Kind, _homes[id].Count - 1, _homes[id].Stage, _homes[id].HasLeader);
             herds.LeaderKilled += id => _homes[id] = new HabitatSpec(_homes[id].Kind, _emptied ? 0 : _homes[id].Count / 2);
             return herds;
         }

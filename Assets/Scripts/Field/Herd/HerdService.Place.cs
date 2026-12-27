@@ -57,7 +57,7 @@ namespace Mage
             // 조가 모이는 곳
             Vector3 camp = herd.Point.transform.position;
             if (herd.Data.PackSpots.Count > 0) camp += herd.Point.transform.TransformDirection(herd.Data.PackSpots[number % herd.Data.PackSpots.Count]);
-            return new Squad { Number = number, Duty = _shares[number], Camp = camp, At = camp, Goal = camp, Speed = float.MaxValue, IsDue = _shares[number] != null };
+            return new Squad { Number = number, Duty = _shares[number], Camp = camp, At = camp, Goal = camp, Speed = float.MaxValue, IsDue = _shares[number] != null, IsFeuding = Random.value < FeudChance };
         }
         #endregion
 

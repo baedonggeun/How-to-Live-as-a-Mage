@@ -15,11 +15,16 @@ namespace Mage
         /// <summary>엎드려 숨어 있는지 (안 돌아다니는 종이 쉬는 중)</summary>
         bool IsLurking => _haunt == null && _wanderRadius <= 0f && _state == EnemyState.Idle && _gimmick == null;
 
-        #region UpdateIdle - 알아채면 무리를 깨움. 들고 있는 금화가 있으면 가져가기, 줍는 몬스터면 알아채는 거리 안 떨어진 금화로. 때마다 있을 곳이 있으면 거기로 가서 쉬거나, 아니면 가끔 집 둘레를 천천히 걸음 (안 돌아다니는 종은 그대로 있음)
+        #region UpdateIdle - 알아채면 무리를 깨움. 겁내는 몬스터가 있으면 멀어짐. 들고 있는 금화가 있으면 가져가기, 줍는 몬스터면 알아채는 거리 안 떨어진 금화로. 때마다 있을 곳이 있으면 거기로 가서 쉬거나, 아니면 가끔 집 둘레를 천천히 걸음 (안 돌아다니는 종은 그대로 있음)
         /// <param name="dt">프레임 시간 (초)</param>
         void UpdateIdle(float dt)
         {
             if (TryNotice()) return;
+            if (IsAfraid)
+            {
+                RunAway();
+                return;
+            }
             if (CarriedGold > 0 && Stash != null)
             {
                 _state = EnemyState.Carry;

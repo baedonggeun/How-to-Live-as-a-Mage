@@ -69,3 +69,8 @@ MonoBehaviour:
       _stay: 0
       _sense: 1
       _habits: 0
+  _huntReach: 0
+  _scavenges: 0
+  _fears: 
+  _rivals: 
+  _braveSize: 0

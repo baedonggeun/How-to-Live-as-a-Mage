@@ -12,7 +12,7 @@ namespace Mage
         /// <summary>받은 의뢰가 잡으라는 자리인지 묻는 함수 (상태가 이음)</summary>
         public Func<string, bool> IsWanted { get; set; } = _ => false;
 
-        #region PassDay - 하루를 셈. 지키는 자리는 세기 전의 모습으로 되돌림 (나와 있는 자리는 늘, 의뢰 자리는 줄었을 때만). 지키는 자리가 없으면 모형과 똑같음
+        #region PassDay - 하루를 셈. 지키는 자리는 세기 전의 모습으로 되돌림 (나와 있는 자리는 늘, 의뢰 자리는 줄었을 때만. 얼마나 먹었는지는 센 대로 이어 감: 눈앞에서 사냥한 무리도 하루가 지나면 다시 배고파짐). 지키는 자리가 없으면 모형과 똑같음
         void PassDay()
         {
             // 지키는 자리의 세기 전 모습
@@ -26,6 +26,7 @@ namespace Mage
                 if (!IsOut(old.Id) && now.Count >= old.Count) continue;
                 // 그 종이 사는 자리
                 List<HabitatEntry> sites = _data.Of(old.Kind);
+                old.Debt = now.Debt;
                 sites[sites.IndexOf(now)] = old;
                 _byId[old.Id] = old;
             }

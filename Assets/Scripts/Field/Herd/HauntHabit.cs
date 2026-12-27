@@ -23,5 +23,8 @@ namespace Mage
 
         /// <summary>땅속에 사는 종이 땅 위로 올라옴</summary>
         Surfaces = 16,
+
+        /// <summary>사냥하러 나감: 갈 수 있는 거리에 사냥감이 살면 사는 자리 둘레 대신 그리로 감</summary>
+        Hunts = 32,
     }
 }

@@ -43,7 +43,7 @@ namespace Mage
                 Herd herd = DebugNearestHerd();
                 return herd == null ? "-" : string.Join(" | ", herd.Squads.Select(squad => string.Format(CultureInfo.InvariantCulture, "{0}조 {1}/{2} {3:F0}m → {4:F0}m {5}",
                     squad.Number, squad.Alive.Count, squad.Alive.Count + squad.Waiting.Count,
-                    HerdCalculator.FlatDistance(herd.Point.transform.position, DebugAt(squad)), HerdCalculator.FlatDistance(herd.Point.transform.position, squad.Goal), DebugHabits(squad.Haunt))));
+                    HerdCalculator.FlatDistance(herd.Point.transform.position, PlaceOf(squad)), HerdCalculator.FlatDistance(herd.Point.transform.position, squad.Goal), DebugHabits(squad.Haunt))));
             }
         }
         #endregion
@@ -126,8 +126,13 @@ namespace Mage
             Herd herd = DebugNearestHerd();
             if (herd == null || herd.Squads.Count == 0) return null;
             _debugSquad = (_debugSquad + 1) % herd.Squads.Count;
-            return (DebugAt(herd.Squads[_debugSquad]), _debugSquad);
+            return (PlaceOf(herd.Squads[_debugSquad]), _debugSquad);
         }
+        #endregion
+
+        #region DebugPlace - 그 무리의 첫 조가 지금 있는 곳 (안 놓였으면 지도 위의 점. 조로 안 나눴으면 null)
+        /// <param name="id">자리 id</param>
+        public Vector3? DebugPlace(string id) => _byId.TryGetValue(id, out Herd herd) && herd.Squads.Count > 0 ? PlaceOf(herd.Squads[0]) : null;
         #endregion
 
         #region DebugPoint - 그 id의 자리 (없으면 null)
@@ -137,17 +142,7 @@ namespace Mage
 
         #region DebugHabits - 조가 하는 일 이름
         /// <param name="haunt">지금 있을 곳과 하는 일 (없으면 null)</param>
-        static string DebugHabits(HauntEntry haunt) => haunt == null ? "그대로" : haunt.Has(HauntHabit.Gathers) ? "모닥불" : haunt.Has(HauntHabit.Rests) ? "쉬기" : haunt.Has(HauntHabit.Follows) ? "따라가기" : haunt.Has(HauntHabit.Surfaces) ? "땅 위" : "돌아다니기";
-        #endregion
-
-        #region DebugAt - 조가 지금 있는 곳 (놓였으면 첫 몬스터 자리)
-        /// <param name="squad">조</param>
-        static Vector3 DebugAt(Squad squad)
-        {
-            foreach (EnemyController body in squad.Alive.Keys)
-                if (body != null) return body.transform.position;
-            return squad.At;
-        }
+        static string DebugHabits(HauntEntry haunt) => haunt == null ? "그대로" : haunt.Has(HauntHabit.Gathers) ? "모닥불" : haunt.Has(HauntHabit.Rests) ? "쉬기" : haunt.Has(HauntHabit.Follows) ? "따라가기" : haunt.Has(HauntHabit.Surfaces) ? "땅 위" : haunt.Has(HauntHabit.Hunts) ? "사냥" : "돌아다니기";
         #endregion
 
         #region DebugBodies - 그 무리에서 놓인 산 몬스터

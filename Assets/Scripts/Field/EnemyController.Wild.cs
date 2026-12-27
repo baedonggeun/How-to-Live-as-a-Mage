@@ -20,6 +20,9 @@ namespace Mage
         /// <summary>쉬면서 볼 곳</summary>
         Vector3 _look;
 
+        /// <summary>있을 곳까지 가는 빠르기 (제 속도 대비)</summary>
+        float _pace;
+
         /// <summary>떠나기 전에 울 남은 시간 (초)</summary>
         float _cry;
 
@@ -52,13 +55,15 @@ namespace Mage
         /// <param name="home">지금 있을 곳</param>
         /// <param name="look">쉬면서 볼 곳 (있을 곳과 같으면 아무 쪽이나)</param>
         /// <param name="haunt">거기서 하는 일 (없으면 그 둘레만 돎)</param>
-        public void Settle(Vector3 lair, Vector3 home, Vector3 look, HauntEntry haunt)
+        /// <param name="pace">거기까지 가는 빠르기 (제 속도 대비)</param>
+        public void Settle(Vector3 lair, Vector3 home, Vector3 look, HauntEntry haunt, float pace)
         {
             IsWild = true;
             Lair = lair;
             _home = home;
             _look = look;
             _haunt = haunt;
+            _pace = pace;
             _cry = haunt != null && haunt.Has(HauntHabit.Cries) && FlatDistance(home) > SettledDistance ? CrySeconds : 0f;
             if (_state == EnemyState.Idle) Depart();
         }
@@ -85,7 +90,7 @@ namespace Mage
             if (!_settled && FlatDistance(_home) > SettledDistance)
             {
                 // 길은 한 번만 구하고, 없어졌거나 멈췄을 때만 다시 구함 (먼 길이라 자주 구하면 무거움)
-                if (WalkDue && _agent.isOnNavMesh && !_agent.pathPending && (!_agent.hasPath || _agent.isStopped)) Walk(_home, Speed * _haunt.Pace);
+                if (WalkDue && _agent.isOnNavMesh && !_agent.pathPending && (!_agent.hasPath || _agent.isStopped)) Walk(_home, Speed * _pace);
                 return true;
             }
             _settled = true;

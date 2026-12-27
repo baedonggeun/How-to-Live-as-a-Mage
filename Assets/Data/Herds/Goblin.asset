@@ -164,7 +164,7 @@ MonoBehaviour:
       _pace: 0.3
       _stay: 40
       _sense: 1
-      _habits: 0
+      _habits: 32
     _evening:
       _near: 0
       _far: 0
@@ -198,3 +198,8 @@ MonoBehaviour:
       _stay: 0
       _sense: 1
       _habits: 0
+  _huntReach: 550
+  _scavenges: 0
+  _fears: 050000000b000000
+  _rivals: 
+  _braveSize: 9

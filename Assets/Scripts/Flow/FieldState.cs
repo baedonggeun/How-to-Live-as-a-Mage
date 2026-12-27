@@ -144,6 +144,7 @@ namespace Mage
             _herds = new HerdService(run.Herd, _view.SpawnPoints, _view.Herds, _view.EnemyPrefab, _service, _ecosystem.Look, () => run.Clock.Day, () => DayPartCalculator.PartAt(DayPartCalculator.TimeOfDay(run.Clock.PlaySeconds)))
             {
                 IsWanted = _quest.IsWanted,
+                CanHunt = _ecosystem.CanHunt,
             };
             _herds.CorpseSpawned += OnCorpseSpawned;
             _camps = new CampService(_view.Camps, _ecosystem.Look);

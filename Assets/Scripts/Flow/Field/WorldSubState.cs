@@ -5,7 +5,7 @@ using UnityEngine.Localization.Tables;
 
 namespace Mage
 {
-    /// <summary>바깥 세계 하위 상태 (MonoBehaviour·FSM 노드 아님. FieldState가 캡슐을 다 만든 뒤 만들고 이음): 마법사와 시계·생태계·무리·무리의 건물·의뢰·용병·던전·차원문·횃불·밟은 땅·남은 체력 캡슐을 받아, 매 프레임 가까운 무리를 나타내고 먼 무리를 치우고, 무리의 건물을 지금 모습에 맞추고, 마법사가 낮은 턱을 뛰어내렸는지 보고 (용병이 따라 뛰어내림), 하나나 우두머리가 쓰러지면 그 자리에 사는 수를 줄이고 의뢰를 보고, 하루가 지나면 생태계를 세고, 던전을 깨면 정문 동굴을 비우고, 0.5초마다 차원문 발견을 확인하고, 0.25초마다 밟은 땅을 보고 (물·용암에 빠지면 서 있던 땅으로), 높은 데서 떨어지면 다치게 하고, 현장을 나갈 때 기록을 남김. 차원문 발견·던전 클리어 토스트는 여기서 끝냄. 알림 구독과 해제는 스스로 함 (조작을 시작할 때 Listen, 나갈 때 Unbind). 캡슐 만들기와 씬 바꾸기는 FieldState가 함</summary>
+    /// <summary>바깥 세계 하위 상태 (MonoBehaviour·FSM 노드 아님. FieldState가 캡슐을 다 만든 뒤 만들고 이음): 마법사와 시계·생태계·무리·무리의 건물·의뢰·용병·던전·차원문·횃불·밟은 땅·남은 체력 캡슐을 받아, 매 프레임 가까운 무리를 나타내고 먼 무리를 치우고, 무리의 건물을 지금 모습에 맞추고, 마법사가 낮은 턱을 뛰어내렸는지 보고 (용병이 따라 뛰어내림), 하나나 우두머리가 쓰러지거나 다른 종에게 잡히면 그 자리에 사는 수를 줄이고 의뢰를 보고, 하루가 지나면 생태계를 세고, 던전을 깨면 정문 동굴을 비우고, 0.5초마다 차원문 발견을 확인하고, 0.25초마다 밟은 땅을 보고 (물·용암에 빠지면 서 있던 땅으로), 높은 데서 떨어지면 다치게 하고, 현장을 나갈 때 기록을 남김. 차원문 발견·던전 클리어 토스트는 여기서 끝냄. 알림 구독과 해제는 스스로 함 (조작을 시작할 때 Listen, 나갈 때 Unbind). 캡슐 만들기와 씬 바꾸기는 FieldState가 함</summary>
     public sealed class WorldSubState
     {
         /// <summary>차원문 발견을 확인하는 간격 (초, 게임 시간이라 일시정지·로딩창엔 멈춤)</summary>
@@ -106,12 +106,13 @@ namespace Mage
         }
         #endregion
 
-        #region Listen - 하루가 지남·무리에서 하나나 우두머리가 쓰러짐·차원문 발견·던전 클리어·떨어짐·물에 빠짐 알림 구독, 무리와 차원문 발견과 밟은 땅 확인 시작 (FieldState가 조작을 시작할 때 부름. 다 그 뒤에만 나오는 알림이라 놓치는 게 없음)
+        #region Listen - 하루가 지남·무리에서 하나나 우두머리가 쓰러지거나 다른 종에게 잡힘·차원문 발견·던전 클리어·떨어짐·물에 빠짐 알림 구독, 무리와 차원문 발견과 밟은 땅 확인 시작 (FieldState가 조작을 시작할 때 부름. 다 그 뒤에만 나오는 알림이라 놓치는 게 없음)
         public void Listen()
         {
             _clock.DayPassed += OnDayPassed;
             _herds.Killed += OnHerdKilled;
             _herds.LeaderKilled += OnLeaderKilled;
+            _herds.Slain += OnHerdSlain;
             _portals.Found += OnPortalFound;
             _dungeon.Cleared += OnDungeonCleared;
             _player.Landed += OnLanded;
@@ -122,7 +123,7 @@ namespace Mage
         }
         #endregion
 
-        #region Unbind - 무리와 차원문 발견과 밟은 땅 확인을 멈추고 하루가 지남·무리에서 하나나 우두머리가 쓰러짐·차원문 발견·던전 클리어·떨어짐·물에 빠짐 알림 구독 해제 (FieldState가 Exit에서 부름)
+        #region Unbind - 무리와 차원문 발견과 밟은 땅 확인을 멈추고 하루가 지남·무리에서 하나나 우두머리가 쓰러지거나 다른 종에게 잡힘·차원문 발견·던전 클리어·떨어짐·물에 빠짐 알림 구독 해제 (FieldState가 Exit에서 부름)
         public void Unbind()
         {
             if (_herdCheck != null)
@@ -143,6 +144,7 @@ namespace Mage
             if (_clock != null) _clock.DayPassed -= OnDayPassed;
             _herds.Killed -= OnHerdKilled;
             _herds.LeaderKilled -= OnLeaderKilled;
+            _herds.Slain -= OnHerdSlain;
             _portals.Found -= OnPortalFound;
             _dungeon.Cleared -= OnDungeonCleared;
             if (_player != null) _player.Landed -= OnLanded;
@@ -184,6 +186,16 @@ namespace Mage
         void OnLeaderKilled(string id)
         {
             _ecosystem.KillLeader(id);
+            _quest.Check();
+        }
+        #endregion
+
+        #region OnHerdSlain - 다른 종이 눈앞에서 하나를 잡음 (무리 캡슐 알림): 그 자리에 사는 수가 줄고, 잡은 쪽은 그만큼 먹은 것으로 침
+        /// <param name="id">잡힌 자리 id</param>
+        /// <param name="hunterId">잡은 자리 id</param>
+        void OnHerdSlain(string id, string hunterId)
+        {
+            _ecosystem.Slay(id, hunterId);
             _quest.Check();
         }
         #endregion

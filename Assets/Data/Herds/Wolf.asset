@@ -50,7 +50,7 @@ MonoBehaviour:
       _pace: 0.5
       _stay: 0
       _sense: 1
-      _habits: 4
+      _habits: 36
     _night:
       _near: 90
       _far: 130
@@ -58,7 +58,7 @@ MonoBehaviour:
       _pace: 0.5
       _stay: 60
       _sense: 1
-      _habits: 0
+      _habits: 32
     _dawn:
       _near: 60
       _far: 110
@@ -66,7 +66,7 @@ MonoBehaviour:
       _pace: 0.5
       _stay: 0
       _sense: 1
-      _habits: 4
+      _habits: 36
     _mindsRain: 0
     _rain:
       _near: 0
@@ -76,3 +76,8 @@ MonoBehaviour:
       _stay: 0
       _sense: 1
       _habits: 0
+  _huntReach: 800
+  _scavenges: 0
+  _fears: 
+  _rivals: 07000000
+  _braveSize: 0

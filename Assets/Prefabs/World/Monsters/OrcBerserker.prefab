@@ -624,6 +624,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6988504071054112116, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5342835858940869642}
+    - targetCorrespondingSourceObject: {fileID: 6988504071054112116, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9065949174356650723}
   m_SourcePrefab: {fileID: 100100000, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
 --- !u!1 &680577521403691210 stripped
 GameObject:
@@ -645,6 +648,7 @@ MonoBehaviour:
   _whenHalved: 1
   _whenLeadersDown: 0
   _whenHpBelow: 0
+  _digSeconds: 0
 --- !u!114 &5342835858940869642
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -663,6 +667,19 @@ MonoBehaviour:
   _fastest: 1.6
   _recoverSeconds: 1
   _flail: {fileID: 256669635684386590}
+--- !u!114 &9065949174356650723
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 680577521403691210}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffa58fa8eebef5047af9c5310f176d77, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.HuntGimmick
+  _readySeconds: 0.4
 --- !u!4 &6022665901882466252 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4186391008715532914, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}

@@ -5,7 +5,7 @@ using Object = UnityEngine.Object;
 
 namespace Mage
 {
-    /// <summary>전초기지 밖 무리 캡슐 (MonoBehaviour 아님. FieldState가 만들고 이음): 사는 자리와 무리 데이터, 그 자리에 지금 몇 마리가 사는지 묻는 함수를 받아, 파티가 가까이 가면 그 수를 조로 나누고, 조마다 때에 맞는 곳에 보내고, 파티 눈에 들어올 거리에 있는 조만 몸을 놓음 (안 놓은 조는 지도 위의 점으로 걸어 다님). 멀어지면 치움. 한 번 만난 자리에는 파티가 멀어질 때까지 새로 안 나옴. 사는 수는 스스로 안 고치고, 하나나 우두머리가 쓰러졌다고 알리기만 함. 놓기는 HerdService.Place.cs, 때마다 있는 곳은 HerdService.Roam.cs, 시체는 HerdService.Corpse.cs</summary>
+    /// <summary>전초기지 밖 무리 캡슐 (MonoBehaviour 아님. FieldState가 만들고 이음): 사는 자리와 무리 데이터, 그 자리에 지금 몇 마리가 사는지 묻는 함수를 받아, 파티가 가까이 가면 그 수를 조로 나누고, 조마다 때에 맞는 곳에 보내고, 파티 눈에 들어올 거리에 있는 조만 몸을 놓음 (안 놓은 조는 지도 위의 점으로 걸어 다님). 멀어지면 치움. 한 번 만난 자리에는 파티가 멀어질 때까지 새로 안 나옴. 사는 수는 스스로 안 고치고, 하나나 우두머리가 쓰러졌다고 알리기만 함. 놓기는 HerdService.Place.cs, 때마다 있는 곳은 HerdService.Roam.cs, 사냥하러 가는 곳은 HerdService.Trip.cs, 눈앞의 사냥과 다툼은 HerdService.Hunt.cs, 겁은 HerdService.Fear.cs, 시체는 HerdService.Corpse.cs</summary>
     public sealed partial class HerdService
     {
         /// <summary>나타나는 거리의 몇 배 멀어지면 치우는지 (그 거리에 서 있을 때 나타났다 사라졌다 하지 않게)</summary>
@@ -101,8 +101,14 @@ namespace Mage
             /// <summary>있을 곳</summary>
             public Vector3 Goal;
 
+            /// <summary>안 놓은 동안 걸어갈 길 (꺾이는 곳 차례. 비었으면 있을 곳으로 곧게 감)</summary>
+            public readonly Queue<Vector3> Route = new();
+
             /// <summary>제 속도로 걸을 때 가장 느린 몬스터의 속도 (m/s)</summary>
             public float Speed;
+
+            /// <summary>있을 곳까지 가는 빠르기 (제 속도 대비)</summary>
+            public float Pace;
 
             /// <summary>다음 곳을 정하기까지 (초)</summary>
             public float Stay;
@@ -125,6 +131,19 @@ namespace Mage
             /// <summary>다음 쉴 곳 번호 (조마다 모이는 자리가 있는 무리만), 있을 곳에서 다음에 설 자리 번호</summary>
             public int NextLair;
             public int NextHome;
+
+            /// <summary>눈앞에서 하는 사냥이나 다툼 (없으면 null)</summary>
+            public Hunt Hunt;
+
+            /// <summary>마지막으로 잡아먹은 날, 마지막으로 다툰 날 (N일째). 하루에 한 번씩만</summary>
+            public int FedDay;
+            public int FeudDay;
+
+            /// <summary>사냥감을 놓친 다음 쉴 남은 시간 (초)</summary>
+            public float HuntRest;
+
+            /// <summary>오늘 사냥하러 나가면 다투는 종에게 가는지</summary>
+            public bool IsFeuding;
 
             /// <summary>놓은 산 몬스터 → 조의 하나</summary>
             public readonly Dictionary<EnemyController, Member> Alive = new();
@@ -308,6 +327,8 @@ namespace Mage
                 }
                 foreach (Squad squad in herd.Squads) Watch(herd, squad);
             }
+            CheckFears();
+            CheckHunts();
             CheckCorpses();
         }
         #endregion
@@ -336,7 +357,7 @@ namespace Mage
         void HideFar(Herd herd)
         {
             foreach (Squad squad in herd.Squads)
-                if (squad.Alive.Count > 0 && IsFar(squad)) Hide(squad);
+                if (squad.Alive.Count > 0 && IsFar(squad)) Hide(herd, squad);
             for (int i = herd.Born.Count - 1; i >= 0; i--)
             {
                 if (!IsFar(herd.Born[i], herd.Sight)) continue;
@@ -369,10 +390,12 @@ namespace Mage
             herd.Placed == 0 && herd.Born.Count == 0 && (distance > (herd.Sight + herd.Reach) * HideRatio || (herd.Day != _today() && distance > herd.Sight));
         #endregion
 
-        #region Hide - 조의 몸을 치움 (쓰러진 것이 아니라 죽음 알림은 없음). 남은 것은 다시 놓을 차례를 기다림
+        #region Hide - 조의 몸을 치움 (쓰러진 것이 아니라 죽음 알림은 없음). 하던 사냥은 그만두고, 남은 것은 다시 놓을 차례를 기다리며 마저 걸어감
+        /// <param name="herd">무리</param>
         /// <param name="squad">조</param>
-        void Hide(Squad squad)
+        void Hide(Herd herd, Squad squad)
         {
+            Stop(squad);
             foreach (KeyValuePair<EnemyController, Member> pair in squad.Alive)
             {
                 squad.At = pair.Key.transform.position;
@@ -381,6 +404,7 @@ namespace Mage
             }
             squad.Alive.Clear();
             squad.IsReady = false;
+            FindRoute(herd, squad);
         }
         #endregion
 
@@ -389,7 +413,10 @@ namespace Mage
         void Forget(Herd herd)
         {
             foreach (Squad squad in herd.Squads)
+            {
+                Stop(squad);
                 foreach (EnemyController body in squad.Alive.Keys) Remove(body);
+            }
             foreach (EnemyController body in herd.Born) Remove(body);
             herd.Squads.Clear();
             herd.Born.Clear();
@@ -409,7 +436,7 @@ namespace Mage
         }
         #endregion
 
-        #region OnDied - 하나가 쓰러짐: 시체를 적고, 우두머리였으면 알린 다음 무리가 흩어짐. 아니면 나와 있는 것이 사는 수보다 적어졌을 때 그 자리에서 하나 잡은 것으로 알림. 나온 것을 다 잡았으면 그 자리는 빔 (합쳐져 없어진 슬라임까지)
+        #region OnDied - 하나가 쓰러짐: 시체를 적고, 우두머리였으면 알린 다음 무리가 흩어짐. 아니면 나와 있는 것이 사는 수보다 적어졌을 때 그 자리에서 하나 잡은 것으로 알림 (다른 종이 잡았으면 누가 잡았는지도). 나온 것을 다 잡았으면 그 자리는 빔 (합쳐져 없어진 슬라임까지)
         /// <param name="enemy">쓰러진 몬스터</param>
         void OnDied(EnemyController enemy)
         {
@@ -430,6 +457,11 @@ namespace Mage
             }
             // 그 자리에 사는 수, 잡은 수
             int count = _look(enemy.SpawnKey).Count;
+            if (enemy.Attacker != null && enemy.Attacker.TryGetComponent(out EnemyController hunter))
+            {
+                if (count > herd.Left) Slain?.Invoke(enemy.SpawnKey, hunter.SpawnKey);
+                return;
+            }
             int kills = herd.Left == 0 ? count : Mathf.Min(1, count - herd.Left);
             for (int i = 0; i < kills; i++) Killed?.Invoke(enemy.SpawnKey);
         }

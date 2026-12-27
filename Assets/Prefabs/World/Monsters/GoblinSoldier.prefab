@@ -283,6 +283,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6988504071054112116, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8218011694444978138}
+    - targetCorrespondingSourceObject: {fileID: 6988504071054112116, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 939763459617126665}
   m_SourcePrefab: {fileID: 100100000, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
 --- !u!1 &2555944970371471425 stripped
 GameObject:
@@ -301,7 +304,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f8c643169a8f104184b41d6ab57771e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Mage::Mage.StaggerGimmick
+  _cause: 0
+  _pose: 11
   _hpRatio: 0.33333334
+  _lightDistance: 10
   _fallSeconds: 0.25
   _lieSeconds: 1.2
   _riseSeconds: 0.5
@@ -320,6 +326,7 @@ MonoBehaviour:
   _whenHalved: 1
   _whenLeadersDown: 0
   _whenHpBelow: 0
+  _digSeconds: 0
 --- !u!114 &8218011694444978138
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -333,12 +340,30 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Mage::Mage.SwingGimmick
   _windSeconds: 0.5
+  _windPose: 9
+  _strikePose: 12
+  _strikeLead: 0
   _swings: 3
   _liftSeconds: 0.15
   _recoverSeconds: 0.5
   _follows: 1
+  _frontAngle: 0
   _pushDistance: 0
+  _crowd: 1
   _missMargin: 0.8
+--- !u!114 &939763459617126665
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2555944970371471425}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffa58fa8eebef5047af9c5310f176d77, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.HuntGimmick
+  _readySeconds: 0.4
 --- !u!4 &8763337972601702215 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4186391008715532914, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}

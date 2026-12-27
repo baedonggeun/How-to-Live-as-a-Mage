@@ -201,6 +201,69 @@ namespace Mage.Tests
         }
         #endregion
 
+        #region SeenHuntsFollowTheDailyDiet - 눈앞에서도 하루 셈에서 먹는 종만 잡음: 숨을 만큼만 남은 무리, 많이 모인 고블린, 의뢰 자리는 못 잡고, 오크는 부락이 되면 사냥을 안 함
+        [Test]
+        public void SeenHuntsFollowTheDailyDiet()
+        {
+            var data = new EcosystemEntry();
+            var island = new EcosystemService(data, Map(), 3);
+            // 종마다 사는 자리 하나 (넉넉히 사는 것으로 맞춤)
+            string Home(HerdKind kind, int count)
+            {
+                HabitatEntry site = data.Of(kind)[0];
+                site.Count = count;
+                return site.Id;
+            }
+            string wolf = Home(HerdKind.Wolf, 6), bear = Home(HerdKind.Owlbear, 2), orc = Home(HerdKind.Orc, 6), goblin = Home(HerdKind.Goblin, 8);
+            string deer = Home(HerdKind.Deer, 8), rabbit = Home(HerdKind.Rabbit, 8), leopard = Home(HerdKind.Leopard, 1);
+            Assert.That(new[] { island.CanHunt(wolf, deer), island.CanHunt(wolf, rabbit), island.CanHunt(bear, goblin), island.CanHunt(goblin, rabbit), island.CanHunt(orc, deer) }, Is.All.True);
+            Assert.That(new[] { island.CanHunt(wolf, goblin), island.CanHunt(wolf, bear), island.CanHunt(goblin, deer), island.CanHunt(deer, rabbit), island.CanHunt(leopard, deer), island.CanHunt(wolf, "nowhere") }, Is.All.False);
+            data.OrcStage = 1;
+            Assert.That(island.CanHunt(orc, deer), Is.False);
+            Home(HerdKind.Goblin, 16);
+            Assert.That(island.CanHunt(bear, goblin), Is.False);
+            Home(HerdKind.Deer, 3);
+            Assert.That(island.CanHunt(wolf, deer), Is.False);
+            Home(HerdKind.Deer, 4);
+            Assert.That(island.CanHunt(wolf, deer), Is.True);
+            foreach (string wanted in new[] { wolf, deer })
+            {
+                island.IsWanted = id => id == wanted;
+                Assert.That(island.CanHunt(wolf, deer), Is.False);
+            }
+        }
+        #endregion
+
+        #region SeenHuntsArePaidForByTheDay - 눈앞에서 하나 잡으면 수가 하나 줄고 그만큼 먹은 것으로 쳐서 더는 못 잡고, 하루가 지나 배가 고파지면 다시 잡음 (눈앞에 있어도). 안 먹는 종이면 수만 줄어듦
+        [Test]
+        public void SeenHuntsArePaidForByTheDay()
+        {
+            var data = new EcosystemEntry();
+            var island = new EcosystemService(data, Map(), 3);
+            // 늑대 무리와 거기서 가장 가까운 사슴 떼
+            HabitatEntry wolves = data.Of(HerdKind.Wolf).First(site => site.Count > 0);
+            HabitatEntry deer = data.Of(HerdKind.Deer).First(site => site.Count > 5);
+            wolves.Debt = 0;
+            // 시작한 수
+            int start = deer.Count;
+            island.Slay(deer.Id, wolves.Id);
+            Assert.That(deer.Count, Is.EqualTo(start - 1));
+            Assert.That(wolves.Debt, Is.EqualTo(-1.0));
+            Assert.That(data.Carcasses.Count, Is.EqualTo(1));
+            Assert.That(island.CanHunt(wolves.Id, deer.Id), Is.False);
+            island.IsOut = id => id == wolves.Id || id == deer.Id;
+            island.CountTo(data.Day + 1);
+            Assert.That(island.CountAt(deer.Id), Is.EqualTo(start - 1));
+            Assert.That(island.CanHunt(wolves.Id, deer.Id), Is.True);
+            HabitatEntry cave = data.Of(HerdKind.Goblin)[0];
+            double debt = data.Of(HerdKind.Wolf).First(site => site.Id == wolves.Id).Debt;
+            int goblins = cave.Count;
+            island.Slay(cave.Id, wolves.Id);
+            Assert.That(cave.Count, Is.EqualTo(goblins - 1));
+            Assert.That(data.Of(HerdKind.Wolf).First(site => site.Id == wolves.Id).Debt, Is.EqualTo(debt));
+        }
+        #endregion
+
         #region PortalsOpenAtOneOfThreeSites - 차원문마다 후보 셋 가운데 하나에 열리고, 씨앗이 다르면 자리도 다름
         [Test]
         public void PortalsOpenAtOneOfThreeSites()

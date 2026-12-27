@@ -132,6 +132,7 @@ namespace Mage
             _target = null;
             _wind = 0f;
             _provoked = false;
+            Calm();
             if (_haunt == null && !_livesInSpread && !IsAloft) _home = transform.position;
             _settled = false;
             _cry = 0f;

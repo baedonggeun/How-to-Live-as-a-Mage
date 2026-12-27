@@ -13,7 +13,7 @@ namespace Mage
         /// <summary>현장에 놓인 시체 (기록 → 몸)</summary>
         readonly Dictionary<CorpseEntry, EnemyController> _bodies = new();
 
-        #region KeepCorpse - 쓰러진 몬스터를 시체로 적음
+        #region KeepCorpse - 쓰러진 몬스터를 시체로 적음. 사냥하는 때면 시체를 먹는 짐승이 그리로 갈지 다시 정함
         /// <param name="enemy">쓰러진 몬스터</param>
         /// <param name="role">무엇으로 나왔는지</param>
         void KeepCorpse(EnemyController enemy, HerdRoleEntry role)
@@ -21,6 +21,19 @@ namespace Mage
             var corpse = new CorpseEntry(role, _today(), enemy.transform.position);
             _data.Corpses.Add(corpse);
             _bodies[corpse] = enemy;
+            foreach (Herd herd in _herds)
+                foreach (Squad squad in herd.Squads)
+                    if (herd.Data.Scavenges && squad.Haunt != null && squad.Haunt.Has(HauntHabit.Hunts)) squad.IsDue = true;
+        }
+        #endregion
+
+        #region FindCorpse - 그 몬스터가 쓰러져 남긴 시체 기록
+        /// <param name="body">쓰러진 몬스터</param>
+        CorpseEntry FindCorpse(EnemyController body)
+        {
+            foreach (KeyValuePair<CorpseEntry, EnemyController> pair in _bodies)
+                if (pair.Value == body) return pair.Key;
+            return null;
         }
         #endregion
 

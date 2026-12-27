@@ -34,3 +34,8 @@ MonoBehaviour:
   _leastPacks: 0
   _flies: 0
   _duties: []
+  _huntReach: 0
+  _scavenges: 0
+  _fears: 
+  _rivals: 
+  _braveSize: 0

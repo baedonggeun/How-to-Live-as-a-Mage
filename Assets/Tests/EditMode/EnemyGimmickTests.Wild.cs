@@ -78,15 +78,15 @@ namespace Mage.Tests
             Vector3 nest = Vector3.forward * 80f;
             Vector3 out1 = Vector3.forward * 110f;
             EnemyController harpy = Spawn(Prefabs + "Harpy", Data + "Harpy", nest, 1);
-            harpy.Settle(nest, nest, nest, Haunt(HerdKind.Harpy, DayPart.Night));
+            harpy.Settle(nest, nest, nest, Haunt(HerdKind.Harpy, DayPart.Night), 1f);
             Run(20f);
             Assert.That(harpy.DebugDoing, Is.EqualTo("기본 행동 · 쉬기"));
-            harpy.Settle(nest, out1, out1, Haunt(HerdKind.Harpy, DayPart.Day));
+            harpy.Settle(nest, out1, out1, Haunt(HerdKind.Harpy, DayPart.Day), 1f);
             RunUntil(harpy, "맴돌기 · 맴돌기", 4f);
             Run(12f);
             Assert.That(harpy.FlatDistance(out1), Is.LessThan(12f));
             Assert.That(harpy.transform.position.y, Is.EqualTo(6f).Within(1f));
-            harpy.Settle(nest, nest, nest, Haunt(HerdKind.Harpy, DayPart.Night));
+            harpy.Settle(nest, nest, nest, Haunt(HerdKind.Harpy, DayPart.Night), 1f);
             RunUntil(harpy, "기본 행동 · 쉬기", 20f);
             Assert.That(harpy.IsAloft, Is.False);
             Assert.That(harpy.transform.position.y, Is.EqualTo(0f).Within(0.05f));
@@ -104,10 +104,10 @@ namespace Mage.Tests
         public void WormComesUpInTheRain()
         {
             EnemyController worm = SpawnPortal("CrystalWorm", Vector3.back * 12f);
-            worm.Settle(Vector3.back * 12f, Vector3.back * 12f, Vector3.back * 12f, Haunt(HerdKind.CrystalWorm, DayPart.Evening));
+            worm.Settle(Vector3.back * 12f, Vector3.back * 12f, Vector3.back * 12f, Haunt(HerdKind.CrystalWorm, DayPart.Evening), 0.3f);
             Run(Notice);
             Assert.That(worm.Unit.Cover, Is.EqualTo(FieldCover.Inside));
-            worm.Settle(Vector3.back * 12f, Vector3.back * 12f, Vector3.back * 12f, Haunt(HerdKind.CrystalWorm, DayPart.Evening, true));
+            worm.Settle(Vector3.back * 12f, Vector3.back * 12f, Vector3.back * 12f, Haunt(HerdKind.CrystalWorm, DayPart.Evening, true), 0.3f);
             Run(Notice);
             Assert.That(worm.Unit.Cover, Is.EqualTo(FieldCover.Open));
             Assert.That(worm.DebugDoing, Is.EqualTo("기본 행동 · 돌아다니기"));
@@ -118,7 +118,7 @@ namespace Mage.Tests
             _person.transform.position = Vector3.right * 200f;
             Run(3f);
             Assert.That(worm.Unit.Cover, Is.EqualTo(FieldCover.Open));
-            worm.Settle(Vector3.back * 12f, Vector3.back * 12f, Vector3.back * 12f, Haunt(HerdKind.CrystalWorm, DayPart.Evening));
+            worm.Settle(Vector3.back * 12f, Vector3.back * 12f, Vector3.back * 12f, Haunt(HerdKind.CrystalWorm, DayPart.Evening), 0.3f);
             Run(Notice);
             Assert.That(worm.Unit.Cover, Is.EqualTo(FieldCover.Open));
             Run(1f);
@@ -135,7 +135,7 @@ namespace Mage.Tests
         public void DeepWormHearsLess(DayPart part, bool hears)
         {
             EnemyController worm = SpawnPortal("CrystalWorm", Vector3.forward * 10f);
-            worm.Settle(Vector3.forward * 10f, Vector3.forward * 10f, Vector3.forward * 10f, Haunt(HerdKind.CrystalWorm, part));
+            worm.Settle(Vector3.forward * 10f, Vector3.forward * 10f, Vector3.forward * 10f, Haunt(HerdKind.CrystalWorm, part), 0.3f);
             Run(Notice);
             WalkPerson(Vector3.right * WalkSpeed, 0.8f);
             Assert.That(worm.DebugDoing.StartsWith("땅속에서 솟기", System.StringComparison.Ordinal), Is.EqualTo(hears));
@@ -165,7 +165,12 @@ namespace Mage.Tests
         /// <param name="part">때</param>
         /// <param name="isRaining">비가 오는지</param>
         /// <param name="duty">몇 번째 일인지</param>
-        static void Settle(EnemyController body, Vector3 home, HerdKind kind, DayPart part, bool isRaining = false, int duty = 0) => body.Settle(body.Lair, home, home, Haunt(kind, part, isRaining, duty));
+        static void Settle(EnemyController body, Vector3 home, HerdKind kind, DayPart part, bool isRaining = false, int duty = 0)
+        {
+            // 거기서 하는 일
+            HauntEntry haunt = Haunt(kind, part, isRaining, duty);
+            body.Settle(body.Lair, home, home, haunt, haunt.Pace);
+        }
         #endregion
 
         #region Haunt - 그 종이 그 때에 있을 곳과 하는 일 (진짜 무리 데이터)

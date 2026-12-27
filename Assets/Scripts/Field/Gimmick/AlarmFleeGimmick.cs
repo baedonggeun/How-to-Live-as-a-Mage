@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>기믹 '알리고 달아나기' (사슴·토끼·산양·비버): 파티를 알아채면 무리째 위험한 쪽을 봄. 스스로 알아챈 동물이 발을 구르거나 꼬리로 쳐서 알림(알리는 시간이 0이면 건너뜀). 그다음 다 같이 달아남. 숨는 곳이 있는 종은 거기로 가서 숨고, 둘레에 사람이 없어지면 나옴. 사람이 숨는 곳에 더 가까이 있거나 숨는 곳이 없으면 그냥 멀리 달아나고, 46m 벌어지면 멈춤. 둘레에 주문이 떨어져도 놀라는 종이 있음</summary>
+    /// <summary>기믹 '알리고 달아나기' (사슴·토끼·산양·비버): 파티를 알아채거나 겁내는 몬스터를 보면 무리째 위험한 쪽을 봄. 스스로 알아챈 동물이 발을 구르거나 꼬리로 쳐서 알림(알리는 시간이 0이면 건너뜀). 그다음 다 같이 달아남. 숨는 곳이 있는 종은 거기로 가서 숨고, 둘레에 사람이 없어지면 나옴. 사람이 숨는 곳에 더 가까이 있거나 숨는 곳이 없으면 그냥 멀리 달아나고, 46m 벌어지면 멈춤. 둘레에 주문이 떨어져도 놀라는 종이 있음</summary>
     public sealed partial class AlarmFleeGimmick : EnemyGimmick
     {
         /// <summary>단계</summary>
@@ -42,7 +42,7 @@ namespace Mage
         /// <summary>굴·물속·절벽으로 드나드는 속도 (m/s, 상태 이상 배율 전)</summary>
         [SerializeField, Min(0.1f)] float _slipSpeed = 4f;
 
-        /// <summary>숨는 곳 둘레(알아채는 거리 안)에 사람이 없어지고 이만큼 지나면 나옴 (초)</summary>
+        /// <summary>숨는 곳 둘레(알아채는 거리 안)에 사람도 겁내는 몬스터도 없어지고 이만큼 지나면 나옴 (초)</summary>
         [SerializeField, Min(0f)] float _hideSeconds = 10f;
 
         /// <summary>지금 단계</summary>
@@ -77,8 +77,8 @@ namespace Mage
         }
         #endregion
 
-        #region CanStart - 파티를 알아챘는지 (무리의 하나가 알아채면 다 같이 알아챔)
-        public override bool CanStart() => Body.Noticed != null;
+        #region CanStart - 파티를 알아챘거나 겁내는 몬스터를 봤는지 (무리의 하나가 알아채면 다 같이 알아챔)
+        public override bool CanStart() => Body.Threat != null;
         #endregion
 
         #region Enter - 가까운 숨는 곳을 찾고 알리기부터. 스스로 알아챈 동물만 알리는 동작을 하고, 나머지는 위험한 쪽을 봄
@@ -103,7 +103,7 @@ namespace Mage
         }
         #endregion
 
-        #region Tick - 지금 단계를 돌림. 숨기 전에 피할 사람이 없어지면(46m 벌어짐) 끝, 숨었다가 다 나오면 끝
+        #region Tick - 지금 단계를 돌림. 숨기 전에 피할 것이 없어지면(46m 벌어짐) 끝, 숨었다가 다 나오면 끝
         /// <param name="dt">프레임 시간 (초)</param>
         public override bool Tick(float dt)
         {
@@ -117,7 +117,7 @@ namespace Mage
                     if (Body.Slip(Leg(_leg), _slipSpeed, dt) && _leg++ >= _hideout.Path.Count) Hide();
                     return true;
                 case AlarmStep.Hide:
-                    if (Body.Sensing && Field.Nearest(FieldTeam.Party, _mouth, Body.Monster.AggroRange) != null) _left = _hideSeconds;
+                    if (Body.Sensing && (Field.Nearest(FieldTeam.Party, _mouth, Body.Monster.AggroRange) != null || (Body.Threat != null && FieldService.Distance(_mouth, Body.Threat.transform.position) <= Body.Monster.AggroRange))) _left = _hideSeconds;
                     _left -= dt;
                     if (_left <= 0f) BeginComeOut();
                     return true;
@@ -134,30 +134,30 @@ namespace Mage
         /// <param name="dt">프레임 시간 (초)</param>
         bool Alarm(float dt)
         {
-            if (Body.Noticed == null) return false;
+            if (Body.Threat == null) return false;
             Body.Halt();
-            Body.Turn(Body.Noticed.transform.position - Body.transform.position, TurnSpeed, dt);
+            Body.Turn(Body.Threat.transform.position - Body.transform.position, TurnSpeed, dt);
             _left -= dt * Body.Unit.AttackRate;
             if (_left <= 0f) Begin(AlarmStep.Run, EnemyPose.Stand, 0f);
             return true;
         }
         #endregion
 
-        #region Run - 달아나기: 숨는 곳이 있고 사람이 그 입구에 더 가까이 있지 않으면 입구로 가서 들어감. 아니면 무리가 한쪽으로 멀어짐
+        #region Run - 달아나기: 숨는 곳이 있고 피할 것이 그 입구에 더 가까이 있지 않으면 입구로 가서 들어감. 아니면 (사냥감으로 찍힌 하나는 늘) 무리가 한쪽으로 멀어짐
         bool Run()
         {
-            if (Body.Noticed == null) return false;
-            // 피할 사람 자리
-            Vector3 threat = Body.Noticed.transform.position;
+            if (Body.Threat == null) return false;
+            // 피할 것의 자리
+            Vector3 threat = Body.Threat.transform.position;
             // 입구까지 거리 (숨을 데가 없으면 안 씀)
             float gap = Body.FlatDistance(_mouth);
-            if (_hideout != null && gap < Vector3.ProjectOnPlane(threat - _mouth, Vector3.up).magnitude)
+            if (_hideout != null && !Body.IsQuarry && gap < Vector3.ProjectOnPlane(threat - _mouth, Vector3.up).magnitude)
             {
                 if (gap <= ArriveDistance) BeginGoIn();
-                else Body.Walk(_mouth, Body.Monster.Speed);
+                else Body.Walk(_mouth, Body.FleeSpeed);
                 return true;
             }
-            if (Body.WalkDue) Body.Walk(Body.Escape(threat, Field.PackOf(Body).Center - threat), Body.Monster.Speed);
+            if (Body.WalkDue) Body.Walk(Body.Escape(threat, Field.PackOf(Body).Center - threat), Body.FleeSpeed);
             return true;
         }
         #endregion
