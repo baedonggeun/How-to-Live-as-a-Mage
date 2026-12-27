@@ -89,22 +89,29 @@ namespace Mage
                 material.SetFloat("_Rise", rise);
                 material.SetTexture("_NoiseTex", EnsureNoise(root));
             });
+            void Add(MeshEntry draft, Vector3 foot, float width, float height, float strength) => AddSteam(draft, foot, width, height, (float)random.NextDouble(), strength);
+        }
+        #endregion
 
-            // 밑동에 세운 네모 하나 (점마다 줄기의 크기, 뽑기, 짙기를 넘김)
-            void Add(MeshEntry draft, Vector3 foot, float width, float height, float strength)
+        #region AddSteam - 김 한 줄기: 밑동에 세운 네모 하나 (점마다 줄기의 크기, 뽑기, 짙기를 넘김). 셰이더가 월드 방향으로 돌리므로 놓은 오브젝트를 돌리거나 키우면 안 됨
+        /// <param name="draft">넣을 면</param>
+        /// <param name="foot">밑동</param>
+        /// <param name="width">너비 (m)</param>
+        /// <param name="height">높이 (m)</param>
+        /// <param name="pick">줄기마다 다른 값 (0~1, 피어오르는 때)</param>
+        /// <param name="strength">짙기 (0~1)</param>
+        static void AddSteam(MeshEntry draft, Vector3 foot, float width, float height, float pick, float strength)
+        {
+            int start = draft.Points.Count;
+            foreach ((float x, float y) in new[] { (-1f, 0f), (-1f, 1f), (1f, 1f), (1f, 0f) })
             {
-                int start = draft.Points.Count;
-                float pick = (float)random.NextDouble();
-                foreach ((float x, float y) in new[] { (-1f, 0f), (-1f, 1f), (1f, 1f), (1f, 0f) })
-                {
-                    draft.Points.Add(foot + new Vector3(x * width / 2f, y * height, 0f));
-                    draft.Uvs.Add(new Vector2(x, y));
-                    draft.Extras.Add(new Vector4(width, height, pick, strength));
-                }
-
-                foreach (int offset in new[] { 0, 1, 2, 0, 2, 3 })
-                    draft.Triangles.Add(start + offset);
+                draft.Points.Add(foot + new Vector3(x * width / 2f, y * height, 0f));
+                draft.Uvs.Add(new Vector2(x, y));
+                draft.Extras.Add(new Vector4(width, height, pick, strength));
             }
+
+            foreach (int offset in new[] { 0, 1, 2, 0, 2, 3 })
+                draft.Triangles.Add(start + offset);
         }
         #endregion
     }

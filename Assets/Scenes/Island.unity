@@ -8040,6 +8040,74 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 80999557}
   m_Mesh: {fileID: -916027703633987509, guid: 28daf4dccf40c604ebccfa08a90807a1, type: 2}
+--- !u!1001 &81921494
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3488704434242346258, guid: fc423d0fa1001ee4c8f36dd64a9b3ea2, type: 3}
+      propertyPath: m_Name
+      value: ResourceSites
+      objectReference: {fileID: 0}
+    - target: {fileID: 7509895831675897410, guid: fc423d0fa1001ee4c8f36dd64a9b3ea2, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7509895831675897410, guid: fc423d0fa1001ee4c8f36dd64a9b3ea2, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7509895831675897410, guid: fc423d0fa1001ee4c8f36dd64a9b3ea2, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7509895831675897410, guid: fc423d0fa1001ee4c8f36dd64a9b3ea2, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7509895831675897410, guid: fc423d0fa1001ee4c8f36dd64a9b3ea2, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7509895831675897410, guid: fc423d0fa1001ee4c8f36dd64a9b3ea2, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7509895831675897410, guid: fc423d0fa1001ee4c8f36dd64a9b3ea2, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7509895831675897410, guid: fc423d0fa1001ee4c8f36dd64a9b3ea2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7509895831675897410, guid: fc423d0fa1001ee4c8f36dd64a9b3ea2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7509895831675897410, guid: fc423d0fa1001ee4c8f36dd64a9b3ea2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: fc423d0fa1001ee4c8f36dd64a9b3ea2, type: 3}
+--- !u!114 &81921495 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2433029949070811710, guid: fc423d0fa1001ee4c8f36dd64a9b3ea2, type: 3}
+  m_PrefabInstance: {fileID: 81921494}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02cbfa4d3cd41c240a1a3fcb42bdd388, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mage::Mage.ResourceController
 --- !u!1 &83095594
 GameObject:
   m_ObjectHideFlags: 0
@@ -14176,6 +14244,7 @@ MonoBehaviour:
   _sky: {fileID: 676289848}
   _grass: {fileID: 798046732}
   _nightLights: {fileID: 1157507758}
+  _resources: {fileID: 81921495}
   _dungeon: {fileID: 1419057606}
   _hands: {fileID: 2009937034}
   _memorizeBar: {fileID: 112777940}
@@ -174554,3 +174623,4 @@ SceneRoots:
   - {fileID: 17842508}
   - {fileID: 798046733}
   - {fileID: 1157507759}
+  - {fileID: 81921494}
