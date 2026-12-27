@@ -152,6 +152,42 @@ namespace Mage.Tests
         });
         #endregion
 
+        #region VisitorsComeOverMidnight - 오는 동안 날이 바뀌어도 안 없어지고 마저 옴. 그동안은 나와 있는 무리로 쳐서 수도 안 바뀜
+        [Test]
+        public void VisitorsComeOverMidnight() => OnPlain(() =>
+        {
+            Surround(50);
+            string first = NextVisitor(90f);
+            Assert.That(Of(first), Is.Empty);
+            Assert.That(_herds.IsOut(first), Is.True);
+            _day = 2;
+            Rest(1f);
+            Assert.That(_herds.DebugVisitors.ToArray(), Is.EqualTo(new[] { first }));
+            for (int i = 0; i < 400 && Of(first).Count == 0; i++) Rest(Beat);
+            Assert.That(Of(first), Is.Not.Empty);
+        });
+        #endregion
+
+        #region VisitorsTurnBackAtTheGap - 찾아오던 조는 파티가 걸어서 못 가는 데로 가면 돌아감 (벼랑 아래). 바로 곁까지 갈 수 있으면 마저 옴 (바위 위). 파티 동쪽 20m를 평지 끝에서 끝까지 가로지르는 폭 10m의 못 걷는 띠로 봄
+        /// <param name="beyond">파티가 못 걷는 띠를 건너서 더 간 거리 (m)</param>
+        /// <param name="comes">마저 오는지</param>
+        [TestCase(5f, true)]
+        [TestCase(60f, false)]
+        public void VisitorsTurnBackAtTheGap(float beyond, bool comes) => OnGround(Ground((Vector3.right * 25f, new Vector3(10f, 20f, PlainSize))), () =>
+        {
+            Station(DayPart.Night, 50, ("home", HerdKind.Wolf, 4, Vector3.back * 400f));
+            NextVisitor(90f);
+            for (int i = 0; i < 400 && Of("home").Count < 4; i++) Rest(Beat);
+            // 띠를 건너가서 멈춰 선 파티
+            Vector3 party = Vector3.zero;
+            while (party.x < 30f + beyond) _herds.Step(party += Vector3.right * (WalkerSpeed * Beat), Beat);
+            for (float time = 0f; time < 12f; time += Beat) _herds.Step(party, Beat);
+            Assert.That(Of("home").Count, Is.EqualTo(4));
+            Assert.That(_herds.DebugVisitors.Any(), Is.EqualTo(comes));
+            if (comes) Assert.That(Of("home").All(wolf => HerdCalculator.FlatDistance(wolf.Home, party) < 40f), Is.True);
+        });
+        #endregion
+
         #region CalledSquadsCome - 야영지에 알려지면 거기 남은 조가 다, 굴에 알려지면 가장 가까운 한 조가 파티에게 감. 의뢰가 잡으라는 무리도 부르면 옴. 오늘 찾아온 수에는 안 셈
         /// <param name="kind">종</param>
         /// <param name="count">수</param>

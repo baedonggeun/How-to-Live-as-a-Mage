@@ -38,6 +38,9 @@ namespace Mage
         /// <summary>파티가 가는 빠르기를 고르게 하는 시간 (초)</summary>
         const float DriftSeconds = 3f;
 
+        /// <summary>길이 파티에게서 이보다 먼 데서 끊기면 못 가는 것으로 침 (m. 바위 위에 선 파티에게는 바로 곁까지 감)</summary>
+        const float MeetReach = 20f;
+
         /// <summary>조 하나가 파티를 찾아가는 일</summary>
         sealed class Visit
         {
@@ -209,7 +212,7 @@ namespace Mage
         }
         #endregion
 
-        #region Approach - 찾아가는 일을 이어 감: 파티를 알아채면 찾아온 것이고, 싸움이 끝나면 돌아감. 아직이면 파티를 따라 쪽을 고침. 오래 걸리면 그만둠. 아직 가는 중이면 true
+        #region Approach - 찾아가는 일을 이어 감: 파티를 알아채면 찾아온 것이고, 싸움이 끝나면 돌아감. 아직이면 파티를 따라 쪽을 고침. 오래 걸리거나 파티 곁으로 갈 길이 없어지면 그만둠. 아직 가는 중이면 true
         /// <param name="herd">무리</param>
         /// <param name="squad">조</param>
         bool Approach(Herd herd, Squad squad)
@@ -221,14 +224,36 @@ namespace Mage
                 return false;
             }
             visit.Left -= CheckSeconds;
-            if (visit.IsMet || visit.Left <= 0f || squad.Alive.Count + squad.Waiting.Count == 0)
+            visit.Aim -= CheckSeconds;
+            if (visit.IsMet || visit.Left <= 0f || squad.Alive.Count + squad.Waiting.Count == 0 || (visit.Aim <= 0f && !CanReach(herd, squad)))
             {
                 EndVisit(squad);
                 return false;
             }
-            visit.Aim -= CheckSeconds;
             if (visit.Aim <= 0f) Aim(herd, squad);
             return true;
+        }
+        #endregion
+
+        #region CanReach - 놓인 조가 파티 곁까지 걸어갈 수 있는지 (벼랑 아래로 떨어진 파티에게는 못 감. 안 놓인 조는 안 보이니 안 물어봄)
+        /// <param name="herd">무리</param>
+        /// <param name="squad">조</param>
+        bool CanReach(Herd herd, Squad squad)
+        {
+            if (herd.Data.Flies || squad.Alive.Count == 0) return true;
+            // 파티가 선 땅
+            Vector3 ground = Footing(_party);
+            return FindPath(Footing(PlaceOf(squad)), ground, out _) || (_corners.Count > 0 && Vector3.Distance(_corners[_corners.Count - 1], ground) <= MeetReach);
+        }
+        #endregion
+
+        #region IsVisiting - 무리에 파티를 찾아가는 중인 조가 있는지 (오는 동안 날이 바뀌어도 안 없어지고 수도 안 바뀌게)
+        /// <param name="herd">무리</param>
+        static bool IsVisiting(Herd herd)
+        {
+            foreach (Squad squad in herd.Squads)
+                if (squad.Visit != null) return true;
+            return false;
         }
         #endregion
 

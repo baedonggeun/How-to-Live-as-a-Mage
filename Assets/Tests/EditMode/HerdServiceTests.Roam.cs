@@ -188,20 +188,31 @@ namespace Mage.Tests
 
         #region OnPlain - 넓은 평지의 길찾기 바닥을 깐 채로 돌리고 걷어 냄
         /// <param name="test">돌릴 것</param>
-        static void OnPlain(Action test)
+        static void OnPlain(Action test) => OnGround(_plain = _plain != null ? _plain : Ground(), test);
+        #endregion
+
+        #region Ground - 넓은 평지의 길찾기 자료를 만듦 (성기게: 평지라 넉넉함). 못 걷는 네모를 파낼 수 있음
+        /// <param name="gaps">못 걷는 네모의 가운데와 크기 (m)</param>
+        static NavMeshData Ground(params (Vector3 at, Vector3 size)[] gaps)
+        {
+            NavMeshBuildSettings settings = NavMesh.GetSettingsByIndex(0);
+            settings.overrideVoxelSize = true;
+            settings.voxelSize = 1f;
+            // 바닥 하나와 못 걷는 데
+            var sources = new List<NavMeshBuildSource> { new() { shape = NavMeshBuildSourceShape.Box, size = new Vector3(PlainSize, 1f, PlainSize), transform = Matrix4x4.Translate(Vector3.down * 0.5f) } };
+            foreach ((Vector3 at, Vector3 size) in gaps) sources.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.ModifierBox, size = size, transform = Matrix4x4.Translate(at), area = 1 });
+            return NavMeshBuilder.BuildNavMeshData(settings, sources, new Bounds(Vector3.zero, new Vector3(PlainSize, 20f, PlainSize)), Vector3.zero, Quaternion.identity);
+        }
+        #endregion
+
+        #region OnGround - 길찾기 바닥을 깐 채로 돌리고 걷어 냄
+        /// <param name="data">길찾기 자료</param>
+        /// <param name="test">돌릴 것</param>
+        static void OnGround(NavMeshData data, Action test)
         {
             LogAssert.ignoreFailingMessages = true;
-            if (_plain == null)
-            {
-                // 성기게 만드는 설정 (평지라 넉넉함), 바닥 하나
-                NavMeshBuildSettings settings = NavMesh.GetSettingsByIndex(0);
-                settings.overrideVoxelSize = true;
-                settings.voxelSize = 1f;
-                var floor = new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Box, size = new Vector3(PlainSize, 1f, PlainSize), transform = Matrix4x4.Translate(Vector3.down * 0.5f) };
-                _plain = NavMeshBuilder.BuildNavMeshData(settings, new List<NavMeshBuildSource> { floor }, new Bounds(Vector3.zero, new Vector3(PlainSize, 20f, PlainSize)), Vector3.zero, Quaternion.identity);
-            }
             // 깐 길찾기 자료
-            NavMeshDataInstance ground = NavMesh.AddNavMeshData(_plain);
+            NavMeshDataInstance ground = NavMesh.AddNavMeshData(data);
             try
             {
                 test();

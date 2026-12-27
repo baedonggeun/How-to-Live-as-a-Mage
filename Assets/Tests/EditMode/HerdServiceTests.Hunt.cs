@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.AI;
 
 namespace Mage.Tests
 {
@@ -293,49 +292,33 @@ namespace Mage.Tests
         });
         #endregion
 
-        #region UnseenHuntersFollowTheRoad - 안 보이는 조는 막힌 데를 뚫지 않고 길을 돌아서 걸어감
+        #region UnseenHuntersFollowTheRoad - 안 보이는 조는 막힌 데를 뚫지 않고 길을 돌아서 걸어감 (북쪽 200m를 가로막아 동쪽 끝으로만 돌아갈 수 있는 못 걷는 띠)
         [Test]
-        public void UnseenHuntersFollowTheRoad()
+        public void UnseenHuntersFollowTheRoad() => OnGround(Ground((new Vector3(-275f, 0f, 200f), new Vector3(850f, 20f, 40f))), () =>
         {
-            // 바닥 하나와, 북쪽 200m를 가로막아 동쪽 끝으로만 돌아갈 수 있는 못 걷는 띠
-            NavMeshBuildSettings settings = NavMesh.GetSettingsByIndex(0);
-            settings.overrideVoxelSize = true;
-            settings.voxelSize = 1f;
-            var floor = new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Box, size = new Vector3(PlainSize, 1f, PlainSize), transform = Matrix4x4.Translate(Vector3.down * 0.5f) };
-            var wall = new NavMeshBuildSource { shape = NavMeshBuildSourceShape.ModifierBox, size = new Vector3(850f, 20f, 40f), transform = Matrix4x4.Translate(new Vector3(-275f, 0f, 200f)), area = 1 };
-            NavMeshData data = NavMeshBuilder.BuildNavMeshData(settings, new List<NavMeshBuildSource> { floor, wall }, new Bounds(Vector3.zero, new Vector3(PlainSize, 20f, PlainSize)), Vector3.zero, Quaternion.identity);
-            NavMeshDataInstance ground = NavMesh.AddNavMeshData(data);
-            try
+            // 늑대가 안 보이는 데에 선 파티
+            Vector3 party = Vector3.forward * 640f;
+            _part = DayPart.Day;
+            _homes["hunter"] = new HabitatSpec(HerdKind.Wolf, 6);
+            _homes["prey"] = new HabitatSpec(HerdKind.Deer, 8);
+            _herds = Create(new[] { Point("hunter", Vector3.zero), Point("prey", GameSite) });
+            _herds.CanHunt = (hunter, prey) => hunter == "hunter";
+            _herds.Open(party);
+            _part = DayPart.Evening;
+            // 띠의 동쪽 끝을 돌았는지, 가장 멀리 간 곳
+            bool rounded = false;
+            float farthest = 0f;
+            for (float time = 0f; time < 200f; time += Beat)
             {
-                UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
-                // 늑대가 안 보이는 데에 선 파티
-                Vector3 party = Vector3.forward * 640f;
-                _part = DayPart.Day;
-                _homes["hunter"] = new HabitatSpec(HerdKind.Wolf, 6);
-                _homes["prey"] = new HabitatSpec(HerdKind.Deer, 8);
-                _herds = Create(new[] { Point("hunter", Vector3.zero), Point("prey", GameSite) });
-                _herds.CanHunt = (hunter, prey) => hunter == "hunter";
-                _herds.Open(party);
-                _part = DayPart.Evening;
-                // 띠의 동쪽 끝을 돌았는지, 가장 멀리 간 곳
-                bool rounded = false;
-                float farthest = 0f;
-                for (float time = 0f; time < 200f; time += Beat)
-                {
-                    _herds.Step(party, Beat);
-                    Vector3 at = _herds.DebugPlace("hunter").Value;
-                    Assert.That(at.z > 181f && at.z < 219f && at.x < 149f, Is.False, at.ToString());
-                    rounded |= at.x > 145f;
-                    farthest = Mathf.Max(farthest, at.z);
-                }
-                Assert.That(rounded, Is.True);
-                Assert.That(farthest, Is.GreaterThan(330f));
+                _herds.Step(party, Beat);
+                Vector3 at = _herds.DebugPlace("hunter").Value;
+                Assert.That(at.z > 181f && at.z < 219f && at.x < 149f, Is.False, at.ToString());
+                rounded |= at.x > 145f;
+                farthest = Mathf.Max(farthest, at.z);
             }
-            finally
-            {
-                ground.Remove();
-            }
-        }
+            Assert.That(rounded, Is.True);
+            Assert.That(farthest, Is.GreaterThan(330f));
+        });
         #endregion
 
         #region Meet - 원점(이나 정한 데)에 사냥하는 무리, 북쪽 400m에 사냥감 무리를 놓고 파티가 사냥감 가까이 섬

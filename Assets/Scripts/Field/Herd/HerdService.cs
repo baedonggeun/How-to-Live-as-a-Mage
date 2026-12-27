@@ -289,9 +289,9 @@ namespace Mage
         }
         #endregion
 
-        #region IsOut - 그 자리의 무리가 하나라도 놓여 있거나, 파티가 그 자리 가까이 있는지 (날이 바뀌어도 눈앞에서 수가 안 변하게 생태계가 물음)
+        #region IsOut - 그 자리의 무리가 하나라도 놓여 있거나, 파티를 찾아가는 중이거나, 파티가 그 자리 가까이 있는지 (날이 바뀌어도 눈앞에서 수가 안 변하게 생태계가 물음)
         /// <param name="id">자리 id</param>
-        public bool IsOut(string id) => _byId.TryGetValue(id, out Herd herd) && herd.Left > 0 && (herd.Placed > 0 || HerdCalculator.FlatDistance(herd.Point.transform.position, _party) <= herd.Sight);
+        public bool IsOut(string id) => _byId.TryGetValue(id, out Herd herd) && herd.Left > 0 && (herd.Placed > 0 || IsVisiting(herd) || HerdCalculator.FlatDistance(herd.Point.transform.position, _party) <= herd.Sight);
         #endregion
 
         #region PositionOf - 사는 자리가 있는 곳 (차원문 둘레 자리는 차원문을 따라감. 모르는 자리면 null)
@@ -387,11 +387,11 @@ namespace Mage
         bool IsFar(EnemyController body, float sight) => !body.IsBusy && HerdCalculator.FlatDistance(body.transform.position, _party) > sight * HideRatio;
         #endregion
 
-        #region IsStale - 놓은 것이 없고, 자리가 멀거나 (나가는 거리까지) 그사이 날이 바뀌었는데 자리에서 떨어져 있는지. 다시 가까이 가면 그때 사는 수로 새로 나눔
+        #region IsStale - 놓은 것도 파티를 찾아가는 조도 없고, 자리가 멀거나 (나가는 거리까지) 그사이 날이 바뀌었는데 자리에서 떨어져 있는지. 다시 가까이 가면 그때 사는 수로 새로 나눔
         /// <param name="herd">무리</param>
         /// <param name="distance">파티에서 자리까지 (m)</param>
         bool IsStale(Herd herd, float distance) =>
-            herd.Placed == 0 && herd.Born.Count == 0 && (distance > (herd.Sight + herd.Reach) * HideRatio || (herd.Day != _today() && distance > herd.Sight));
+            herd.Placed == 0 && herd.Born.Count == 0 && !IsVisiting(herd) && (distance > (herd.Sight + herd.Reach) * HideRatio || (herd.Day != _today() && distance > herd.Sight));
         #endregion
 
         #region Hide - 조의 몸을 치움 (쓰러진 것이 아니라 죽음 알림은 없음). 하던 사냥은 그만두고, 남은 것은 다시 놓을 차례를 기다리며 마저 걸어감
