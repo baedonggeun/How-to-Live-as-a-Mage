@@ -44,6 +44,9 @@ namespace Mage
         /// <summary>땅속에 사는 종이 지금은 땅 위에 있을 때이고 알아챈 사람이 없는지 (비가 옴)</summary>
         public bool WantsSurface => _haunt != null && _haunt.Has(HauntHabit.Surfaces) && Noticed == null;
 
+        /// <summary>하늘을 나는 속도에 곱하는 수 (느긋한 때에도 제 속도로 날고, 파티를 찾아갈 때만 더 빠름)</summary>
+        public float Haste => Mathf.Max(1f, _pace);
+
         /// <summary>떠나기 전에 우는 중인지</summary>
         bool IsCrying => _cry > 0f && _state == EnemyState.Idle && _gimmick == null;
 

@@ -105,16 +105,19 @@ namespace Mage.Tests
         });
         #endregion
 
-        #region OnlyThoseWhoCanMeetCome - 걸어가는 파티를 못 따라잡을 조는 안 오고, 앞쪽에 있는 조가 옴 (느린 조도 마주 오면 만남)
+        #region OnlyThoseWhoCanMeetCome - 걸어가는 파티를 못 따라잡을 조는 안 오고, 앞쪽에 있는 조가 옴 (느린 조도 마주 오면 만남). 나는 종은 걷는 속도가 아니라 나는 속도로 따져서, 뒤에 있어도 따라옴
+        /// <param name="kind">종</param>
+        /// <param name="count">수</param>
         /// <param name="ahead">파티가 가는 앞쪽으로 얼마나 떨어져 사는지 (m. 0보다 작으면 뒤쪽)</param>
         /// <param name="comes">오는지</param>
-        [TestCase(700f, true)]
-        [TestCase(100f, false)]
-        public void OnlyThoseWhoCanMeetCome(float ahead, bool comes) => OnPlain(() =>
+        [TestCase(HerdKind.Orc, 8, 700f, true)]
+        [TestCase(HerdKind.Orc, 8, 100f, false)]
+        [TestCase(HerdKind.Wyvern, 1, 0f, true)]
+        public void OnlyThoseWhoCanMeetCome(HerdKind kind, int count, float ahead, bool comes) => OnPlain(() =>
         {
             // 첫 무리가 떠날 수 있는 1분 동안 파티가 336m를 걸음
             Vector3 party = Vector3.back * 500f;
-            _homes["home"] = new HabitatSpec(HerdKind.Orc, 8);
+            _homes["home"] = new HabitatSpec(kind, count);
             _herds = Create(new[] { Point("home", party + Vector3.forward * ahead) });
             _herds.Region = () => 50;
             _herds.Open(party);

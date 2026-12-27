@@ -104,7 +104,7 @@ namespace Mage
             /// <summary>안 놓은 동안 걸어갈 길 (꺾이는 곳 차례. 비었으면 있을 곳으로 곧게 감)</summary>
             public readonly Queue<Vector3> Route = new();
 
-            /// <summary>제 속도로 걸을 때 가장 느린 몬스터의 속도 (m/s)</summary>
+            /// <summary>제 속도로 걷거나 날 때 가장 느린 몬스터의 속도 (m/s)</summary>
             public float Speed;
 
             /// <summary>있을 곳까지 가는 빠르기 (제 속도 대비)</summary>

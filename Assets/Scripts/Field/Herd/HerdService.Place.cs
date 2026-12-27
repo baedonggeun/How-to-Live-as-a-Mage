@@ -43,10 +43,15 @@ namespace Mage
                 if (slot.Pack == herd.Squads.Count) herd.Squads.Add(NewSquad(herd, slot.Pack));
                 Squad squad = herd.Squads[slot.Pack];
                 squad.Sight = Mathf.Max(squad.Sight, slot.Role.Sight);
-                squad.Speed = Mathf.Min(squad.Speed, slot.Role.Monster.Speed);
+                squad.Speed = Mathf.Min(squad.Speed, SpeedOf(slot.Role));
                 squad.Waiting.Add(new Member { Role = slot.Role, Seat = i });
             }
         }
+        #endregion
+
+        #region SpeedOf - 제 속도 (m/s): 하늘을 맴도는 종은 나는 속도, 나머지는 걷는 속도
+        /// <param name="role">몬스터 한 가지</param>
+        static float SpeedOf(HerdRoleEntry role) => role.Prefab != null && role.Prefab.TryGetComponent(out SoarGimmick soar) ? soar.Speed : role.Monster.Speed;
         #endregion
 
         #region NewSquad - 새 조: 사는 자리에서 모이는 곳에 있고, 맡은 일이 있으면 바로 갈 곳을 정할 차례

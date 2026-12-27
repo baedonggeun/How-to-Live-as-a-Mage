@@ -23,6 +23,9 @@ namespace Mage
         /// <summary>도는 속도 (m/s)</summary>
         [SerializeField, Min(0f)] float _speed = 7f;
 
+        /// <summary>도는 속도 (m/s. 안 놓은 조가 지도 위의 점으로 날아갈 때도 이만큼 감)</summary>
+        public float Speed => _speed;
+
         #region CanStart - 하늘에 떠 있는지
         public override bool CanStart() => Body.IsAloft;
         #endregion
@@ -31,14 +34,14 @@ namespace Mage
         public override void Enter() => Body.BeginStep(EnemyPose.Stand);
         #endregion
 
-        #region Tick - 둥지나 알아챈 사람 위를 돎. 쉬는 때면 둥지로 가서 내려앉음. 땅에 섰으면 끝
+        #region Tick - 둥지나 알아챈 사람 위를 돎. 쉬는 때면 둥지로 가서 내려앉음. 파티를 찾아가는 때면 서두름. 땅에 섰으면 끝
         public override bool Tick(float dt)
         {
             if (!Body.IsAloft) return false;
             if (Body.WantsRest) return Settle(dt);
             if (Body.IsWild && Body.Noticed == null)
             {
-                Body.Cruise(GimmickCalculator.Orbit(Body.Home, Body.transform.position, _radius, Ahead), _height, _speed, dt);
+                Body.Cruise(GimmickCalculator.Orbit(Body.Home, Body.transform.position, _radius, Ahead), _height, _speed * Body.Haste, dt);
                 return true;
             }
             // 도는 가운데, 갈 자리

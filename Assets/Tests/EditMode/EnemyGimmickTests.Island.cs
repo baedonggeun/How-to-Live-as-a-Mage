@@ -173,6 +173,24 @@ namespace Mage.Tests
         }
         #endregion
 
+        #region FlyersHurryToTheParty - 나는 종은 파티를 찾아갈 때 서두르는 만큼 빨리 날고, 느긋한 때에도 제 속도로 낢
+        /// <param name="pace">빠르기 (제 속도 대비)</param>
+        /// <param name="expected">나는 속도 (m/s)</param>
+        [TestCase(0.5f, 6f)]
+        [TestCase(1.25f, 7.5f)]
+        public void FlyersHurryToTheParty(float pace, float expected)
+        {
+            EnemyController harpy = SpawnFlyingHarpy(Vector3.forward * 80f);
+            // 갈 곳
+            Vector3 goal = harpy.transform.position + Vector3.right * 200f;
+            harpy.Settle(harpy.Lair, goal, goal, null, pace);
+            Run(1f);
+            Vector3 from = harpy.transform.position;
+            Run(10f);
+            Assert.That(harpy.FlatDistance(from), Is.EqualTo(expected * 10f).Within(1f));
+        }
+        #endregion
+
         #region CarriedGoldStaysBehind - 몬스터가 금화를 들고 있을 때 파티가 나가면 그 자리에 떨어진 것으로 남음. 방금 죽어서 남긴 금화가 있으면 그것만 남음
         /// <param name="dropped">방금 죽어서 남긴 금화</param>
         /// <param name="expected">다음에 들어왔을 때 놓일 금화</param>
