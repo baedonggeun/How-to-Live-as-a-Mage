@@ -48,7 +48,7 @@ namespace Mage
             foreach (SiteEntry site in Plan.sites)
             {
                 // 자리마다 정해진 뽑기
-                var random = new System.Random(site.id.Aggregate(17, (sum, letter) => unchecked(sum * 31 + letter)));
+                System.Random random = RandomOf(site);
                 float turn = (float)random.NextDouble() * 360f;
                 if (site.t == BoulderSight)
                 {
@@ -72,18 +72,22 @@ namespace Mage
         }
         #endregion
 
+        #region RandomOf - 자리마다 정해진 뽑기 (다시 깔아도 같은 값이 나옴)
+        /// <param name="site">자리</param>
+        static System.Random RandomOf(SiteEntry site) => new(site.id.Aggregate(17, (sum, letter) => unchecked(sum * 31 + letter)));
+        #endregion
+
         #region Put - 프리팹 하나를 놓음 (안 움직이는 것)
         /// <param name="prefab">프리팹</param>
         /// <param name="name">이름 (자리 id)</param>
-        /// <param name="parent">담을 뿌리</param>
+        /// <param name="parent">담을 뿌리 (프리팹 속이어도 됨)</param>
         /// <param name="at">자리</param>
         /// <param name="turn">방향</param>
         /// <param name="size">크기 배수</param>
         static void Put(GameObject prefab, string name, Transform parent, Vector3 at, Quaternion turn, float size)
         {
-            Transform laid = ((GameObject)PrefabUtility.InstantiatePrefab(prefab)).transform;
+            Transform laid = ((GameObject)PrefabUtility.InstantiatePrefab(prefab, parent)).transform;
             laid.name = $"Look_{name}";
-            laid.SetParent(parent, false);
             laid.SetPositionAndRotation(at, turn);
             laid.localScale = Vector3.one * size;
         }
@@ -111,51 +115,62 @@ namespace Mage
         /// <param name="root">에셋을 둘 곳</param>
         static GameObject MakeBoulder(int shape, Material material, string root)
         {
+            Func<Vector3, Vector3> surface = BoulderSurface(shape);
+            Mesh far = Replace(Carve(surface, 4).Build($"Rock_{shape}_4"), $"{root}/Rock_{shape}_Far.asset");
+            var boulder = new GameObject($"Rock_{shape}");
+            AddLevels(boulder, Replace(Carve(surface, 11).Build($"Rock_{shape}_11"), $"{root}/Rock_{shape}_Near.asset"), far, material, 2f);
+            var hit = boulder.AddComponent<MeshCollider>();
+            hit.convex = true;
+            hit.sharedMesh = far;
+            return boulder;
+        }
+        #endregion
+
+        #region BoulderSurface - 모난 바위의 겉: 가운데에서 본 방향을 넣으면 그쪽 겉의 점. 공을 아무 방향의 평면 여럿으로 깎은 모양
+        /// <param name="shape">모양 번호</param>
+        static Func<Vector3, Vector3> BoulderSurface(int shape)
+        {
             var random = new System.Random(shape * 7 + 3);
             // 깎는 평면 (방향과 가운데에서의 거리), 눌린 정도
             (Vector3 side, float reach)[] cuts = Enumerable.Range(0, 17).Select(_ =>
                 (new Vector3(Roll(-1f, 1f), Roll(-0.7f, 1f), Roll(-1f, 1f)).normalized, Roll(0.6f, 0.98f))).ToArray();
             var squash = new Vector3(Roll(0.95f, 1.35f), Roll(0.7f, 1.05f), Roll(0.8f, 1.1f));
-            Mesh far = Replace(Carve(4), $"{root}/Rock_{shape}_Far.asset");
-            var boulder = new GameObject($"Rock_{shape}");
-            AddLevels(boulder, Replace(Carve(11), $"{root}/Rock_{shape}_Near.asset"), far, material, 2f);
-            var hit = boulder.AddComponent<MeshCollider>();
-            hit.convex = true;
-            hit.sharedMesh = far;
-            return boulder;
+            // 이 방향에서 가장 가까운 평면까지
+            return side => Vector3.Scale(side * cuts.Where(cut => Vector3.Dot(cut.side, side) > 0.05f).Select(cut => cut.reach / Vector3.Dot(cut.side, side)).Append(1.12f).Min(), squash);
 
             float Roll(float from, float to) => Mathf.Lerp(from, to, (float)random.NextDouble());
+        }
+        #endregion
 
-            // 정육면체 여섯 면을 잘게 나눠 공으로 부풀린 뒤 깎음 (같은 자리의 점은 하나로)
-            Mesh Carve(int parts)
-            {
-                var draft = new MeshEntry();
-                var known = new Dictionary<Vector3Int, int>();
-                foreach (Quaternion face in new[] { Quaternion.identity, Quaternion.Euler(90f, 0f, 0f), Quaternion.Euler(-90f, 0f, 0f), Quaternion.Euler(180f, 0f, 0f), Quaternion.Euler(0f, 0f, 90f), Quaternion.Euler(0f, 0f, -90f) })
-                    for (int j = 0; j < parts; j++)
-                    for (int i = 0; i < parts; i++)
+        #region Carve - 바위의 겉을 면으로: 정육면체 여섯 면을 잘게 나눠 공으로 부풀린 뒤 겉에 맞춤 (같은 자리의 점은 하나로)
+        /// <param name="surface">겉 (방향 → 점)</param>
+        /// <param name="parts">정육면체 한 면을 나누는 칸 수</param>
+        static MeshEntry Carve(Func<Vector3, Vector3> surface, int parts)
+        {
+            var draft = new MeshEntry();
+            var known = new Dictionary<Vector3Int, int>();
+            foreach (Quaternion face in new[] { Quaternion.identity, Quaternion.Euler(90f, 0f, 0f), Quaternion.Euler(-90f, 0f, 0f), Quaternion.Euler(180f, 0f, 0f), Quaternion.Euler(0f, 0f, 90f), Quaternion.Euler(0f, 0f, -90f) })
+                for (int j = 0; j < parts; j++)
+                for (int i = 0; i < parts; i++)
+                {
+                    // 이 칸의 네 점 (면은 +Y를 봄)
+                    int a = Point(i, j), b = Point(i, j + 1), c = Point(i + 1, j + 1), d = Point(i + 1, j);
+                    draft.Triangles.AddRange(new[] { a, b, c, a, c, d });
+
+                    int Point(int x, int z)
                     {
-                        // 이 칸의 네 점 (면은 +Y를 봄)
-                        int a = Point(i, j), b = Point(i, j + 1), c = Point(i + 1, j + 1), d = Point(i + 1, j);
-                        draft.Triangles.AddRange(new[] { a, b, c, a, c, d });
+                        Vector3 side = (face * new Vector3(x * 2f / parts - 1f, 1f, z * 2f / parts - 1f)).normalized;
+                        Vector3Int key = Vector3Int.RoundToInt(side * 1000f);
+                        if (known.TryGetValue(key, out int index))
+                            return index;
 
-                        int Point(int x, int z)
-                        {
-                            Vector3 side = (face * new Vector3(x * 2f / parts - 1f, 1f, z * 2f / parts - 1f)).normalized;
-                            Vector3Int key = Vector3Int.RoundToInt(side * 1000f);
-                            if (known.TryGetValue(key, out int index))
-                                return index;
-
-                            // 이 방향에서 가장 가까운 평면까지
-                            float reach = cuts.Where(cut => Vector3.Dot(cut.side, side) > 0.05f).Select(cut => cut.reach / Vector3.Dot(cut.side, side)).Append(1.12f).Min();
-                            draft.Points.Add(Vector3.Scale(side * reach, squash));
-                            draft.Uvs.Add(Vector2.zero);
-                            return known[key] = draft.Points.Count - 1;
-                        }
+                        draft.Points.Add(surface(side));
+                        draft.Uvs.Add(Vector2.zero);
+                        return known[key] = draft.Points.Count - 1;
                     }
+                }
 
-                return draft.Build($"Rock_{shape}_{parts}");
-            }
+            return draft;
         }
         #endregion
 

@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 
 namespace Mage
 {
-    /// <summary>섬 만들기 창 - 섬 전체: 섬 씬에 지형·나무·물·바위·땅 지도를 깔고 저장. 다시 깔아도 씬에 있는 게임 오브젝트(정문·적 자리·하늘·화면)는 그대로. 길찾기 굽기와 섬 검사는 그 씬을 연 채로 따로 누름</summary>
+    /// <summary>섬 만들기 창 - 섬 전체: 섬 씬에 지형·나무·물·바위·자원·땅 지도를 깔고 저장. 다시 깔아도 씬에 있는 게임 오브젝트(정문·적 자리·하늘·화면)는 그대로. 길찾기 굽기와 섬 검사는 그 씬을 연 채로 따로 누름</summary>
     public sealed partial class IslandWindow
     {
         /// <summary>섬 에셋을 두는 곳 (지형 장·바닥·물·나무 모양·땅 지도·길찾기)</summary>
@@ -35,8 +35,10 @@ namespace Mage
                 {
                     if (GUILayout.Button("바뀐 장만 다시 깔기 (도면 파일과 높이나 나무 수가 다른 지형 장만. 다음에 겉모습·자리 맞추기·길찾기 굽기)"))
                         Run("바뀐 장 깔기", RelayTiles);
-                    if (GUILayout.Button("겉모습 다시 (지형은 두고 바닥 재질·물·바위만. 바위가 바뀌면 길찾기도 다시)"))
+                    if (GUILayout.Button("겉모습 다시 (지형은 두고 바닥 재질·물·바위·자원만. 바위가 바뀌면 길찾기도 다시)"))
                         Run("겉모습", DressIsland);
+                    if (GUILayout.Button("자원만 다시 놓기 (묶음 프리팹만 바뀜. 길찾기는 안 구워도 됨)"))
+                        Run("자원", LayResources);
                     if (GUILayout.Button("자리 맞추기 (적 자리·차원문 후보를 도면 자리의 땅 위로)"))
                         Run("자리 맞추기", AlignSites);
                     if (GUILayout.Button("길찾기 굽기 (열린 섬 씬)"))
@@ -50,7 +52,7 @@ namespace Mage
         }
         #endregion
 
-        #region LayIsland - 섬 씬(없으면 새 씬)에서 앞서 깐 것을 지우고 지형·나무·물·바위·땅 지도를 다시 깔고 저장. 높이가 바뀌었으면 자리 맞추기와 길찾기 굽기를 다시 함
+        #region LayIsland - 섬 씬(없으면 새 씬)에서 앞서 깐 것을 지우고 지형·나무·물·바위·자원·땅 지도를 다시 깔고 저장. 높이가 바뀌었으면 자리 맞추기와 길찾기 굽기를 다시 함
         void LayIsland()
         {
             CheckSaved();
@@ -68,6 +70,7 @@ namespace Mage
                 LayWater(IslandRoot);
                 LayRocks(IslandRoot);
             });
+            LayResources();
             EditorSceneManager.SaveScene(scene, IslandScene);
         }
         #endregion
@@ -106,7 +109,7 @@ namespace Mage
         }
         #endregion
 
-        #region DressIsland - 지형은 그대로 두고 바닥 재질, 물, 바위만 다시 깔고 저장
+        #region DressIsland - 지형은 그대로 두고 바닥 재질, 물, 바위, 자원만 다시 깔고 저장
         void DressIsland()
         {
             Scene scene = SceneManager.GetActiveScene();
@@ -126,6 +129,7 @@ namespace Mage
                 LayWater(IslandRoot);
                 LayRocks(IslandRoot);
             });
+            LayResources();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
         }

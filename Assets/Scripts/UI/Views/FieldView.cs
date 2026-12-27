@@ -77,6 +77,9 @@ namespace Mage
         /// <summary>밤 불빛 (모닥불·빛버섯. NightLights 오브젝트. 인스펙터에서만 연결)</summary>
         [SerializeField] NightLightController _nightLights;
 
+        /// <summary>자원 군락 (ResourceSites 프리팹. 인스펙터에서만 연결)</summary>
+        [SerializeField] ResourceController _resources;
+
         /// <summary>고블린 던전 씬 참조 (Dungeon 오브젝트. 인스펙터에서만 연결)</summary>
         [SerializeField] DungeonView _dungeon;
 
@@ -160,6 +163,9 @@ namespace Mage
 
         /// <summary>밤 불빛 (모닥불·빛버섯)</summary>
         public NightLightController NightLights => _nightLights;
+
+        /// <summary>자원 군락</summary>
+        public ResourceController Resources => _resources;
 
         /// <summary>고블린 던전 씬 참조</summary>
         public DungeonView Dungeon => _dungeon;

@@ -1,13 +1,14 @@
 #if UNITY_EDITOR
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 
 namespace Mage
 {
-    /// <summary>숲 상태 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 디버그 패널(DebugWindow)에 붙일 곳(이 상태·현장 규칙·시계·캡슐)을 넘기고, 캡슐 여럿에 걸치는 조작(금화·무적·식량·소탕 끝냄·죽기·나갔다 다시 들어오기·파티 옮기기(차원문·밤 불빛 근처, 시험용 평지 포함)·의뢰 마감날·의뢰 대상 쓰러뜨리기·새 섬·코덱스 주문으로 단축키 칸 채우기)을 캡슐 진입점과 실제 경로(OnPlayerDied·MarkLeaving·MoveParty·피해)로 만듦</summary>
+    /// <summary>숲 상태 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 디버그 패널(DebugWindow)에 붙일 곳(이 상태·현장 규칙·시계·캡슐)을 넘기고, 캡슐 여럿에 걸치는 조작(금화·무적·식량·소탕 끝냄·죽기·나갔다 다시 들어오기·파티 옮기기(차원문·밤 불빛·자원 근처, 시험용 평지 포함)·의뢰 마감날·의뢰 대상 쓰러뜨리기·새 섬·코덱스 주문으로 단축키 칸 채우기)을 캡슐 진입점과 실제 경로(OnPlayerDied·MarkLeaving·MoveParty·피해)로 만듦</summary>
     public sealed partial class FieldState
     {
         /// <summary>보스방 앞에서 보스까지 거리 (m)</summary>
@@ -28,6 +29,12 @@ namespace Mage
         /// <summary>띄워 세울 데 둘레에서 걸을 수 있는 곳을 찾는 거리 (m)</summary>
         const float DebugLookSample = 20f;
 
+        /// <summary>자원을 보러 갈 때 군락에서 가장 가까운 것과 띄워 세울 거리와, 그 둘레에서 걸을 수 있는 곳을 찾는 거리 (m)</summary>
+        const float DebugResourceGap = 7f, DebugResourceSample = 4f;
+
+        /// <summary>자원을 보러 가서 설 데: 걸을 수 있는 땅의 가장자리에서 이만큼은 안쪽이고, 자원과 높이 차가 이보다 작은 데 (m)</summary>
+        const float DebugResourceEdge = 0.5f, DebugResourceRise = 3.5f;
+
         /// <summary>임시 옮길 자리 (보스방 앞·방A 위. 숲 씬에 두어 씬과 같이 지워짐)</summary>
         Transform _debugPoint;
 
@@ -40,7 +47,7 @@ namespace Mage
         /// <summary>조작을 막을지 (씬 준비 전·죽는 중)</summary>
         public override bool DebugBusy => _view == null || _dying;
 
-        #region DebugTargets - 조작을 붙일 곳: 기본(이 상태·튜토리얼 담당), 현장 규칙, 시계, 날씨·하늘·횃불·밤 불빛·밟은 땅·풀, 의뢰·생태계·무리·무리의 건물·차원문·떨어진 금화·던전·코덱스·연구 캡슐, 현장 시전, 메모라이즈·마나 캡슐, 시험용 평지 (씬 준비 전엔 기본만)
+        #region DebugTargets - 조작을 붙일 곳: 기본(이 상태·튜토리얼 담당), 현장 규칙, 시계, 날씨·하늘·횃불·밤 불빛·자원·밟은 땅·풀, 의뢰·생태계·무리·무리의 건물·차원문·떨어진 금화·던전·코덱스·연구 캡슐, 현장 시전, 메모라이즈·마나 캡슐, 시험용 평지 (씬 준비 전엔 기본만)
         public override IEnumerable<object> DebugTargets()
         {
             foreach (object target in base.DebugTargets()) yield return target;
@@ -51,6 +58,7 @@ namespace Mage
             yield return _view.Sky;
             yield return _torch;
             yield return _view.NightLights;
+            yield return _view.Resources;
             yield return _ground;
             if (_view.Grass != null) yield return _view.Grass;
             yield return _quest;
@@ -83,7 +91,7 @@ namespace Mage
         }
         #endregion
 
-        #region DebugNewIsland - 생태계 캡슐에 고른 씨앗으로 섬을 새로 뽑고 오늘까지 센 뒤, 차원문을 새로 열린 자리로 옮기고 (발견 기록도 지움) 무리의 건물과 둘레의 무리를 다시 놓음
+        #region DebugNewIsland - 생태계 캡슐에 고른 씨앗으로 섬을 새로 뽑고 오늘까지 센 뒤, 차원문을 새로 열린 자리로 옮기고 (발견 기록도 지움) 거기 딸린 자원과 무리의 건물과 둘레의 무리를 다시 놓음
         [DebugControl("생태계", "그 씨앗으로 새 섬")]
         string DebugNewIsland()
         {
@@ -94,6 +102,7 @@ namespace Mage
             _portals.DebugForget();
             _portals.Place();
             _portals.Spread(_view.Clock.Day);
+            _view.Resources.DebugReopen();
             _quest.SettleIfEmpty();
             _camps.Open(_view.Player.transform.position);
             _herds.Open(_view.Player.transform.position);
@@ -209,6 +218,28 @@ namespace Mage
             // 다음 밤 불빛
             NightLightView light = _view.NightLights.DebugNext();
             return light == null ? "밤 불빛 없음" : DebugMoveNear(light.transform.position, light.transform.forward, light.name + " 불빛 50m 앞으로 (밤에만 켜짐)");
+        }
+        #endregion
+
+        #region DebugMoveNextResource - 마법사·용병을 고른 종류의 가까운 자원 군락 앞으로 (누를 때마다 아직 안 간 가까운 군락). 벼랑 끝이 아니고 군락이 보이는 데를 골라 섬
+        [DebugControl("자원", "고른 종류의 가까운 군락 앞으로")]
+        string DebugMoveNextResource()
+        {
+            if (DebugBusy) return "지금은 안 됨";
+            Vector3 from = _view.Player.transform.position;
+            ResourceView site = _view.Resources.DebugNext(from);
+            if (site == null) return "이 판에 없는 종류";
+            // 볼 것과 거기서 설 데 쪽: 가까운 것부터, 온 쪽부터 여덟 쪽씩 (빛버섯은 자리만 있어서 그 자리)
+            (Vector3 at, Vector3 way)[] looks = site.transform.Cast<Transform>().Select(piece => piece.position).DefaultIfEmpty(site.transform.position).OrderBy(at => (at - from).sqrMagnitude)
+                .SelectMany(at => Enumerable.Range(0, DebugLookTurns).Select(i => (at, Quaternion.Euler(0f, 360f / DebugLookTurns * i, 0f) * Vector3.ProjectOnPlane(from - at, Vector3.up).normalized))).ToArray();
+            (Vector3 near, Vector3 side) = looks.Where(look => IsClear(look.at, look.way)).DefaultIfEmpty(looks[0]).First();
+            return DebugMoveNear(near, side, site.Kind + " 군락 앞으로", DebugResourceGap, DebugResourceSample);
+
+            // 거기 서면 벼랑 끝이 아니고, 높이가 비슷하고, 눈에서 그것까지 안 가리는지
+            bool IsClear(Vector3 at, Vector3 way) => NavMesh.SamplePosition(at + way * DebugResourceGap, out NavMeshHit spot, DebugResourceSample, NavMesh.AllAreas)
+                && NavMesh.FindClosestEdge(spot.position, out NavMeshHit edge, NavMesh.AllAreas) && edge.distance > DebugResourceEdge
+                && Mathf.Abs(spot.position.y - at.y) < DebugResourceRise
+                && (!Physics.Linecast(spot.position + Vector3.up * _view.Player.Head.localPosition.y, at + Vector3.up * 0.5f, out RaycastHit wall, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) || wall.transform.IsChildOf(site.transform));
         }
         #endregion
 
@@ -336,17 +367,19 @@ namespace Mage
         }
         #endregion
 
-        #region DebugMoveNear - 마법사·용병을 그 자리에서 50m 떨어진 걸을 수 있는 곳으로 (앞쪽부터 여덟 쪽을 보고, 그 자리를 보게 섬)
+        #region DebugMoveNear - 마법사·용병을 그 자리에서 떨어진 걸을 수 있는 곳으로 (앞쪽부터 여덟 쪽을 보고, 그 자리를 보게 섬)
         /// <param name="at">볼 자리</param>
         /// <param name="forward">먼저 볼 쪽</param>
         /// <param name="where">옮긴 곳 글</param>
-        string DebugMoveNear(Vector3 at, Vector3 forward, string where)
+        /// <param name="gap">떨어질 거리 (m)</param>
+        /// <param name="sample">그 둘레에서 걸을 수 있는 곳을 찾는 거리 (m)</param>
+        string DebugMoveNear(Vector3 at, Vector3 forward, string where, float gap = DebugLookGap, float sample = DebugLookSample)
         {
             for (int i = 0; i < DebugLookTurns; i++)
             {
                 // 자리 → 설 데 쪽
                 Vector3 toward = Quaternion.Euler(0f, 360f / DebugLookTurns * i, 0f) * Vector3.ProjectOnPlane(forward, Vector3.up).normalized;
-                if (!NavMesh.SamplePosition(at + toward * DebugLookGap, out NavMeshHit hit, DebugLookSample, NavMesh.AllAreas)) continue;
+                if (!NavMesh.SamplePosition(at + toward * gap, out NavMeshHit hit, sample, NavMesh.AllAreas)) continue;
                 return DebugMove(DebugPointAt(hit.position, Vector3.ProjectOnPlane(at - hit.position, Vector3.up)), where);
             }
             return "둘레에 설 데가 없음";
