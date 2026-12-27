@@ -64,6 +64,9 @@ namespace Mage
         /// <summary>숲에서 죽어 정문에서 깨어났을 때 토스트 키 (방값 기간이 아닐 때)</summary>
         const string RespawnGateKey = "hub.respawn.gate";
 
+        /// <summary>모험가가 거미굴에 묶인 채 왔을 때 토스트 키 ({0} 이름)</summary>
+        const string TiedKey = "hub.tied";
+
         /// <summary>선택지: 알았어 키</summary>
         const string ChoiceOkKey = "hub.choice.ok";
 
@@ -175,7 +178,7 @@ namespace Mage
             _innSubState = new InnSubState(_inn, _clock, _expedition, PartySize);
             _innSubState.RoomRented += OnRoomRented;
             _innSubState.MoneyChanged += RefreshMoney;
-            _sleepSubState = new SleepSubState(_view, _inn, _clock, _mana, _health, _memorize, RefreshWeek);
+            _sleepSubState = new SleepSubState(_view, _inn, _clock, _mana, _health, _memorize, _recruit, RefreshWeek);
             _sleepSubState.Started += OnSleepStarted;
             _sleepSubState.Slept += OnSlept;
             _sleepSubState.Woke += OnWoke;
@@ -211,7 +214,7 @@ namespace Mage
         }
         #endregion
 
-        #region Reveal - 커서 잠금. 첫 도착이면 연출을 틀고 끝나면 조작 시작, 아니면 바로 조작 시작·목표를 맞춤. 숲에서 죽어 왔으면 깨어남 토스트. 숲에서 돌아왔으면 경비병 자막(그사이 주가 바뀌었으면 역마차 얘기) → 끝나면 목표 알림 (의뢰는 접수원에게 보고해야 끝남)
+        #region Reveal - 커서 잠금. 첫 도착이면 연출을 틀고 끝나면 조작 시작, 아니면 바로 조작 시작·목표를 맞춤. 숲에서 죽어 왔으면 깨어남 토스트 (모험가가 거미굴에 묶인 채면 어떻게 왔든 그 토스트). 숲에서 돌아왔으면 경비병 자막(그사이 주가 바뀌었으면 역마차 얘기) → 끝나면 목표 알림 (의뢰는 접수원에게 보고해야 끝남)
         public override void Reveal()
         {
             if (_view == null) return;
@@ -224,11 +227,8 @@ namespace Mage
             }
             StartControl();
             UpdateObjective(false);
-            if (_respawning)
-            {
-                UIManager.Instance.ShowToast(Table, _inn.HasRoom(_clock.Day) ? RespawnInnKey : RespawnGateKey);
-                return;
-            }
+            if (_recruit.Tied.Length > 0) UIManager.Instance.ShowToast(Table, TiedKey, RecruitService.NamesOf(_recruit.Tied));
+            else if (_respawning) UIManager.Instance.ShowToast(Table, _inn.HasRoom(_clock.Day) ? RespawnInnKey : RespawnGateKey);
             if (!_returning) return;
             UIManager.Instance.ShowSubtitle(new LocalizedString(Table, GuardKey), new LocalizedString(Table, _newWeek ? GuardWelcomeWeekKey : GuardWelcomeKey), NotifyObjective);
         }
@@ -365,11 +365,12 @@ namespace Mage
         }
         #endregion
 
-        #region OnSlept - 덮인 사이 다음 날 아침이 됨 (침대·잠 하위 상태 알림): 침대 옆에 세우고 날짜 표시·목표를 맞춤 (목표가 바뀌었으면 다 걷힌 뒤 알림)
+        #region OnSlept - 덮인 사이 다음 날 아침이 됨 (침대·잠 하위 상태 알림): 침대 옆에 세우고 날짜·파티 수 표시와 목표를 맞춤 (목표가 바뀌었으면 다 걷힌 뒤 알림)
         void OnSlept()
         {
             PlacePlayer(_view.BedPoint);
             RefreshDate();
+            RefreshParty();
             _wakeObjectiveChanged = UpdateObjective(false);
         }
         #endregion

@@ -52,9 +52,11 @@ namespace Mage
                 return false;
             }
             _settled = false;
-            if (FieldService.Distance(transform.position, _web.transform.position) > _web.Radius + BurnReach)
+            // 거미줄에서 가장 가까운 곳
+            Vector3 edge = _web.ClosestPoint(transform.position);
+            if (FieldService.Distance(transform.position, edge) > _web.Radius + BurnReach)
             {
-                MoveTo(Beside(_web.transform.position, _web.Radius + BurnGap), _walkSpeed);
+                MoveTo(Beside(edge, _web.Radius + BurnGap), _walkSpeed);
                 return true;
             }
             Halt();

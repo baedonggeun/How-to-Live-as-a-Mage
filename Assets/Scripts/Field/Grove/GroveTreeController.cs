@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>드라이어드 숲의 나무 하나: 드라이어드가 깃들면 꽃이 핌. 타면 잎이 없어지고 그을린 줄기만 남음. 트렌트로 깨면 그 자리에서 없어졌다가, 트렌트가 돌아오면 다시 섬 (언제 타고 깨는지는 숲이 정함)</summary>
+    /// <summary>드라이어드 숲이나 거미굴 둘레의 나무 하나: 드라이어드가 깃들면 꽃이 핌. 타면 잎이 없어지고 그을린 줄기만 남음. 트렌트로 깨면 그 자리에서 없어졌다가, 트렌트가 돌아오면 다시 섬 (언제 깨고 다시 서는지는 숲이, 언제 타는지는 숲과 매달린 거미줄이 정함)</summary>
     public sealed class GroveTreeController : MonoBehaviour
     {
         /// <summary>평소 꽃 하나의 크기 (m, 나무 크기 1 기준)</summary>
@@ -45,6 +45,12 @@ namespace Mage
         /// <summary>멀쩡하고 아무도 안 깃들었는지 (드라이어드가 옮겨 가거나 트렌트로 깰 수 있음)</summary>
         public bool IsFree => IsStanding && Guest == null;
 
+        /// <summary>하늘을 가리는 가지</summary>
+        public TreeView Shade => _shade;
+
+        /// <summary>탐 (이 나무)</summary>
+        public event System.Action<GroveTreeController> Burnt;
+
         #region Reserve - 이 드라이어드가 옮겨 오기 시작함 (꽃은 다 온 다음에 핌)
         /// <param name="guest">옮겨 오는 드라이어드</param>
         public void Reserve(FieldUnitController guest) => Guest = guest;
@@ -67,7 +73,7 @@ namespace Mage
         }
         #endregion
 
-        #region Burn - 탐
+        #region Burn - 타고 알림 (벌써 탔거나 자리를 비웠으면 아무 일 없음)
         public void Burn()
         {
             if (!IsStanding) return;
@@ -76,6 +82,7 @@ namespace Mage
             _trunk.sharedMaterial = _burntMaterial;
             _leaves.SetActive(false);
             _shade.enabled = false;
+            Burnt?.Invoke(this);
         }
         #endregion
 

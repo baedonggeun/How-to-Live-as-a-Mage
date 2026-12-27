@@ -390,6 +390,16 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2247095088193470542
+  - m_Id: 13511008723828736
+    m_Key: hub.bed.line_tied
+    m_Metadata:
+      m_Items:
+      - rid: 2247095623619444909
+  - m_Id: 13511008765771776
+    m_Key: hub.tied
+    m_Metadata:
+      m_Items:
+      - rid: 2247095623619444910
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -527,6 +537,18 @@ MonoBehaviour:
       data:
         m_CommentText: "\uBCF4\uC0C1 \uCF54\uB371\uC2A4: \uBC1B\uC744 \uCF54\uB371\uC2A4\uAC00
           \uB0A8\uC74C"
+    - rid: 2247095623619444909
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uCE68\uB300: \uBAA8\uD5D8\uAC00\uB97C \uAC70\uBBF8\uAD74\uC5D0
+          \uBB36\uC778 \uCC44 \uB450\uACE0 \uC654\uC744 \uB54C \uC798\uC9C0 \uBB3C\uC74C.
+          {0} \uC774\uB984, {1} \uBC29\uAC12 \uB0A8\uC740 \uB0A0"
+    - rid: 2247095623619444910
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uD1A0\uC2A4\uD2B8: \uBAA8\uD5D8\uAC00\uB97C \uAC70\uBBF8\uAD74\uC5D0
+          \uBB36\uC778 \uCC44 \uB450\uACE0 \uC804\uCD08\uAE30\uC9C0\uC5D0 \uC634.
+          {0} \uC774\uB984"
     - rid: 2778220047486419022
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:

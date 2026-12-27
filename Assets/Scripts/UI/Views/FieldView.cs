@@ -47,6 +47,12 @@ namespace Mage
         /// <summary>무리가 세운 건물 (고블린 동굴·초소·오크 야영지. SpawnPoints 자리의 자식. 인스펙터에서만 연결)</summary>
         [SerializeField] CampView[] _camps;
 
+        /// <summary>거미굴 (SpawnPoints 자리의 자식. 인스펙터에서만 연결)</summary>
+        [SerializeField] DenView[] _dens;
+
+        /// <summary>드라이어드 숲(맨 앞)과 거미굴 둘레의 나무 묶음 (SpawnPoints 자리의 자식. 인스펙터에서만 연결)</summary>
+        [SerializeField] GroveController[] _groves;
+
         /// <summary>동물이 숨는 곳 (토끼 굴·산양 절벽·비버 물가. 인스펙터에서만 연결)</summary>
         [SerializeField] HideoutView[] _hideouts;
 
@@ -55,6 +61,9 @@ namespace Mage
 
         /// <summary>용병 프리팹 (Mercenary.prefab. 인스펙터에서만 연결)</summary>
         [SerializeField] MercenaryController _mercenaryPrefab;
+
+        /// <summary>두고 온 용병을 다시 묶을 때 몸에 감을 거미줄 프리팹 (Cocoon.prefab. 인스펙터에서만 연결)</summary>
+        [SerializeField] CocoonController _cocoonPrefab;
 
         /// <summary>떨어진 금화 프리팹 (GoldPile.prefab, 지점 id gold. 인스펙터에서만 연결)</summary>
         [SerializeField] InteractPointView _goldPilePrefab;
@@ -134,6 +143,12 @@ namespace Mage
         /// <summary>무리가 세운 건물</summary>
         public CampView[] Camps => _camps;
 
+        /// <summary>거미굴</summary>
+        public DenView[] Dens => _dens;
+
+        /// <summary>드라이어드 숲(맨 앞)과 거미굴 둘레의 나무 묶음</summary>
+        public GroveController[] Groves => _groves;
+
         /// <summary>동물이 숨는 곳</summary>
         public HideoutView[] Hideouts => _hideouts;
 
@@ -142,6 +157,9 @@ namespace Mage
 
         /// <summary>용병 프리팹</summary>
         public MercenaryController MercenaryPrefab => _mercenaryPrefab;
+
+        /// <summary>두고 온 용병을 다시 묶을 때 몸에 감을 거미줄 프리팹</summary>
+        public CocoonController CocoonPrefab => _cocoonPrefab;
 
         /// <summary>떨어진 금화 프리팹</summary>
         public InteractPointView GoldPilePrefab => _goldPilePrefab;

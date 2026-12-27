@@ -58,6 +58,27 @@ namespace Mage.Tests
         }
         #endregion
 
+        #region LookTellsTheWebs - 거미굴의 지금 모습에 거미줄을 친 만큼이 들어 있고, 날이 지나며 다 쳐진 굴이 생김
+        [Test]
+        public void LookTellsTheWebs()
+        {
+            var data = new EcosystemEntry();
+            var island = new EcosystemService(data, Map(), 42);
+            // 가장 많이 친 만큼
+            float most = 0f;
+            for (int day = 1; day <= 40; day++)
+            {
+                island.CountTo(day);
+                foreach (HabitatEntry den in data.Of(HerdKind.Spider))
+                {
+                    Assert.That(island.Look(den.Id).Web, Is.EqualTo((float)den.Web));
+                    most = Math.Max(most, island.Look(den.Id).Web);
+                }
+            }
+            Assert.That(most, Is.EqualTo(1f).Within(0.001f));
+        }
+        #endregion
+
         #region KillTakesOneAndRuinsTheLastCamp - 하나 잡으면 그 자리가 하나 줄고 시체가 남고, 마지막 하나를 잡은 야영지는 불탄 자리가 되고, 빈 자리나 모르는 자리는 아무 일 없음
         [Test]
         public void KillTakesOneAndRuinsTheLastCamp()

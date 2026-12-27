@@ -55,7 +55,7 @@ namespace Mage
 
         #region Look - 그 자리의 지금 모습 (모르는 자리면 IsKnown이 꺼짐)
         /// <param name="id">자리 id</param>
-        public HabitatSpec Look(string id) => _byId.TryGetValue(id, out HabitatEntry site) ? new HabitatSpec(site.Kind, site.Count, StageAt(site), site.HasChief || site.HasQueen, site.Ruined) : default;
+        public HabitatSpec Look(string id) => _byId.TryGetValue(id, out HabitatEntry site) ? new HabitatSpec(site.Kind, site.Count, StageAt(site), site.HasChief || site.HasQueen, site.Ruined, (float)site.Web) : default;
         #endregion
 
         #region StageAt - 그 자리 무리의 단계: 고블린 동굴은 그 동굴에 사는 수로 (족장이 있으면 수가 줄어도 부족), 오크는 섬의 오크를 다 더한 수로 정함. 나머지 종은 0

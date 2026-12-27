@@ -282,5 +282,12 @@ namespace Mage
             _tree = null;
         }
         #endregion
+
+        #region OnDestroy - 파티가 멀어져 치워짐: 깃들었던 나무의 꽃이 짐
+        void OnDestroy()
+        {
+            if (_tree != null) _tree.Leave();
+        }
+        #endregion
     }
 }

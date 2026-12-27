@@ -14,6 +14,9 @@ namespace Mage
         /// <summary>나무 파일에서 한 그루의 값 수 (동쪽, 북쪽, 종류, 크기, 돌린 각)</summary>
         const int TreeStride = 5;
 
+        /// <summary>드라이어드 숲 가장자리에서 이만큼 안에는 지형 나무를 안 심음 (m. 숲의 나무는 씬에 따로 놓여 있음)</summary>
+        const float GroveGap = 5f;
+
         /// <summary>줄기 충돌 반지름 (m, 지금 숲 나무와 같음)</summary>
         const float TrunkRadius = 0.3f;
 
@@ -83,12 +86,13 @@ namespace Mage
             new("Tree_Willow", 3.4f, 0.4f, 1.4f, 7f, 3.4f, 0.55f, 0, 6),
         };
 
-        #region ReadTrees - 나무 자리를 장마다 묶음
+        #region ReadTrees - 나무 자리를 장마다 묶음 (열린 씬에 놓인 드라이어드 숲과 겹치는 나무는 뺌)
         ILookup<TileEntry, TreeInstance> ReadTrees()
         {
-            // 나무 파일 값
+            // 나무 파일 값, 씬에 놓인 숲
             float[] values = ReadFloats("trees.bin");
-            return Enumerable.Range(0, values.Length / TreeStride).Select(i =>
+            GroveController[] groves = FindObjectsByType<GroveController>(FindObjectsSortMode.None);
+            return Enumerable.Range(0, values.Length / TreeStride).Where(i => !groves.Any(grove => InGrove(grove, i))).Select(i =>
             {
                 // 장 단위로 잰 자리
                 float u = (values[i * TreeStride] - Plan.originX) / Plan.tile, v = (values[i * TreeStride + 1] - Plan.originZ) / Plan.tile;
@@ -105,6 +109,10 @@ namespace Mage
                     lightmapColor = Color.white,
                 });
             }).ToLookup(pair => pair.tile, pair => pair.tree);
+
+            // 몇 번째 나무가 그 숲과 겹치는지
+            bool InGrove(GroveController grove, int tree) =>
+                Vector2.Distance(new Vector2(values[tree * TreeStride], values[tree * TreeStride + 1]), new Vector2(grove.transform.position.x, grove.transform.position.z)) < grove.Radius + GroveGap;
         }
         #endregion
 

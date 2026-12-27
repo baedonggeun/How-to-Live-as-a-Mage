@@ -103,6 +103,73 @@ namespace Mage.Tests
         }
         #endregion
 
+        #region BurningAHungWebHarmsTheGrove - 나무에 건 거미줄이 타면 매단 나무도 타고 숲을 해친 것이 됨. 비에 끊기는 것으로는 아무 일 없음
+        [Test]
+        public void BurningAHungWebHarmsTheGrove()
+        {
+            MakeGrove();
+            // 매단 나무, 거기서 숲 가운데 쪽으로 건 거미줄
+            GroveTreeController tree = Trees().Single(tree => tree.name == "Edge 1");
+            WebController web = SpawnWeb(0f, 3.5f, tree);
+            web.transform.position = tree.transform.position * 0.7f;
+            web.Cut();
+            Assert.That(tree.IsStanding, Is.True);
+            Assert.That(_grove.IsHarmed, Is.False);
+            web.Weave();
+            _field.ReportSpellLanded(web.transform.position + web.transform.right * 3f + Vector3.forward, SpellElement.Fire);
+            Assert.That(web.IsWoven, Is.False);
+            Assert.That(tree.IsStanding, Is.False);
+            Assert.That(Trees().Count(other => !other.IsStanding), Is.EqualTo(1));
+            Assert.That(_grove.IsHarmed, Is.True);
+        }
+        #endregion
+
+        #region HungWebCatchesFireNearby - 던진 불 주문이 걸린 거미줄에 조금 못 미쳐 떨어져도 탐. 더 멀면 그대로
+        /// <param name="gap">거미줄에서 떨어진 거리 (m)</param>
+        /// <param name="burnt">타는지</param>
+        [TestCase(1.7f, true)]
+        [TestCase(2.4f, false)]
+        public void HungWebCatchesFireNearby(float gap, bool burnt)
+        {
+            WebController web = SpawnWeb(0f, 3.5f);
+            _field.ReportSpellLanded(web.transform.position + web.transform.right * 3f + web.transform.forward * gap, SpellElement.Fire);
+            Assert.That(web.IsWoven, Is.EqualTo(!burnt));
+        }
+        #endregion
+
+        #region WebsBurnWithTheirTree - 나무가 타면 거기 건 거미줄이 다 같이 탐. 다른 나무에 건 것은 그대로
+        [Test]
+        public void WebsBurnWithTheirTree()
+        {
+            MakeGrove();
+            // 한 나무에 건 둘과 다른 나무에 건 하나
+            GroveTreeController tree = Trees().Single(tree => tree.name == "Edge 1");
+            WebController[] webs = { SpawnWeb(0f, 3.5f, tree), SpawnWeb(0f, 3.5f, tree), SpawnWeb(0f, 3.5f, Trees().Single(tree => tree.name == "Edge 7")) };
+            tree.Burn();
+            Assert.That(webs.Select(web => web.IsWoven), Is.EqualTo(new[] { false, false, true }));
+        }
+        #endregion
+
+        #region UnguardedTreesWakeTreantsAtOnce - 지키는 몬스터가 안 사는 곳(숲의 거미굴)이면 첫 나무가 탈 때부터 트렌트가 깸. 숲이 아닌 곳이면 몇 그루가 타도 타기만 함
+        /// <param name="inGrove">숲인지 (트렌트가 깨는 곳)</param>
+        /// <param name="awake">두 그루가 탄 다음 깬 트렌트 수</param>
+        [TestCase(true, 2)]
+        [TestCase(false, 0)]
+        public void UnguardedTreesWakeTreantsAtOnce(bool inGrove, int awake)
+        {
+            MakeGrove();
+            SerializedObject data = new(_grove);
+            data.FindProperty("_unguarded").boolValue = true;
+            if (!inGrove) data.FindProperty("_treantPrefab").objectReferenceValue = null;
+            data.ApplyModifiedPropertiesWithoutUndo();
+            Burn(Trees()[0]);
+            Assert.That(_enemies.Count, Is.EqualTo(awake / 2));
+            Burn(Trees()[1]);
+            Assert.That(_enemies.Count, Is.EqualTo(awake));
+            Assert.That(Trees().Count(tree => !tree.IsStanding), Is.EqualTo(2 + awake));
+        }
+        #endregion
+
         #region TreantSlamHitsEveryoneAround - 트렌트: 1초 팔을 들었다가 둘레 사람을 다 때림(30). 그사이 물러난 사람은 안 맞고, 2.5초 동안 못 움직임
         [Test]
         public void TreantSlamHitsEveryoneAround()

@@ -325,6 +325,15 @@ MonoBehaviour:
     m_Localized: no codex
     m_Metadata:
       m_Items: []
+  - m_Id: 13511008723828736
+    m_Localized: 'Go to sleep? You''ll wake up the next morning. Your companion tied
+      up in the spider den won''t last until then: {0} (Room paid for {1} more days)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13511008765771776
+    m_Localized: 'Still tied up in the spider den: {0}'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

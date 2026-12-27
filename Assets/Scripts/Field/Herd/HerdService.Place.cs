@@ -102,11 +102,12 @@ namespace Mage
         }
         #endregion
 
-        #region NextLair - 무리의 다음 쉴 곳 (조마다 모이는 자리나 사는 자리의 가운데부터 고르게 퍼짐). 물속이나 벼랑 아래면 건너뛰고, 못 찾으면 가운데
+        #region NextLair - 무리의 다음 쉴 곳: 정해 둔 쉴 곳이 남았으면 그것부터, 아니면 조마다 모이는 자리나 사는 자리의 가운데부터 고르게 퍼짐. 물속이나 벼랑 아래면 건너뛰고, 못 찾으면 가운데
         /// <param name="herd">무리</param>
         /// <param name="squad">조</param>
         static Vector3 NextLair(Herd herd, Squad squad)
         {
+            if (herd.NextLair < herd.Point.Lairs.Length) return FieldService.Sample(herd.Point.Lairs[herd.NextLair++].position);
             // 무리의 가운데, 거기서 조가 모이는 곳까지
             Vector3 center = herd.Point.transform.position;
             Vector3 camp = squad.Camp - center;

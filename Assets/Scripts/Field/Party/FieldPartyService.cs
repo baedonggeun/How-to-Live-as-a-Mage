@@ -5,8 +5,8 @@ using Object = UnityEngine.Object;
 
 namespace Mage
 {
-    /// <summary>용병 파티 캡슐의 숲 쪽 (MonoBehaviour 아님. FieldState가 만들고 이음): 파티 판 데이터·용병 프리팹·현장 규칙·따라갈 마법사를 받아, 파티 용병을 자리 뒤 양옆에 놓고 따라오게 함. 마법사가 낮은 턱을 뛰어내리면 용병에게 알려 따라 뛰어내리게 하고, 살아 있는 용병을 한 자리로 옮기고(던전 드나들기), 마법사가 죽으면 숲 입구로 도망치게 해 쫓는 적 없이 3초면 무사로 정함. 용병이 죽으면 파티에서 빼고 Lost로 알리고, 들고 있던 횃불은 TorchDropped로 넘김. 숲을 나갈 때 산 용병이 든 횃불을 거둠</summary>
-    public sealed class FieldPartyService
+    /// <summary>용병 파티 캡슐의 숲 쪽 (MonoBehaviour 아님. FieldState가 만들고 이음): 파티 판 데이터·용병 프리팹·현장 규칙·따라갈 마법사를 받아, 파티 용병을 자리 뒤 양옆에 놓고 따라오게 함. 마법사가 낮은 턱을 뛰어내리면 용병에게 알려 따라 뛰어내리게 하고, 살아 있는 용병을 한 자리로 옮기고(던전 드나들기), 마법사가 죽으면 숲 입구로 도망치게 해 쫓는 적 없이 3초면 무사로 정함. 용병이 죽으면 파티에서 빼고 Lost로 알리고, 들고 있던 횃불은 TorchDropped로 넘김. 숲을 나갈 때 산 용병이 든 횃불을 거둠. 거미굴에 묶인 채 두고 나간 용병은 다음에 들어오면 그대로 묶여 있음</summary>
+    public sealed partial class FieldPartyService
     {
         /// <summary>용병을 자리 둘레에 놓는 간격 (m)</summary>
         const float Spread = 2f;
@@ -20,7 +20,10 @@ namespace Mage
         /// <summary>용병 프리팹</summary>
         readonly MercenaryController _prefab;
 
-        /// <summary>현장 규칙 (놓은 용병이 씀, 노림 확인)</summary>
+        /// <summary>묶인 용병의 몸에 감을 거미줄 프리팹</summary>
+        readonly CocoonController _cocoon;
+
+        /// <summary>현장 규칙 (놓은 용병이 씀, 노림 확인, 거미굴 찾기)</summary>
         readonly FieldService _field;
 
         /// <summary>따라갈 마법사</summary>
@@ -50,15 +53,17 @@ namespace Mage
         /// <summary>파티에 남은 용병 수 (죽은 용병은 파티에서 빠져 안 셈. 하루치 식량 인원)</summary>
         public int MemberCount => _data.Members.Count;
 
-        #region FieldPartyService - 파티 판 데이터·용병 프리팹·현장 규칙·따라갈 마법사를 받음
+        #region FieldPartyService - 파티 판 데이터·용병 프리팹·몸에 감을 거미줄 프리팹·현장 규칙·따라갈 마법사를 받음
         /// <param name="data">파티 판 데이터</param>
         /// <param name="prefab">용병 프리팹</param>
+        /// <param name="cocoon">묶인 용병의 몸에 감을 거미줄 프리팹</param>
         /// <param name="field">현장 규칙</param>
         /// <param name="leader">따라갈 마법사</param>
-        public FieldPartyService(PartyEntry data, MercenaryController prefab, FieldService field, Transform leader)
+        public FieldPartyService(PartyEntry data, MercenaryController prefab, CocoonController cocoon, FieldService field, Transform leader)
         {
             _data = data ?? throw new ArgumentNullException(nameof(data));
             _prefab = prefab != null ? prefab : throw new ArgumentNullException(nameof(prefab));
+            _cocoon = cocoon != null ? cocoon : throw new ArgumentNullException(nameof(cocoon));
             _field = field ?? throw new ArgumentNullException(nameof(field));
             _leader = leader != null ? leader : throw new ArgumentNullException(nameof(leader));
         }
@@ -114,7 +119,7 @@ namespace Mage
         }
         #endregion
 
-        #region UpdateFlee - 도망 한 프레임: 쫓는 적 없이 3초 지난 용병은 무사로 정함 (입구에 닿은 용병은 스스로 무사, 도중에 죽으면 Lost). 아직 안 정해진 용병이 있으면 true
+        #region UpdateFlee - 도망 한 프레임: 쫓는 적 없이 3초 지난 용병은 무사로 정함 (입구에 닿은 용병은 스스로 무사, 도중에 죽으면 Lost). 거미줄에 감긴 용병은 도망을 못 치니 안 기다림. 아직 안 정해진 용병이 있으면 true
         /// <param name="dt">이번 프레임 게임 시간 (초)</param>
         public bool UpdateFlee(float dt)
         {
@@ -122,7 +127,7 @@ namespace Mage
             bool pending = false;
             foreach (MercenaryController merc in _mercs)
             {
-                if (merc == null || !merc.Unit.IsAlive || merc.IsSafe) continue;
+                if (merc == null || !merc.Unit.IsAlive || merc.IsSafe || merc.Unit.IsWebbed) continue;
                 _calm.TryGetValue(merc, out float quiet);
                 quiet = _field.IsTargeted(merc.Unit) ? 0f : quiet + dt;
                 _calm[merc] = quiet;

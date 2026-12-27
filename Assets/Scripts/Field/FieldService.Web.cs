@@ -10,8 +10,14 @@ namespace Mage
         /// <summary>굴 밖에서 거미줄이 흔들리는 것을 알아채는 거리 (m). '둘레에 거미가 있다'도 이 거리</summary>
         public const float WebHearing = 15f;
 
+        /// <summary>사람을 때리는 적인지 묻기 (토끼나 사슴이면 아님. 물을 때마다 새로 안 만들게 담아 둠)</summary>
+        static readonly Predicate<FieldUnitController> Bites = unit => unit.TryGetComponent(out EnemyController enemy) && enemy.Monster.Damage > 0f;
+
         /// <summary>등록한 거미굴</summary>
         readonly List<DenView> _dens = new();
+
+        /// <summary>그 굴에 거미가 사는지 묻는 함수 (상태가 이음. 시험용 평지의 굴이면 아님)</summary>
+        public Func<DenView, bool> IsLivedIn { get; set; } = _ => false;
 
         /// <summary>거미줄이 흔들림 (자리): 누가 건드렸거나, 감긴 사람이 스스로 풀려고 함</summary>
         public event Action<Vector3> WebShaken;
@@ -60,13 +66,13 @@ namespace Mage
         public void ReportWebShaken(Vector3 position) => WebShaken?.Invoke(position);
         #endregion
 
-        #region HasEnemyNear - 둘레에 드러난 적이 있는지 (굴 안이면 그 굴 전체, 굴 밖이면 15m 안)
+        #region HasEnemyNear - 둘레에 사람을 때리는 적이 드러나 있는지 (굴 안이면 그 굴 전체, 굴 밖이면 15m 안). 거미가 사는 굴 안이면 안 보여도(나무 위에 숨었거나, 파티가 멀어서 안 놓임) 있는 것으로 침
         /// <param name="at">기준점</param>
         public bool HasEnemyNear(Vector3 at)
         {
             // 그 자리가 든 굴
             DenView den = DenAt(at);
-            return Nearest(FieldTeam.Enemy, at, den != null ? den.Radius * 2f : WebHearing) != null;
+            return (den != null && IsLivedIn(den)) || Nearest(FieldTeam.Enemy, at, den != null ? den.Radius * 2f : WebHearing, only: Bites) != null;
         }
         #endregion
 

@@ -176,6 +176,20 @@ namespace Mage.Tests
         }
         #endregion
 
+        #region SpiderFallsFromABurntTree - 올라가 있던 나무가 타면 떨어지고, 다시 안 올라가고 땅에서 기다림
+        [Test]
+        public void SpiderFallsFromABurntTree()
+        {
+            EnemyController spider = PerchedSpider();
+            foreach (TreeView tree in _extras.Select(extra => extra.GetComponent<TreeView>()))
+                if (tree != null) tree.enabled = false;
+            RunUntil(spider, "제자리에서 기다리기 · 떨어지기", Notice);
+            RunUntil(spider, "제자리에서 기다리기 · 기다리기", 3f);
+            Assert.That(spider.transform.position.y, Is.EqualTo(0f).Within(0.01f));
+            Assert.That(spider.Unit.Cover, Is.EqualTo(FieldCover.Open));
+        }
+        #endregion
+
         #region StrugglingIsBitten - 끌려가다 스스로 풀거나 주문으로 때리면 멈춰 서서 한 번 물고(풀던 것이 끊김) 다시 끔
         [Test]
         public void StrugglingIsBitten()
@@ -370,6 +384,44 @@ namespace Mage.Tests
         }
         #endregion
 
+        #region HungWebIsTouchedAlongItsLength - 나무 사이에 세로로 건 거미줄(길이 7m)은 끝에서 끝까지 어디든 바짝 다가가면 건드린 것이고, 조금만 떨어지면 아님
+        /// <param name="x">거미줄을 따라간 자리 (m)</param>
+        /// <param name="z">거미줄에서 떨어진 거리 (m)</param>
+        /// <param name="touched">건드린 것인지</param>
+        [TestCase(0f, 0.6f, true)]
+        [TestCase(3.4f, -0.6f, true)]
+        [TestCase(0f, 1.2f, false)]
+        [TestCase(4.6f, 0f, false)]
+        public void HungWebIsTouchedAlongItsLength(float x, float z, bool touched)
+        {
+            WebController web = SpawnWeb(0f, 3.5f);
+            // 흔들린 수
+            int shaken = 0;
+            _field.WebShaken += _ => shaken++;
+            _person.transform.position = new Vector3(x, 0f, z);
+            Step(web, 1f);
+            Assert.That(shaken, Is.EqualTo(touched ? 1 : 0));
+            Assert.That(_person.MoveScale, Is.EqualTo(touched ? 0.6f : 1f).Within(0.001f));
+        }
+        #endregion
+
+        #region OnlyBitersKeepItTied - 둘레에 사람을 때리는 적이 있어야 묶인 사람이 가만히 버팀. 사슴은 안 셈. 거미가 사는 굴 안에서는 안 보여도 있는 것으로 침
+        [Test]
+        public void OnlyBitersKeepItTied()
+        {
+            PerchedSpider();
+            Kill(_enemies[0]);
+            SpawnPortal("Deer", DenTie + Vector3.right * 3f);
+            Assert.That(_field.HasEnemyNear(DenTie), Is.False);
+            _field.IsLivedIn = _ => true;
+            Assert.That(_field.HasEnemyNear(DenTie), Is.True);
+            Assert.That(_field.HasEnemyNear(Vector3.forward * 40f), Is.False);
+            _field.IsLivedIn = _ => false;
+            Spawn(Prefabs + "Wolf", Data + "Wolf", DenTie + Vector3.left * 5f, 2);
+            Assert.That(_field.HasEnemyNear(DenTie), Is.True);
+        }
+        #endregion
+
         #region PerchedSpider - 굴과 원점의 나무를 만들고, 그 나무 위에서 기다리는 거미. 사람은 20m 앞에 서 있음
         EnemyController PerchedSpider()
         {
@@ -419,14 +471,19 @@ namespace Mage.Tests
         }
         #endregion
 
-        #region SpawnWeb - 원점에 친 바닥 거미줄
+        #region SpawnWeb - 원점에 친 바닥 거미줄. 절반 길이를 주면 x축을 따라 세로로 건 것
         /// <param name="rootChance">발이 묶이는 확률</param>
-        WebController SpawnWeb(float rootChance)
+        /// <param name="halfLength">세로로 건 거미줄의 절반 길이 (m)</param>
+        /// <param name="tree">매단 나무 (없으면 null)</param>
+        WebController SpawnWeb(float rootChance, float halfLength = 0f, GroveTreeController tree = null)
         {
             WebController web = Object.Instantiate(AssetDatabase.LoadAssetAtPath<WebController>("Assets/Prefabs/World/Web.prefab"));
             _extras.Add(web.gameObject);
             SerializedObject data = new(web);
             data.FindProperty("_rootChance").floatValue = rootChance;
+            if (halfLength > 0f) data.FindProperty("_radius").floatValue = 0.3f;
+            data.FindProperty("_halfLength").floatValue = halfLength;
+            data.FindProperty("_tree").objectReferenceValue = tree;
             data.ApplyModifiedPropertiesWithoutUndo();
             web.Init(_field);
             return web;

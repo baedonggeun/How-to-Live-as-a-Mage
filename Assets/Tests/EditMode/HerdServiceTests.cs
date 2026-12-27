@@ -306,6 +306,36 @@ namespace Mage.Tests
         }
         #endregion
 
+        #region RestsWhereTheSpotsAre - 정해 둔 쉴 곳이 있는 자리(거미굴)는 거기부터 하나씩 쉬고, 다 차면 둘레에 퍼짐. 갔다 와도 같음
+        [Test]
+        public void RestsWhereTheSpotsAre()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            SpawnPointView den = Point("wolf", Vector3.forward * 1000f);
+            // 쉴 곳 둘
+            Transform[] spots = { Make("Lair 1").transform, Make("Lair 2").transform };
+            spots[0].position = new Vector3(20f, 0f, 1000f);
+            spots[1].position = new Vector3(-20f, 0f, 1000f);
+            // 인스펙터 칸
+            var fields = new SerializedObject(den);
+            SerializedProperty lairs = fields.FindProperty("_lairs");
+            lairs.arraySize = 2;
+            for (int i = 0; i < 2; i++) lairs.GetArrayElementAtIndex(i).objectReferenceValue = spots[i];
+            fields.ApplyModifiedPropertiesWithoutUndo();
+            _homes["wolf"] = new HabitatSpec(HerdKind.Spider, 4);
+            _herds = Create(new[] { den });
+            for (int visit = 0; visit < 2; visit++)
+            {
+                _herds.Open(Vector3.forward * 990f);
+                EnemyController[] spiders = _bodies.Where(body => body != null && _field.PackOf(body).Total > 0).ToArray();
+                Assert.That(spiders.Length, Is.EqualTo(4));
+                Assert.That(spiders.Take(2).Select(spider => spider.Lair), Is.EqualTo(spots.Select(spot => FieldService.Sample(spot.position))));
+                Assert.That(spiders.Skip(2).Select(spider => HerdCalculator.FlatDistance(spider.Lair, den.transform.position)), Is.All.LessThan(10f));
+                _herds.Step(Vector3.zero, Frame);
+            }
+        }
+        #endregion
+
         #region Create - 무리 캡슐을 만들고, 하나가 쓰러졌거나 다른 종에게 잡혔다는 알림이 오면 사는 수를 하나 줄이고, 우두머리면 절반(또는 다) 줄임
         /// <param name="points">사는 자리</param>
         HerdService Create(SpawnPointView[] points)

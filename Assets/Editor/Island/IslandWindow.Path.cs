@@ -29,6 +29,9 @@ namespace Mage
         /// <summary>길찾기를 재는 칸 크기 (m, 지금 숲과 같음). 0.25m로 키우면 파일이 3할 작아지지만 걷는 사람이 나무줄기에 파고듦</summary>
         const float Voxel = 1f / 6f;
 
+        /// <summary>길찾기 조각 한 변의 칸 수 (85m). 길을 막는 것(거미줄·덤불·야영지) 하나를 켜고 끌 때마다 유니티가 섬의 조각을 다 훑어서, 작게 자르면 화면이 멈춤 (256칸이면 0.5초, 512칸이면 0.03초). 1024칸이면 비탈에서 몸이 땅에서 뜸</summary>
+        const int TileCells = 512;
+
         /// <summary>섬 길찾기를 가진 오브젝트 이름 (던전 길찾기는 따로임)</summary>
         const string PathName = "Path";
 
@@ -59,7 +62,7 @@ namespace Mage
             settings.overrideVoxelSize = true;
             settings.voxelSize = Voxel;
             settings.overrideTileSize = true;
-            settings.tileSize = 256;
+            settings.tileSize = TileCells;
             settings.minRegionArea = 8f;
             // 나무와 막힌 바닥 상자 수
             int trees = AddTrees(sources), blocked = AddBlocked(sources, bounds);

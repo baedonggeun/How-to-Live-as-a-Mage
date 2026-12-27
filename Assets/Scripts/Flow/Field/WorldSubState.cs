@@ -5,7 +5,7 @@ using UnityEngine.Localization.Tables;
 
 namespace Mage
 {
-    /// <summary>바깥 세계 하위 상태 (MonoBehaviour·FSM 노드 아님. FieldState가 캡슐을 다 만든 뒤 만들고 이음): 마법사와 시계·생태계·무리·무리의 건물·의뢰·용병·던전·차원문·횃불·밟은 땅·남은 체력 캡슐을 받아, 매 프레임 가까운 무리를 나타내고 먼 무리를 치우고, 무리의 건물을 지금 모습에 맞추고, 마법사가 낮은 턱을 뛰어내렸는지 보고 (용병이 따라 뛰어내림), 하나나 우두머리가 쓰러지거나 다른 종에게 잡히면 그 자리에 사는 수를 줄이고 의뢰를 보고, 하루가 지나면 생태계를 세고, 던전을 깨면 정문 동굴을 비우고, 0.5초마다 차원문 발견을 확인하고, 0.25초마다 밟은 땅을 보고 (물·용암에 빠지면 서 있던 땅으로), 높은 데서 떨어지면 다치게 하고, 현장을 나갈 때 기록을 남김. 차원문 발견·던전 클리어 토스트는 여기서 끝냄. 알림 구독과 해제는 스스로 함 (조작을 시작할 때 Listen, 나갈 때 Unbind). 캡슐 만들기와 씬 바꾸기는 FieldState가 함</summary>
+    /// <summary>바깥 세계 하위 상태 (MonoBehaviour·FSM 노드 아님. FieldState가 캡슐을 다 만든 뒤 만들고 이음): 마법사와 시계·생태계·무리·무리의 건물·거미굴·드라이어드 숲·의뢰·용병·던전·차원문·횃불·밟은 땅·남은 체력 캡슐을 받아, 매 프레임 가까운 무리를 나타내고 먼 무리를 치우고, 무리의 건물과 거미줄을 지금 모습에 맞추고, 하루가 지난 숲의 나무를 다시 세우고, 마법사가 낮은 턱을 뛰어내렸는지 보고 (용병이 따라 뛰어내림), 하나나 우두머리가 쓰러지거나 다른 종에게 잡히면 그 자리에 사는 수를 줄이고 의뢰를 보고, 하루가 지나면 생태계를 세고, 던전을 깨면 정문 동굴을 비우고, 0.5초마다 차원문 발견을 확인하고, 0.25초마다 밟은 땅을 보고 (물·용암에 빠지면 서 있던 땅으로), 높은 데서 떨어지면 다치게 하고, 현장을 나갈 때 기록을 남김. 차원문 발견·던전 클리어 토스트는 여기서 끝냄. 알림 구독과 해제는 스스로 함 (조작을 시작할 때 Listen, 나갈 때 Unbind). 캡슐 만들기와 씬 바꾸기는 FieldState가 함</summary>
     public sealed class WorldSubState
     {
         /// <summary>차원문 발견을 확인하는 간격 (초, 게임 시간이라 일시정지·로딩창엔 멈춤)</summary>
@@ -44,6 +44,12 @@ namespace Mage
         /// <summary>무리의 건물 캡슐</summary>
         readonly CampService _camps;
 
+        /// <summary>거미굴 캡슐 (거미줄)</summary>
+        readonly DenService _dens;
+
+        /// <summary>드라이어드 숲 캡슐 (거미굴 둘레의 나무도)</summary>
+        readonly GroveService _groves;
+
         /// <summary>의뢰 캡슐 (숲 쪽)</summary>
         readonly FieldQuestService _quest;
 
@@ -65,7 +71,7 @@ namespace Mage
         /// <summary>남은 체력 캡슐 (나갈 때 적음)</summary>
         readonly HealthService _health;
 
-        /// <summary>무리와 무리의 건물을 나타내고 치우는 코루틴 (GameManager가 돌림. 없으면 null)</summary>
+        /// <summary>무리와 무리의 건물, 거미줄, 숲의 나무를 나타내고 치우는 코루틴 (GameManager가 돌림. 없으면 null)</summary>
         Coroutine _herdCheck;
 
         /// <summary>차원문 발견 확인 코루틴 (GameManager가 돌림. 없으면 null)</summary>
@@ -74,13 +80,15 @@ namespace Mage
         /// <summary>밟은 땅 확인 코루틴 (GameManager가 돌림. 없으면 null)</summary>
         Coroutine _groundCheck;
 
-        #region WorldSubState - 마법사와 시계·생태계·무리·무리의 건물·의뢰·용병·던전·차원문·횃불·밟은 땅·남은 체력 캡슐을 받음
+        #region WorldSubState - 마법사와 시계·생태계·무리·무리의 건물·거미굴·드라이어드 숲·의뢰·용병·던전·차원문·횃불·밟은 땅·남은 체력 캡슐을 받음
         /// <param name="player">마법사 조작</param>
         /// <param name="body">마법사 몸</param>
         /// <param name="clock">시계</param>
         /// <param name="ecosystem">생태계 캡슐</param>
         /// <param name="herds">전초기지 밖 무리 캡슐</param>
         /// <param name="camps">무리의 건물 캡슐</param>
+        /// <param name="dens">거미굴 캡슐</param>
+        /// <param name="groves">드라이어드 숲 캡슐</param>
         /// <param name="quest">의뢰 캡슐 (숲 쪽)</param>
         /// <param name="party">용병 파티 캡슐 (숲 쪽)</param>
         /// <param name="dungeon">고블린 던전 캡슐</param>
@@ -88,7 +96,7 @@ namespace Mage
         /// <param name="torch">횃불 캡슐</param>
         /// <param name="ground">밟은 땅 캡슐</param>
         /// <param name="health">남은 체력 캡슐</param>
-        public WorldSubState(PlayerController player, FieldUnitController body, FieldClockController clock, EcosystemService ecosystem, HerdService herds, CampService camps, FieldQuestService quest, FieldPartyService party, DungeonService dungeon, PortalService portals, TorchHandler torch, GroundService ground, HealthService health)
+        public WorldSubState(PlayerController player, FieldUnitController body, FieldClockController clock, EcosystemService ecosystem, HerdService herds, CampService camps, DenService dens, GroveService groves, FieldQuestService quest, FieldPartyService party, DungeonService dungeon, PortalService portals, TorchHandler torch, GroundService ground, HealthService health)
         {
             _player = player != null ? player : throw new ArgumentNullException(nameof(player));
             _body = body != null ? body : throw new ArgumentNullException(nameof(body));
@@ -96,6 +104,8 @@ namespace Mage
             _ecosystem = ecosystem ?? throw new ArgumentNullException(nameof(ecosystem));
             _herds = herds ?? throw new ArgumentNullException(nameof(herds));
             _camps = camps ?? throw new ArgumentNullException(nameof(camps));
+            _dens = dens ?? throw new ArgumentNullException(nameof(dens));
+            _groves = groves ?? throw new ArgumentNullException(nameof(groves));
             _quest = quest ?? throw new ArgumentNullException(nameof(quest));
             _party = party ?? throw new ArgumentNullException(nameof(party));
             _dungeon = dungeon ?? throw new ArgumentNullException(nameof(dungeon));
@@ -152,7 +162,7 @@ namespace Mage
         }
         #endregion
 
-        #region MarkLeaving - 현장을 나갈 때(정문 귀환·죽음. FieldState가 씬을 바꾸기 전에 부름): 던전 캡슐에 알림(클리어했으면 새 던전·보관 금화는 사라짐), 용병이 들고 있던 횃불은 가진 횃불로 돌아감(바닥에 두고 나간 것은 잃음), 살아 있는 마법사와 용병의 남은 체력을 적음(다음에 들어올 때 그만큼으로 시작)
+        #region MarkLeaving - 현장을 나갈 때(정문 귀환·죽음. FieldState가 씬을 바꾸기 전에 부름): 던전 캡슐에 알림(클리어했으면 새 던전·보관 금화는 사라짐), 용병이 들고 있던 횃불은 가진 횃불로 돌아감(바닥에 두고 나간 것은 잃음), 살아 있는 마법사와 용병의 남은 체력을 적음(다음에 들어올 때 그만큼으로 시작), 거미줄에 감긴 용병은 거미굴에 묶인 채 남음
         public void MarkLeaving()
         {
             _dungeon.MarkLeaving();
@@ -160,15 +170,17 @@ namespace Mage
             if (_body.IsAlive) _health.KeepPlayer(_body.HpRatio);
             foreach (MercenaryController mercenary in _party.Mercenaries)
                 if (mercenary.Unit.IsAlive) _health.KeepMember(mercenary.Entry, mercenary.Unit.HpRatio);
+            _party.KeepTied();
         }
         #endregion
 
-        #region OnDayPassed - 현장에서 하루가 지남 (시계 알림): 생태계를 하루 세고 (눈앞에 나와 있는 무리는 그대로), 차원문 번짐이 넓어짐
+        #region OnDayPassed - 현장에서 하루가 지남 (시계 알림): 생태계를 하루 세고 (눈앞에 나와 있는 무리는 그대로), 차원문 번짐이 넓어지고, 없어진 나무를 다시 세울 차례가 됨
         /// <param name="day">새 날짜</param>
         void OnDayPassed(int day)
         {
             _ecosystem.CountTo(day);
             _portals.Spread(day);
+            _groves.PassDay();
         }
         #endregion
 
@@ -200,7 +212,7 @@ namespace Mage
         }
         #endregion
 
-        #region HerdRoutine - 매 프레임(게임 시간이 흐를 때) 마법사 둘레의 무리를 나타내고 먼 것을 치우고, 안 보이는 데 있는 무리의 건물을 지금 모습에 맞추고, 마법사가 턱을 내려갔는지 봄 (Unbind에서 멈춤, 씬이 내려가면 끝)
+        #region HerdRoutine - 매 프레임(게임 시간이 흐를 때) 마법사 둘레의 무리를 나타내고 먼 것을 치우고, 안 보이는 데 있는 무리의 건물과 거미줄과 숲의 나무를 지금 모습에 맞추고, 마법사가 턱을 내려갔는지 봄 (Unbind에서 멈춤, 씬이 내려가면 끝)
         IEnumerator HerdRoutine()
         {
             while (_player != null)
@@ -209,6 +221,8 @@ namespace Mage
                 if (_player == null) yield break;
                 if (Time.deltaTime <= 0f) continue;
                 _camps.Step(_player.Head, Time.deltaTime);
+                _dens.Step(_player.transform.position, Time.deltaTime);
+                _groves.Step(_player.Head, Time.deltaTime);
                 _herds.Step(_player.transform.position, Time.deltaTime);
                 _party.WatchLeader();
             }

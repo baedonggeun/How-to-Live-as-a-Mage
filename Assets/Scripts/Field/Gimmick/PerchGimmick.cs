@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>기믹 '제자리에서 기다리기' (거대 거미): 할 일이 없으면 태어난 자리로 돌아가 기다림. 그 자리가 나무 밑이면 나무 위로 올라가 숨고, 파티를 봐도 안 내려옴 (맞으면 떨어짐). 그 자리에서 너무 멀리 쫓아왔으면 그만두고 돌아감</summary>
+    /// <summary>기믹 '제자리에서 기다리기' (거대 거미): 할 일이 없으면 쉬는 자리로 돌아가 기다림. 그 자리가 나무 밑이면 나무 위로 올라가 숨고, 파티를 봐도 안 내려옴 (맞거나 그 나무가 타면 떨어짐). 그 자리에서 너무 멀리 쫓아왔으면 그만두고 돌아감</summary>
     public sealed partial class PerchGimmick : EnemyGimmick
     {
         /// <summary>단계</summary>
@@ -17,7 +17,7 @@ namespace Mage
             /// <summary>기다리기</summary>
             Wait,
 
-            /// <summary>나무에서 떨어지기 (맞음)</summary>
+            /// <summary>나무에서 떨어지기 (맞았거나 나무가 탐)</summary>
             Down,
         }
 
@@ -39,10 +39,7 @@ namespace Mage
         /// <summary>지금 단계</summary>
         PerchStep _step;
 
-        /// <summary>제자리 (태어난 자리)</summary>
-        Vector3 _spot;
-
-        /// <summary>제자리가 나무 밑인지</summary>
+        /// <summary>제자리가 나무 밑인지 (제자리에 올 때마다 다시 봄)</summary>
         bool _onTree;
 
         /// <summary>기다리기 시작할 때의 체력</summary>
@@ -51,19 +48,11 @@ namespace Mage
         /// <summary>기다리는 동안은 싸우는 것이 아님</summary>
         public override bool Fights => false;
 
-        /// <summary>제자리에서 너무 멀리 왔는지</summary>
-        bool Strayed => Body.FlatDistance(_spot) > _leash;
+        /// <summary>제자리 (무리에서 쉬는 자리. 혼자 불려 나왔으면 태어난 자리)</summary>
+        Vector3 Spot => Body.Lair;
 
-        #region Bind - 태어난 자리를 제자리로 삼고, 나무 밑인지 봄
-        /// <param name="body">이 기믹을 하는 몸</param>
-        /// <param name="field">현장 규칙</param>
-        public override void Bind(EnemyController body, FieldService field)
-        {
-            base.Bind(body, field);
-            _spot = body.transform.position;
-            _onTree = field.IsUnderTree(_spot);
-        }
-        #endregion
+        /// <summary>제자리에서 너무 멀리 왔는지</summary>
+        bool Strayed => Body.FlatDistance(Spot) > _leash;
 
         #region CanStart - 파티를 못 알아챘거나, 제자리에서 너무 멀리 쫓아왔는지
         public override bool CanStart() => Body.Noticed == null || Strayed;
@@ -87,25 +76,25 @@ namespace Mage
         }
         #endregion
 
-        #region Tick - 돌아가서, 나무 밑이면 올라가 숨어 기다림 (맞으면 떨어짐). 아니면 파티를 알아챌 때까지 기다림
+        #region Tick - 돌아가서, 나무 밑이면 올라가 숨어 기다림 (맞거나 나무가 타면 떨어짐). 아니면 파티를 알아챌 때까지 기다림
         /// <param name="dt">이번 프레임 시간 (초)</param>
         public override bool Tick(float dt)
         {
             switch (_step)
             {
                 case PerchStep.Go:
-                    if (Body.Noticed != null && Body.FlatDistance(_spot) < _leash * CalmRatio) return false;
-                    if (Body.FlatDistance(_spot) > ArriveDistance) Body.Walk(_spot, Body.Monster.Speed);
+                    if (Body.Noticed != null && Body.FlatDistance(Spot) < _leash * CalmRatio) return false;
+                    if (Body.FlatDistance(Spot) > ArriveDistance) Body.Walk(Spot, Body.Monster.Speed);
                     else Settle();
                     return true;
                 case PerchStep.Climb:
                     if (Body.Unit.Hp < _hp) Begin(PerchStep.Down);
-                    else if (Body.Fly(_spot + Vector3.up * _height, _climbSpeed, dt)) Begin(PerchStep.Wait);
+                    else if (Body.Fly(Spot + Vector3.up * _height, _climbSpeed, dt)) Begin(PerchStep.Wait);
                     return true;
                 case PerchStep.Wait:
                     Body.Halt();
                     if (!_onTree) return Body.Noticed == null;
-                    if (Body.Unit.Hp < _hp) Begin(PerchStep.Down);
+                    if (Body.Unit.Hp < _hp || (Body.Sensing && !Field.IsUnderTree(Spot))) Begin(PerchStep.Down);
                     return true;
                 default:
                     return !Body.Drop(dt);
@@ -116,6 +105,7 @@ namespace Mage
         #region Settle - 제자리에 옴: 나무 밑이면 모험가가 못 알아채게 숨어서 오르고, 아니면 거기서 기다림
         void Settle()
         {
+            _onTree = Field.IsUnderTree(Spot);
             if (_onTree) Body.SetCover(FieldCover.Unnoticed);
             Begin(_onTree ? PerchStep.Climb : PerchStep.Wait);
         }

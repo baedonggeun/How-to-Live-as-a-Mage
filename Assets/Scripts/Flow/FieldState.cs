@@ -5,7 +5,7 @@ using UnityEngine.Localization.Tables;
 
 namespace Mage
 {
-    /// <summary>전초기지 밖. 바다로 둘러싸인 섬에 마법사·용병·무리(사는 자리에 가까이 가면 생태계가 센 수만큼 나타나고 멀어지면 사라짐. 쓰러뜨린 것은 며칠 시체로 남음), 차원문 넷(후보 자리 중 그 판에 열린 곳, 36m 안에 가면 발견), 1지역 고블린 던전(지하, 보스)을 두고 현장 시전·안개 지도·시계·하늘(때와 날씨)·12시 안내(전투 중엔 숨김)를 켬. 전초기지 정문에서 F로 귀환, 의뢰에 적힌 무리를 다 쓰러뜨리면 의뢰 목표 달성 (기간은 접수원 보고 때 따짐). 하루가 지날 때마다 원정 식량을 인원만큼 먹고 모자라면 굶음. 왼손에 든 코덱스를 C로 펼쳐 연구를 공부하고 메모라이즈 모드로 그린 주문을 단축키 칸에 넣음 (시간은 계속 흐름). 단축키(` 1~9 0)를 누르면 그 칸 주문을 HUD 양피지에 띄워 시전 (펼친 코덱스는 덮음). 죽으면 금화를 떨구고 덮개 밑에서 용병 도망을 빠르게 돌린 뒤 여관 방 침대(방값 기간이 아니면 정문)에서 부활. 땅 지도·무리·의뢰·원정·용병·던전·차원문·떨어진 금화·횃불·날씨·임무 일지·코덱스·연구·마나·메모라이즈는 캡슐이 맡고, 여기선 캡슐을 만들어 이음 (토스트·금화·목표·튜토리얼·화면 전환). 손에 든 코덱스·메모라이즈 칸 줄·연구 다 배움·목표 알림·상호작용 안내 글처럼 전초기지와 같은 연결은 부모 PlayStateBase(플레이 공통)에, 현장 시전 연결(시전 소리·조작 잠금·방호막·단축키·코덱스에서 누른 주문)은 하위 상태 CastSubState에, F로 하는 일(정문 귀환·금화 줍기·던전 드나들기·보관함·횃불)은 하위 상태 InteractSubState에, 바깥 세계(무리가 나타나고 사라짐·차원문 발견·던전 클리어·밟은 땅과 떨어짐·나갈 때 기록)는 하위 상태 WorldSubState에 있음</summary>
+    /// <summary>전초기지 밖. 바다로 둘러싸인 섬에 마법사·용병·무리(사는 자리에 가까이 가면 생태계가 센 수만큼 나타나고 멀어지면 사라짐. 쓰러뜨린 것은 며칠 시체로 남음), 차원문 넷(후보 자리 중 그 판에 열린 곳, 36m 안에 가면 발견), 1지역 고블린 던전(지하, 보스)을 두고 현장 시전·안개 지도·시계·하늘(때와 날씨)·12시 안내(전투 중엔 숨김)를 켬. 전초기지 정문에서 F로 귀환, 의뢰에 적힌 무리를 다 쓰러뜨리면 의뢰 목표 달성 (기간은 접수원 보고 때 따짐). 하루가 지날 때마다 원정 식량을 인원만큼 먹고 모자라면 굶음. 왼손에 든 코덱스를 C로 펼쳐 연구를 공부하고 메모라이즈 모드로 그린 주문을 단축키 칸에 넣음 (시간은 계속 흐름). 단축키(` 1~9 0)를 누르면 그 칸 주문을 HUD 양피지에 띄워 시전 (펼친 코덱스는 덮음). 죽으면 금화를 떨구고 덮개 밑에서 용병 도망을 빠르게 돌린 뒤 여관 방 침대(방값 기간이 아니면 정문)에서 부활. 땅 지도·무리·거미굴·드라이어드 숲·의뢰·원정·용병·던전·차원문·떨어진 금화·횃불·날씨·임무 일지·코덱스·연구·마나·메모라이즈는 캡슐이 맡고, 여기선 캡슐을 만들어 이음 (토스트·금화·목표·튜토리얼·화면 전환). 손에 든 코덱스·메모라이즈 칸 줄·연구 다 배움·목표 알림·상호작용 안내 글처럼 전초기지와 같은 연결은 부모 PlayStateBase(플레이 공통)에, 현장 시전 연결(시전 소리·조작 잠금·방호막·단축키·코덱스에서 누른 주문)은 하위 상태 CastSubState에, F로 하는 일(정문 귀환·금화 줍기·던전 드나들기·보관함·횃불)은 하위 상태 InteractSubState에, 바깥 세계(무리가 나타나고 사라짐·차원문 발견·던전 클리어·밟은 땅과 떨어짐·나갈 때 기록)는 하위 상태 WorldSubState에 있음</summary>
     public sealed partial class FieldState : PlayStateBase
     {
         /// <summary>이 상태의 씬 이름 (지역이 늘면 의뢰 데이터에서 받음)</summary>
@@ -62,6 +62,12 @@ namespace Mage
         /// <summary>무리의 건물 캡슐</summary>
         CampService _camps;
 
+        /// <summary>거미굴 캡슐 (거미줄)</summary>
+        DenService _dens;
+
+        /// <summary>드라이어드 숲 캡슐 (거미굴 둘레의 나무도)</summary>
+        GroveService _groves;
+
         /// <summary>의뢰 캡슐 (숲 쪽)</summary>
         FieldQuestService _quest;
 
@@ -113,7 +119,7 @@ namespace Mage
         /// <summary>마법사가 마지막으로 있던 지역 번호 (바닷가 끝 칸은 바다라 지역이 없음)</summary>
         int _region = 1;
 
-        #region OnSceneReady - 현장 규칙(보관 장소 = 던전 입구 밖, 플레이어 화면 카메라, 주문 쓰는 중인지)·땅 지도·안개 지도(바다 말고 땅만 진행도)·지도 그림과 캡슐(날씨·의뢰·임무 일지·원정·생태계·차원문·무리·무리의 건물·용병·던전·떨어진 금화·횃불·밟은 땅·코덱스·연구)과 현장 시전·상호작용·바깥 세계 하위 상태를 만들어 잇고(생태계가 뽑은 후보 → 차원문이 열린 자리와 거기 딸린 자원 군락, 자리마다 사는 수와 단계 → 무리와 그 건물, 의뢰의 남은 대상, 나와 있는 무리와 받은 의뢰의 대상 → 생태계가 지킬 자리, 놓은 적·시체 → 하늘의 밤 윤곽, 용병 → 해를 볼 때 앞면을 비추는 빛, 화면 밝기 → 횃불과 밤 불빛의 빛, 켜진 밤 불빛 → 하늘의 밤 어둠과 윤곽, 야영지에 사는 오크 → 모닥불, 해 → 낮과 밤에 모습이 다른 자원, 용병이 쓰러지며 놓은 횃불 → 그 자리에 떨어짐, 몬스터가 보관한 금화 → 던전, 손에 든 코덱스 판정 → 소리·튜토리얼, 메모라이즈로 누른 주문 → 칸·토스트, 메모라이즈 켬 → 칸 줄, 기회 없음 → 토스트, 연구 다 배움 → 코덱스·토스트, 메뉴 임무 일지·주문 도감·지도에 출처. 손에 든 코덱스·연구·칸 줄은 BindPlay), 차원문을 놓고, 마법사를 입구에, 용병·둘레의 무리·던전·떨어진 금화를 놓고, 시전·안개·시계·하늘·HUD·지도(발견한 차원문 포함)를 연결, 목표를 정함 (덮개 밑)
+        #region OnSceneReady - 현장 규칙(보관 장소 = 던전 입구 밖, 플레이어 화면 카메라, 주문 쓰는 중인지)·땅 지도·안개 지도(바다 말고 땅만 진행도)·지도 그림과 캡슐(날씨·의뢰·임무 일지·원정·생태계·차원문·무리·무리의 건물·거미굴·드라이어드 숲·용병·던전·떨어진 금화·횃불·밟은 땅·코덱스·연구)과 현장 시전·상호작용·바깥 세계 하위 상태를 만들어 잇고(생태계가 뽑은 후보 → 차원문이 열린 자리와 거기 딸린 자원 군락, 자리마다 사는 수와 단계 → 무리와 그 건물, 거미줄을 친 만큼과 비와 때 → 거미굴의 거미줄, 굴에 살지만 안 놓인 거미 → 묶인 사람이 스스로 못 풂, 의뢰의 남은 대상, 나와 있는 무리와 받은 의뢰의 대상 → 생태계가 지킬 자리, 놓은 적·시체 → 하늘의 밤 윤곽, 용병 → 해를 볼 때 앞면을 비추는 빛, 화면 밝기 → 횃불과 밤 불빛의 빛, 켜진 밤 불빛 → 하늘의 밤 어둠과 윤곽, 야영지에 사는 오크 → 모닥불, 해 → 낮과 밤에 모습이 다른 자원, 용병이 쓰러지며 놓은 횃불 → 그 자리에 떨어짐, 몬스터가 보관한 금화 → 던전, 손에 든 코덱스 판정 → 소리·튜토리얼, 메모라이즈로 누른 주문 → 칸·토스트, 메모라이즈 켬 → 칸 줄, 기회 없음 → 토스트, 연구 다 배움 → 코덱스·토스트, 메뉴 임무 일지·주문 도감·지도에 출처. 손에 든 코덱스·연구·칸 줄은 BindPlay), 차원문을 놓고, 마법사를 입구에, 용병(거미굴에 묶인 채 두고 온 용병은 그 자리에 다시 묶음)·둘레의 무리·던전·떨어진 금화를 놓고, 시전·안개·시계·하늘·HUD·지도(발견한 차원문 포함)를 연결, 목표를 정함 (덮개 밑)
         protected override void OnSceneReady()
         {
             _view = FindView<FieldView>();
@@ -151,7 +157,7 @@ namespace Mage
             _herds.CorpseSpawned += OnCorpseSpawned;
             _camps = new CampService(_view.Camps, _ecosystem.Look);
             _ecosystem.IsOut = _herds.IsOut;
-            _party = new FieldPartyService(run.Party, _view.MercenaryPrefab, _service, _view.Player.transform);
+            _party = new FieldPartyService(run.Party, _view.MercenaryPrefab, _view.CocoonPrefab, _service, _view.Player.transform);
             _party.Lost += OnMercenaryLost;
             _dungeon = new DungeonService(run.Dungeon, _view.Dungeon, _service);
             _loot = new FieldLootHandler(run.Loot, _service, _view.GoldPilePrefab);
@@ -165,12 +171,16 @@ namespace Mage
             _portals.Spread(run.Clock.Day);
             foreach (PortalView portal in _view.Portals) _service.RegisterSpread(portal != null ? portal.Spread : null);
             _service.ShadeSource = new TreeShadeService(Terrain.activeTerrains).Covers;
+            _dens = new DenService(_view.Dens, _service, _ecosystem.Look, () => _weather.Now == Weather.Rain, () => _view.Clock.Part);
+            _service.IsLivedIn = den => den.Point != null && _ecosystem.CountAt(den.Point.Id) > 0;
+            _groves = new GroveService(_view.Groves, _service);
             _view.Player.PlaceAt(_view.Entry);
             _health = new HealthService(run.Health);
             _view.PlayerUnit.Init(PlayerMaxHp);
             _view.PlayerUnit.SetHpRatio(_health.Player);
             _party.Spawn(_view.Entry);
             foreach (MercenaryController mercenary in _party.Mercenaries) mercenary.Unit.SetHpRatio(_health.Of(mercenary.Entry));
+            _party.RestoreTied();
             _camps.Open(_view.Entry.position);
             _herds.Open(_view.Entry.position);
             _dungeon.Spawn();
@@ -190,7 +200,7 @@ namespace Mage
             _interactSubState = new InteractSubState(_view.Detector, _view.Player, _view.PlayerUnit, _view.Dungeon, _party, _dungeon, _loot, _torch, () => _dying);
             _interactSubState.Returned += OnReturned;
             _interactSubState.ControlChanged += SetControl;
-            _worldSubState = new WorldSubState(_view.Player, _view.PlayerUnit, _view.Clock, _ecosystem, _herds, _camps, _quest, _party, _dungeon, _portals, _torch, _ground, _health);
+            _worldSubState = new WorldSubState(_view.Player, _view.PlayerUnit, _view.Clock, _ecosystem, _herds, _camps, _dens, _groves, _quest, _party, _dungeon, _portals, _torch, _ground, _health);
             _view.FogReveal.Init(_fog);
             _view.Clock.Init(run.Clock);
             _view.Sky.ExposureChanged += _torch.SetExposure;

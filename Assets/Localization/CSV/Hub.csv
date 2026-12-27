@@ -74,3 +74,5 @@
 "hub.board.cleared","받은 의뢰 상태: 소탕 끝냄","소탕 끝냄 · 접수원에게 보고","Job done · Report to the clerk","","","","","","","","","","",""
 "hub.board.late","받은 의뢰 상태: 기간 지남","기간 지남 · 접수원에게 보고","Past the deadline · Report to the clerk","","","","","","","","","","",""
 "hub.board.reward_none","보상 코덱스: 받을 코덱스가 없음 (다 가짐)","코덱스 없음","no codex","","","","","","","","","","",""
+"hub.bed.line_tied","침대: 모험가를 거미굴에 묶인 채 두고 왔을 때 잘지 물음. {0} 이름, {1} 방값 남은 날","잘까? 자고 나면 다음 날 아침이다. 거미굴에 묶인 동료는 그때까지 못 버틴다: {0} (방값 남은 날 {1}일)","Go to sleep? You'll wake up the next morning. Your companion tied up in the spider den won't last until then: {0} (Room paid for {1} more days)","","","","","","","","","","",""
+"hub.tied","토스트: 모험가를 거미굴에 묶인 채 두고 전초기지에 옴. {0} 이름","동료가 거미굴에 묶여 있다: {0}","Still tied up in the spider den: {0}","","","","","","","","","","",""

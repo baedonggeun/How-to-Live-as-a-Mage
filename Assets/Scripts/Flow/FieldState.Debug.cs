@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 
 namespace Mage
 {
-    /// <summary>숲 상태 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 디버그 패널(DebugWindow)에 붙일 곳(이 상태·현장 규칙·시계·캡슐)을 넘기고, 캡슐 여럿에 걸치는 조작(금화·무적·식량·소탕 끝냄·죽기·나갔다 다시 들어오기·파티 옮기기(차원문·밤 불빛·자원 근처, 시험용 평지 포함)·의뢰 마감날·의뢰 대상 쓰러뜨리기·새 섬·코덱스 주문으로 단축키 칸 채우기)을 캡슐 진입점과 실제 경로(OnPlayerDied·MarkLeaving·MoveParty·피해)로 만듦</summary>
+    /// <summary>숲 상태 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 디버그 패널(DebugWindow)에 붙일 곳(이 상태·현장 규칙·시계·캡슐)을 넘기고, 캡슐 여럿에 걸치는 조작(금화·무적·식량·소탕 끝냄·죽기·나갔다 다시 들어오기·파티 옮기기(차원문·거미굴·드라이어드 숲·밤 불빛·자원 근처, 시험용 평지 포함)·의뢰 마감날·의뢰 대상 쓰러뜨리기·새 섬·코덱스 주문으로 단축키 칸 채우기)을 캡슐 진입점과 실제 경로(OnPlayerDied·MarkLeaving·MoveParty·피해)로 만듦</summary>
     public sealed partial class FieldState
     {
         /// <summary>보스방 앞에서 보스까지 거리 (m)</summary>
@@ -47,7 +47,7 @@ namespace Mage
         /// <summary>조작을 막을지 (씬 준비 전·죽는 중)</summary>
         public override bool DebugBusy => _view == null || _dying;
 
-        #region DebugTargets - 조작을 붙일 곳: 기본(이 상태·튜토리얼 담당), 현장 규칙, 시계, 날씨·하늘·횃불·밤 불빛·자원·밟은 땅·풀, 의뢰·생태계·무리·무리의 건물·차원문·떨어진 금화·던전·코덱스·연구 캡슐, 현장 시전, 메모라이즈·마나 캡슐, 시험용 평지 (씬 준비 전엔 기본만)
+        #region DebugTargets - 조작을 붙일 곳: 기본(이 상태·튜토리얼 담당), 현장 규칙, 시계, 날씨·하늘·횃불·밤 불빛·자원·밟은 땅·풀, 의뢰·생태계·무리·무리의 건물·거미굴·드라이어드 숲·용병·차원문·떨어진 금화·던전·코덱스·연구 캡슐, 현장 시전, 메모라이즈·마나 캡슐, 시험용 평지 (씬 준비 전엔 기본만)
         public override IEnumerable<object> DebugTargets()
         {
             foreach (object target in base.DebugTargets()) yield return target;
@@ -65,6 +65,9 @@ namespace Mage
             yield return _ecosystem;
             yield return _herds;
             yield return _camps;
+            yield return _dens;
+            yield return _groves;
+            yield return _party;
             yield return _portals;
             yield return _loot;
             yield return _dungeon;
@@ -207,6 +210,28 @@ namespace Mage
             // 다음 조가 있는 곳과 번호
             (Vector3 at, int number)? squad = _herds.DebugNextSquad();
             return squad == null ? "무리 없음" : DebugMoveNear(squad.Value.at, Vector3.forward, string.Format(CultureInfo.InvariantCulture, "{0}조 50m 앞으로", squad.Value.number));
+        }
+        #endregion
+
+        #region DebugMoveNextDen - 마법사·용병을 다음 거미굴 어귀 50m 앞으로 (누를 때마다 다음 굴)
+        [DebugControl("거미굴", "다음 거미굴 근처로")]
+        string DebugMoveNextDen()
+        {
+            if (DebugBusy) return "지금은 안 됨";
+            // 다음 거미굴
+            DenView den = _dens.DebugNext();
+            return den == null ? "거미굴 없음" : DebugMoveNear(den.transform.position, den.Mouth.position - den.transform.position, den.Point.Id + " 거미굴 어귀 50m 앞으로");
+        }
+        #endregion
+
+        #region DebugMoveGrove - 마법사·용병을 드라이어드 숲 50m 앞으로
+        [DebugControl("드라이어드 숲", "숲 근처로")]
+        string DebugMoveGrove()
+        {
+            if (DebugBusy) return "지금은 안 됨";
+            // 드라이어드 숲
+            GroveController grove = _groves.DebugMain;
+            return grove == null ? "숲 없음" : DebugMoveNear(grove.transform.position, grove.transform.forward, "드라이어드 숲 50m 앞으로 (지나가기만 하면 안 덤빔)");
         }
         #endregion
 

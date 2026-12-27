@@ -5,7 +5,7 @@ using Random = UnityEngine.Random;
 
 namespace Mage
 {
-    /// <summary>드라이어드 숲 하나: 나무를 태우거나 거기 사는 몬스터를 건드리면 숲을 해친 것이 되어 싸움이 시작됨. 싸우는 동안 나무가 한 그루 탈 때마다 서 있는 나무 하나가 트렌트로 깸. 숲을 닫으면 둘레에 가시덤불이 솟음. 숲 안에 파티가 없거나 지키는 몬스터가 다 쓰러지면 싸움이 끝나고, 덤불은 지고 더 깬 트렌트는 나무로 돌아감. 어떻게 덤비는지는 사는 몬스터의 기믹이 정함</summary>
+    /// <summary>드라이어드 숲 하나: 나무를 태우거나 거기 사는 몬스터를 건드리면 숲을 해친 것이 되어 싸움이 시작됨. 싸우는 동안 나무가 한 그루 탈 때마다 서 있는 나무 하나가 트렌트로 깸. 숲을 닫으면 둘레에 가시덤불이 솟음. 숲 안에 파티가 없거나 지키는 몬스터가 다 쓰러지면 싸움이 끝나고, 덤불은 지고 더 깬 트렌트는 나무로 돌아감. 어떻게 덤비는지는 사는 몬스터의 기믹이 정함. 거미굴 둘레의 나무도 이것으로 묶음: 숲의 거미굴이면 첫 나무가 탈 때부터 트렌트가 깨고, 숲이 아닌 곳의 거미굴이면 타기만 함</summary>
     public sealed class GroveController : MonoBehaviour
     {
         /// <summary>주문이 떨어진 자리에서 이 안에 선 가장 가까운 나무가 맞은 것 (m, 임시)</summary>
@@ -38,12 +38,15 @@ namespace Mage
         /// <summary>숲의 나무</summary>
         [SerializeField] GroveTreeController[] _trees;
 
-        /// <summary>숲 둘레의 나무 사이마다 솟는 가시덤불</summary>
+        /// <summary>숲 둘레의 나무 사이마다 솟는 가시덤불 (거미굴 둘레의 나무면 비움)</summary>
         [SerializeField] BrambleController[] _brambles;
 
-        /// <summary>나무에서 깨어나는 트렌트와 그 데이터</summary>
+        /// <summary>나무에서 깨어나는 트렌트와 그 데이터 (숲이 아닌 곳의 나무면 비움: 타기만 함)</summary>
         [SerializeField] EnemyController _treantPrefab;
         [SerializeField] MonsterSO _treant;
+
+        /// <summary>지키는 몬스터가 안 사는 곳인지 (숲의 거미굴 둘레. 첫 나무가 탈 때부터 트렌트가 깸)</summary>
+        [SerializeField] bool _unguarded;
 
         /// <summary>깨어난 트렌트와 그 나무</summary>
         readonly List<(EnemyController treant, GroveTreeController tree)> _awake = new();
@@ -67,6 +70,12 @@ namespace Mage
         /// <summary>숲의 반지름 (m, 평면)</summary>
         public float Radius => _radius;
 
+        /// <summary>숲의 나무</summary>
+        public IReadOnlyList<GroveTreeController> Trees => _trees;
+
+        /// <summary>타거나 트렌트로 깨서 안 서 있는 나무가 있는지</summary>
+        public bool IsDamaged => Array.Exists(_trees, tree => !tree.IsStanding);
+
         /// <summary>누가 숲을 해쳐서 싸우는 중인지</summary>
         public bool IsHarmed { get; private set; }
 
@@ -79,14 +88,15 @@ namespace Mage
         /// <summary>지금 숲을 닫으면 가시덤불 안에 갇힐 사람이 있는지 (없을 때 닫으면 트렌트만 갇힘)</summary>
         public bool CanTrap => CountPeople(_radius - HedgeDepth) > 0;
 
-        #region Init - 현장 규칙과 이 숲의 무리 번호를 받고, 주문이 떨어지는지 듣기 시작
+        #region Init - 현장 규칙과 이 숲에서 깨는 트렌트의 무리 번호를 받고, 주문이 떨어지는지와 나무가 타는지 듣기 시작
         /// <param name="field">현장 규칙</param>
-        /// <param name="pack">이 숲에 사는 몬스터의 무리 번호</param>
+        /// <param name="pack">이 숲에서 깨는 트렌트의 무리 번호</param>
         public void Init(FieldService field, int pack)
         {
             _field = field ?? throw new ArgumentNullException(nameof(field));
             _pack = pack;
             foreach (BrambleController bramble in _brambles) bramble.Init(field);
+            foreach (GroveTreeController tree in _trees) tree.Burnt += OnTreeBurnt;
             _field.SpellLanded += OnSpellLanded;
         }
         #endregion
@@ -243,7 +253,7 @@ namespace Mage
         }
         #endregion
 
-        #region OnSpellLanded - 주문이 떨어짐: 맞은 가시덤불이 해지고, 가장 가까운 나무가 불에 타거나 거기 숨은 드라이어드가 맞음. 둘 다 숲을 해친 것. 이미 싸우는 중에 나무가 타면 나무 하나가 트렌트로 깸
+        #region OnSpellLanded - 주문이 떨어짐: 맞은 가시덤불이 해지고, 가장 가까운 나무가 불에 타거나 거기 숨은 드라이어드가 맞음. 둘 다 숲을 해친 것
         /// <param name="position">떨어진 자리</param>
         /// <param name="element">주문의 원소</param>
         void OnSpellLanded(Vector3 position, SpellElement element)
@@ -253,22 +263,32 @@ namespace Mage
             bool fire = (element & SpellElement.Fire) != 0;
             foreach (BrambleController bramble in _brambles)
                 if (bramble.DistanceTo(position) <= BrambleReach) bramble.Wear(fire ? 1f : SpellWear);
-            // 맞은 나무, 거기 숨은 드라이어드, 벌써 싸우는 중이었는지
+            // 맞은 나무, 거기 숨은 드라이어드
             GroveTreeController tree = Nearest(position, TreeReach, false);
             FieldUnitController guest = tree != null && tree.IsBlooming ? tree.Guest : null;
-            bool fighting = IsHarmed;
             if (tree == null || (!fire && guest == null)) return;
             if (fire) tree.Burn();
-            Harm();
+            else Harm();
             if (guest != null) guest.TakeSpell(0f, FieldStatus.None, element, null);
-            if (fire && fighting) WakeTreant(position);
         }
         #endregion
 
-        #region WakeTreant - 그 자리에서 가장 가까운 빈 나무가 트렌트로 깸 (빈 나무가 없으면 아무 일 없음)
+        #region OnTreeBurnt - 나무가 탐 (나무 알림. 불 주문이든 매달린 거미줄이 타서든): 숲을 해친 것. 이미 싸우는 중이거나 지키는 몬스터가 안 사는 곳이면 나무 하나가 트렌트로 깸
+        /// <param name="tree">탄 나무</param>
+        void OnTreeBurnt(GroveTreeController tree)
+        {
+            // 벌써 싸우는 중이었는지
+            bool fighting = IsHarmed;
+            Harm();
+            if (fighting || _unguarded) WakeTreant(tree.transform.position);
+        }
+        #endregion
+
+        #region WakeTreant - 그 자리에서 가장 가까운 빈 나무가 트렌트로 깸 (빈 나무가 없거나 숲이 아닌 곳이면 아무 일 없음)
         /// <param name="near">기준점</param>
         void WakeTreant(Vector3 near)
         {
+            if (_treantPrefab == null) return;
             // 깨어날 나무
             GroveTreeController tree = NearestFree(near);
             if (tree == null) return;
