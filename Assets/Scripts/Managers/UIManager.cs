@@ -8,7 +8,7 @@ using UnityEngine.Localization.Tables;
 namespace Mage
 {
     /// <summary>씬을 넘어 쓰는 공용 UI 담당: 토스트·자막·설정 창·확인창·일시정지 메뉴·메뉴 창(지도·임무 일지·튜토리얼·주문 도감)·툴팁·버튼 클릭음·NPC 대화·영입 창·게시판 창·화면 페이드. 창마다 Controller가 그리고, 여기선 Esc로 닫는 순서·일시정지 맞추기·출처 연결만 함</summary>
-    public sealed class UIManager : MonoSingleton<UIManager>
+    public sealed partial class UIManager : MonoSingleton<UIManager>
     {
         /// <summary>창 닫기·일시정지 메뉴 입력 액션 경로 (전역 액션, Esc)</summary>
         const string CancelActionPath = "UI/Cancel";

@@ -5,7 +5,7 @@ using Object = UnityEngine.Object;
 namespace Mage
 {
     /// <summary>지도 그림 캡슐 (MonoBehaviour 아님. FieldState가 만들고 나갈 때 지움): 땅 지도의 색을 안개 지도가 밝힌 칸에만 칠한 그림 하나. 메뉴 지도와 미니맵이 같은 그림을 보임. 처음에 한 번 다 칠하고, 그 뒤로는 새로 밝힌 칸만 칠함</summary>
-    public sealed class MapPictureService : IDisposable
+    public sealed partial class MapPictureService : IDisposable
     {
         /// <summary>안개 칸 하나를 나눈 점 수 (한 줄. 칸 16m면 한 점이 8m)</summary>
         const int Detail = 2;
@@ -59,14 +59,22 @@ namespace Mage
             _fog = fog ?? throw new ArgumentNullException(nameof(fog));
             _land = land ?? throw new ArgumentNullException(nameof(land));
             Texture = new Texture2D(fog.Width * Detail, fog.Height * Detail, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            Paint(false);
+        }
+        #endregion
+
+        #region Paint - 그림을 처음부터 다 칠함 (안 밝힌 칸은 안개 색)
+        /// <param name="all">안 밝힌 칸도 땅 색으로 칠할지 (디버그 진입점만 켬)</param>
+        void Paint(bool all)
+        {
             // 그림의 점 (아래 줄부터)
             var pixels = new Color32[Texture.width * Texture.height];
             for (int y = 0; y < Texture.height; y++)
                 for (int x = 0; x < Texture.width; x++)
-                    pixels[y * Texture.width + x] = fog.IsRevealed(x / Detail, y / Detail) ? ColorAt(x, y) : HiddenColor;
+                    pixels[y * Texture.width + x] = all || _fog.IsRevealed(x / Detail, y / Detail) ? ColorAt(x, y) : HiddenColor;
             Texture.SetPixels32(pixels);
             Texture.Apply(false);
-            _painted = fog.Opened.Count;
+            _painted = _fog.Opened.Count;
         }
         #endregion
 
