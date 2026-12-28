@@ -4,7 +4,7 @@ using UnityEngine.Localization.Tables;
 
 namespace Mage
 {
-    /// <summary>숲 상호작용(F) 하위 상태 (MonoBehaviour·FSM 노드 아님. FieldState가 캡슐을 다 만든 뒤 만들고 이음): 지점 찾기·플레이어 조작·던전 씬 참조와 용병·던전·떨어진 금화·횃불 캡슐, 죽어 가는 중인지 묻는 함수를 받아, F를 누른 지점 id로 나눔 (정문 귀환, 떨어진 금화 줍기, 던전 드나들기, 보관함 챙기기, 용병에게 횃불 건네기·돌려받기, 떨어진 횃불 줍기). 토스트·금화는 여기서 끝내고, 다른 곳에 영향 가는 결과(귀환, 옮기는 동안 조작 끄고 켜기)만 이벤트로 알림. 알림 구독과 해제는 스스로 함 (조작을 시작할 때 Listen, 나갈 때 Unbind)</summary>
+    /// <summary>숲 상호작용(F) 하위 상태 (MonoBehaviour·FSM 노드 아님. FieldState가 캡슐을 다 만든 뒤 만들고 이음): 지점 찾기·플레이어 조작·던전 씬 참조와 용병·던전·떨어진 금화·횃불 캡슐, 죽어 가는 중인지 묻는 함수를 받아, F를 누른 지점 id로 나눔 (정문 귀환, 떨어진 금화 줍기, 던전 드나들기(안에서는 눈이 보는 거리를 줄여 섬을 안 그림), 보관함 챙기기, 용병에게 횃불 건네기·돌려받기, 떨어진 횃불 줍기). 토스트·금화는 여기서 끝내고, 다른 곳에 영향 가는 결과(귀환, 옮기는 동안 조작 끄고 켜기)만 이벤트로 알림. 알림 구독과 해제는 스스로 함 (조작을 시작할 때 Listen, 나갈 때 Unbind)</summary>
     public sealed partial class InteractSubState
     {
         /// <summary>상호작용 튜토리얼 id (PlayStateBase와 같은 값)</summary>
@@ -46,16 +46,22 @@ namespace Mage
         /// <summary>플레이어 조작 (던전 드나들 때 옮김)</summary>
         readonly PlayerController _player;
 
+        /// <summary>마법사의 눈 (던전 안에서는 보는 거리를 줄임)</summary>
+        readonly Camera _eye;
+
+        /// <summary>던전 밖에서 눈이 보는 거리 (m. 씬의 Player 카메라에 적힌 값)</summary>
+        readonly float _outsideSight;
+
         /// <summary>마법사의 몸 (거미줄에 감겼는지)</summary>
         readonly FieldUnitController _body;
 
-        /// <summary>던전 씬 참조 (안 시작 자리·입구 밖)</summary>
+        /// <summary>던전 씬 참조 (안 시작 자리·입구 밖·던전 크기)</summary>
         readonly DungeonView _dungeonView;
 
         /// <summary>용병 파티 캡슐 (던전 드나들 때 같이 옮김)</summary>
         readonly FieldPartyService _party;
 
-        /// <summary>고블린 던전 캡슐 (보관 금화)</summary>
+        /// <summary>고블린 던전 캡슐 (보관 금화, 옮길 자리가 던전 안인지)</summary>
         readonly DungeonService _dungeon;
 
         /// <summary>떨어진 금화 캡슐</summary>
@@ -73,7 +79,7 @@ namespace Mage
         /// <summary>던전을 드나드는 동안 조작을 끄고(false) 다 옮기면 켬(true) (숲 상태가 손·조작·지점 찾기·현장 시전을 끄고 켬)</summary>
         public event Action<bool> ControlChanged;
 
-        #region InteractSubState - 지점 찾기·플레이어 조작·던전 씬 참조, 용병·던전·떨어진 금화·횃불 캡슐, 죽어 가는 중인지 묻는 함수를 받음
+        #region InteractSubState - 지점 찾기·플레이어 조작·던전 씬 참조, 용병·던전·떨어진 금화·횃불 캡슐, 죽어 가는 중인지 묻는 함수를 받고, 던전 밖에서 눈이 보는 거리를 적어 둠
         /// <param name="detector">바라본 지점 찾기</param>
         /// <param name="player">플레이어 조작</param>
         /// <param name="body">마법사의 몸</param>
@@ -87,6 +93,8 @@ namespace Mage
         {
             _detector = detector != null ? detector : throw new ArgumentNullException(nameof(detector));
             _player = player != null ? player : throw new ArgumentNullException(nameof(player));
+            _eye = _player.Head.GetComponent<Camera>();
+            _outsideSight = _eye.farClipPlane;
             _body = body != null ? body : throw new ArgumentNullException(nameof(body));
             _dungeonView = dungeonView != null ? dungeonView : throw new ArgumentNullException(nameof(dungeonView));
             _party = party ?? throw new ArgumentNullException(nameof(party));
@@ -167,7 +175,7 @@ namespace Mage
         }
         #endregion
 
-        #region PlaceParty - 마법사를 그 자리에(거미줄에 감겨 있었으면 풀고), 살아 있는 용병을 그 뒤 양옆에 순간이동 (용병 캡슐. 씬이 내려갔으면 무시)
+        #region PlaceParty - 마법사를 그 자리에(거미줄에 감겨 있었으면 풀고), 살아 있는 용병을 그 뒤 양옆에 순간이동 (용병 캡슐. 씬이 내려갔으면 무시). 그 자리가 던전 안이면 눈이 보는 거리를 던전 크기로 줄여 위에 있는 섬을 안 그리고, 밖이면 되돌림
         /// <param name="point">옮길 자리</param>
         void PlaceParty(Transform point)
         {
@@ -175,6 +183,7 @@ namespace Mage
             if (_body.IsWebbed) _body.Cocoon.Unwrap();
             _player.PlaceAt(point);
             _party.WarpTo(point);
+            _eye.farClipPlane = _dungeon.IsInside(point.position) ? _dungeonView.Area.size.magnitude : _outsideSight;
         }
         #endregion
 
