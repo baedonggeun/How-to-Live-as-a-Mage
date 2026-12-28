@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: adb31f619b8ef0a47a72699a5d92db03, type: 3}
   m_Name: CrystalWorm
   m_EditorClassIdentifier: Mage::Mage.HerdSO
-  _kind: 20
+  _kind: 18
   _roles:
   - _monster: {fileID: 11400000, guid: a0eaf23fcf3079c428da3d62d5f06e6c, type: 2}
     _prefab: {fileID: 3521882609057070213, guid: 15430d81c4b86a44c91c5bae5a345cde, type: 3}

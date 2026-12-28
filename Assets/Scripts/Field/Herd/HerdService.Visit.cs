@@ -38,6 +38,9 @@ namespace Mage
         /// <summary>파티가 가는 빠르기를 고르게 하는 시간 (초)</summary>
         const float DriftSeconds = 3f;
 
+        /// <summary>찾아오는 조가 파티에게서 이만큼 안으로 오면 알림 (m, 임시. 그쪽에서 새 떼가 날아오름)</summary>
+        const float NearDistance = 70f;
+
         /// <summary>길이 파티에게서 이보다 먼 데서 끊기면 못 가는 것으로 침 (m. 바위 위에 선 파티에게는 바로 곁까지 감)</summary>
         const float MeetReach = 20f;
 
@@ -55,6 +58,9 @@ namespace Mage
 
             /// <summary>파티를 알아챘는지 (싸움이 끝나면 돌아감)</summary>
             public bool IsMet;
+
+            /// <summary>가까이 왔다고 알렸는지 (같이 다니는 조는 앞 조가 알림)</summary>
+            public bool IsNear;
         }
 
         /// <summary>길이 없어 못 보낸 조 (다시 씀)</summary>
@@ -76,6 +82,9 @@ namespace Mage
 
         /// <summary>그 자리에서 그만큼 떨어진 파티가, 그 자리의 무리가 차지한 땅에 있는지 묻는 함수 (자리 id, 거리 m. 상태가 생태계에 이음)</summary>
         public Func<string, float, bool> IsClaimed { get; set; } = (_, _) => false;
+
+        /// <summary>찾아오는 조가 파티에게 가까이 옴 (지금 있는 곳. 한 번 찾아올 때 한 번)</summary>
+        public event Action<Vector3> Neared;
 
         #region ResetVisits - 파티가 들어왔거나 옮겨짐: 찾아가던 조는 다 그만두고, 다음 무리를 보낼 때까지를 새로 잼
         void ResetVisits()
@@ -208,16 +217,25 @@ namespace Mage
             foreach (KeyValuePair<EnemyController, Member> pair in squad.Alive)
                 if (pair.Key != null) Settle(herd, squad, pair.Key, pair.Value);
             foreach (Squad other in herd.Squads)
-                if (other.Mate == squad && CanVisit(other)) BeginVisit(herd, other, false);
+            {
+                if (other.Mate != squad || !CanVisit(other)) continue;
+                BeginVisit(herd, other, false);
+                other.Visit.IsNear = true;
+            }
         }
         #endregion
 
-        #region Approach - 찾아가는 일을 이어 감: 파티를 알아채면 찾아온 것이고, 싸움이 끝나면 돌아감. 아직이면 파티를 따라 쪽을 고침. 오래 걸리거나 파티 곁으로 갈 길이 없어지면 그만둠. 아직 가는 중이면 true
+        #region Approach - 찾아가는 일을 이어 감: 가까이 왔으면 한 번 알림. 파티를 알아채면 찾아온 것이고, 싸움이 끝나면 돌아감. 아직이면 파티를 따라 쪽을 고침. 오래 걸리거나 파티 곁으로 갈 길이 없어지면 그만둠. 아직 가는 중이면 true
         /// <param name="herd">무리</param>
         /// <param name="squad">조</param>
         bool Approach(Herd herd, Squad squad)
         {
             Visit visit = squad.Visit;
+            if (!visit.IsNear && HerdCalculator.FlatDistance(PlaceOf(squad), _party) <= NearDistance)
+            {
+                visit.IsNear = true;
+                Neared?.Invoke(PlaceOf(squad));
+            }
             if (HasNoticed(squad))
             {
                 if (!visit.IsMet) Arrive(herd, visit);

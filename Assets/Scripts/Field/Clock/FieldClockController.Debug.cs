@@ -96,7 +96,7 @@ namespace Mage
 
         #region DebugGoTo - 판 시각을 오늘 그 때의 하늘이 다 된 순간으로: 낮·밤은 시작, 저녁·새벽은 한가운데 (이미 지났으면 되돌아감. 날짜는 그대로). 한 일
         /// <param name="part">갈 때</param>
-        string DebugGoTo(DayPart part)
+        public string DebugGoTo(DayPart part)
         {
             if (_data == null) return "시계를 아직 안 받음";
             // 그 때가 시작하고 하늘이 다 바뀌기까지 (초)

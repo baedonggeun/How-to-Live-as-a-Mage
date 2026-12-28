@@ -11,7 +11,7 @@ namespace Mage
         {
             if (!_byId.TryGetValue(id, out HabitatEntry site) || site.Count == 0) return;
             site.Count--;
-            LeaveCarcass(site, Meat(site.Kind) * CarcassShare);
+            LeaveCarcass(site, Meat(site.Kind) * CarcassShare, false);
             if (site.Count < TribeCount) site.Kingless = false;
             if (site.Count == 0) Vacate(site);
         }

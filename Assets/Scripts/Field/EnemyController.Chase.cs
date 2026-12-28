@@ -52,7 +52,7 @@ namespace Mage
                     _retarget = RetargetSeconds;
                     _target = PickTarget();
                 }
-                if (_target != null && FieldService.SameLevel(_target.transform.position, transform.position) && DistanceTo(_target.transform.position) <= GiveUpDistance) return true;
+                if (_target != null && FieldService.SameLevel(_target.transform.position, transform.position) && DistanceTo(_target.transform.position) <= GiveUpDistance && InLeash(_target)) return true;
             }
             if (Held != null)
             {
@@ -120,7 +120,7 @@ namespace Mage
             FieldUnitController player = _service.Player;
             if (_focusMage && player.IsAlive && player.Cover != FieldCover.Inside && (player.transform.position - transform.position).sqrMagnitude <= MageFocusDistance * MageFocusDistance)
                 return player;
-            return _service.Nearest(FieldTeam.Party, transform.position, GiveUpDistance, OnlyInMutatedArea);
+            return _service.Nearest(FieldTeam.Party, transform.position, GiveUpDistance, OnlyInMutatedArea, Leashed);
         }
         #endregion
 

@@ -364,105 +364,98 @@ MonoBehaviour:
     _north: 4.758
     _mutators: 
   - _id: lair_014
-    _kind: 14
+    _kind: 13
     _region: 2
     _traits: 0
     _east: -1.722
     _north: 0.093
     _mutators: 
   - _id: lair_028
-    _kind: 14
+    _kind: 13
     _region: 2
     _traits: 0
     _east: -1.237
     _north: 2.514
     _mutators: 
   - _id: lair_041
-    _kind: 14
+    _kind: 13
     _region: 3
     _traits: 0
     _east: -3.482
     _north: 2.822
     _mutators: 
   - _id: lair_047
-    _kind: 14
+    _kind: 13
     _region: 3
     _traits: 0
     _east: -0.511
     _north: 4.648
     _mutators: 
   - _id: lair_048
-    _kind: 14
+    _kind: 13
     _region: 3
     _traits: 0
     _east: 1.007
     _north: 4.032
     _mutators: 
   - _id: lair_010
-    _kind: 17
+    _kind: 15
     _region: 3
     _traits: 4
     _east: 4.087
     _north: 1.216
     _mutators: 
   - _id: lair_020
-    _kind: 17
+    _kind: 15
     _region: 3
     _traits: 4
     _east: 2.635
     _north: 1.766
     _mutators: 09000000
   - _id: lair_026
-    _kind: 17
+    _kind: 15
     _region: 3
     _traits: 4
     _east: 3.515
     _north: 2.183
     _mutators: 
   - _id: lair_031
-    _kind: 17
+    _kind: 15
     _region: 3
     _traits: 4
     _east: 4.131
     _north: 1.744
     _mutators: 
   - _id: lair_035
-    _kind: 17
+    _kind: 15
     _region: 3
     _traits: 4
     _east: 2.613
     _north: 0.512
     _mutators: 
   - _id: lair_039
-    _kind: 17
+    _kind: 15
     _region: 3
     _traits: 4
     _east: 3.361
     _north: 0.82
     _mutators: 
   - _id: lair_053
-    _kind: 17
+    _kind: 15
     _region: 3
     _traits: 0
     _east: 0.963
     _north: 2.535
     _mutators: 
   - _id: lair_008
-    _kind: 18
+    _kind: 16
     _region: 2
     _traits: 2
     _east: 1.711
     _north: 0.16
     _mutators: 
-  - _id: lair_054
-    _kind: 13
-    _region: 1
-    _traits: 0
-    _east: -0.264
-    _north: 0.638
-    _mutators: 
   - _id: grove
-    _kind: 22
+    _kind: 20
     _region: 2
     _traits: 2
     _east: 1.546
@@ -470,84 +463,84 @@ MonoBehaviour:
     _mutators: 
   _candidates:
   - _id: portal_001
-    _kind: 19
+    _kind: 17
     _region: 2
     _traits: 0
     _east: -1.078
     _north: 1.452
     _mutators: 00000000
   - _id: portal_002
-    _kind: 19
+    _kind: 17
     _region: 2
     _traits: 0
     _east: -1.287
     _north: 1.738
     _mutators: 01000000
   - _id: portal_003
-    _kind: 19
+    _kind: 17
     _region: 2
     _traits: 0
     _east: -1.155
     _north: 2.068
     _mutators: 02000000
   - _id: portal_004
-    _kind: 19
+    _kind: 17
     _region: 3
     _traits: 0
     _east: -3.19
     _north: 0.935
     _mutators: 03000000
   - _id: portal_005
-    _kind: 19
+    _kind: 17
     _region: 3
     _traits: 0
     _east: -2.629
     _north: 2.035
     _mutators: 04000000
   - _id: portal_006
-    _kind: 19
+    _kind: 17
     _region: 3
     _traits: 0
     _east: -3.96
     _north: 2.101
     _mutators: 05000000
   - _id: portal_007
-    _kind: 19
+    _kind: 17
     _region: 3
     _traits: 0
     _east: -0.495
     _north: 3.663
     _mutators: 06000000
   - _id: portal_008
-    _kind: 19
+    _kind: 17
     _region: 3
     _traits: 0
     _east: 0.11
     _north: 4.202
     _mutators: 07000000
   - _id: portal_009
-    _kind: 19
+    _kind: 17
     _region: 3
     _traits: 0
     _east: 0.594
     _north: 3.487
     _mutators: 08000000
   - _id: portal_010
-    _kind: 19
+    _kind: 17
     _region: 3
     _traits: 0
     _east: 2.783
     _north: 2.068
     _mutators: 09000000
   - _id: portal_011
-    _kind: 19
+    _kind: 17
     _region: 3
     _traits: 0
     _east: 3.278
     _north: 1.221
     _mutators: 0a000000
   - _id: portal_012
-    _kind: 19
+    _kind: 17
     _region: 3
     _traits: 0
     _east: 3.531

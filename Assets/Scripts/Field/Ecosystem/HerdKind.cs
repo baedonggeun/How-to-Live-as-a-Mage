@@ -42,17 +42,11 @@ namespace Mage
         /// <summary>와이번</summary>
         Wyvern,
 
-        /// <summary>독수리 (수만 셈)</summary>
-        Eagle,
-
         /// <summary>하피</summary>
         Harpy,
 
-        /// <summary>박쥐 (수만 셈)</summary>
+        /// <summary>박쥐 (동굴마다 한 떼. 무리로 놓지 않고 새 캡슐이 저녁부터 새벽까지 떼로 내보냄)</summary>
         Bat,
-
-        /// <summary>오리 (수만 셈)</summary>
-        Duck,
 
         /// <summary>흩어져 사는 슬라임</summary>
         Slime,

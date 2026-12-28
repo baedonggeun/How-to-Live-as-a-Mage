@@ -13,6 +13,40 @@ namespace Mage
         /// <summary>현장에 놓인 시체 (기록 → 몸)</summary>
         readonly Dictionary<CorpseEntry, EnemyController> _bodies = new();
 
+        /// <summary>쓰러뜨렸거나 안 보는 데서 잡힌 것의 시체 (쓰러진 차례)</summary>
+        public IReadOnlyList<CorpseEntry> Corpses => _data.Corpses;
+
+        #region LayCorpses - 안 보는 데서 잡힌 것 가운데 아직 안 받은 날 것을 시체로 적음 (들어올 때, 하루가 지났을 때). 파티 눈앞이면 갑자기 생기니 안 적음. 섬에 안 나타나는 종(박쥐)도 안 적음
+        /// <param name="kills">잡힌 것: 살던 자리 id, 거기서 떨어진 거리(m), 쓰러진 날</param>
+        public void LayCorpses(IEnumerable<(string Id, Vector3 Offset, int Day)> kills)
+        {
+            if (kills == null) throw new System.ArgumentNullException(nameof(kills));
+            // 어느 날 것까지 받는지
+            int latest = _data.CorpseDay;
+            foreach ((string id, Vector3 offset, int day) in kills)
+            {
+                if (day <= _data.CorpseDay || !_byId.TryGetValue(id, out Herd herd)) continue;
+                latest = Mathf.Max(latest, day);
+                // 그 무리의 보통 몬스터, 누울 자리
+                HerdRoleEntry role = FindRest(herd.Data);
+                Vector3 center = herd.Point.transform.position;
+                Vector3 at = SampleNear(center, offset, center);
+                if (role != null && HerdCalculator.FlatDistance(at, _party) > role.Sight) _data.Corpses.Add(new CorpseEntry(role, day, at));
+            }
+            _data.CorpseDay = latest;
+        }
+        #endregion
+
+        #region FindRest - 무리에서 남는 수를 채우는 보통 몬스터 (없으면 null)
+        /// <param name="data">무리 데이터</param>
+        static HerdRoleEntry FindRest(HerdSO data)
+        {
+            foreach (HerdRoleEntry role in data.Roles)
+                if (role.IsRest) return role;
+            return null;
+        }
+        #endregion
+
         #region KeepCorpse - 쓰러진 몬스터를 시체로 적음. 사냥하는 때면 시체를 먹는 짐승이 그리로 갈지 다시 정함
         /// <param name="enemy">쓰러진 몬스터</param>
         /// <param name="role">무엇으로 나왔는지</param>

@@ -201,11 +201,12 @@ namespace Mage
         }
         #endregion
 
-        #region TargetName - 목표 이름 (지금 언어. 몬스터 이름, 용병이면 용병 이름, 아니면 빈 글)
+        #region TargetName - 목표 이름 (지금 언어. 몬스터 이름, 새면 새 이름, 용병이면 용병 이름, 아니면 빈 글)
         /// <param name="target">목표</param>
         static string TargetName(FieldUnitController target)
         {
             if (target.TryGetComponent(out EnemyController enemy) && enemy.Monster != null) return enemy.Monster.Name.GetLocalizedString();
+            if (target.TryGetComponent(out BirdController bird)) return bird.Bird.Name.GetLocalizedString();
             return target.TryGetComponent(out MercenaryController mercenary) && mercenary.Entry != null ? mercenary.Entry.Name.GetLocalizedString() : string.Empty;
         }
         #endregion

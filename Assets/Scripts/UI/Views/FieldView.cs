@@ -56,6 +56,9 @@ namespace Mage
         /// <summary>동물이 숨는 곳 (토끼 굴·산양 절벽·비버 물가. 인스펙터에서만 연결)</summary>
         [SerializeField] HideoutView[] _hideouts;
 
+        /// <summary>섬의 새 (BirdSites 프리팹. 앉는 자리·독수리 둥지. 인스펙터에서만 연결)</summary>
+        [SerializeField] BirdsView _birds;
+
         /// <summary>적 프리팹 (Enemy.prefab. 인스펙터에서만 연결)</summary>
         [SerializeField] EnemyController _enemyPrefab;
 
@@ -151,6 +154,9 @@ namespace Mage
 
         /// <summary>동물이 숨는 곳</summary>
         public HideoutView[] Hideouts => _hideouts;
+
+        /// <summary>섬의 새</summary>
+        public BirdsView Birds => _birds;
 
         /// <summary>적 프리팹</summary>
         public EnemyController EnemyPrefab => _enemyPrefab;

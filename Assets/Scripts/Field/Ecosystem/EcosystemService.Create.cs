@@ -76,22 +76,15 @@ namespace Mage
         }
         #endregion
 
-        #region PlaceFlyers - 나는 종: 와이번(하늘섬 차원문, 산양 절벽), 독수리(바위산, 산양 절벽), 박쥐(수정 동굴 차원문, 고블린 동굴), 오리(비버 연못)
+        #region PlaceFlyers - 나는 종: 와이번(하늘섬 차원문, 산양 절벽), 박쥐(수정 동굴 차원문, 고블린 동굴)
         void PlaceFlyers()
         {
-            // 산양 절벽
-            List<HabitatSiteEntry> cliffs = SitesOf(HerdKind.Goat);
             Add(HerdKind.Wyvern, "wyvern_" + PortalNames[SkyIsland], OpenSite(SkyIsland), 1);
-            foreach (HabitatSiteEntry cliff in cliffs) Add(HerdKind.Wyvern, "wyvern_" + cliff.Id, cliff, 0);
-            // 독수리는 네 곳 가운데 두 곳에 둘씩
-            int[] eagles = Shuffle(new List<int> { 2, 2, 0, 0 }).ToArray();
-            Add(HerdKind.Eagle, null, SitesOf(HerdKind.Eagle)[0], eagles[0]);
-            for (int i = 0; i < cliffs.Count; i++) Add(HerdKind.Eagle, null, cliffs[i], eagles[i + 1]);
-            Add(HerdKind.Bat, null, OpenSite(0), 14);
+            foreach (HabitatSiteEntry cliff in SitesOf(HerdKind.Goat)) Add(HerdKind.Wyvern, "wyvern_" + cliff.Id, cliff, 0);
+            Add(HerdKind.Bat, BatPrefix + PortalNames[0], OpenSite(0), 14);
             // 고블린 동굴 (첫날은 둘째 동굴에만)
             List<HabitatEntry> caves = _data.Of(HerdKind.Goblin);
-            for (int i = 0; i < caves.Count; i++) Add(HerdKind.Bat, null, caves[i].Site, i == 1 ? 8 : 0);
-            foreach (HabitatEntry pond in _data.Of(HerdKind.Beaver)) Add(HerdKind.Duck, null, pond.Site, 0);
+            for (int i = 0; i < caves.Count; i++) Add(HerdKind.Bat, BatPrefix + caves[i].Id, caves[i].Site, i == 1 ? 8 : 0);
         }
         #endregion
 
@@ -127,7 +120,7 @@ namespace Mage
 
         #region Add - 자리 하나를 더함
         /// <param name="kind">종</param>
-        /// <param name="id">자리 id (수만 세면 null)</param>
+        /// <param name="id">자리 id</param>
         /// <param name="site">섬의 어느 자리인지</param>
         /// <param name="count">첫날 수</param>
         void Add(HerdKind kind, string id, HabitatSiteEntry site, int count) => _data.Of(kind).Add(new HabitatEntry(id, kind, site, Km, count));

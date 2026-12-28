@@ -63,7 +63,7 @@ namespace Mage
             PreyEntry prey = Draw(found, have);
             prey.Site.Count--;
             den.Food += Math.Min(.5, Meat(prey.Kind));
-            LeaveCarcass(den, .05);
+            LeaveCarcass(den, .05, false);
         }
         #endregion
 

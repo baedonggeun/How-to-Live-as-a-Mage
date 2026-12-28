@@ -210,6 +210,18 @@ MonoBehaviour:
     m_Localized: No companion can cut the brambles
     m_Metadata:
       m_Items: []
+  - m_Id: 12632526489812992
+    m_Localized: Bird Meat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12632526527561728
+    m_Localized: Bat Meat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12632526527561729
+    m_Localized: 'Picked up: {0} (Rations: {1})'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

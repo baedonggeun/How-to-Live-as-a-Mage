@@ -9,6 +9,9 @@ namespace Mage
         /// <summary>쓰러뜨린 몬스터 (쓰러진 차례. 며칠 지나면 빠짐)</summary>
         public List<CorpseEntry> Corpses { get; } = new();
 
+        /// <summary>안 보는 데서 잡힌 시체를 어느 날 것까지 받았는지 (N일째)</summary>
+        public int CorpseDay { get; set; }
+
         /// <summary>찾아온 무리를 센 날 (N일째), 그날 찾아온 수</summary>
         public int VisitDay { get; set; }
         public int Visits { get; set; }

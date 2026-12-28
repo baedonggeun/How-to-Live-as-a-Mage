@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: adb31f619b8ef0a47a72699a5d92db03, type: 3}
   m_Name: Slime
   m_EditorClassIdentifier: Mage::Mage.HerdSO
-  _kind: 17
+  _kind: 15
   _roles:
   - _monster: {fileID: 11400000, guid: b9c68d1ddfa4df048b984a1251df6976, type: 2}
     _prefab: {fileID: 4275834319975834495, guid: 58a1ebb65f376784a88491f398e54d34, type: 3}

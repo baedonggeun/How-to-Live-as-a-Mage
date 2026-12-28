@@ -156,6 +156,23 @@ namespace Mage.Tests
             AddPerson(High + Vector3.right * 3f);
             EnemyController enemy = Spawn(Prefabs + kind, Data + kind, High + Vector3.back * distance, 1);
             FocusesMage.SetValue(enemy, enemy.Monster.MageFocusChance > 0f);
+            AssertHitsOnlyInTheOpen(High);
+        });
+        #endregion
+
+        #region EagleMissesTheSwallowed - 독수리도: 내리꽂는 사이사이에 갇혔다 풀려나기를 되풀이해도 갇혀 있는 동안에는 안 맞음
+        [Test]
+        public void EagleMissesTheSwallowed()
+        {
+            NestedEagle(12f);
+            AssertHitsOnlyInTheOpen(Vector3.zero);
+        }
+        #endregion
+
+        #region AssertHitsOnlyInTheOpen - 그 자리에서 드러나 있는 시간을 바꿔 가며 갇혔다 풀려나기를 되풀이함: 드러나 있을 때만 맞아야 함
+        /// <param name="at">풀려나는 자리</param>
+        void AssertHitsOnlyInTheOpen(Vector3 at)
+        {
             // 드러나 있을 때와 갇혀 있을 때 맞은 횟수
             int open = 0;
             int inside = 0;
@@ -169,12 +186,12 @@ namespace Mage.Tests
                 Run(free);
                 Swallow();
                 Run(1.5f);
-                _person.Free(High);
+                _person.Free(at);
                 _person.Heal(PersonHp);
             }
             Assert.That(open, Is.Positive);
             Assert.That(inside, Is.Zero);
-        });
+        }
         #endregion
 
         #region Swallow - 사람을 선 자리에서 몸속에 가둠 (가두기만 하는 몸이라 체력은 안 깎임)
