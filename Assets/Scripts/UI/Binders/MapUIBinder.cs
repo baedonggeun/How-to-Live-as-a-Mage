@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Mage
 {
     /// <summary>지도 칸 ← 안개 지도·지도 그림·플레이어·현재 목표·정문·발견한 차원문 (출처는 상태가 Bind로 넘김). 새로 밝힌 칸이 있으면 그림에 칠하게 하고 매 프레임 표시를 옮김. 보는 범위가 0이면 섬 전체(메뉴 지도 탭), 아니면 플레이어를 가운데 둔 그 범위(미니맵, 목표와 정문은 범위 밖이면 가장자리에 붙여 방향을 알림). 출처가 없으면 자리 글만</summary>
-    public sealed class MapUIBinder : MonoBehaviour
+    public sealed partial class MapUIBinder : MonoBehaviour
     {
         /// <summary>같은 칸의 참조 (인스펙터에서만 연결)</summary>
         [SerializeField] MapView _view;
