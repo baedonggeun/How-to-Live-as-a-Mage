@@ -65,6 +65,8 @@ namespace Mage
         void OnPressStart()
         {
             _pressSubscription = null;
+            // 에디터에서 누르기 전에 Play를 끄면 Exit가 안 불려 구독이 남음. 그다음 입력이 여기로 오지만 화면은 이미 없음
+            if (_view == null) return;
             if (_view.Intro == null)
             {
                 Debug.LogError("[Flow] TitleView에 Intro 연결 안 됨");
