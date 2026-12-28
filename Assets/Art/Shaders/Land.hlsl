@@ -41,36 +41,49 @@ float LandBurnt(float2 p)
     return 1.0 - smoothstep(_Volcano.z, _Volcano.w, distance(p, _Volcano.xy));
 }
 
-// 차원문 번짐 (PortalService.Spread.cs가 알림). xy = 가운데의 x·z, z = 반지름, w = 겉모습 (0 수정 동굴, 1 화산, 2 하늘섬, 3 가라앉은 신전)
-float4 _PortalSpreads[4];
+// 차원문 둘레의 변이한 지역 (PortalService.MutatedArea.cs가 알림). xy = 문의 x·z, z = 크기 (m, 없으면 0), w = 모양이 몇째 장인지 (0부터 셋씩 수정 동굴, 화산, 하늘섬, 가라앉은 신전)
+float4 _MutatedAreas[4];
+// 문을 가운데로 칸마다 문에서 땅 표면을 따라 잰 거리 ('섬 만들기' 창이 잼, 칸은 MutatedAreaCalculator)
+TEXTURE2D_ARRAY(_MutatedAreaShapes);
+// x = 모양 한 장의 너비 (m), y = 적힌 값 1이 몇 m인지
+float4 _MutatedAreaScale;
 
-// 그 자리가 든 번짐의 짙기 0~1과 겉모습. 가장자리는 얼룩을 따라 들쭉날쭉
-float LandSpread(float2 p, float2 patches, out int look)
+// 그 자리가 든 변이한 지역의 짙기 0~1과 겉모습. 가장자리는 얼룩을 따라 들쭉날쭉
+float LandMutation(float2 p, float2 patches, out int look)
 {
     float deep = 0.0;
     look = 0;
+    float ragged = (patches.y - 0.5) * 16.0;
     for (int i = 0; i < 4; i++)
     {
-        float4 spread = _PortalSpreads[i];
-        float here = spread.z > 0.0 ? saturate((spread.z - distance(p, spread.xy) + (patches.y - 0.5) * 16.0) / 9.0) : 0.0;
-        if (here > deep)
+        float4 area = _MutatedAreas[i];
+        float2 away = p - area.xy;
+        // 땅을 따라간 거리는 곧은 거리보다 짧을 수 없어서, 곧은 거리로도 밖이면 모양을 안 읽음
+        [branch]
+        if (area.z > 0.0 && length(away) < area.z + ragged)
         {
-            deep = here;
-            look = (int)(spread.w + 0.5);
+            float walk = SAMPLE_TEXTURE2D_ARRAY_LOD(_MutatedAreaShapes, sampler_LinearClamp, away / _MutatedAreaScale.x + 0.5, area.w, 0).r * _MutatedAreaScale.y;
+            float here = saturate((area.z + ragged - walk) / 9.0);
+            if (here > deep)
+            {
+                deep = here;
+                look = (int)((uint)(area.w + 0.5) / 3);
+            }
         }
     }
     return deep;
 }
 
-// 번짐이 물들인 바닥. 수정 동굴 = 푸르스름한 수정 가루, 화산 = 그을린 땅과 틈의 붉은 빛, 하늘섬 = 옅은 금빛 먼지, 가라앉은 신전 = 젖은 검푸른 이끼. crack = 바닥 무늬의 낮은 틈 0~1
-void LandSpreadTint(float2 p, float2 patches, float crack, inout float3 albedo, inout float smoothness, inout float3 glow)
+// 변이한 지역의 바닥. 수정 동굴 = 푸르스름한 수정 가루, 화산 = 그을린 땅과 틈의 붉은 빛, 하늘섬 = 옅은 금빛 먼지, 가라앉은 신전 = 젖은 검푸른 이끼. crack = 바닥 무늬의 낮은 틈 0~1
+// 바다는 안 물듦: 바닥이 물낯에서 1m 아래부터 옅어져 3m면 없음 (늪의 못은 0.7m보다 얕아서 다 물듦)
+void LandMutate(float3 position, float2 patches, float crack, inout float3 albedo, inout float smoothness, inout float3 glow)
 {
     int look;
-    float deep = LandSpread(p, patches, look);
+    float deep = LandMutation(position.xz, patches, look) * saturate((position.y + 3.0) * 0.5);
     float gray = dot(albedo, float3(0.3, 0.59, 0.11));
     // 틈이 난 데를 넓은 얼룩으로 한 번 더 걸러, 바닥 무늬가 되풀이되어 보이지 않게
     [branch]
-    if (deep > 0.0) crack *= smoothstep(0.42, 0.68, LandPatchesAt(p * 3.7).x);
+    if (deep > 0.0) crack *= smoothstep(0.42, 0.68, LandPatchesAt(position.xz * 3.7).x);
     float3 color = gray * float3(0.34, 0.5, 0.44);
     float wet = 0.7;
     float3 light = 0.0;

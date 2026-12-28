@@ -24,9 +24,6 @@ namespace Mage
         /// <summary>차원문마다 열린 후보 번호 (0~11)</summary>
         public int[] OpenCandidates { get; } = new int[4];
 
-        /// <summary>차원문 번짐이 온 거리 (걸어서 1.7km = 1)</summary>
-        public double Spread { get; set; }
-
         /// <summary>먹을 수 있는 시체</summary>
         public List<CarcassSpec> Carcasses { get; } = new();
 
@@ -54,7 +51,7 @@ namespace Mage
             Array.Clear(ScarceDays, 0, ScarceDays.Length);
             Carcasses.Clear();
             Day = PostDays = OrcStage = WarRest = 0;
-            KingProgress = Spread = 0;
+            KingProgress = 0;
             Rain = false;
         }
         #endregion

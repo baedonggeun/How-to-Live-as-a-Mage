@@ -168,8 +168,7 @@ namespace Mage
             _service.TorchesBlownOut += _torch.BlowOut;
             _service.LootStored += _dungeon.AddStash;
             _portals.Place();
-            _portals.Spread(run.Clock.Day);
-            foreach (PortalView portal in _view.Portals) _service.RegisterSpread(portal != null ? portal.Spread : null);
+            foreach (PortalView portal in _view.Portals) _service.RegisterMutatedArea(portal != null ? portal.Area : null);
             _service.ShadeSource = new TreeShadeService(Terrain.activeTerrains).Covers;
             _dens = new DenService(_view.Dens, _service, _ecosystem.Look, () => _weather.Now == Weather.Rain, () => _view.Clock.Part);
             _service.IsLivedIn = den => den.Point != null && _ecosystem.CountAt(den.Point.Id) > 0;

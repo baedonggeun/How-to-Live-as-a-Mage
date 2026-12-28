@@ -7,15 +7,15 @@ using Is = UnityEngine.TestTools.Constraints.Is;
 
 namespace Mage.Tests
 {
-    // 샐러맨더: 차원문 번짐 안에 들어온 사람만 쫓음, 둘레 땅에 불 뿜기(물로 끔), 물에 맞거나 번짐 밖이면 느려짐, 불에는 거의 안 다침, 체력 1/4이면 달아남
+    // 샐러맨더: 차원문 둘레의 변이한 지역 안에 들어온 사람만 쫓음, 둘레 땅에 불 뿜기(물로 끔), 물에 맞거나 변이한 지역 밖이면 느려짐, 불에는 거의 안 다침, 체력 1/4이면 달아남
     public sealed partial class EnemyGimmickTests
     {
-        #region SalamanderWatchesOnlyTheSpread - 번짐 밖에 선 사람은 가까워도 그대로 두고, 번짐 안에 들어오면 쫓음
+        #region SalamanderWatchesOnlyTheMutatedArea - 변이한 지역 밖에 선 사람은 가까워도 그대로 두고, 안에 들어오면 쫓음
         [Test]
-        public void SalamanderWatchesOnlyTheSpread()
+        public void SalamanderWatchesOnlyTheMutatedArea()
         {
-            AddSpread(Vector3.forward * 20f);
-            // 번짐 가운데의 샐러맨더 (사람까지 20m, 알아채는 거리 24m)
+            AddMutatedArea(Vector3.forward * 20f);
+            // 변이한 지역 가운데의 샐러맨더 (사람까지 20m, 알아채는 거리 24m)
             EnemyController salamander = SpawnPortal("Salamander", Vector3.forward * 20f);
             Run(2f);
             Assert.That(salamander.DebugDoing, Is.EqualTo("기본 행동 · 돌아다니기"));
@@ -31,7 +31,7 @@ namespace Mage.Tests
         [Test]
         public void SalamanderBurnsTheGround()
         {
-            AddSpread(Vector3.zero);
+            AddMutatedArea(Vector3.zero);
             // 3m 앞의 샐러맨더, 불이 안 닿는 사람
             EnemyController salamander = SpawnPortal("Salamander", Vector3.forward * 3f);
             FieldUnitController away = AddPerson(Vector3.back * 5f);
@@ -54,7 +54,7 @@ namespace Mage.Tests
         [Test]
         public void SteppingAwayFromTheBreath()
         {
-            AddSpread(Vector3.zero);
+            AddMutatedArea(Vector3.zero);
             // 3m 앞의 샐러맨더
             EnemyController salamander = SpawnPortal("Salamander", Vector3.forward * 3f);
             RunUntil(salamander, "불 뿜기 · 숨 들이쉬기", Notice);
@@ -69,7 +69,7 @@ namespace Mage.Tests
         [Test]
         public void WaterPutsTheFireOut()
         {
-            AddSpread(Vector3.zero);
+            AddMutatedArea(Vector3.zero);
             // 땅에 불을 남긴 샐러맨더, 그 불 자리
             EnemyController salamander = SpawnPortal("Salamander", Vector3.forward * 3f);
             RunUntil(salamander, "불 뿜기 · 숨 고르기", 2f);
@@ -86,8 +86,8 @@ namespace Mage.Tests
         [Test]
         public void WaterCoolsAndFireBarelyHurts()
         {
-            AddSpread(Vector3.forward * 30f);
-            // 번짐 가운데의 샐러맨더
+            AddMutatedArea(Vector3.forward * 30f);
+            // 변이한 지역 가운데의 샐러맨더
             EnemyController salamander = SpawnPortal("Salamander", Vector3.forward * 30f);
             salamander.Unit.TakeSpell(20f, FieldStatus.Burn, SpellElement.Fire, _person);
             Assert.That(salamander.Unit.Hp, Is.EqualTo(salamander.Unit.MaxHp - 5f));
@@ -100,12 +100,12 @@ namespace Mage.Tests
         }
         #endregion
 
-        #region SalamanderOutsideTheSpread - 번짐 밖에서 때린 사람은 밖까지 쫓아 나오지만, 밖에서는 식어서 느리고 불을 안 뿜음
+        #region SalamanderOutsideTheMutatedArea - 변이한 지역 밖에서 때린 사람은 밖까지 쫓아 나오지만, 밖에서는 식어서 느리고 불을 안 뿜음
         [Test]
-        public void SalamanderOutsideTheSpread()
+        public void SalamanderOutsideTheMutatedArea()
         {
-            AddSpread(Vector3.forward * 40f);
-            // 번짐 밖에 나와 있는 샐러맨더 (사람도 밖)
+            AddMutatedArea(Vector3.forward * 40f);
+            // 변이한 지역 밖에 나와 있는 샐러맨더 (사람도 밖)
             EnemyController salamander = SpawnPortal("Salamander", Vector3.forward * 4f);
             Run(1f);
             Assert.That(salamander.DebugDoing, Is.EqualTo("기본 행동 · 돌아다니기"));
@@ -122,7 +122,7 @@ namespace Mage.Tests
         [Test]
         public void WoundedSalamanderFlees()
         {
-            AddSpread(Vector3.zero);
+            AddMutatedArea(Vector3.zero);
             // 8m 앞의 샐러맨더
             EnemyController salamander = SpawnPortal("Salamander", Vector3.forward * 8f);
             Run(Notice);
@@ -140,7 +140,7 @@ namespace Mage.Tests
         [Test]
         public void SalamanderAllocatesNothingPerFrame()
         {
-            AddSpread(Vector3.zero);
+            AddMutatedArea(Vector3.zero);
             // 붙은 샐러맨더
             EnemyController salamander = SpawnPortal("Salamander", Vector3.forward);
             RunUntil(salamander, "불 뿜기 · 숨 고르기", 2f);
@@ -149,15 +149,15 @@ namespace Mage.Tests
         }
         #endregion
 
-        #region AddSpread - 차원문 번짐 하나(반지름 14m)를 놓고 현장 규칙에 넣음
+        #region AddMutatedArea - 둥근 변이한 지역 하나(크기 14m)를 놓고 현장 규칙에 넣음
         /// <param name="at">가운데</param>
-        void AddSpread(Vector3 at)
+        void AddMutatedArea(Vector3 at)
         {
-            // 놓은 번짐
-            PortalSpreadView spread = new GameObject("Spread").AddComponent<PortalSpreadView>();
-            _extras.Add(spread.gameObject);
-            spread.transform.position = at;
-            _field.RegisterSpread(spread);
+            // 놓은 변이한 지역
+            MutatedAreaView area = new GameObject("MutatedArea").AddComponent<MutatedAreaView>();
+            _extras.Add(area.gameObject);
+            area.transform.position = at;
+            _field.RegisterMutatedArea(area);
         }
         #endregion
     }

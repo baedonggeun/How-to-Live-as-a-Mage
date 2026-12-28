@@ -113,18 +113,18 @@ namespace Mage
         public float Reach(FieldUnitController target) => Monster.AttackRange + target.Radius + _unit.Radius * SelfReachRatio;
         #endregion
 
-        #region PickTarget - 마법사를 노리는 적이고 마법사가 26m 안에 있으면 마법사, 아니면 가장 가까운 파티 몸 (46m 안. 번짐에 사는 몬스터는 번짐 안에서만). 없으면 null. 다른 몬스터에게 잡혀 숨겨진 사람은 마법사든 모험가든 안 고름
+        #region PickTarget - 마법사를 노리는 적이고 마법사가 26m 안에 있으면 마법사, 아니면 가장 가까운 파티 몸 (46m 안. 변이한 지역에 사는 몬스터는 그 안에서만). 없으면 null. 다른 몬스터에게 잡혀 숨겨진 사람은 마법사든 모험가든 안 고름
         FieldUnitController PickTarget()
         {
             // 마법사 몸
             FieldUnitController player = _service.Player;
             if (_focusMage && player.IsAlive && player.Cover != FieldCover.Inside && (player.transform.position - transform.position).sqrMagnitude <= MageFocusDistance * MageFocusDistance)
                 return player;
-            return _service.Nearest(FieldTeam.Party, transform.position, GiveUpDistance, OnlyInSpread);
+            return _service.Nearest(FieldTeam.Party, transform.position, GiveUpDistance, OnlyInMutatedArea);
         }
         #endregion
 
-        #region GiveUp - 쫓기나 피하기를 그만두고 그 자리를 집으로 삼아 쉼 (번짐에 사는 몬스터와 하늘에 뜬 몬스터는 원래 집으로, 때마다 있을 곳이 있는 몬스터는 그리로 돌아감)
+        #region GiveUp - 쫓기나 피하기를 그만두고 그 자리를 집으로 삼아 쉼 (변이한 지역에 사는 몬스터와 하늘에 뜬 몬스터는 원래 집으로, 때마다 있을 곳이 있는 몬스터는 그리로 돌아감)
         public void GiveUp()
         {
             _state = EnemyState.Idle;
@@ -134,7 +134,7 @@ namespace Mage
             _provoked = false;
             Scheme = WildScheme.None;
             Calm();
-            if (_haunt == null && !_livesInSpread && !IsAloft) _home = transform.position;
+            if (_haunt == null && !_livesInMutatedArea && !IsAloft) _home = transform.position;
             _settled = false;
             _cry = 0f;
             _wanderWait = Random.Range(WanderWaitMin, WanderWaitMax);

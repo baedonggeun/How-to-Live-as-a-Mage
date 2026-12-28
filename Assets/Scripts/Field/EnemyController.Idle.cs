@@ -58,8 +58,8 @@ namespace Mage
             // 알아채는 거리 (안개면 짧아지고, 정찰하는 때면 길어짐. 꾀를 그만둔 지 얼마 안 됐으면 맞닥뜨릴 때만)
             float range = Monster.AggroRange * _service.NoticeScale * Sense;
             if (_bored > 0f) range = Mathf.Min(range, MeetDistance);
-            // 알아챈 파티 몸 (알아채는 거리 안 가장 가까운 것. 번짐에 사는 몬스터는 번짐 안에서만)
-            FieldUnitController seen = _service.Nearest(FieldTeam.Party, transform.position, range, OnlyInSpread);
+            // 알아챈 파티 몸 (알아채는 거리 안 가장 가까운 것. 변이한 지역에 사는 몬스터는 그 안에서만)
+            FieldUnitController seen = _service.Nearest(FieldTeam.Party, transform.position, range, OnlyInMutatedArea);
             if (seen == null) return false;
             if (IsPerched) Wake(seen);
             else if (CanScheme(seen)) _service.Plot(this, seen);

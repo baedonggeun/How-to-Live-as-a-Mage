@@ -113,8 +113,8 @@ void GroundFragment(Varyings input, out half4 outColor : SV_Target0)
         }
     #endif
 
-    // 차원문 번짐. 틈 = 바닥 무늬의 낮은 데
-    LandSpreadTint(position.xz, patches, smoothstep(0.5, 0.2, ground.a), albedo, smoothness, glow);
+    // 차원문 둘레의 변이한 지역. 틈 = 바닥 무늬의 낮은 데
+    LandMutate(position, patches, smoothstep(0.5, 0.2, ground.a), albedo, smoothness, glow);
 
     InitializeBakedGIData(input, data);
     half4 color = UniversalFragmentPBR(data, albedo, 0.0, half3(0.0, 0.0, 0.0), smoothness, occlusion, glow, 1.0);

@@ -92,7 +92,7 @@ namespace Mage
             GrowPortalBeasts();
             GrowSpiders();
             GrowSlimes();
-            SpreadPortals();
+            GrowMutants();
             GrowGrove();
             Return();
         }

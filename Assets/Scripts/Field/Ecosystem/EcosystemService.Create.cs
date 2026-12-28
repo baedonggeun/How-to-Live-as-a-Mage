@@ -26,7 +26,6 @@ namespace Mage
             _data.Clear();
             _data.RandomState = seed;
             _data.Day = 1;
-            _data.Spread = FirstSpread;
             for (int i = 0; i < PortalNames.Length; i++)
                 _data.OpenCandidates[i] = i * EcosystemSO.CandidatesPerPortal + (int)Math.Floor(Next() * EcosystemSO.CandidatesPerPortal);
 
@@ -71,9 +70,9 @@ namespace Mage
         #region PlacePortalHerds - 열린 차원문 둘레의 무리: 변이 짐승, 크리스탈 웜(수정 동굴), 샐러맨더(화산)
         void PlacePortalHerds()
         {
-            for (int i = 0; i < PortalNames.Length; i++) Add(HerdKind.Mutant, "mutant_" + PortalNames[i], OpenSite(i), FirstMutants[i]);
-            Add(HerdKind.CrystalWorm, "worm_" + PortalNames[0], OpenSite(0), 2);
-            Add(HerdKind.Salamander, "salamander_" + PortalNames[1], OpenSite(1), 2);
+            for (int i = 0; i < PortalNames.Length; i++) Add(HerdKind.Mutant, "mutant_" + PortalNames[i], OpenSite(i), MutantRooms[i]);
+            Add(HerdKind.CrystalWorm, "worm_" + PortalNames[0], OpenSite(0), WormRoom);
+            Add(HerdKind.Salamander, "salamander_" + PortalNames[1], OpenSite(1), SalamanderRoom);
         }
         #endregion
 

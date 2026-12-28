@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>기믹 '불 뿜기' (샐러맨더): 차원문 번짐 안에 들어온 사람이 불이 닿는 거리에 있으면, 숨을 들이쉬었다가 둘레에 불을 뿜음. 맞은 사람은 화상에 걸리고, 뿜은 땅은 한동안 타서 설 자리가 줄어듦 (물 주문을 떨어뜨리면 꺼짐). 앞서 태운 땅이 아직 타는 동안 그 위에서는 다시 안 뿜음. 비 오는 날은 불이 약함</summary>
+    /// <summary>기믹 '불 뿜기' (샐러맨더): 차원문 둘레의 변이한 지역 안에 들어온 사람이 불이 닿는 거리에 있으면, 숨을 들이쉬었다가 둘레에 불을 뿜음. 맞은 사람은 화상에 걸리고, 뿜은 땅은 한동안 타서 설 자리가 줄어듦 (물 주문을 떨어뜨리면 꺼짐). 앞서 태운 땅이 아직 타는 동안 그 위에서는 다시 안 뿜음. 비 오는 날은 불이 약함</summary>
     public sealed partial class BreathGimmick : EnemyGimmick
     {
         /// <summary>단계</summary>
@@ -70,13 +70,13 @@ namespace Mage
         /// <summary>마지막으로 태운 땅 (다 탔거나 꺼졌으면 null)</summary>
         SpellFieldController _fire;
 
-        #region CanStart - 알아챈 사람이 번짐 안에 있고 불이 닿는 거리인지, 지금 선 땅이 아직 타고 있지 않은지
+        #region CanStart - 알아챈 사람이 변이한 지역 안에 있고 불이 닿는 거리인지, 지금 선 땅이 아직 타고 있지 않은지
         public override bool CanStart()
         {
             if (Body.Noticed == null || (_fire != null && Body.DistanceTo(_fire.transform.position) <= _fireRadius)) return false;
             // 노리는 사람 자리
             Vector3 at = Body.Noticed.transform.position;
-            return Body.DistanceTo(at) <= _reach && Field.InSpread(at);
+            return Body.DistanceTo(at) <= _reach && Field.InMutatedArea(at);
         }
         #endregion
 

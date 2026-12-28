@@ -1755,7 +1755,7 @@ GameObject:
   - component: {fileID: 415940146422465685}
   - component: {fileID: 3524078932143101978}
   m_Layer: 0
-  m_Name: VolcanoSpread
+  m_Name: RedGround
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1788,9 +1788,10 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 45731450701f0474283f534f7319d90f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Mage::Mage.PortalSpreadView
-  _radius: 14
+  m_EditorClassIdentifier: Mage::Mage.MutatedAreaView
+  _size: 14
   _look: 1
+  _shapes: {fileID: 0}
 --- !u!1 &3212165482379195552
 GameObject:
   m_ObjectHideFlags: 0

@@ -11,7 +11,7 @@ namespace Mage
         /// <summary>마지막으로 이 몬스터를 때린 몸 (없으면 null)</summary>
         public FieldUnitController Attacker { get; private set; }
 
-        #region OnDamaged - 다른 몬스터에게 맞았으면 누가 때렸는지만 적음 (사냥감이면 이제 못 달아남). 마법사가 때렸으면 대상 체력 막대에 알림. 번짐에 사는 몬스터를 번짐 밖에서 때렸으면 밖까지 쫓음. 꾀를 부리고 있었으면 들킴. 쉬고 있었으면 때린 몸을 쫓게 무리를 깨움
+        #region OnDamaged - 다른 몬스터에게 맞았으면 누가 때렸는지만 적음 (사냥감이면 이제 못 달아남). 마법사가 때렸으면 대상 체력 막대에 알림. 변이한 지역에 사는 몬스터를 그 밖에서 때렸으면 밖까지 쫓음. 꾀를 부리고 있었으면 들킴. 쉬고 있었으면 때린 몸을 쫓게 무리를 깨움
         /// <param name="unit">맞은 몸 (이 적)</param>
         /// <param name="amount">실제 피해</param>
         /// <param name="source">때린 몸 (없으면 null)</param>
@@ -25,7 +25,7 @@ namespace Mage
             }
             if (source != null && source == _service.Player) _service.ReportHit(_unit);
             if (source != null && source.IsWebbed) source.Cocoon.Expose();
-            if (_livesInSpread && source != null && !_service.InSpread(source.transform.position)) _provoked = true;
+            if (_livesInMutatedArea && source != null && !_service.InMutatedArea(source.transform.position)) _provoked = true;
             if (Scheme != WildScheme.None) _service.Reveal(this);
             if (_state != EnemyState.Chase && _state != EnemyState.Dead && source != null && source.IsAlive) Spot(source);
         }

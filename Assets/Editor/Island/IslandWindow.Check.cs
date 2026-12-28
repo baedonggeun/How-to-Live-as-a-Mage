@@ -30,7 +30,7 @@ namespace Mage
             ["수정 동굴"] = "골짜기", ["화산"] = "화산", ["하늘섬"] = "하늘섬 산", ["가라앉은 신전"] = "큰 늪",
         };
 
-        #region CheckIsland - 자리가 제 땅에 있는지와 정문에서 걸어서 닿는지를 봄
+        #region CheckIsland - 자리가 제 땅에 있는지와 정문에서 걸어서 닿는지, 변이한 지역이 겹치거나 닿으면 안 되는 데에 닿는지를 봄
         void CheckIsland()
         {
             // 어긋난 것
@@ -54,6 +54,7 @@ namespace Mage
             Dictionary<Vector2Int, Vector3> reached = Walk(tiles);
             wrong.AddRange(Plan.sites.Where(s => !Reaches(s, tiles, reached)).Select(s => $"{s.id} {s.t}: 못 닿음"));
             wrong.AddRange(WrongPacks());
+            wrong.AddRange(WrongAreas());
             Note($"자리 {Plan.sites.Length}곳, 걸어서 닿는 넓이 {reached.Count * CheckStep * CheckStep / 1e6f:0.0}km²");
             Note(wrong.Count == 0 ? "어긋난 곳 없음" : $"어긋난 곳 {wrong.Count}: {string.Join(", ", wrong)}");
         }

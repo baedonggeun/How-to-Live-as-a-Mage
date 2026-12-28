@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 
 namespace Mage
 {
-    /// <summary>섬 만들기 창 (에디터 전용 도구 창, Tools > Mage > 섬 만들기): 섬 도면에서 뽑은 파일을 읽어 지형·나무·물·길찾기를 깔고, 한 장만 깔아 재 보고, 다 깐 섬을 검사함. 하는 일마다 partial 파일 (Measure·Island·Ground·Tree·Forest·Water·Mesh·Path·Check)</summary>
+    /// <summary>섬 만들기 창 (에디터 전용 도구 창, Tools > Mage > 섬 만들기): 섬 도면에서 뽑은 파일을 읽어 지형·나무·물·길찾기를 깔고, 한 장만 깔아 재 보고, 다 깐 섬을 검사함. 하는 일마다 partial 파일 (Measure·Island·Ground·Tree·Forest·Water·Mesh·Path·MutatedArea·Check)</summary>
     public sealed partial class IslandWindow : EditorWindow
     {
         /// <summary>도면에서 뽑은 파일 폴더를 기억하는 EditorPrefs 키</summary>

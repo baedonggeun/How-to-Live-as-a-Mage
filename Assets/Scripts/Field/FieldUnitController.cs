@@ -34,7 +34,7 @@ namespace Mage
         /// <summary>구속: 3초 동안 못 움직임 (때리기는 됨)</summary>
         Root,
 
-        /// <summary>식음: 5초 동안 이동·공격 40% 느려짐 (불의 몸이 물에 맞거나 번짐 밖에 있을 때만 걸림)</summary>
+        /// <summary>식음: 5초 동안 이동·공격 40% 느려짐 (불의 몸이 물에 맞거나 변이한 지역 밖에 있을 때만 걸림)</summary>
         Chill,
     }
 

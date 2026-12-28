@@ -6186,7 +6186,7 @@ PrefabInstance:
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 8067210736307008298, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
-      propertyPath: _spread
+      propertyPath: _area
       value: 
       objectReference: {fileID: 421565839}
     - target: {fileID: 8067210736307008298, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
@@ -21396,7 +21396,7 @@ PrefabInstance:
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 8067210736307008298, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
-      propertyPath: _spread
+      propertyPath: _area
       value: 
       objectReference: {fileID: 488902205}
     - target: {fileID: 8067210736307008298, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
@@ -37763,7 +37763,7 @@ GameObject:
   - component: {fileID: 421565838}
   - component: {fileID: 421565839}
   m_Layer: 0
-  m_Name: Spread
+  m_Name: MutatedArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -37795,9 +37795,10 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 45731450701f0474283f534f7319d90f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Mage::Mage.PortalSpreadView
-  _radius: 100
+  m_EditorClassIdentifier: Mage::Mage.MutatedAreaView
+  _size: 400
   _look: 3
+  _shapes: {fileID: 18700000, guid: 28571d9792c4199408a035af3140f40e, type: 2}
 --- !u!1 &422432743
 GameObject:
   m_ObjectHideFlags: 0
@@ -41534,7 +41535,7 @@ PrefabInstance:
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 8067210736307008298, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
-      propertyPath: _spread
+      propertyPath: _area
       value: 
       objectReference: {fileID: 1024521317}
     - target: {fileID: 8067210736307008298, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
@@ -43203,7 +43204,7 @@ GameObject:
   - component: {fileID: 488902204}
   - component: {fileID: 488902205}
   m_Layer: 0
-  m_Name: Spread
+  m_Name: MutatedArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43235,9 +43236,10 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 45731450701f0474283f534f7319d90f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Mage::Mage.PortalSpreadView
-  _radius: 100
+  m_EditorClassIdentifier: Mage::Mage.MutatedAreaView
+  _size: 300
   _look: 2
+  _shapes: {fileID: 18700000, guid: 28571d9792c4199408a035af3140f40e, type: 2}
 --- !u!1 &490203427
 GameObject:
   m_ObjectHideFlags: 0
@@ -72787,7 +72789,7 @@ GameObject:
   - component: {fileID: 840488511}
   - component: {fileID: 840488512}
   m_Layer: 0
-  m_Name: Spread
+  m_Name: MutatedArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -72819,9 +72821,10 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 45731450701f0474283f534f7319d90f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Mage::Mage.PortalSpreadView
-  _radius: 100
+  m_EditorClassIdentifier: Mage::Mage.MutatedAreaView
+  _size: 300
   _look: 0
+  _shapes: {fileID: 18700000, guid: 28571d9792c4199408a035af3140f40e, type: 2}
 --- !u!1001 &841430276
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -78589,7 +78592,7 @@ PrefabInstance:
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 8067210736307008298, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
-      propertyPath: _spread
+      propertyPath: _area
       value: 
       objectReference: {fileID: 840488512}
     - target: {fileID: 8067210736307008298, guid: 46a94c298ec32544795bb2c4e72a6952, type: 3}
@@ -86502,7 +86505,7 @@ GameObject:
   - component: {fileID: 1024521316}
   - component: {fileID: 1024521317}
   m_Layer: 0
-  m_Name: Spread
+  m_Name: MutatedArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -86534,9 +86537,10 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 45731450701f0474283f534f7319d90f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Mage::Mage.PortalSpreadView
-  _radius: 100
+  m_EditorClassIdentifier: Mage::Mage.MutatedAreaView
+  _size: 400
   _look: 1
+  _shapes: {fileID: 18700000, guid: 28571d9792c4199408a035af3140f40e, type: 2}
 --- !u!1 &1026949105
 GameObject:
   m_ObjectHideFlags: 0

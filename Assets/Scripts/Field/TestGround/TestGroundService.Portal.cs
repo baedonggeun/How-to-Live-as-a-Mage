@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    // 차원문 몬스터 불러내기: 슬라임과 크리스탈 웜은 마법사 앞에, 샐러맨더는 작은 화산 번짐(붉은 땅) 가운데에
+    // 차원문 몬스터 불러내기: 슬라임과 크리스탈 웜은 마법사 앞에, 샐러맨더는 화산 둘레처럼 변이한 붉은 땅 가운데에
     public sealed partial class TestGroundService
     {
         /// <summary>슬라임을 불러내는 거리 (m, 마법사 앞). 밟아야 깨어남</summary>
@@ -25,14 +25,14 @@ namespace Mage
         /// <summary>불러낼 슬라임 수</summary>
         int _slimes = 1;
 
-        /// <summary>평지의 작은 화산 번짐 (평지를 꺼낼 때 찾음)</summary>
-        PortalSpreadView _spread;
+        /// <summary>평지의 붉은 땅 (작고 둥근 변이한 지역. 평지를 꺼낼 때 찾음)</summary>
+        MutatedAreaView _redGround;
 
-        #region OpenSpread - 평지의 번짐을 현장 규칙에 등록함 (평지를 꺼낼 때)
-        void OpenSpread()
+        #region OpenMutatedArea - 평지의 붉은 땅을 현장 규칙에 등록함 (평지를 꺼낼 때)
+        void OpenMutatedArea()
         {
-            _spread = _ground.GetComponentInChildren<PortalSpreadView>();
-            _field.RegisterSpread(_spread);
+            _redGround = _ground.GetComponentInChildren<MutatedAreaView>();
+            _field.RegisterMutatedArea(_redGround);
         }
         #endregion
 
@@ -68,15 +68,15 @@ namespace Mage
         }
         #endregion
 
-        #region DebugSpawnSalamander - 샐러맨더 한 마리를 붉은 땅(작은 화산 번짐) 가운데에
+        #region DebugSpawnSalamander - 샐러맨더 한 마리를 붉은 땅 가운데에
         [DebugControl("몬스터", "샐러맨더 불러내기")]
         string DebugSpawnSalamander()
         {
             if (!IsReady()) return "먼저 [시험용 평지로]";
-            // 번짐 가운데
-            Vector3 center = _spread.transform.position;
+            // 붉은 땅 가운데
+            Vector3 center = _redGround.transform.position;
             Spawn(Salamander, center, _nextPack++, 0f);
-            return string.Format(CultureInfo.InvariantCulture, "샐러맨더를 붉은 땅 가운데({0})에. 붉은 땅(반지름 {1:F0}m) 안으로 들어가면 쫓아오고, 가까이 가면 둘레에 불을 뿜음", Where(center), _spread.Radius);
+            return string.Format(CultureInfo.InvariantCulture, "샐러맨더를 붉은 땅 가운데({0})에. 붉은 땅(반지름 {1:F0}m) 안으로 들어가면 쫓아오고, 가까이 가면 둘레에 불을 뿜음", Where(center), _redGround.Size);
         }
         #endregion
 

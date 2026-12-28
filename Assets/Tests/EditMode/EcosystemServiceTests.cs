@@ -17,6 +17,12 @@ namespace Mage.Tests
         /// <summary>모형이 뽑은 수 (첫 줄 = 칸 이름. 그다음 = 씨앗|하는 일|날|그날까지 뽑은 난수 수|자리마다 수. 0일 줄은 차원문이 열린 후보)</summary>
         const string CountsPath = "Assets/Tests/EditMode/EcosystemCounts.txt";
 
+        /// <summary>모형이 쓴 변이한 지역의 넓이 (후보 열둘, km²). 섬의 땅을 고쳐 다시 재도 모형과 견줄 수 있게 여기 적어 둠</summary>
+        static readonly double[] ModelAreas = { .146, .137, .155, .347, .395, .352, .088, .085, .119, .413, .47, .486 };
+
+        /// <summary>모형에서 변이한 지역 안에 든 자리 (후보 번호, 자리 id): 큰 늪의 슬라임과 비버 못</summary>
+        static readonly (int, string)[] ModelMutated = { (9, "lair_020"), (11, "lair_043") };
+
         /// <summary>난수를 하나 뽑을 때마다 늘어나는 값</summary>
         const uint RandomStep = 0x6D2B79F5u;
 
@@ -407,8 +413,43 @@ namespace Mage.Tests
             data.Of(kind).Where(site => site.Count > 0).OrderBy(site => site.Site.East * site.Site.East + (site.Site.North - .12) * (site.Site.North - .12)).FirstOrDefault();
         #endregion
 
-        #region Map - 섬의 사는 자리 데이터
-        static EcosystemSO Map() => AssetDatabase.LoadAssetAtPath<EcosystemSO>(MapPath);
+        #region PortalBeastsKeepTheirNumbers - 차원문 둘레에는 첫날부터 정한 수가 살고, 날이 지나도 그보다 안 늘고, 잡아서 비워도 두 달 안에 다시 다 참
+        [Test]
+        public void PortalBeastsKeepTheirNumbers()
+        {
+            var data = new EcosystemEntry();
+            var island = new EcosystemService(data, Map(), 42);
+            // 크리스탈 웜, 샐러맨더, 차원문 넷의 변이 짐승. 정한 수
+            HabitatEntry[] beasts = new[] { HerdKind.CrystalWorm, HerdKind.Salamander, HerdKind.Mutant }.SelectMany(kind => data.Of(kind)).ToArray();
+            int[] rooms = { 3, 3, 2, 4, 4, 4 };
+            island.CountTo(1);
+            Assert.That(beasts.Select(site => site.Count), Is.EqualTo(rooms));
+            for (int day = 2; day <= 150; day++)
+            {
+                island.CountTo(day);
+                for (int i = 0; i < beasts.Length; i++) Assert.That(beasts[i].Count, Is.LessThanOrEqualTo(rooms[i]), $"{day}일째 {beasts[i].Id}");
+            }
+            foreach (HabitatEntry site in beasts)
+                while (site.Count > 0) island.Kill(site.Id);
+            // 다시 다 찬 적이 있는 곳
+            var full = new HashSet<HabitatEntry>();
+            for (int day = 151; day <= 210; day++)
+            {
+                island.CountTo(day);
+                full.UnionWith(beasts.Where((site, i) => site.Count == rooms[i]));
+            }
+            Assert.That(full, Is.EquivalentTo(beasts));
+        }
+        #endregion
+
+        #region Map - 섬의 사는 자리 데이터 (변이한 지역은 모형이 쓴 값으로)
+        static EcosystemSO Map()
+        {
+            // 에셋이 안 바뀌게 떠 온 것
+            EcosystemSO map = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<EcosystemSO>(MapPath));
+            map.SetAreas(ModelAreas, (candidate, site) => ModelMutated.Contains((candidate, site.Id)));
+            return map;
+        }
         #endregion
     }
 }

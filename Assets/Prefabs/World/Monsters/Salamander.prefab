@@ -667,7 +667,7 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1222089151962726343, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}
-      propertyPath: _livesInSpread
+      propertyPath: _livesInMutatedArea
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1222089151962726343, guid: 935fda4dce002be48b4a89aba7f2b2a9, type: 3}

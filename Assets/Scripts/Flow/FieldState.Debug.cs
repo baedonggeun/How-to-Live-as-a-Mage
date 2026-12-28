@@ -104,7 +104,6 @@ namespace Mage
             string done = _ecosystem.DebugRestart(_view.Clock.Day);
             _portals.DebugForget();
             _portals.Place();
-            _portals.Spread(_view.Clock.Day);
             _view.Resources.DebugReopen();
             _quest.SettleIfEmpty();
             _camps.Open(_view.Player.transform.position);
@@ -127,6 +126,11 @@ namespace Mage
         string DebugWhere => FieldService.IsOutside(_view.Player.transform.position)
             ? string.Format(CultureInfo.InvariantCulture, "{0}지역 {1}", RegionAt(), _land.DebugNameAt(_view.Player.transform.position))
             : DebugGround.Contains(_view.Player.transform.position) ? "시험용 평지" : "던전 안";
+        #endregion
+
+        #region DebugMutatedArea - 마법사가 어느 변이한 지역 안에 섰는지와 그 문에서의 거리
+        [DebugControl("변이한 지역", "지금 선 곳")]
+        string DebugMutatedArea => FieldService.IsOutside(_view.Player.transform.position) ? _portals.DebugAreaAt(_view.Player.transform.position) : "섬 위가 아님";
         #endregion
 
         #region DebugInvincible - 마법사가 피해를 안 받는지 (방호막과 따로)

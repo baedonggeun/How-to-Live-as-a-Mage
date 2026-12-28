@@ -99,7 +99,7 @@ namespace Mage
         }
         #endregion
 
-        #region Open - 평지를 꺼내고 숨는 곳과 번짐과 나무와 거미굴과 드라이어드 숲을 현장 규칙에 등록함 (이미 꺼냈으면 그대로). 파티를 놓을 자리(평지 가운데)
+        #region Open - 평지를 꺼내고 숨는 곳과 변이한 지역과 나무와 거미굴과 드라이어드 숲을 현장 규칙에 등록함 (이미 꺼냈으면 그대로). 파티를 놓을 자리(평지 가운데)
         public Transform Open()
         {
             if (_ground != null) return _ground;
@@ -108,7 +108,7 @@ namespace Mage
             SceneManager.MoveGameObjectToScene(ground, _scene);
             _ground = ground.transform;
             foreach (HideoutView hideout in ground.GetComponentsInChildren<HideoutView>()) _field.RegisterHideout(hideout);
-            OpenSpread();
+            OpenMutatedArea();
             OpenTrees();
             OpenDen();
             OpenGrove();

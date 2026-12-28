@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>차원문 캡슐 (MonoBehaviour 아님. FieldState가 만들고 이음): 판 데이터와 차원문 표지, 열린 자리를 묻는 함수를 받아, 차원문을 그 판에 열린 후보 자리에 놓음 (어디에 열렸는지는 생태계가 새 게임 첫날 뽑음). 마법사가 문에서 36m 안(같은 층)에 들어오면 발견: 판 데이터에 남기고 Found로 지역 번호를 알림. 지도에 보일 발견한 자리를 줌</summary>
+    /// <summary>차원문 캡슐 (MonoBehaviour 아님. FieldState가 만들고 이음): 판 데이터와 차원문 표지, 열린 자리를 묻는 함수를 받아, 차원문을 그 판에 열린 후보 자리에 놓고 둘레의 변이한 지역을 물들임 (어디에 열렸는지는 생태계가 새 게임 첫날 뽑음). 마법사가 문에서 36m 안(같은 층)에 들어오면 발견: 판 데이터에 남기고 Found로 지역 번호를 알림. 지도에 보일 발견한 자리를 줌</summary>
     public sealed partial class PortalService
     {
         /// <summary>이 거리 안에 들어오면 발견 (m)</summary>
@@ -45,7 +45,7 @@ namespace Mage
         }
         #endregion
 
-        #region Place - 차원문을 열린 후보 자리에 놓음 (빈 칸·id나 그 후보 자리가 없는 표지는 경고 후 건너뜀)
+        #region Place - 차원문을 열린 후보 자리에 놓고 (빈 칸·id나 그 후보 자리가 없는 표지는 경고 후 건너뜀), 거기서 잰 변이한 지역을 폄
         public void Place()
         {
             foreach (PortalView portal in _portals)
@@ -58,7 +58,9 @@ namespace Mage
                     continue;
                 }
                 portal.transform.SetPositionAndRotation(portal.Sites[index].position, portal.Sites[index].rotation);
+                if (portal.Area != null) portal.Area.Open(index);
             }
+            ShowAreas();
         }
         #endregion
 

@@ -25,8 +25,8 @@ namespace Mage
         /// <summary>정문에서 북쪽으로 (km)</summary>
         [SerializeField] double _north;
 
-        /// <summary>차원문 후보 열둘에서 번짐이 여기까지 오는 거리 (걸어서 1.7km = 1)</summary>
-        [SerializeField] double[] _portalWalks;
+        /// <summary>여기까지 변이한 지역이 뻗는 차원문 후보 번호 (0~11. 거의 다 비어 있음. '섬 만들기' 창이 잼)</summary>
+        [SerializeField] int[] _mutators;
 
         /// <summary>자리 id</summary>
         public string Id => _id;
@@ -48,9 +48,16 @@ namespace Mage
         public bool Has(HabitatTraits trait) => (_traits & trait) != 0;
         #endregion
 
-        #region PortalWalk - 그 차원문 후보에서 번짐이 여기까지 오는 거리 (걸어서 1.7km = 1)
+        #region IsMutatedBy - 그 차원문 후보 둘레의 변이한 지역 안인지
         /// <param name="candidate">차원문 후보 번호 (0~11)</param>
-        public double PortalWalk(int candidate) => _portalWalks[candidate];
+        public bool IsMutatedBy(int candidate) => Array.IndexOf(_mutators, candidate) >= 0;
         #endregion
+
+#if UNITY_EDITOR
+        #region SetMutators - 여기까지 변이한 지역이 뻗는 차원문 후보를 적음 (에디터 전용, 섬 만들기 창이 부름)
+        /// <param name="candidates">차원문 후보 번호</param>
+        public void SetMutators(int[] candidates) => _mutators = candidates;
+        #endregion
+#endif
     }
 }

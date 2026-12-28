@@ -91,7 +91,7 @@ namespace Mage
             _byId.TryGetValue(id, out HabitatEntry site) && region == (site.Kind == HerdKind.Orc ? OrcRegion : GoblinRegion) && distance / 1000.0 * Km < ReachOf(site, FindHome());
         #endregion
 
-        #region IsClaimed - 고블린이나 오크가 차지한 땅의 자리인지 (고블린은 1지역, 오크는 2지역만. 정문 둘레와 아무도 못 차지하는 땅, 차원문이 번진 땅은 아님)
+        #region IsClaimed - 고블린이나 오크가 차지한 땅의 자리인지 (고블린은 1지역, 오크는 2지역만. 정문 둘레와 아무도 못 차지하는 땅, 차원문 둘레의 변이한 지역은 아님)
         /// <param name="site">자리</param>
         bool IsClaimed(HabitatEntry site)
         {
@@ -103,7 +103,7 @@ namespace Mage
                 OrcRegion => _orcLand,
                 _ => null,
             };
-            return land != null && land.Exists(claim => Distance(claim.Center, site) < claim.Reach) && !IsSpreadOver(site);
+            return land != null && land.Exists(claim => Distance(claim.Center, site) < claim.Reach) && !IsMutated(site);
         }
         #endregion
 

@@ -3,7 +3,7 @@ namespace Mage
     /// <summary>날씨가 주는 영향 (기획 '낮밤과 날씨'): 비 = 불 주문이 약해지고 전기가 젖은 적에게 번짐, 안개 = 적이 늦게 알아챔</summary>
     public static class WeatherCalculator
     {
-        /// <summary>약해지는 쪽 위력 배율 (차원문 번짐과 같은 규칙)</summary>
+        /// <summary>약해지는 쪽 위력 배율 (차원문 둘레의 변이한 지역과 같은 규칙)</summary>
         const float WeakScale = 0.75f;
 
         /// <summary>안개에서 적이 알아채는 거리 배율 (임시)</summary>

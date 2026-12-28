@@ -286,7 +286,7 @@ namespace Mage
             if (Sensing)
             {
                 _senseLeft = SenseSeconds;
-                FeelSpread();
+                FeelMutatedArea();
                 FeelFear();
             }
             if (_gimmicks.Length > 0)

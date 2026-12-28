@@ -117,7 +117,7 @@ Shader "Mage/Grass"
                     blade.color = LandTint(lerp(_Root.rgb, lerp(_Tip.rgb, _Reed.rgb, max(reed, step(0.93, vary) * 0.7)), t * lerp(0.75, 1.0, vary)), patches);
                     float plain = 0.0;
                     float3 none = 0.0;
-                    LandSpreadTint(root.xz, patches, 0.0, blade.color, plain, none);
+                    LandMutate(root, patches, 0.0, blade.color, plain, none);
                 }
             }
             return alive;
