@@ -43,6 +43,9 @@ namespace Mage
         /// <summary>전초기지 밖 무리의 시체 (HerdService만 만짐)</summary>
         public HerdEntry Herd { get; } = new();
 
+        /// <summary>파티가 잡은 새 (BirdService만 만짐)</summary>
+        public BirdEntry Bird { get; } = new();
+
         /// <summary>숲 안개 지도 (FogMapService만 만짐)</summary>
         public ForestFogEntry Fog { get; } = new();
 

@@ -108,6 +108,13 @@ namespace Mage
         }
         #endregion
 
+        #region DebugLayCorpse - 그 자리에 며칠 지난 사슴 시체를 놓음 (까마귀가 모이는 것을 볼 때. 숲 상태가 씀)
+        /// <param name="at">놓을 자리</param>
+        /// <param name="days">쓰러진 지 지난 날</param>
+        public void DebugLayCorpse(Vector3 at, int days) =>
+            _data.Corpses.Add(new CorpseEntry(FindRest(_herds.Find(herd => herd.Data.Kind == HerdKind.Deer).Data), _today() - days, FieldService.Sample(at)));
+        #endregion
+
         #region DebugNext - 누를 때마다 누가 사는 다음 자리 (없으면 null)
         public SpawnPointView DebugNext()
         {

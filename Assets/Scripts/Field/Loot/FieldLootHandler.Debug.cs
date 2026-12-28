@@ -33,6 +33,11 @@ namespace Mage
         string DebugDropNearHarpy() => DebugDropNear("하피", enemy => enemy.IsAloft && enemy.TryGetComponent(out HoardGimmick _));
         #endregion
 
+        #region DebugDropAt - 그 자리에 금화 100을 놓음 (까마귀가 모이는 것을 볼 때. 숲 상태가 씀)
+        /// <param name="at">놓을 자리</param>
+        public void DebugDropAt(Vector3 at) => Place(FieldService.Sample(at), DebugGold);
+        #endregion
+
         #region DebugDropNear - 보관 장소와 같은 층의 안 쫓고 빈손인 줍는 몬스터 중 마법사가 알아챌 거리 밖에서 가장 가까운 것의 6m 옆(마법사 반대쪽)에 금화 100을 놓음 (앞의 떨어진 금화는 사라짐)
         /// <param name="kind">줍는 몬스터 이름</param>
         /// <param name="isPicker">그 몬스터인지</param>

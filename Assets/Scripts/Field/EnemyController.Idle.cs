@@ -59,7 +59,7 @@ namespace Mage
             float range = Monster.AggroRange * _service.NoticeScale * Sense;
             if (_bored > 0f) range = Mathf.Min(range, MeetDistance);
             // 알아챈 파티 몸 (알아채는 거리 안 가장 가까운 것. 번짐에 사는 몬스터는 번짐 안에서만)
-            FieldUnitController seen = _service.Nearest(FieldTeam.Party, transform.position, range, OnlyInSpread);
+            FieldUnitController seen = _service.Nearest(FieldTeam.Party, transform.position, range, OnlyInSpread, Leashed);
             if (seen == null) return false;
             if (IsPerched) Wake(seen);
             else if (CanScheme(seen)) _service.Plot(this, seen);

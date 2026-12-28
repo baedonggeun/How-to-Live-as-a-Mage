@@ -5,10 +5,10 @@ namespace Mage
     /// <summary>사는 자리 하나의 판 데이터: 몇 마리가 사는지와 종마다 쓰는 값 (EcosystemEntry가 들고 다님). EcosystemService만 만짐</summary>
     public sealed class HabitatEntry
     {
-        /// <summary>자리 id (섬에 나타나는 무리를 찾는 이름. 수만 세는 자리면 빔)</summary>
+        /// <summary>자리 id (섬에 나타나는 무리와 박쥐를 찾는 이름)</summary>
         public string Id { get; }
 
-        /// <summary>여기 사는 종 (산양 절벽에는 와이번과 독수리도 살아서 Site의 종과 다를 수 있음)</summary>
+        /// <summary>여기 사는 종 (산양 절벽에는 와이번도, 고블린 동굴에는 박쥐도 살아서 Site의 종과 다를 수 있음)</summary>
         public HerdKind Kind { get; }
 
         /// <summary>섬의 어느 자리인지</summary>
@@ -69,7 +69,7 @@ namespace Mage
         public int Rest { get; set; }
 
         #region HabitatEntry - 자리 id, 종, 섬의 자리, 모형 단위, 첫날 수를 받음
-        /// <param name="id">자리 id (수만 세면 빔)</param>
+        /// <param name="id">자리 id</param>
         /// <param name="kind">여기 사는 종</param>
         /// <param name="site">섬의 어느 자리인지</param>
         /// <param name="unit">1km가 모형 단위로 얼마인지</param>

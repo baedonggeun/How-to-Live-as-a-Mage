@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: adb31f619b8ef0a47a72699a5d92db03, type: 3}
   m_Name: Swarm
   m_EditorClassIdentifier: Mage::Mage.HerdSO
-  _kind: 18
+  _kind: 16
   _roles:
   - _monster: {fileID: 11400000, guid: 2bd40caa3a83fa14589500ca476ebb75, type: 2}
     _prefab: {fileID: 9209993004740162732, guid: 70c0f4b224ef8c44cbc8c2ce04c7d288, type: 3}

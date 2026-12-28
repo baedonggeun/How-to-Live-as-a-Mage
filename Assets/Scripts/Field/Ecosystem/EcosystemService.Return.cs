@@ -22,7 +22,6 @@ namespace Mage
             Return(HerdKind.Spider, 3, 8, () => Fewest(HerdKind.Spider), SpiderSettlers);
             Return(HerdKind.Slime, 4, 6, () => _data.Of(HerdKind.Slime)[4], 4);
             Return(HerdKind.Owlbear, 1, 25, () => FirstEmpty(HerdKind.Owlbear), 1);
-            Return(HerdKind.Eagle, 1, 12, () => _data.Of(HerdKind.Eagle).Find(site => site.Count == 0 && !IsWyvernCliff(site)) ?? _data.Of(HerdKind.Eagle)[0], 2);
             Return(HerdKind.Bat, 4, 6, () => _data.Of(HerdKind.Bat)[0], 8);
             Return(HerdKind.Harpy, 2, 9, () => _data.Of(HerdKind.Harpy).Find(site => !IsNearWyvern(site)) ?? _data.Of(HerdKind.Harpy)[2], 3);
             Return(HerdKind.Wyvern, 1, 30, () => _data.Of(HerdKind.Wyvern)[0], 1);

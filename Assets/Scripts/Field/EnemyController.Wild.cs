@@ -29,6 +29,9 @@ namespace Mage
         /// <summary>있을 곳에 다 왔는지</summary>
         bool _settled;
 
+        /// <summary>쫓아갈 수 있는 사람인지 묻는 함수 (멀리 안 쫓는 종만 만듦. 물을 때마다 새로 안 만들게)</summary>
+        System.Predicate<FieldUnitController> _inLeash;
+
         /// <summary>전초기지 밖 사는 자리의 무리인지 (던전과 시험용 평지의 몬스터, 싸우다가 태어난 몬스터는 아님)</summary>
         public bool IsWild { get; private set; }
 
@@ -46,6 +49,9 @@ namespace Mage
 
         /// <summary>하늘을 나는 속도에 곱하는 수 (느긋한 때에도 제 속도로 날고, 파티를 찾아갈 때만 더 빠름)</summary>
         public float Haste => Mathf.Max(1f, _pace);
+
+        /// <summary>알아채고 쫓을 사람을 고르는 조건 (둥지에서 멀리 안 쫓는 종만. 아니면 null)</summary>
+        System.Predicate<FieldUnitController> Leashed => _haunt != null && _haunt.Leash > 0f ? _inLeash ??= InLeash : null;
 
         /// <summary>떠나기 전에 우는 중인지</summary>
         bool IsCrying => _cry > 0f && _state == EnemyState.Idle && _gimmick == null;
@@ -70,6 +76,12 @@ namespace Mage
             _cry = haunt != null && haunt.Has(HauntHabit.Cries) && FlatDistance(home) > SettledDistance ? CrySeconds : 0f;
             if (_state == EnemyState.Idle) Depart();
         }
+        #endregion
+
+        #region InLeash - 그 사람이 쉬는 곳에서 쫓아갈 수 있는 거리 안에 있는지 (거리를 안 정한 종은 늘 그렇다고 함)
+        /// <param name="person">볼 사람</param>
+        bool InLeash(FieldUnitController person) =>
+            _haunt == null || _haunt.Leash <= 0f || Vector3.ProjectOnPlane(person.transform.position - Lair, Vector3.up).sqrMagnitude <= _haunt.Leash * _haunt.Leash;
         #endregion
 
         #region Shift - 있을 곳만 옮김 (파티를 찾아가는 조가 파티를 따라 쪽을 고칠 때). 걸음을 안 멈추고 바로 그쪽으로 감

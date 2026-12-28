@@ -154,6 +154,38 @@ MonoBehaviour:
     m_Localized: Slime Queen
     m_Metadata:
       m_Items: []
+  - m_Id: 12632530440847360
+    m_Localized: Seagull
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12632530449235968
+    m_Localized: Pheasant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12632530449235969
+    m_Localized: Quail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12632530449235970
+    m_Localized: Crane
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12632530453430272
+    m_Localized: Eagle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12632530453430273
+    m_Localized: Crow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12632530453430274
+    m_Localized: Bat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12632530453430275
+    m_Localized: Small Bird
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

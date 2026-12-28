@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: adb31f619b8ef0a47a72699a5d92db03, type: 3}
   m_Name: Dryad
   m_EditorClassIdentifier: Mage::Mage.HerdSO
-  _kind: 22
+  _kind: 20
   _roles:
   - _monster: {fileID: 11400000, guid: 2cecc2ca253184c40a75392a5eadeb03, type: 2}
     _prefab: {fileID: 3746074832083311775, guid: 9c7ee191547f83340baca6099d80122f, type: 3}

@@ -34,6 +34,9 @@ namespace Mage
         /// <summary>파티가 조에게서 이만큼 안에 있으면 찾아가 덤빌 수 있음 (m). 0이면 안 찾아감</summary>
         [SerializeField, Min(0f)] float _visit;
 
+        /// <summary>쉬는 곳에서 이만큼 안에 있는 사람만 알아채고 쫓음 (m). 0이면 어디까지든 쫓음</summary>
+        [SerializeField, Min(0f)] float _leash;
+
         /// <summary>사는 자리에서 가장 가까운 거리 (m)</summary>
         public float Near => _near;
 
@@ -54,6 +57,9 @@ namespace Mage
 
         /// <summary>파티가 조에게서 이만큼 안에 있으면 찾아가 덤빌 수 있음 (m). 0이면 안 찾아감</summary>
         public float Visit => _visit;
+
+        /// <summary>쉬는 곳에서 이만큼 안에 있는 사람만 알아채고 쫓음 (m). 0이면 어디까지든 쫓음</summary>
+        public float Leash => _leash;
 
         #region Has - 그 일을 하는지
         /// <param name="habit">일</param>

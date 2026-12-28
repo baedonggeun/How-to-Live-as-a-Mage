@@ -35,6 +35,16 @@ namespace Mage
         }
         #endregion
 
+        #region HasTied - 그 굴에 거미줄로 묶인 용병이 있는지
+        /// <param name="den">거미굴</param>
+        public bool HasTied(DenView den)
+        {
+            foreach (MercenaryController merc in _mercs)
+                if (merc != null && merc.Unit.IsWebbed && den.Contains(merc.transform.position)) return true;
+            return false;
+        }
+        #endregion
+
         #region TieUp - 용병을 그 자리로 옮겨 거미줄로 묶음
         /// <param name="merc">묶을 용병</param>
         /// <param name="at">묶을 자리</param>

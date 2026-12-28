@@ -67,6 +67,7 @@ namespace Mage
             yield return _camps;
             yield return _dens;
             yield return _groves;
+            yield return _birds;
             yield return _party;
             yield return _portals;
             yield return _loot;

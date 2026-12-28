@@ -151,6 +151,7 @@ namespace Mage
                 case CocoonId: Unravel(target.GetComponent<CocoonController>()); break;
                 case WebId: BurnWeb(target.GetComponent<WebController>()); break;
                 case BrambleId: CutBramble(target.GetComponent<BrambleController>()); break;
+                case MeatId: MeatPicked?.Invoke(target); break;
                 default: Debug.LogWarning($"[Field] 모르는 지점 id: {target.Id} ({target.name})"); break;
             }
         }

@@ -61,6 +61,11 @@ namespace Mage
             new() { Kind = HerdKind.Boar, Regrow = .08, Eat = .013, Birth = .10, Lush = .4, Bare = .1, Cap = 12, Crowd = 8, Leaving = 3 },
         };
 
+        #region IsGrazer - 그 종이 초식 동물인지 (풀 뜯는 종과 비버. 앉아 있는 새가 안 놀람)
+        /// <param name="kind">종</param>
+        public static bool IsGrazer(HerdKind kind) => kind == HerdKind.Beaver || Array.Exists(Grazers, grazer => grazer.Kind == kind);
+        #endregion
+
         #region Graze - 풀 뜯는 종 하나의 하루: 풀이 자라고 뜯기고, 넉넉하면 늘고 모자라면 줄고, 붐비는 자리는 갈라짐
         /// <param name="grazer">풀 뜯는 종</param>
         void Graze(GrazerEntry grazer)

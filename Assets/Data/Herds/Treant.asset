@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: adb31f619b8ef0a47a72699a5d92db03, type: 3}
   m_Name: Treant
   m_EditorClassIdentifier: Mage::Mage.HerdSO
-  _kind: 23
+  _kind: 21
   _roles:
   - _monster: {fileID: 11400000, guid: d91c1be7d513ecd45a6a907f52d8c064, type: 2}
     _prefab: {fileID: 4283477434350238583, guid: ff1fadbb90412fe4f8525ef0c5296cf1, type: 3}

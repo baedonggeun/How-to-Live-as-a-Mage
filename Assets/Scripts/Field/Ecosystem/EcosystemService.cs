@@ -21,7 +21,7 @@ namespace Mage
         /// <summary>섬의 사는 자리</summary>
         readonly EcosystemSO _map;
 
-        /// <summary>자리 id → 사는 자리 (수만 세는 자리는 없음)</summary>
+        /// <summary>자리 id → 사는 자리</summary>
         readonly Dictionary<string, HabitatEntry> _byId = new(StringComparer.Ordinal);
 
         /// <summary>그날 풀·이끼·슬라임이 자라는 배수</summary>
@@ -85,10 +85,8 @@ namespace Mage
             BuildPosts();
             Fight();
             GrowWyverns();
-            GrowEagles();
             GrowHarpies();
             GrowBats();
-            GrowDucks();
             GrowPortalBeasts();
             GrowSpiders();
             GrowSlimes();

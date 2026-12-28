@@ -964,7 +964,7 @@ MonoBehaviour:
     - 3.426
     - 3.586
   - _id: lair_014
-    _kind: 14
+    _kind: 13
     _region: 2
     _traits: 0
     _east: -1.722
@@ -983,7 +983,7 @@ MonoBehaviour:
     - 3.377
     - 3.591
   - _id: lair_028
-    _kind: 14
+    _kind: 13
     _region: 2
     _traits: 0
     _east: -1.237
@@ -1002,7 +1002,7 @@ MonoBehaviour:
     - 3.266
     - 3.427
   - _id: lair_041
-    _kind: 14
+    _kind: 13
     _region: 3
     _traits: 0
     _east: -3.482
@@ -1021,7 +1021,7 @@ MonoBehaviour:
     - 4.827
     - 4.988
   - _id: lair_047
-    _kind: 14
+    _kind: 13
     _region: 3
     _traits: 0
     _east: -0.511
@@ -1040,7 +1040,7 @@ MonoBehaviour:
     - 3.736
     - 3.896
   - _id: lair_048
-    _kind: 14
+    _kind: 13
     _region: 3
     _traits: 0
     _east: 1.007
@@ -1059,7 +1059,7 @@ MonoBehaviour:
     - 2.829
     - 2.989
   - _id: lair_010
-    _kind: 17
+    _kind: 15
     _region: 3
     _traits: 4
     _east: 4.087
@@ -1078,7 +1078,7 @@ MonoBehaviour:
     - 0.743
     - 0.715
   - _id: lair_020
-    _kind: 17
+    _kind: 15
     _region: 3
     _traits: 4
     _east: 2.635
@@ -1097,7 +1097,7 @@ MonoBehaviour:
     - 0.921
     - 1.081
   - _id: lair_026
-    _kind: 17
+    _kind: 15
     _region: 3
     _traits: 4
     _east: 3.515
@@ -1116,7 +1116,7 @@ MonoBehaviour:
     - 1.412
     - 1.343
   - _id: lair_031
-    _kind: 17
+    _kind: 15
     _region: 3
     _traits: 4
     _east: 4.131
@@ -1135,7 +1135,7 @@ MonoBehaviour:
     - 0.792
     - 0.726
   - _id: lair_035
-    _kind: 17
+    _kind: 15
     _region: 3
     _traits: 4
     _east: 2.613
@@ -1154,7 +1154,7 @@ MonoBehaviour:
     - 1.022
     - 1.199
   - _id: lair_039
-    _kind: 17
+    _kind: 15
     _region: 3
     _traits: 4
     _east: 3.361
@@ -1173,7 +1173,7 @@ MonoBehaviour:
     - 1.198
     - 1.17
   - _id: lair_053
-    _kind: 17
+    _kind: 15
     _region: 3
     _traits: 0
     _east: 0.963
@@ -1192,7 +1192,7 @@ MonoBehaviour:
     - 1.955
     - 2.116
   - _id: lair_008
-    _kind: 18
+    _kind: 16
     _region: 2
     _traits: 2
     _east: 1.711
@@ -1210,27 +1210,8 @@ MonoBehaviour:
     - 1.629
     - 1.531
     - 1.708
-  - _id: lair_054
-    _kind: 13
-    _region: 1
-    _traits: 0
-    _east: -0.264
-    _north: 0.638
-    _portalWalks:
-    - 0.918
-    - 1.105
-    - 1.21
-    - 1.928
-    - 1.869
-    - 2.832
-    - 1.924
-    - 2.327
-    - 1.907
-    - 2.247
-    - 2.463
-    - 2.67
   - _id: grove
-    _kind: 22
+    _kind: 20
     _region: 2
     _traits: 2
     _east: 1.546
@@ -1250,7 +1231,7 @@ MonoBehaviour:
     - 1.476
   _candidates:
   - _id: portal_001
-    _kind: 19
+    _kind: 17
     _region: 2
     _traits: 0
     _east: -1.078
@@ -1269,7 +1250,7 @@ MonoBehaviour:
     - 3.093
     - 3.253
   - _id: portal_002
-    _kind: 19
+    _kind: 17
     _region: 2
     _traits: 0
     _east: -1.287
@@ -1288,7 +1269,7 @@ MonoBehaviour:
     - 3.202
     - 3.362
   - _id: portal_003
-    _kind: 19
+    _kind: 17
     _region: 2
     _traits: 0
     _east: -1.155
@@ -1307,7 +1288,7 @@ MonoBehaviour:
     - 3.065
     - 3.226
   - _id: portal_004
-    _kind: 19
+    _kind: 17
     _region: 3
     _traits: 0
     _east: -3.19
@@ -1326,7 +1307,7 @@ MonoBehaviour:
     - 4.389
     - 4.55
   - _id: portal_005
-    _kind: 19
+    _kind: 17
     _region: 3
     _traits: 0
     _east: -2.629
@@ -1345,7 +1326,7 @@ MonoBehaviour:
     - 4.262
     - 4.423
   - _id: portal_006
-    _kind: 19
+    _kind: 17
     _region: 3
     _traits: 0
     _east: -3.96
@@ -1364,7 +1345,7 @@ MonoBehaviour:
     - 5.115
     - 5.276
   - _id: portal_007
-    _kind: 19
+    _kind: 17
     _region: 3
     _traits: 0
     _east: -0.495
@@ -1383,7 +1364,7 @@ MonoBehaviour:
     - 3.439
     - 3.599
   - _id: portal_008
-    _kind: 19
+    _kind: 17
     _region: 3
     _traits: 0
     _east: 0.11
@@ -1402,7 +1383,7 @@ MonoBehaviour:
     - 3.527
     - 3.687
   - _id: portal_009
-    _kind: 19
+    _kind: 17
     _region: 3
     _traits: 0
     _east: 0.594
@@ -1421,7 +1402,7 @@ MonoBehaviour:
     - 2.797
     - 2.958
   - _id: portal_010
-    _kind: 19
+    _kind: 17
     _region: 3
     _traits: 0
     _east: 2.783
@@ -1440,7 +1421,7 @@ MonoBehaviour:
     - 1.106
     - 1.066
   - _id: portal_011
-    _kind: 19
+    _kind: 17
     _region: 3
     _traits: 0
     _east: 3.278
@@ -1459,7 +1440,7 @@ MonoBehaviour:
     - 0
     - 0.48
   - _id: portal_012
-    _kind: 19
+    _kind: 17
     _region: 3
     _traits: 0
     _east: 3.531

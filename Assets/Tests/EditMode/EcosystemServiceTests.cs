@@ -24,7 +24,7 @@ namespace Mage.Tests
         static readonly HerdKind[] Columns =
         {
             HerdKind.Rabbit, HerdKind.Deer, HerdKind.Goat, HerdKind.Boar, HerdKind.Beaver, HerdKind.Wolf, HerdKind.Leopard, HerdKind.Goblin, HerdKind.GoblinPost, HerdKind.Orc, HerdKind.Spider,
-            HerdKind.Owlbear, HerdKind.Wyvern, HerdKind.Eagle, HerdKind.Harpy, HerdKind.Bat, HerdKind.Duck, HerdKind.Slime,
+            HerdKind.Owlbear, HerdKind.Wyvern, HerdKind.Harpy, HerdKind.Bat, HerdKind.Slime,
         };
 
         #region MatchesTheModel - 같은 씨앗, 같은 사냥이면 150일 동안 날마다 자리마다 수와 난수를 뽑은 수가 모형과 같음
@@ -76,6 +76,55 @@ namespace Mage.Tests
                 }
             }
             Assert.That(most, Is.EqualTo(1f).Within(0.001f));
+        }
+        #endregion
+
+        #region UnseenKillsAreTold - 안 보는 데서 잡힌 것은 살던 자리와 거기서 떨어진 거리로 사흘 동안 알려 줌. 눈앞에서 잡은 것과 거미가 먹은 것은 안 알려 줌
+        [Test]
+        public void UnseenKillsAreTold()
+        {
+            var data = new EcosystemEntry();
+            var island = new EcosystemService(data, Map(), 42);
+            // 30일 동안 잡힌 수
+            int total = 0;
+            for (int day = 1; day <= 30; day++)
+            {
+                island.CountTo(day);
+                foreach ((string id, UnityEngine.Vector3 offset, int fallen) in island.FindUnseen())
+                {
+                    Assert.That(island.Look(id).IsKnown, Is.True, id);
+                    Assert.That(island.Look(id).Kind, Is.Not.EqualTo(HerdKind.Spider));
+                    Assert.That(day - fallen, Is.InRange(0, 3));
+                    Assert.That(Math.Abs(offset.x), Is.LessThan(150f));
+                    Assert.That(Math.Abs(offset.z), Is.LessThan(81f));
+                    if (fallen == day) total++;
+                }
+            }
+            Assert.That(total, Is.InRange(60, 300));
+            // 눈앞에서 잡은 사슴
+            int before = island.FindUnseen().Count(), carcasses = data.Carcasses.Count;
+            island.Kill(data.Of(HerdKind.Deer).First(site => site.Count > 0).Id);
+            Assert.That(data.Carcasses, Has.Count.EqualTo(carcasses + 1));
+            Assert.That(island.FindUnseen().Count(), Is.EqualTo(before));
+        }
+        #endregion
+
+        #region BatsStayInWhileGoblinsLive - 박쥐 자리는 수정 동굴과 고블린 동굴 셋이고, 고블린이 사는 동굴에서는 저녁에 안 나오다가 비면 나옴
+        [Test]
+        public void BatsStayInWhileGoblinsLive()
+        {
+            var data = new EcosystemEntry();
+            var island = new EcosystemService(data, Map(), 42);
+            island.CountTo(1);
+            (string id, string cave)[] roosts = island.FindRoosts().Select(roost => (roost.Id, roost.Cave)).ToArray();
+            Assert.That(roosts.Select(roost => roost.cave), Is.EqualTo(new[] { "crystal_cave" }.Concat(data.Of(HerdKind.Goblin).Select(cave => cave.Id))));
+            Assert.That(island.BatsAt(roosts[0].id), Is.EqualTo(island.CountAt(roosts[0].id)).And.GreaterThan(0));
+            // 첫날 박쥐가 든 고블린 동굴
+            (string shared, string home) = roosts.Skip(1).First(roost => island.CountAt(roost.id) > 0);
+            Assert.That(island.CountAt(home), Is.GreaterThan(0));
+            Assert.That(island.BatsAt(shared), Is.Zero);
+            for (int i = island.CountAt(home); i > 0; i--) island.Kill(home);
+            Assert.That(island.BatsAt(shared), Is.EqualTo(island.CountAt(shared)).And.GreaterThan(0));
         }
         #endregion
 

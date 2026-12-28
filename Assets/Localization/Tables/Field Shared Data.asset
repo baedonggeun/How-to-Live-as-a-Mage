@@ -255,6 +255,21 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2247095543781917186
+  - m_Id: 12632526489812992
+    m_Key: field.bird_meat
+    m_Metadata:
+      m_Items:
+      - rid: 2247095646676058287
+  - m_Id: 12632526527561728
+    m_Key: field.bat_meat
+    m_Metadata:
+      m_Items:
+      - rid: 2247095646676058288
+  - m_Id: 12632526527561729
+    m_Key: field.meat_picked
+    m_Metadata:
+      m_Items:
+      - rid: 2247095646676058289
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -383,6 +398,22 @@ MonoBehaviour:
         m_CommentText: "\uD1A0\uC2A4\uD2B8: \uAC00\uC2DC\uB364\uBD88\uC744 \uB6AB\uC73C\uB77C\uACE0
           \uD588\uB294\uB370 \uC6C0\uC9C1\uC77C \uC218 \uC788\uB294 \uBAA8\uD5D8\uAC00\uAC00
           \uC5C6\uC74C"
+    - rid: 2247095646676058287
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uB5A8\uC5B4\uC9C4 \uC0C8 \uC9C0\uC810 \uC774\uB984 (\uC8FC\uC6B0\uBA74
+          \uC2DD\uB7C9)"
+    - rid: 2247095646676058288
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uB5A8\uC5B4\uC9C4 \uBC15\uC950 \uC9C0\uC810 \uC774\uB984
+          (\uC8FC\uC6B0\uBA74 \uC2DD\uB7C9)"
+    - rid: 2247095646676058289
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uD1A0\uC2A4\uD2B8: \uC0C8\uACE0\uAE30\uB098 \uBC15\uC950
+          \uACE0\uAE30\uB97C \uC8FC\uC6C0. {0} \uACE0\uAE30 \uC774\uB984, {1} \uB0A8\uC740
+          \uC2DD\uB7C9 (\uC778\uBD84)"
     - rid: 2778220126650499149
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:

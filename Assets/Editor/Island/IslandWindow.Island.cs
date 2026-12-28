@@ -43,6 +43,8 @@ namespace Mage
                         Run("자리 맞추기", AlignSites);
                     if (GUILayout.Button("길찾기 굽기 (열린 섬 씬)"))
                         Run("길찾기 준비", () => BakePath(Plan.tiles, IslandRoot));
+                    if (GUILayout.Button("새 자리 다시 놓기 (묶음 프리팹만 바뀜. 걸어서 닿는 데에 놓으니 길찾기를 구운 다음에)"))
+                        Run("새 자리", LayBirds);
                     if (GUILayout.Button("섬 검사 (열린 섬 씬)"))
                         Run("섬 검사", CheckIsland);
                     if (GUILayout.Button("볼거리 재기 (열린 섬 씬. 걸을 때 새 볼거리까지의 시간, 높은 데서 보이는 수, 땅 사이)"))

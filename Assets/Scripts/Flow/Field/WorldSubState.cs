@@ -174,11 +174,12 @@ namespace Mage
         }
         #endregion
 
-        #region OnDayPassed - 현장에서 하루가 지남 (시계 알림): 생태계를 하루 세고 (눈앞에 나와 있는 무리는 그대로), 차원문 번짐이 넓어지고, 없어진 나무를 다시 세울 차례가 됨
+        #region OnDayPassed - 현장에서 하루가 지남 (시계 알림): 생태계를 하루 세고 (눈앞에 나와 있는 무리는 그대로), 그동안 안 보는 데서 잡힌 것의 시체를 놓고, 차원문 번짐이 넓어지고, 없어진 나무를 다시 세울 차례가 됨
         /// <param name="day">새 날짜</param>
         void OnDayPassed(int day)
         {
             _ecosystem.CountTo(day);
+            _herds.LayCorpses(_ecosystem.FindUnseen());
             _portals.Spread(day);
             _groves.PassDay();
         }

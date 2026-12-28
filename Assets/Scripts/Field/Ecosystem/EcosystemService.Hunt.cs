@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Mage
 {
@@ -43,7 +44,7 @@ namespace Mage
         {
             HerdKind.Rabbit or HerdKind.Deer or HerdKind.Goblin => 3,
             HerdKind.Goat => 4,
-            HerdKind.Boar or HerdKind.Beaver or HerdKind.Duck => 2,
+            HerdKind.Boar or HerdKind.Beaver => 2,
             HerdKind.Bat => 8,
             _ => 0,
         };
@@ -53,7 +54,7 @@ namespace Mage
         /// <param name="kind">종</param>
         static double Meat(HerdKind kind) => kind switch
         {
-            HerdKind.Rabbit or HerdKind.Duck => .25,
+            HerdKind.Rabbit => .25,
             HerdKind.Boar => 1.2,
             HerdKind.Beaver => .6,
             HerdKind.Goblin or HerdKind.GoblinPost => .5,
@@ -155,7 +156,7 @@ namespace Mage
                 if (got >= need || carcass.Meat <= 0 || Distance(eater, carcass.X, carcass.Y) >= reach) continue;
                 // 이 시체에서 먹는 양
                 double bite = Math.Min(carcass.Meat, need - got);
-                _data.Carcasses[i] = new CarcassSpec(carcass.X, carcass.Y, carcass.Day, carcass.Meat - bite);
+                _data.Carcasses[i] = new CarcassSpec(carcass.X, carcass.Y, carcass.Day, carcass.Meat - bite, carcass.Unseen);
                 got += bite;
             }
             return got;
@@ -165,12 +166,22 @@ namespace Mage
         #region LeaveCarcass - 그 자리 둘레에 시체를 남김 (난수 둘)
         /// <param name="site">쓰러진 쪽의 자리</param>
         /// <param name="meat">남은 양</param>
-        void LeaveCarcass(HabitatEntry site, double meat)
+        /// <param name="lies">섬에 시체로 놓을지 (파티 눈앞에서 쓰러진 것은 벌써 누워 있고, 거미줄에 걸린 것은 거미가 다 먹어서 안 놓음)</param>
+        void LeaveCarcass(HabitatEntry site, double meat, bool lies = true)
         {
             // 쓰러진 곳
             double x = site.X + (Next() - .5) * 26;
             double y = site.Y - (Next() - .5) * 14;
-            _data.Carcasses.Add(new CarcassSpec(x, y, _data.Day, meat));
+            _data.Carcasses.Add(new CarcassSpec(x, y, _data.Day, meat, lies ? site : null));
+        }
+        #endregion
+
+        #region FindUnseen - 안 보는 데서 잡혀 아직 남은 시체: 살던 자리 id, 거기서 떨어진 거리(m), 쓰러진 날
+        public IEnumerable<(string Id, Vector3 Offset, int Day)> FindUnseen()
+        {
+            foreach (CarcassSpec carcass in _data.Carcasses)
+                if (carcass.Unseen != null)
+                    yield return (carcass.Unseen.Id, new Vector3((float)(carcass.X - carcass.Unseen.X), 0f, (float)(carcass.Y - carcass.Unseen.Y)) * (float)(1000 / Km), carcass.Day);
         }
         #endregion
 

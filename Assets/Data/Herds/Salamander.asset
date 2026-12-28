@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: adb31f619b8ef0a47a72699a5d92db03, type: 3}
   m_Name: Salamander
   m_EditorClassIdentifier: Mage::Mage.HerdSO
-  _kind: 21
+  _kind: 19
   _roles:
   - _monster: {fileID: 11400000, guid: 17d16c8c138c18848ab29cc272901da9, type: 2}
     _prefab: {fileID: 7205376609395099334, guid: 4081a5ba9560e5d40a5a5722d8f1ceb8, type: 3}

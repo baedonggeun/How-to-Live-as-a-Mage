@@ -206,7 +206,7 @@ namespace Mage.Tests
         }
         #endregion
 
-        #region IslandHasEveryHome - 섬 씬의 자리는 다 생태계가 아는 자리이고 그 종의 무리 데이터가 있음. 생태계의 자리는 섬에 다 있음
+        #region IslandHasEveryHome - 섬 씬의 자리는 다 생태계가 아는 자리이고 그 종의 무리 데이터가 있음. 생태계의 자리는 섬에 다 있음 (박쥐는 동굴과 차원문에서 나오니 제 자리가 없음)
         [Test]
         public void IslandHasEveryHome()
         {
@@ -218,7 +218,7 @@ namespace Mage.Tests
             Assert.That(placed, Is.Unique);
             Assert.That(placed.Where(id => !island.Look(id).IsKnown), Is.Empty, "생태계가 모르는 자리");
             Assert.That(placed.Where(id => !kinds.Contains(island.Look(id).Kind)), Is.Empty, "무리 데이터가 없는 자리");
-            string[] known = System.Enum.GetValues(typeof(HerdKind)).Cast<HerdKind>().SelectMany(kind => data.Of(kind)).Select(site => site.Id).Where(id => id.Length > 0).ToArray();
+            string[] known = System.Enum.GetValues(typeof(HerdKind)).Cast<HerdKind>().Where(kind => kind != HerdKind.Bat).SelectMany(kind => data.Of(kind)).Select(site => site.Id).Where(id => id.Length > 0).ToArray();
             Assert.That(known.Except(placed), Is.Empty, "섬에 없는 자리");
         }
         #endregion

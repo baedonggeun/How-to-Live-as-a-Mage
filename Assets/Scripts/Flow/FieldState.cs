@@ -182,6 +182,7 @@ namespace Mage
             foreach (MercenaryController mercenary in _party.Mercenaries) mercenary.Unit.SetHpRatio(_health.Of(mercenary.Entry));
             _party.RestoreTied();
             _camps.Open(_view.Entry.position);
+            _herds.LayCorpses(_ecosystem.FindUnseen());
             _herds.Open(_view.Entry.position);
             _dungeon.Spawn();
             _loot.Spawn();
@@ -203,6 +204,7 @@ namespace Mage
             _worldSubState = new WorldSubState(_view.Player, _view.PlayerUnit, _view.Clock, _ecosystem, _herds, _camps, _dens, _groves, _quest, _party, _dungeon, _portals, _torch, _ground, _health);
             _view.FogReveal.Init(_fog);
             _view.Clock.Init(run.Clock);
+            OpenBirds();
             _view.Sky.ExposureChanged += _torch.SetExposure;
             _view.Sky.ExposureChanged += _view.NightLights.SetExposure;
             _view.Sky.Init(_view.Player.Head, Terrain.activeTerrains, HasMotes, () => _view.Clock.TimeOfDay, () => _weather.Now, IsUnderground);
@@ -240,6 +242,7 @@ namespace Mage
             _castSubState.ListenKey();
             ListenMemorizeModeKey();
             _worldSubState.Listen();
+            _birdSubState.Listen();
             SetControl(true);
             TutorialManager.Instance.Notify(MapTutorialId);
             TutorialManager.Instance.Notify(CodexTutorialId);
@@ -314,6 +317,7 @@ namespace Mage
             if (_dungeon != null && _service != null) _service.LootStored -= _dungeon.AddStash;
             _castSubState?.Unbind();
             _worldSubState?.Unbind();
+            CloseBirds();
             if (_interactSubState == null) return;
             _interactSubState.Unbind();
             _interactSubState.Returned -= OnReturned;
