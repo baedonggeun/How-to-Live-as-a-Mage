@@ -69,7 +69,7 @@ namespace Mage
             FlowStateBase start = CreateStartState();
             if (start == null) yield break;
 
-            // 게임을 켤 때(타이틀부터)만 엔진·회사 로고. 로고가 도는 동안 다국어 준비·첫 씬 로드를 진행 (먼저 끝나거나 넘기면 밑의 로딩창이 보임)
+            // 게임을 켤 때(타이틀부터)만 회사 로고. 로고가 도는 동안 다국어 준비·첫 씬 로드를 진행 (먼저 끝나거나 넘기면 밑의 로딩창이 보임)
             if (start is TitleState) TransitionManager.Instance.ShowLogo();
             // 로고 밑 검은 덮개. 에디터에서 중간 씬부터 켜면 이게 화면을 덮음
             TransitionManager.Instance.ShowCover();
