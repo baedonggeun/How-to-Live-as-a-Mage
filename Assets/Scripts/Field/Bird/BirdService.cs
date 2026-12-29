@@ -164,6 +164,19 @@ namespace Mage
         }
         #endregion
 
+        #region EnlargeFar - 까마귀와 박쥐를 저마다 파티에게서 떨어진 만큼 부풀림 (멀리서도 떼가 보이게). 눈에 보이는 거리를 넘으면 제 크기로 돌아와서, 나타나고 사라지는 순간이 안 보임
+        /// <param name="flock">떼</param>
+        void EnlargeFar(List<BirdController> flock)
+        {
+            foreach (BirdController bird in flock)
+            {
+                // 파티까지 (m)
+                float distance = HerdCalculator.FlatDistance(bird.transform.position, _party);
+                bird.Enlarge(Mathf.Lerp(BirdCalculator.FarSize(distance), 1f, (distance - bird.Bird.Sight) / Margin));
+            }
+        }
+        #endregion
+
         #region OverGround - 하늘의 그 자리 (땅에 묻히거나 너무 낮으면 땅 위로 올린 자리)
         /// <param name="at">하늘의 자리</param>
         static Vector3 OverGround(Vector3 at) => new(at.x, Mathf.Max(at.y, FieldService.GroundAt(at).y + BirdController.Clearance), at.z);

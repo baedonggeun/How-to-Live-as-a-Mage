@@ -754,7 +754,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Mage::Mage.FieldUnitController
   _team: 1
   _radius: 0.15
-  _aimHeight: 0.12
+  _aimHeight: 0.3
   _fiery: 0
 --- !u!114 &6408577908335529170
 MonoBehaviour:

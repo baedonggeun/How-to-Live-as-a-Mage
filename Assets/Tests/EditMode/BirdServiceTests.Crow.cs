@@ -11,21 +11,22 @@ namespace Mage.Tests
         /// <summary>까마귀가 모일 곳</summary>
         readonly List<CarrionSpec> _carrion = new();
 
-        #region CrowsCircleAboveIt - 멀리서부터 정한 수가 그 위 하늘을 맴돌고, 하루가 지나 늘면 더 모임. 토끼만 한 시체(0마리)에는 없음
+        #region CrowsCircleAboveIt - 멀리서부터 정한 수가 그 위 하늘을 맴돌고, 하루가 지나 늘면 더 모임. 멀면 부풀어 있되 나타나는 거리에서는 작음. 토끼만 한 시체(0마리)에는 없음
         [Test]
         public void CrowsCircleAboveIt()
         {
-            OpenCrows(430f, new CarrionSpec(At, 3), new CarrionSpec(At + Vector3.right * 200f, 0));
+            OpenCrows(435f, new CarrionSpec(At, 3), new CarrionSpec(At + Vector3.right * 200f, 0));
             Wait(5f);
             Assert.That(Birds("Crow"), Has.Count.EqualTo(3));
             Assert.That(Birds("Crow").All(IsCircling), Is.True);
-            Assert.That(Birds("Crow").All(one => one.transform.localScale.x > 2f), Is.True);
+            Assert.That(Birds("Crow").All(one => one.transform.localScale.x < 3f), Is.True);
             _carrion[0] = new CarrionSpec(At, 6);
             Walk(300f);
             Wait(20f);
             Assert.That(Birds("Crow"), Has.Count.EqualTo(6));
             Assert.That(Birds("Crow").All(IsCircling), Is.True);
-            Walk(100f);
+            Assert.That(Birds("Crow").All(one => one.transform.localScale.x > 3f), Is.True);
+            Walk(50f);
             Assert.That(Birds("Crow").All(one => one.transform.localScale == Vector3.one), Is.True);
         }
         #endregion
@@ -132,9 +133,14 @@ namespace Mage.Tests
         }
         #endregion
 
-        #region IsCircling - 앉는 자리 위 하늘을 맴도는지
+        #region IsCircling - 앉는 자리 위 하늘을 맴도는지 (파티까지의 거리에 맞는 높이에서)
         /// <param name="bird">볼 새</param>
-        static bool IsCircling(BirdController bird) => bird.transform.position.y is > 39f and < 51f && HerdCalculator.FlatDistance(bird.transform.position, At) < 18f;
+        bool IsCircling(BirdController bird)
+        {
+            // 맴돌 높이 (m)
+            float height = BirdCalculator.CircleHeight(HerdCalculator.FlatDistance(_person.transform.position, At));
+            return Mathf.Abs(bird.transform.position.y - height) < 6f && HerdCalculator.FlatDistance(bird.transform.position, At) < 18f;
+        }
         #endregion
     }
 }

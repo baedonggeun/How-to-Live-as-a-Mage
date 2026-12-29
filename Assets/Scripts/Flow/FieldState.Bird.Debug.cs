@@ -17,7 +17,7 @@ namespace Mage
         const float DebugTiedGap = 95f;
 
         /// <summary>박쥐가 나오는 동굴을 볼 거리 (m)</summary>
-        const float DebugBatGap = 60f;
+        const float DebugBatGap = 40f;
 
         /// <summary>시체가 남는 날 (누를 때마다 하루씩 더 지난 시체)</summary>
         const int DebugCorpseDays = 3;
@@ -83,7 +83,7 @@ namespace Mage
         }
         #endregion
 
-        #region DebugMoveNextRoost - 저녁으로 바꾸고 마법사·용병을 박쥐가 사는 다음 동굴 60m 앞으로 (누를 때마다 다음 동굴)
+        #region DebugMoveNextRoost - 저녁으로 바꾸고 마법사·용병을 박쥐가 사는 다음 동굴 40m 앞으로 (누를 때마다 다음 동굴)
         [DebugControl("새", "저녁 박쥐 떼가 나오는 동굴 앞으로")]
         string DebugMoveNextRoost()
         {
@@ -92,7 +92,7 @@ namespace Mage
             RoostSpec? roost = _birds.DebugNextRoost();
             if (roost == null) return "박쥐가 사는 동굴 없음";
             _view.Clock.DebugGoTo(DayPart.Evening);
-            return DebugMoveNear(roost.Value.Mouth.position, roost.Value.Mouth.forward, string.Format(CultureInfo.InvariantCulture, "박쥐 {0}마리가 사는 동굴 60m 앞으로 (저녁이라 하나씩 나옴)", _ecosystem.BatsAt(roost.Value.Id)), DebugBatGap);
+            return DebugMoveNear(roost.Value.Mouth.position, roost.Value.Mouth.forward, string.Format(CultureInfo.InvariantCulture, "박쥐 {0}마리가 사는 동굴 40m 앞으로 (저녁이라 하나씩 나옴. 고개를 들면 보임)", _ecosystem.BatsAt(roost.Value.Id)), DebugBatGap);
         }
         #endregion
 

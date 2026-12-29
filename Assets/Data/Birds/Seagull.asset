@@ -24,7 +24,7 @@ MonoBehaviour:
   _prefab: {fileID: 8734568339600852266, guid: 31c8e622da09738498fade7b78e6e807, type: 3}
   _sight: 60
   _startle: 12
-  _spacing: 1
+  _spacing: 2
   references:
     version: 2
     RefIds: []

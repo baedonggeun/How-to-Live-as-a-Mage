@@ -41,6 +41,20 @@ namespace Mage.Tests
         }
         #endregion
 
+        #region OnlyFarBatsAreEnlarged - 밤에 넓게 흩어진 박쥐는 저마다 파티에게서 떨어진 만큼만 부풀어서, 동굴이 멀어도 머리 위를 지나는 것은 제 크기임
+        [Test]
+        public void OnlyFarBatsAreEnlarged()
+        {
+            _part = DayPart.Night;
+            OpenBats(-240f, 14);
+            Wait(5f);
+            foreach (BirdController bat in Birds("Bat"))
+                Assert.That(bat.transform.localScale.x, Is.EqualTo(BirdCalculator.FarSize(HerdCalculator.FlatDistance(bat.transform.position, _person.transform.position))).Within(0.1f));
+            Assert.That(Birds("Bat").Min(bat => bat.transform.localScale.x), Is.EqualTo(1f));
+            Assert.That(Birds("Bat").Max(bat => bat.transform.localScale.x), Is.GreaterThan(2f));
+        }
+        #endregion
+
         #region TheyGoHomeAtDawn - 새벽이면 다 동굴로 날아가 들어가고, 낮에 오면 없음
         [Test]
         public void TheyGoHomeAtDawn()

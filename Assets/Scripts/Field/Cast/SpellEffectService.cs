@@ -123,7 +123,7 @@ namespace Mage
             {
                 case SpellFlight.Throw:
                 case SpellFlight.Straight:
-                    ShootAhead(cast, AimDirection(cast, aim), color);
+                    ShootAhead(cast, aim, color);
                     break;
                 case SpellFlight.Lob:
                     Lob(cast, Center(cast, aim), color);

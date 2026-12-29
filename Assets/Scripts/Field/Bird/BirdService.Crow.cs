@@ -14,8 +14,7 @@ namespace Mage
         /// <summary>흩어진 까마귀는 파티가 이보다 멀어지면 다시 모임 (m, 임시)</summary>
         const float CrowGather = 80f;
 
-        /// <summary>맴도는 높이와 반지름 (m. 언덕과 나무 너머로 멀리서도 보이면서, 다가가는 동안 주문이 닿는 높이), 나는 속도 (m/s)</summary>
-        const float CrowHeight = 45f;
+        /// <summary>맴도는 반지름 (m), 나는 속도 (m/s)</summary>
         const float CrowRadius = 16f;
         const float CrowSpeed = 9f;
 
@@ -67,7 +66,7 @@ namespace Mage
                 bool hidden = arrived || distance > crow.Sight;
                 Scatter(flock, count);
                 while (flock.Birds.Count < count && distance <= crow.Sight + Margin) flock.Birds.Add(Gather(flock, hidden));
-                foreach (BirdController bird in flock.Birds) bird.Enlarge(BirdCalculator.FarSize(distance));
+                EnlargeFar(flock.Birds);
                 if (flock.Crows == 0) _crows.RemoveAt(i);
             }
         }
@@ -113,14 +112,14 @@ namespace Mage
         }
         #endregion
 
-        #region Gather - 까마귀 한 마리가 떼에 모임: 안 보일 때면 맴돌던 자리에 바로, 보이면 먼 데서 날아옴
+        #region Gather - 까마귀 한 마리가 떼에 모임: 안 보일 때면 맴돌던 자리에 바로, 보이면 먼 하늘에서 내려옴 (높은 데서 와서 사이의 벼랑을 넘음)
         /// <param name="flock">떼</param>
         /// <param name="hidden">놓는 순간이 안 보이는지</param>
         BirdController Gather(CrowFlock flock, bool hidden)
         {
-            // 맴도는 자리
-            Vector3 at = CrowPoint(flock, flock.Birds.Count, 0f);
-            return Spawn(_view.Crow, null, hidden ? at : OverGround(at + Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward * CrowComing));
+            // 떼에서 본 먼 하늘
+            Vector3 sky = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward * CrowComing + Vector3.up * BirdCalculator.HighCircle;
+            return Spawn(_view.Crow, null, hidden ? CrowPoint(flock, flock.Birds.Count, 0f) : OverGround(flock.At + sky));
         }
         #endregion
 
@@ -133,11 +132,12 @@ namespace Mage
         }
         #endregion
 
-        #region CrowPoint - 떼의 몇 번째 까마귀가 있을 자리
+        #region CrowPoint - 떼의 몇 번째 까마귀가 있을 자리 (파티가 다가올수록 낮음)
         /// <param name="flock">떼</param>
         /// <param name="index">몇 번째인지</param>
         /// <param name="later">몇 초 뒤의 자리인지 (지금이면 0)</param>
-        Vector3 CrowPoint(CrowFlock flock, int index, float later) => flock.At + Vector3.up * CrowHeight + BirdCalculator.Orbit(index, _time + later, CrowRadius, CrowSpeed);
+        Vector3 CrowPoint(CrowFlock flock, int index, float later) =>
+            flock.At + Vector3.up * BirdCalculator.CircleHeight(HerdCalculator.FlatDistance(flock.At, _party)) + BirdCalculator.Orbit(index, _time + later, CrowRadius, CrowSpeed);
         #endregion
 
         #region LeaveCrows - 맞은 까마귀를 그 떼에서 빼고, 남은 까마귀는 흩어짐 (까마귀가 아니면 아무 일 없음)

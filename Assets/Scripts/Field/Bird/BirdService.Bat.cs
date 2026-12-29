@@ -7,9 +7,8 @@ namespace Mage
     // 박쥐: 저녁에 동굴 어귀에서 하나씩 떼로 나와 그 앞 하늘을 돌고, 밤에는 넓게 날아다니다가, 새벽에 동굴로 돌아감. 수는 생태계가 셈
     public sealed partial class BirdService
     {
-        /// <summary>저녁에 도는 반지름과 높이, 밤에 도는 반지름과 높이 (m)</summary>
+        /// <summary>저녁에 어귀 앞에 모여 도는 반지름 (m. 높이는 까마귀처럼 파티까지의 거리에 맞춤), 밤에 넓게 흩어져 도는 반지름과 높이 (m)</summary>
         const float DuskRadius = 16f;
-        const float DuskHeight = 22f;
         const float NightRadius = 140f;
         const float NightHeight = 22f;
 
@@ -64,7 +63,7 @@ namespace Mage
                     colony.Bats.Add(Spawn(bat, null, flying ? OverGround(BatPoint(colony, colony.Bats.Count, 0f)) : mouth));
                     if (!flying) break;
                 }
-                foreach (BirdController one in colony.Bats) one.Enlarge(BirdCalculator.FarSize(distance));
+                EnlargeFar(colony.Bats);
             }
         }
         #endregion
@@ -95,9 +94,9 @@ namespace Mage
         /// <param name="later">몇 초 뒤의 자리인지 (지금이면 0)</param>
         Vector3 BatPoint(Colony colony, int index, float later)
         {
-            // 어귀, 지금 도는 반지름과 높이
+            // 어귀, 지금 도는 반지름과 높이 (저녁에는 파티가 다가올수록 낮음)
             Transform mouth = colony.Roost.Mouth;
-            (float radius, float height) = _hour == DayPart.Night ? (NightRadius, NightHeight) : (DuskRadius, DuskHeight);
+            (float radius, float height) = _hour == DayPart.Night ? (NightRadius, NightHeight) : (DuskRadius, BirdCalculator.CircleHeight(HerdCalculator.FlatDistance(mouth.position, _party)));
             return mouth.position + mouth.forward * radius + Vector3.up * height + BirdCalculator.Orbit(index, _time + later, radius, BatSpeed);
         }
         #endregion

@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Mage
 {
-    /// <summary>섬의 새 캡슐 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 나와 있는 새 값 줄, 새 떼 예고, 잡은 기록 지우기, 차례로 가 볼 앉는 자리와 둥지와 박쥐 동굴 (숲 상태가 씀)</summary>
+    /// <summary>섬의 새 캡슐 디버그 진입점 (에디터 전용, 빌드에 안 들어감): 나와 있는 새와 박쥐 값 줄, 새 떼 예고, 잡은 기록 지우기, 차례로 가 볼 앉는 자리와 둥지와 박쥐 동굴 (숲 상태가 씀)</summary>
     public sealed partial class BirdService
     {
         /// <summary>예고할 때 몬스터가 있는 것으로 칠 거리 (m, 보는 쪽)</summary>
@@ -38,6 +38,19 @@ namespace Mage
         }
         #endregion
 
+        #region DebugBats - 나와 있는 박쥐 수와, 사는 동굴에서 떨어진 거리 (가장 가까운 것 ~ 가장 먼 것. 밤에는 어두워서 눈으로 안 보임)
+        [DebugControl("새", "나와 있는 박쥐")]
+        string DebugBats
+        {
+            get
+            {
+                // 박쥐마다 동굴 어귀까지 (m)
+                float[] gaps = _colonies.SelectMany(colony => colony.Bats.Select(bat => HerdCalculator.FlatDistance(bat.transform.position, colony.Roost.Mouth.position))).ToArray();
+                return gaps.Length == 0 ? "없음" : string.Format(CultureInfo.InvariantCulture, "{0}마리 · 동굴에서 {1:F0}~{2:F0}m", gaps.Length, gaps.Min(), gaps.Max());
+            }
+        }
+        #endregion
+
         #region DebugWarn - 보는 쪽 70m에 찾아오는 몬스터가 온 것으로 쳐서 새 떼를 날림
         [DebugControl("새", "새 떼 예고 띄우기 (보는 쪽 70m)")]
         string DebugWarn()
@@ -50,14 +63,21 @@ namespace Mage
         }
         #endregion
 
-        #region DebugForget - 잡은 새 기록을 지움 (사흘이 지난 것처럼. 멀어졌다 오면 다 있음)
+        #region DebugForget - 잡은 새 기록을 지우고 (사흘이 지난 것처럼) 둘레의 새와 독수리를 바로 다시 앉힘. 누가 곁에 서 있는 자리는 비워 두고, 멀어졌다 오면 앉아 있음
         [DebugControl("새", "잡은 새 다시 오게")]
-        string DebugForget()
+        public string DebugForget()
         {
             // 지운 수
             int count = _data.Caught.Count;
             _data.Caught.Clear();
-            return string.Format(CultureInfo.InvariantCulture, "잡은 기록 {0}개를 지움 (멀어졌다 오면 다 앉아 있음)", count);
+            foreach (Perch perch in _perches)
+            {
+                RemoveAll(perch.Birds);
+                perch.HasLeft = _field.NearestThreat(perch.Spot.transform.position, perch.Spot.Bird.Startle) != null;
+            }
+            CheckPerches(true);
+            CheckEagles(true);
+            return string.Format(CultureInfo.InvariantCulture, "잡은 기록 {0}개를 지우고 다시 앉힘 (바로 옆자리는 100m 멀어졌다 오면 앉아 있음)", count);
         }
         #endregion
 

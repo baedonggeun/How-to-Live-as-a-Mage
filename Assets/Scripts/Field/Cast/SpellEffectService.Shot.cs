@@ -33,16 +33,30 @@ namespace Mage
         /// <summary>속도 룬으로 날린 탄이 사라지는 거리 (m): 던진 탄이 45°로 가장 멀리 가는 거리(세기² ÷ 중력)의 2배</summary>
         static float Range => 2f * ThrowSpeed * ThrowSpeed / Gravity;
 
-        #region ShootAhead - 그 방향으로 한 발. 확산이면 양쪽으로 한 발씩 더 (부채꼴 세 발)
+        #region ShootAhead - 겨눈 쪽으로 한 발. 확산이면 양쪽으로 한 발씩 더 (부채꼴 세 발). 새를 겨눴으면 가운데 한 발이 그 새를 따라감
         /// <param name="cast">주문</param>
-        /// <param name="direction">가운데 방향</param>
+        /// <param name="aim">조준해서 고른 목표·자리</param>
         /// <param name="color">색</param>
-        void ShootAhead(FieldCastSpec cast, Vector3 direction, Color color)
+        void ShootAhead(FieldCastSpec cast, FieldAimSpec aim, Color color)
         {
-            // 가운데에서 한쪽으로 더 쏠 발 수
+            // 가운데 방향, 따라갈 새 (없으면 null), 가운데에서 한쪽으로 더 쏠 발 수
+            Vector3 direction = AimDirection(cast, aim);
+            FieldUnitController bird = BirdOf(cast, aim);
             int side = cast.Effect.Spreads ? 1 : 0;
             for (int i = -side; i <= side; i++)
-                Shoot(cast, Quaternion.AngleAxis(i * SpreadAngle, Vector3.up) * direction, color);
+                Shoot(cast, Quaternion.AngleAxis(i * SpreadAngle, Vector3.up) * direction, color).Follow(i == 0 ? bird : null);
+        }
+        #endregion
+
+        #region BirdOf - 곧게 날아가는 주문이 따라갈 새: 겨눈 몸이 새일 때만 (작고 빨라서 지금 있는 데로 쏘면 늘 뒤로 지나감). 던지는 주문이거나 새가 아니면 null
+        /// <param name="cast">주문</param>
+        /// <param name="aim">조준해서 고른 목표·자리</param>
+        FieldUnitController BirdOf(FieldCastSpec cast, FieldAimSpec aim)
+        {
+            if (cast.Effect.Flight != SpellFlight.Straight || aim.Point != null) return null;
+            // 겨눈 몸 (없으면 null)
+            FieldUnitController target = TargetOf(aim);
+            return target != null && target.TryGetComponent(out BirdController _) ? target : null;
         }
         #endregion
 

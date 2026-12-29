@@ -27,8 +27,13 @@ namespace Mage
         const float RingRise = 5f;
 
         /// <summary>이보다 멀면 겉보기 크기가 더 안 작아짐 (m), 가장 크게 부풀린 크기 (배)</summary>
-        const float FullDistance = 180f;
-        const float MostSize = 2.2f;
+        const float FullDistance = 70f;
+        const float MostSize = 4f;
+
+        /// <summary>맴도는 떼의 높이: 파티까지의 거리에 곱하는 비율, 가장 낮은 높이와 가장 높은 높이 (m, 임시. 가장 낮을 때 주문이 닿음)</summary>
+        const float CircleRise = 0.3f;
+        const float LowCircle = 18f;
+        public const float HighCircle = 90f;
 
         /// <summary>떨어진 물건이나 묶인 모험가 위에 모이는 까마귀 (임시)</summary>
         public const int GoodsCrows = 6;
@@ -77,9 +82,14 @@ namespace Mage
         }
         #endregion
 
-        #region FarSize - 멀리서도 떼가 보이게 부풀린 크기 (배. 까마귀와 박쥐. 180m 안이면 제 크기)
+        #region FarSize - 멀리서도 떼가 보이게 부풀린 크기 (배. 까마귀와 박쥐. 70m 안이면 제 크기)
         /// <param name="distance">파티까지 (m)</param>
         public static float FarSize(float distance) => Mathf.Clamp(distance / FullDistance, 1f, MostSize);
+        #endregion
+
+        #region CircleHeight - 한곳 위를 맴도는 떼의 높이 (m. 까마귀와 저녁 박쥐. 멀수록 높이 떠서 언덕과 벼랑 너머로 보이고, 다가가면 주문이 닿게 내려옴)
+        /// <param name="distance">파티까지 (m)</param>
+        public static float CircleHeight(float distance) => Mathf.Clamp(distance * CircleRise, LowCircle, HighCircle);
         #endregion
 
         #region Crows - 시체에 모이는 까마귀 (첫날 셋, 이틀째 여섯, 사흘째부터 아홉. 토끼만 한 시체에는 안 모임)

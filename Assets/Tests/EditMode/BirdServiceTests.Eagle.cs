@@ -76,6 +76,19 @@ namespace Mage.Tests
         }
         #endregion
 
+        #region ForgettingBringsTheEagleBack - 디버그로 잡은 기록을 지우면 잡은 독수리가 둥지에 바로 다시 앉아 있음
+        [Test]
+        public void ForgettingBringsTheEagleBack()
+        {
+            Open(60f, Nest(2));
+            Eagles()[0].Unit.TakeDamage(1f, _person);
+            Wait(5f);
+            Assert.That(Eagles(), Has.Length.EqualTo(1));
+            _birds.DebugForget();
+            Assert.That(Eagles().Count(eagle => eagle.Unit.Cover == FieldCover.Unnoticed && !eagle.IsAloft), Is.EqualTo(2));
+        }
+        #endregion
+
         #region Nest - 독수리 둥지 하나 (가운데)
         /// <param name="seats">앉는 자리 수</param>
         EagleNestView Nest(int seats)

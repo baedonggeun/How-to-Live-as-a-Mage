@@ -78,6 +78,7 @@ namespace Mage.Tests
             foreach (EnemyController body in Object.FindObjectsByType<EnemyController>(FindObjectsInactive.Include, FindObjectsSortMode.None)) Object.DestroyImmediate(body.gameObject);
             foreach (GameObject made in _made) Object.DestroyImmediate(made);
             _made.Clear();
+            if (_ground.valid) _ground.Remove();
         }
         #endregion
 
@@ -227,6 +228,28 @@ namespace Mage.Tests
                 Walk(95f);
                 Assert.That(Birds("Quail").Count(IsSeated), Is.EqualTo(seated), $"{day}일째");
             }
+        }
+        #endregion
+
+        #region ForgettingRefillsTheFlock - 디버그로 잡은 기록을 지우면 남은 새가 앉아 있던 자리도 바로 다 참. 사람이 곁에 서 있던 자리는 비어 있다가, 멀어졌다 오면 다 앉아 있음
+        [Test]
+        public void ForgettingRefillsTheFlock()
+        {
+            Open(50f, Spot("Quail", 10));
+            foreach (BirdController hit in Birds("Quail").Take(4).ToArray()) hit.Unit.TakeDamage(1f, _person);
+            Walk(140f);
+            Walk(50f);
+            Assert.That(Birds("Quail").Count(IsSeated), Is.EqualTo(6));
+            _birds.DebugForget();
+            Assert.That(Birds("Quail").Count(IsSeated), Is.EqualTo(10));
+            Birds("Quail")[0].Unit.TakeDamage(1f, _person);
+            Walk(5f);
+            Wait(GoneSeconds);
+            _birds.DebugForget();
+            Assert.That(Birds("Quail"), Is.Empty);
+            Walk(105f);
+            Walk(95f);
+            Assert.That(Birds("Quail").Count(IsSeated), Is.EqualTo(10));
         }
         #endregion
 
